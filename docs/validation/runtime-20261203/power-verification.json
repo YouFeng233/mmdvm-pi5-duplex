@@ -1,0 +1,30 @@
+{
+  "environment": "QEMU raspi4b compatibility boot; not Pi 5 hardware validation",
+  "checks": {
+    "dashboard_http": true,
+    "aarch64": true,
+    "no_demo_calls": true,
+    "mosquitto": true,
+    "nginx": true,
+    "dmr-dashboard": true,
+    "dmr-control": true,
+    "host_waits_for_configuration": true,
+    "settings_need_login": true,
+    "dashboard_user_can_read_control": true,
+    "private_control_rejects_screen_user": true,
+    "identity_timer": true,
+    "control_socket": true,
+    "arm64_userspace": true
+  },
+  "passed": true,
+  "kernel": "6.18.65+rpt-rpi-v8",
+  "shutdown_verified": true,
+  "production_image_changed": false,
+  "released_base_raw_sha256": "fb725982d6f5587001d2ad85bdba7f09bf0aa4a80afab31b294f052687e6664a",
+  "test_profile": "Separate copied image: retain BCM2835 power-management DT node; test-only manager RuntimeWatchdogSec/RebootWatchdogSec/KExecWatchdogSec=0. Production image retains official Raspberry Pi watchdog defaults. Same no-network raspi4b compatibility test; not Pi 5 hardware.",
+  "cause_evidence": "Official image usr/lib/systemd/system.conf.d/40-rpi-enable-watchdog.conf enables RuntimeWatchdogSec=1m and RebootWatchdogSec=2m; QEMU 10.0.13 resets immediately on PM_RSTC reset-enable writes rather than timing the watchdog.",
+  "harness_sha256": {
+    "scripts/prepare-power-test-image.sh": "420b2e9a6cf1e750f85d582128ec7f985a2eaccfa983ab7af1a95ac374e0541f",
+    "scripts/qemu-boot-test.sh": "a5d61ae1a0f70296e1572fefa5b415cec56268df8c11538601634b7d1535bd2c"
+  }
+}

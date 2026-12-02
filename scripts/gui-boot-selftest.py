@@ -1,0 +1,193 @@
+#!/usr/bin/python3
+"""Actual ARM64 GUI test in an isolated QEMU overlay; never a production service."""
+import base64, hashlib, json, os, pwd, secrets, signal, socket, struct, subprocess, time
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import urlopen
+
+checks={}; details={}; desktop=None; client=None
+
+def stage(name):print('DMR_GUI_STAGE='+name,flush=True)
+
+def wait_for(fn, seconds=120):
+    until=time.monotonic()+seconds
+    error=None
+    while time.monotonic()<until:
+        try:
+            value=fn()
+            if value: return value
+        except Exception as exc: error=exc
+        time.sleep(1)
+    raise RuntimeError('Condition timed out: '+str(error))
+
+def http_json(url):
+    with urlopen(url,timeout=4) as response: return json.load(response)
+
+class Devtools:
+    def __init__(self,url):
+        u=urlsplit(url); self.sock=socket.create_connection((u.hostname,u.port),timeout=60);self.counter=0
+        key=base64.b64encode(secrets.token_bytes(16)).decode()
+        request=f'GET {u.path} HTTP/1.1\r\nHost: {u.netloc}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n'
+        self.sock.sendall(request.encode()); header=b''
+        while not header.endswith(b'\r\n\r\n'):header+=self.sock.recv(1)
+        assert b' 101 ' in header.split(b'\r\n',1)[0],header[:200]
+    def read(self,n):
+        data=b''
+        while len(data)<n:
+            part=self.sock.recv(n-len(data))
+            if not part:raise EOFError('Devtools socket closed')
+            data+=part
+        return data
+    def send(self,obj):
+        data=json.dumps(obj).encode();mask=secrets.token_bytes(4);n=len(data)
+        header=bytes([0x81,0x80|n]) if n<126 else (bytes([0x81,0xfe])+struct.pack('!H',n) if n<65536 else bytes([0x81,0xff])+struct.pack('!Q',n))
+        self.sock.sendall(header+mask+bytes(b^mask[i%4] for i,b in enumerate(data)))
+    def call(self,method,params=None):
+        self.counter+=1; wanted=self.counter
+        self.send({'id':wanted,'method':method,'params':params or {}})
+        while True:
+            a,b=self.read(2);n=b&127
+            if n==126:n=struct.unpack('!H',self.read(2))[0]
+            elif n==127:n=struct.unpack('!Q',self.read(8))[0]
+            mask=self.read(4) if b&128 else None; data=self.read(n)
+            if mask:data=bytes(v^mask[i%4] for i,v in enumerate(data))
+            if a&15==8:raise EOFError('Devtools closed')
+            if a&15!=1:continue
+            value=json.loads(data)
+            if value.get('id')==wanted:
+                if 'error' in value:raise RuntimeError(str(value['error']))
+                return value.get('result',{})
+    def evaluate(self,expression):
+        r=self.call('Runtime.evaluate',{'expression':expression,'awaitPromise':True,'returnByValue':True})
+        if 'exceptionDetails' in r:raise RuntimeError(str(r['exceptionDetails']))
+        return r.get('result',{}).get('value')
+    def close(self):self.sock.close()
+
+def browser_processes():
+    found=[]
+    for path in Path('/proc').iterdir():
+        if not path.name.isdigit():continue
+        try:
+            args=(path/'cmdline').read_bytes().decode(errors='replace').split('\0')
+            if '--remote-debugging-port=9222' in args and not any(a.startswith('--type=') for a in args):
+                found.append((int(path.name),args,path.stat().st_uid))
+        except (OSError,ValueError):pass
+    return found
+
+def get_page():
+    pages=http_json('http://127.0.0.1:9222/json/list')
+    return next((p for p in pages if p.get('type')=='page' and p.get('url','').startswith('http://127.0.0.1:8080/')),None)
+
+def screenshot(client,name):
+    png=base64.b64decode(client.call('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})['data'])
+    assert png[:8]==b'\x89PNG\r\n\x1a\n'
+    encoded=base64.b64encode(png).decode()
+    for i in range(0,len(encoded),3000):print(f'DMR_GUI_PNG={name}:{i//3000}:{encoded[i:i+3000]}',flush=True)
+    details[name]={'bytes':len(png),'sha256':hashlib.sha256(png).hexdigest()}
+
+try:
+    assert Path('/etc/dmr-ui-selftest-image').exists(),'Refusing to change a production image'
+    stage('waiting_for_dashboard')
+    checks['dashboard_http']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state')))
+    admin=pwd.getpwuid(1000)
+    subprocess.run(['usermod','--shell','/bin/bash',admin.pw_name],check=True)
+    subprocess.run(['passwd','--lock',admin.pw_name],check=True,capture_output=True)
+    Path('/etc/xdg/autostart/piwiz.desktop').unlink(missing_ok=True)
+    subprocess.run(['/usr/local/sbin/dmr-desktop-setup'],check=True,timeout=60)
+    checks['desktop_setup_ready']=Path('/var/lib/dmr-desktop/ready').exists()
+    user=pwd.getpwnam('dmr-screen');runtime=Path('/run/dmr-ui-test-runtime')
+    runtime.mkdir(mode=0o700,exist_ok=True);os.chown(runtime,user.pw_uid,user.pw_gid)
+    env={'HOME':user.pw_dir,'XDG_RUNTIME_DIR':str(runtime),'XDG_SESSION_TYPE':'wayland','XDG_CURRENT_DESKTOP':'LXDE-pi:labwc','XDG_SESSION_DESKTOP':'rpd-labwc','WLR_BACKENDS':'headless','WLR_RENDERER':'pixman','WLR_HEADLESS_OUTPUTS':'1','WAYLAND_DISPLAY':'wayland-0','PATH':'/usr/local/bin:/usr/bin:/bin'}
+    usercmd=['runuser','-u','dmr-screen','--','env']+[k+'='+v for k,v in env.items()]
+    log=open('/run/dmr-ui-desktop.log','wb')
+    stage('starting_wayland_desktop')
+    desktop=subprocess.Popen(usercmd+['dbus-run-session','--','/usr/bin/labwc-pi'],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+    checks['wayland_socket']=bool(wait_for(lambda:(runtime/'wayland-0').is_socket(),120))
+    changed=subprocess.run(usercmd+['wlr-randr','--output','HEADLESS-1','--custom-mode','800x480'],capture_output=True,text=True,timeout=60)
+    checks['headless_output_800x480']=changed.returncode==0
+    details['output_command_error']=changed.stderr[-1000:]
+    stage('waiting_for_autostart_browser')
+    page=wait_for(get_page,600);client=Devtools(page['webSocketDebuggerUrl'])
+    checks['xdg_autostart_opened_dashboard']=page['url'].startswith('http://127.0.0.1:8080/')
+    stage('waiting_for_dashboard_document')
+    wait_for(lambda:client.evaluate('location.href !== "about:blank" && document.readyState === "complete"'),180)
+    details['loaded_document']=client.evaluate('({url:location.href,title:document.title,body:document.body?.innerText.slice(0,2000),hasNetwork:!!document.querySelector("#network")})')
+    print('DMR_GUI_DOCUMENT='+json.dumps(details['loaded_document']),flush=True)
+    assert details['loaded_document']['hasNetwork'], 'Browser loaded a document without dashboard elements'
+    wait_for(lambda:client.evaluate('!document.querySelector("#network").textContent.includes("正在连接")'),180)
+    metrics=client.evaluate('({width:innerWidth,height:innerHeight,bodyWidth:document.documentElement.scrollWidth,bodyHeight:document.documentElement.scrollHeight,slots:document.querySelectorAll(".slot").length,ids:[...document.querySelectorAll(".dmr-id")].every(x=>x.textContent.includes("DMR ID")),title:document.title,userAgent:navigator.userAgent,demoHidden:document.querySelector("#demo").hidden})')
+    details['page']=metrics
+    checks['actual_kiosk_viewport']=metrics['width']==800 and metrics['height']==480
+    checks['two_slots_and_dmr_ids']=metrics['slots']==2 and metrics['ids']
+    checks['no_page_overflow']=metrics['bodyWidth']<=800 and metrics['bodyHeight']<=480
+    checks['no_demo_data']=metrics['demoHidden'] and not http_json('http://127.0.0.1:8080/api/state')['demo']
+    processes=browser_processes();assert len(processes)==1,processes
+    pid,args,uid=processes[0]
+    checks['browser_runs_as_screen_user']=uid==user.pw_uid and uid!=0
+    checks['kiosk_flags_preserved']=all(x in args for x in ('--kiosk','--guest','--no-first-run'))
+    checks['runtime_profile_private']=Path(runtime/'dmr-kiosk-profile').is_dir() and Path(runtime/'dmr-kiosk-profile').stat().st_uid==user.pw_uid and Path(runtime/'dmr-kiosk-profile').stat().st_mode&0o777==0o700
+    checks['guest_skips_keyring']='--guest' in args and '--password-store=basic' in args
+    checks['no_sandbox_bypass']='--no-sandbox' not in args and '--disable-setuid-sandbox' not in args
+    with Path(f'/proc/{pid}/exe').open('rb') as executable:elf=executable.read(20)
+    checks['native_arm64_browser']=elf[:4]==b'\x7fELF' and struct.unpack_from('<H',elf,18)[0]==183
+    renderer_sandbox=[]
+    for p in Path('/proc').iterdir():
+        try:
+            if p.stat().st_uid==user.pw_uid and b'--type=renderer\0' in (p/'cmdline').read_bytes():
+                status=(p/'status').read_text();renderer_sandbox.append('Seccomp:\t2' in status and 'NoNewPrivs:\t1' in status)
+        except OSError:pass
+    checks['renderer_seccomp']=bool(renderer_sandbox) and all(renderer_sandbox)
+    stage('dashboard_rendered')
+    screenshot(client,'caller-800x480')
+    second=subprocess.run(usercmd+['/usr/local/bin/dmr-kiosk'],timeout=15)
+    checks['kiosk_singleton']=second.returncode==0 and len(browser_processes())==1
+    stage('testing_browser_authentication')
+    client.evaluate('document.querySelector("#settings").click()')
+    wait_for(lambda:client.evaluate('document.querySelector("#login-submit").textContent.includes("创建")'),60)
+    password=secrets.token_urlsafe(32)
+    client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
+    checks['browser_bootstrap_and_login']=bool(wait_for(lambda:client.evaluate('!document.querySelector("#admin-content").hidden && !document.querySelector("#save-settings").disabled'),120))
+    stage('testing_real_settings_and_timezone_apply')
+    values={'callsign':'N0CALL','dmr_id':'1','essid':'0','rx_frequency':'434.755','tx_frequency':'439.755','color_code':'1','uart_port':'/dev/ttyAMA99','uart_speed':'115200','master':'example.invalid','master_port':'62031','timezone':'Asia/Shanghai'}
+    expression='const f=document.querySelector("#settings-form");const v='+json.dumps(values)+';for(const [k,x] of Object.entries(v))f.elements[k].value=x;f.elements.slot1.checked=true;f.elements.slot2.checked=true;f.elements.network_enabled.checked=false;f.requestSubmit();true'
+    client.evaluate(expression)
+    status=wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && ({error:document.querySelector("#settings-error").textContent,status:document.querySelector("#settings-status").textContent})'),120)
+    details['settings_result']=status
+    checks['browser_settings_applied']=not status['error'] and Path('/etc/mmdvm-dmr/configured').exists()
+    checks['timezone_applied']=subprocess.check_output(['timedatectl','show','--property=Timezone','--value'],text=True).strip()=='Asia/Shanghai'
+    checks['private_settings_permissions']=Path('/etc/mmdvm-dmr/settings.json').stat().st_mode&0o777==0o600
+    subprocess.run(['systemctl','stop','mmdvm-dmr-host.service','mmdvm-dmr-gateway.service'],timeout=60)
+    client.evaluate('document.querySelector("#logout").click();true')
+    checks['logout_blocks_settings']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/settings");return r.status===401})()'),60))
+    client.evaluate('document.querySelector("#settings").click();true')
+    wait_for(lambda:client.evaluate('!document.querySelector("#login-form").hidden && document.querySelector("#login-submit").textContent === "登录"'),60)
+    client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
+    checks['login_before_restart']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return (await r.json()).authenticated})()'),120))
+    stage('testing_browser_restart')
+    client.close();client=None;os.kill(pid,signal.SIGKILL)
+    def restarted():
+        ps=browser_processes()
+        return ps and ps[0][0]!=pid and get_page()
+    page=wait_for(restarted,240)
+    checks['kiosk_restarts_browser']=bool(page)
+    client=Devtools(page['webSocketDebuggerUrl'])
+    checks['guest_session_not_retained_after_crash']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return !(await r.json()).authenticated})()'),120))
+    details['browser_inspection']='Test-only loopback DevTools port, disable-gpu for the GPU-less QEMU model; actual updated production kiosk launcher and its private runtime profile; no sandbox-disable flags.'
+except Exception as exc:
+    details['error']=type(exc).__name__+': '+str(exc)
+    if client:
+        try:
+            details['failure_document']=client.evaluate('({url:location.href,title:document.title,body:document.body?.innerText.slice(0,2000)})')
+            screenshot(client,'failure-document')
+        except Exception as diagnostic_error:details['diagnostic_error']=str(diagnostic_error)
+    checks['completed_without_exception']=False
+finally:
+    if desktop and desktop.poll() is None:
+        try:os.killpg(desktop.pid,signal.SIGTERM)
+        except ProcessLookupError:pass
+    result={'environment':'ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation','fixture':'Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.','checks':checks,'details':details,'passed':bool(checks) and all(checks.values()),'shutdown_verified':False}
+    print('DMR_GUI_SELFTEST='+json.dumps(result),flush=True)
+    Path('/run/dmr-gui-selftest.json').write_text(json.dumps(result))
+    if not result['passed'] and Path('/run/dmr-ui-desktop.log').exists():
+        for line in Path('/run/dmr-ui-desktop.log').read_text(errors='replace').splitlines()[-60:]:print('DMR_GUI_LOG='+line,flush=True)
+raise SystemExit(0 if result['passed'] else 1)

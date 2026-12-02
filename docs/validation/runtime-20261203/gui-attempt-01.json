@@ -1,0 +1,18 @@
+{
+  "environment": "ARM64 QEMU raspi4b, headless Wayland/pixman, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation",
+  "fixture": "Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.",
+  "checks": {
+    "dashboard_http": true,
+    "desktop_setup_ready": true,
+    "wayland_socket": true,
+    "headless_output_800x480": true,
+    "xdg_autostart_opened_dashboard": true,
+    "completed_without_exception": false
+  },
+  "details": {
+    "output_command_error": "",
+    "error": "RuntimeError: Condition timed out: {'exceptionId': 168, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 73, 'scriptId': '3', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': \"TypeError: Cannot read properties of null (reading 'textContent')\\n    at <anonymous>:1:74\", 'objectId': '5131176640761371941.1.336'}}"
+  },
+  "passed": false,
+  "shutdown_verified": false
+}

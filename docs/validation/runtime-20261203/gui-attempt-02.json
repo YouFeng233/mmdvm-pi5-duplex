@@ -1,0 +1,24 @@
+{
+  "environment": "ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation",
+  "fixture": "Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.",
+  "checks": {
+    "dashboard_http": true,
+    "desktop_setup_ready": true,
+    "wayland_socket": true,
+    "headless_output_800x480": true,
+    "xdg_autostart_opened_dashboard": true,
+    "completed_without_exception": false
+  },
+  "details": {
+    "output_command_error": "",
+    "error": "RuntimeError: Condition timed out: None",
+    "failure_document": {
+      "url": "about:blank",
+      "title": "",
+      "body": ""
+    },
+    "diagnostic_error": "timed out"
+  },
+  "passed": false,
+  "shutdown_verified": false
+}
