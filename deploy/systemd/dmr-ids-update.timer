@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh DMR names and countries every three days
+
+[Timer]
+OnBootSec=3min
+# Check age hourly; the updater downloads only once the data is >= 3 days old.
+# A reboot with fresh data must not postpone the next download by another 3 days.
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

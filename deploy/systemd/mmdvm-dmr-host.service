@@ -1,7 +1,8 @@
 [Unit]
+ConditionPathExists=/etc/mmdvm-dmr/configured
 Description=DMR duplex modem host
-Wants=network-online.target mmdvm-dmr-gateway.service
-After=network-online.target mosquitto.service mmdvm-dmr-gateway.service
+Wants=network.target mmdvm-dmr-gateway.service
+After=network.target mosquitto.service mmdvm-dmr-gateway.service
 
 [Service]
 Type=simple

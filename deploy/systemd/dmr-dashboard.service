@@ -1,0 +1,29 @@
+[Unit]
+Description=DMR desktop dashboard and telemetry
+After=network.target mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+Type=simple
+User=dmr-dashboard
+Group=dmr-dashboard
+WorkingDirectory=/opt/dmr-dashboard
+Environment=PYTHONPATH=/opt/dmr-dashboard
+EnvironmentFile=-/etc/dmr-dashboard/environment
+ExecStart=/usr/bin/python3 -m dmr_dashboard.server --bind 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=3
+StateDirectory=dmr-dashboard
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/dmr-dashboard
+
+[Install]
+WantedBy=multi-user.target

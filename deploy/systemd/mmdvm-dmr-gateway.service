@@ -1,7 +1,8 @@
 [Unit]
+ConditionPathExists=/etc/mmdvm-dmr/configured
 Description=DMR network gateway
-Wants=network-online.target
-After=network-online.target mosquitto.service
+Wants=network.target
+After=network.target mosquitto.service
 
 [Service]
 Type=simple

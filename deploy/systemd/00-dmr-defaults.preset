@@ -1,0 +1,16 @@
+# Enforced on first boot, including when machine-id is uninitialized.
+enable dmr-dashboard.service
+enable dmr-control.service
+enable mmdvm-dmr-host.service
+enable mmdvm-dmr-gateway.service
+enable dmr-ids-update.timer
+enable dmr-desktop-setup.service
+enable mosquitto.service
+enable nginx.service
+disable tailscaled.service
+disable dmr-cloudflared.service
+disable ddclient.service
+disable ssh.service
+disable ssh.socket
+disable wayvnc.service
+disable wayvnc-control.service

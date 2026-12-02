@@ -1,0 +1,12 @@
+[Unit]
+Description=Switch configured desktop to the locked DMR kiosk user
+After=userconfig.service
+Before=lightdm.service
+ConditionPathExists=!/var/lib/dmr-desktop/ready
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dmr-desktop-setup
+
+[Install]
+WantedBy=graphical.target

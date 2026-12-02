@@ -1,0 +1,25 @@
+# 开发镜像构建与复现
+
+此流程仅操作 Docker 容器和工作区中的镜像文件，不操作物理 TF 卡。脚本固定输入输出路径，并拒绝覆盖已有开发镜像。正式使用前还需 Pi 5 实机验收。
+
+1. 下载官方 `2026-12-02-raspios-trixie-arm64.img.xz`，核对 SHA-256：`8a224ffdf4c755418d74419a0e5a3a73e3017f546e4d8af1b95a0696fdb240b5`，解压到独立的 base-images 目录。
+2. 在项目目录运行 `docker build --platform linux/arm64 -f containers/Dockerfile.build -t mmdvm-dmr-builder:dev .`。构建从 `upstream.lock.json` 指定的上游提交取源码，应用 DMR 专用补丁。
+3. 从该容器 `/artifacts/dmr/` 提取二进制到项目 `build/arm64/`，运行 `scripts/arm64-smoke.py` 和 `dashboard/tests`。
+4. 构建 `containers/Dockerfile.image`，得到 amd64 的镜像操作 / QEMU 工具。只在隔离容器内使用 privileged，以映射工作区镜像文件的 loop 设备。
+5. 为 `scripts/prepare-image.sh` 提供三个挂载：只读 `/images`（官方解压文件）、只读 `/project`（本项目）、可写且空的 `/output`。它创建 12 GiB 的 `dmr-pi5-dev.img`，扩展第二分区和 ext4，然后在 ARM64 chroot 内通过稳定软件源升级和安装。
+6. 在 Linux 环境运行 `python3 -m dmr_dashboard.update_ids --directory build/ids`，获得经过验证的个人设备资料库。批量数据不包含在源码压缩包中。
+7. 准备 `/sources` 只读目录：两个固定提交的上游源码 tar.gz、`host-dmr-only.patch`、`build-dmr.py` 和 `upstream.lock.json`。运行 `scripts/finalize-image.sh`，挂载同样的 `/project` 和 `/output`。该步骤加入资料库、对应源码，并在实际 ARM64 文件系统中运行测试、检查 systemd 单元、清除共享机器标识并检查出厂状态。
+8. QEMU 测试在独立 qcow2 覆盖层运行，基础镜像只读。`scripts/qemu-boot-test.sh` 目前使用 raspi4b 兼容性模型，不能验证 Pi 5、HAT、真实射频、屏幕和 PoE。测试结果必须单独记录，不能将启动尝试视为通过。
+9. 全部文件操作结束后再压缩并生成 SHA-256。压缩或 QEMU 读取期间不能修改基础镜像。
+
+## 初始使用设计
+
+首次启动保留官方向导，用于设置个人操作系统管理员。之后重新启动，由独立、锁定密码、没有 sudo 权限的 `dmr-screen` 用户自动进入桌面和本地全屏面板。本地面板首次创建独立 Web 管理员；没有默认密码。身份、射频参数与网络密码填写前，DMR 服务保持未配置。
+
+局域网 HTTP 入口只允许读取 Caller 页面。修改配置使用本机 `http://127.0.0.1:8080/`，或正确配置的 HTTPS 管理入口。
+
+Tailscale 和 cloudflared 独立安装，允许同时运行。管理 HTTPS 域名填写到 `/etc/dmr-dashboard/environment` 的 `DMR_PUBLIC_ORIGINS`，用逗号分隔，随后重启 `dmr-dashboard`。入口必须代理到本机 8080 端口，并传递 HTTPS 的 `X-Forwarded-Proto`；请求仍须登录和 CSRF 校验。Tailscale 使用 Serve，Cloudflare 使用已绑定自己账户和域名的 Tunnel。DDNS 的 ddclient、远程桌面的 Connect/WayVNC 也需要先配置自己的账户与认证。具体远程配置与真实连通验证仍在进行。
+
+## 已记录版本
+
+第一份开发镜像：Pi 5 内核 6.18.65，Chromium 156.0.8078.114，Tailscale 1.104.7，cloudflared 2026.11.2，Raspberry Pi Connect 2.16.0，WayVNC 0.10.2。精确发行版本以镜像 `packages.tsv` 为准。

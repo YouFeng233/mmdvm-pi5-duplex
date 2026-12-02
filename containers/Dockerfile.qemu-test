@@ -1,0 +1,10 @@
+FROM mmdvm-image-tools:dev
+ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources && apt-get update && apt-get install -y --no-install-recommends build-essential python3-venv python3-pip python3-pycotap meson ninja-build pkg-config libglib2.0-dev libpixman-1-dev zlib1g-dev libfdt-dev flex bison
+WORKDIR /buildqemu
+RUN apt-get source qemu=1:10.0.13+ds-0+deb13u1 > /tmp/source.log 2>&1
+RUN python3 -c 'from pathlib import Path; p=Path("/buildqemu/qemu-10.0.13+ds/hw/arm/raspi4b.c"); s=p.read_text(); old="if (info->ram_size > UPPER_RAM_BASE)"; assert s.count(old)==1; p.write_text(s.replace(old,"if (ram_size > UPPER_RAM_BASE)"))'
+RUN mkdir /buildqemu/out && cd /buildqemu/out && ../qemu-10.0.13+ds/configure --target-list=aarch64-softmmu --disable-docs --disable-install-blobs --disable-werror --disable-download --enable-fdt=system --disable-gtk --disable-sdl --disable-curses > /tmp/configure.log 2>&1 || { cat /tmp/configure.log; exit 1; }
+RUN cd /buildqemu/out && ninja -j4 qemu-system-aarch64 > /tmp/qemu-build.log 2>&1 || { tail -80 /tmp/qemu-build.log; exit 1; }
+RUN install -m 755 /buildqemu/out/qemu-system-aarch64 /usr/local/bin/qemu-system-aarch64
+WORKDIR /workspace

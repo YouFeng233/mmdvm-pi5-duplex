@@ -1,0 +1,85 @@
+import http.client
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from dmr_dashboard.state import State
+from dmr_dashboard.auth import Auth
+from dmr_dashboard.server import handler
+from dmr_dashboard.control import Controller
+
+class HTTPTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.state = State(root / "calls.sqlite")
+        self.auth = Auth(root / "auth.sqlite")
+        self.controller = Controller(root / "config", dry_run=True)
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler(self.state, self.auth, controller=lambda op, data=None: self.controller.execute({"operation":op, **({"settings":data} if data is not None else {})})))
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_port
+        self.origin = "http://127.0.0.1:" + str(self.port)
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+        self.auth.db.close()
+        self.state.close()
+        self.temp.cleanup()
+    def request(self, method, path, data=None, headers=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        head = {"Origin": self.origin, "Content-Type": "application/json"}
+        head.update(headers or {})
+        conn.request(method, path, body=json.dumps(data) if data is not None else None, headers=head)
+        result = conn.getresponse()
+        body = result.read()
+        answer = (result.status, dict(result.getheaders()), body)
+        conn.close()
+        return answer
+    def test_public_state_and_unauthorized_writes(self):
+        status, headers, body = self.request("GET", "/api/state")
+        self.assertEqual(status, 200)
+        self.assertNotIn(b"password", body)
+        self.assertEqual(self.request("POST", "/api/settings", {})[0], 401)
+        self.assertEqual(self.request("GET", "/../../etc/passwd")[0], 404)
+        self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+    def test_bootstrap_login_cookie_csrf_and_logout(self):
+        account = {"username": "admin", "password": "A-long-test-password"}
+        self.assertEqual(self.request("POST", "/api/bootstrap", account)[0], 200)
+        status, headers, body = self.request("POST", "/api/login", account)
+        self.assertEqual(status, 200)
+        cookie = headers["Set-Cookie"]
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("SameSite=Strict", cookie)
+        csrf = json.loads(body)["csrf"]
+        cookie_header = {"Cookie": cookie.split(";")[0]}
+        self.assertEqual(self.request("POST", "/api/logout", {}, cookie_header)[0], 403)
+        cookie_header["X-DMR-CSRF"] = csrf
+        self.assertEqual(self.request("POST", "/api/logout", {}, cookie_header)[0], 200)
+        self.assertFalse(json.loads(self.request("GET", "/api/session", headers=cookie_header)[2])["authenticated"])
+    def test_authenticated_settings_persist_without_exposing_secret(self):
+        account={"username":"admin","password":"A-long-test-password"}
+        self.request("POST","/api/bootstrap",account)
+        _,headers,body=self.request("POST","/api/login",account)
+        credentials={"Cookie":headers["Set-Cookie"].split(";")[0], "X-DMR-CSRF":json.loads(body)["csrf"]}
+        config={"callsign":"TEST1","dmr_id":1000001,"rx_frequency":145000000,"tx_frequency":145600000,"hotspot_password":"private-test-secret"}
+        self.assertEqual(self.request("POST","/api/settings",config,{"Cookie":credentials["Cookie"]})[0],403)
+        status,_,body=self.request("POST","/api/settings",config,credentials)
+        self.assertEqual(status,200)
+        self.assertNotIn(b"private-test-secret",body)
+        status,_,body=self.request("GET","/api/settings",headers=credentials)
+        self.assertEqual(status,200)
+        self.assertTrue(json.loads(body)["settings"]["hotspot_password_set"])
+        self.assertNotIn(b"private-test-secret",self.request("GET","/api/state")[2])
+
+    def test_cross_origin_and_dns_rebinding_rejected(self):
+        account = {"username": "admin", "password": "A-long-test-password"}
+        self.assertEqual(self.request("POST", "/api/bootstrap", account, {"Origin": "https://evil.invalid"})[0], 403)
+        self.assertEqual(self.request("POST", "/api/bootstrap", account, {"Host": "attacker.invalid"})[0], 403)
+        self.assertTrue(self.auth.needs_setup())
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,27 @@
+[Unit]
+Description=Allowlisted local DMR configuration controller
+After=local-fs.target
+
+[Service]
+Type=simple
+User=root
+Group=dmr-dashboard
+RuntimeDirectory=dmr-control
+RuntimeDirectoryMode=0750
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -m dmr_dashboard.control
+Restart=on-failure
+RestartSec=3
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/mmdvm-dmr /run/dmr-control
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER
+
+[Install]
+WantedBy=multi-user.target

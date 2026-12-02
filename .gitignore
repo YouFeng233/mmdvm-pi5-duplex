@@ -1,2 +1,9 @@
 /build/
 __pycache__/
+*.pyc
+*.img
+*.img.xz
+*.qcow2
+*.sqlite
+*.sqlite-*
+*.rar

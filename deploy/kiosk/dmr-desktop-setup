@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+# Keep the official wizard until UID 1000 has completed personal setup.
+admin=$(getent passwd 1000 || true)
+[ -n "$admin" ] || exit 0
+shell=$(printf '%s' "$admin" | cut -d: -f7)
+[ "$shell" = /bin/bash ] || exit 0
+install -d -m 755 /etc/lightdm/lightdm.conf.d /var/lib/dmr-desktop
+cat > /etc/lightdm/lightdm.conf.d/80-dmr-kiosk.conf <<'EOF'
+[Seat:*]
+autologin-user=dmr-screen
+autologin-session=rpd-labwc
+greeter-allow-guest=false
+allow-guest=false
+EOF
+# The main LightDM file is loaded after conf.d; remove its old seat overrides.
+python3 - <<'PY'
+from pathlib import Path
+p=Path('/etc/lightdm/lightdm.conf')
+section=''
+lines=[]
+for line in p.read_text().splitlines(keepends=True):
+ stripped=line.strip()
+ if stripped.startswith('[') and stripped.endswith(']'):
+  section=stripped
+ key=line.split('=',1)[0].strip()
+ if section=='[Seat:*]' and key in ('autologin-user','autologin-session','greeter-allow-guest','allow-guest'):
+  continue
+ lines.append(line)
+p.write_text(''.join(lines))
+PY
+# Require the personal administrator password for sudo.
+rm -f /etc/sudoers.d/010_pi-nopasswd
+touch /var/lib/dmr-desktop/ready

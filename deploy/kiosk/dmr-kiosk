@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+test -n "$XDG_RUNTIME_DIR"
+# One browser per desktop session; Chromium sandbox stays enabled.
+exec 9>"$XDG_RUNTIME_DIR/dmr-kiosk.lock"
+flock -n 9 || exit 0
+url=http://127.0.0.1:8080/
+while :; do
+  if python3 -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8080/api/health", timeout=3).read()' >/dev/null 2>&1; then
+    chromium --kiosk --guest --no-first-run --no-default-browser-check "$url" || true
+  fi
+  sleep 3
+done

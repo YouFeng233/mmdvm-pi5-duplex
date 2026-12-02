@@ -1,0 +1,254 @@
+"""Local, read-only DMR dashboard. Configuration/actions are separate services."""
+import argparse
+import json
+import logging
+import mimetypes
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.cookies import SimpleCookie
+import hmac
+from .auth import Auth, AuthError
+from urllib.parse import urlsplit
+from .state import State
+from . import __version__
+
+STATIC = Path(__file__).parent / "static"
+
+def time_status():
+    try:
+        result = subprocess.run(["timedatectl", "show", "--property=Timezone", "--property=NTPSynchronized", "--property=NTP"], capture_output=True, text=True, timeout=2, check=True)
+        values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+        return {"timezone": values.get("Timezone", "UTC"), "ntp_enabled": values.get("NTP") == "yes",
+                "ntp_synchronized": values.get("NTPSynchronized") == "yes"}
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {"timezone": "UTC", "ntp_enabled": None, "ntp_synchronized": None}
+
+def health(state, stop):
+    while not stop.is_set():
+        services = {}
+        for name, unit in (("host", "mmdvm-dmr-host.service"), ("gateway", "mmdvm-dmr-gateway.service")):
+            try:
+                result = subprocess.run(["systemctl", "is-active", unit], capture_output=True, text=True, timeout=2)
+                services[name] = result.stdout.strip() or "unknown"
+            except (OSError, subprocess.TimeoutExpired):
+                services[name] = "unknown"
+        try:
+            temp = float(Path("/sys/class/thermal/thermal_zone0/temp").read_text()) / 1000
+        except (OSError, ValueError):
+            temp = None
+        disk = shutil.disk_usage(state.db_path.parent)
+        clock_status = time_status()
+        with state.lock:
+            state.services = services
+            state.system = {"architecture": platform.machine(), "kernel": platform.release(),
+                            "dashboard_version": __version__, "temperature": temp,
+                            "disk_free": disk.free, "disk_total": disk.total, **clock_status}
+        stop.wait(5)
+
+def demo(state, stop):
+    from datetime import datetime, timezone
+    state.broker_connection(True)
+    with state.lock:
+        state.services = {"host": "active", "gateway": "active"}
+        state.system = {"architecture": platform.machine(), "kernel": platform.release(),
+                        "dashboard_version": __version__, "temperature": None, "timezone": "Australia/Perth", "ntp_synchronized": None}
+    def stamp(t):
+        return datetime.fromtimestamp(t, timezone.utc).isoformat()
+    state.ingest("dmr-gateway/json", json.dumps({"link": {"action": "linking", "network": "BrandMeister · 模拟", "reason": "network"}}))
+    state.ingest("dmr-host/json", json.dumps({"Modem": {"open": True, "description": "虚拟 modem · 不连接射频板", "connection": "null"}}))
+    base = time.time() - 1800
+    for i in range(20):
+        slot = i % 2 + 1
+        at = base + i * 70
+        state.ingest("dmr-host/json", json.dumps({"DMR": {"timestamp": stamp(at), "action": "start",
+                     "slot": slot, "src_id": 1000001 + i % 3, "src_info": ["TEST1", "TEST2", "TEST3"][i % 3],
+                     "dst_id": 91 if slot == 1 else 46001, "source": "network" if i % 3 else "rf", "group": "yes"}}))
+        state.ingest("dmr-host/json", json.dumps({"DMR": {"timestamp": stamp(at + 12), "action": "end", "slot": slot, "duration": 12, "ber": 0.2, "loss": 0}}))
+    while not stop.is_set():
+        for slot in (1, 2):
+            at = time.time()
+            state.ingest("dmr-host/json", json.dumps({"DMR": {"timestamp": stamp(at), "action": "start",
+                         "slot": slot, "src_id": 1000000 + slot, "src_info": "TEST" + str(slot),
+                         "dst_id": 91 if slot == 1 else 46001, "source": "network" if slot == 1 else "rf", "group": "yes"}}))
+        if stop.wait(12):
+            return
+        for slot in (1, 2):
+            state.ingest("dmr-host/json", json.dumps({"DMR": {"timestamp": stamp(time.time()), "action": "end",
+                         "slot": slot, "duration": 12, "ber": 0.1, "loss": 0}}))
+        stop.wait(7)
+
+def handler(state, auth=None, public_origin=None, controller=None):
+    trusted_origins = {public_origin} if isinstance(public_origin, str) else set(public_origin or [])
+    class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(10)
+        def cookie_token(self):
+            try:
+                cookies = SimpleCookie(self.headers.get("Cookie", ""))
+                return cookies["dmr_session"].value if "dmr_session" in cookies else ""
+            except Exception:
+                return ""
+        def json_response(self, data, status=200, cookie=None):
+            self.send_data(json.dumps(data, ensure_ascii=False, allow_nan=False).encode(),
+                           "application/json; charset=utf-8", status, cookie)
+        def allowed_origin(self):
+            origin = self.headers.get("Origin", "")
+            parsed = urlsplit(origin)
+            if parsed.scheme == "http" and parsed.hostname in ("127.0.0.1", "localhost") and self.client_address[0] in ("127.0.0.1", "::1"):
+                return parsed.netloc == self.headers.get("Host")
+            return bool(origin in trusted_origins and
+                        self.client_address[0] in ("127.0.0.1", "::1") and
+                        self.headers.get("X-Forwarded-Proto") == "https")
+        def do_GET(self):
+            path = urlsplit(self.path).path
+            if path == "/api/health":
+                return self.send_data(b'{"status":"ready"}', "application/json")
+            if path == "/api/session":
+                if auth is None:
+                    return self.json_response({"error": "认证服务未配置"}, 503)
+                session = auth.session(self.cookie_token())
+                return self.json_response({"authenticated": bool(session),
+                    "setup_required": auth.needs_setup(),
+                    "csrf": session["csrf"] if session else ""})
+            if path == "/api/settings":
+                if auth is None or not auth.session(self.cookie_token()):
+                    return self.json_response({"error": "请先登录"}, 401)
+                try:
+                    result = controller("get") if controller else {"ok": False, "error": "本机配置服务尚未启动"}
+                except (OSError, ValueError):
+                    result = {"ok": False, "error": "无法连接本机配置服务"}
+                return self.json_response(result, 200 if result.get("ok") else 503)
+            if path == "/api/state":
+                return self.send_data(json.dumps(state.snapshot(), ensure_ascii=False, allow_nan=False).encode(), "application/json; charset=utf-8")
+            assets = {"/": "index.html", "/app.css": "app.css", "/app.js": "app.js"}
+            if path not in assets:
+                self.send_error(404)
+                return
+            file = STATIC / assets[path]
+            self.send_data(file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
+        def do_POST(self):
+            if auth is None:
+                return self.json_response({"error": "认证服务未配置"}, 503)
+            if not self.allowed_origin():
+                return self.json_response({"error": "管理操作需要受信任的本机或 HTTPS 入口"}, 403)
+            if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+                return self.json_response({"error": "只接受 JSON"}, 415)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 1 <= length <= 8192:
+                    return self.json_response({"error": "请求大小无效"}, 413)
+                data = json.loads(self.rfile.read(length))
+                if not isinstance(data, dict):
+                    raise ValueError()
+            except (ValueError, OSError):
+                return self.json_response({"error": "请求格式错误"}, 400)
+            path = urlsplit(self.path).path
+            try:
+                if path == "/api/bootstrap":
+                    if urlsplit(self.headers.get("Origin", "")).hostname not in ("127.0.0.1", "localhost"):
+                        return self.json_response({"error": "首次创建管理员需要在本机进行"}, 403)
+                    auth.bootstrap(data.get("username"), data.get("password"))
+                    return self.json_response({"ok": True})
+                if path == "/api/login":
+                    token, csrf = auth.login(data.get("username"), data.get("password"), self.client_address[0])
+                    secure = "; Secure" if self.headers.get("Origin", "").startswith("https://") else ""
+                    cookie = "dmr_session=" + token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800" + secure
+                    return self.json_response({"ok": True, "csrf": csrf}, cookie=cookie)
+                session = auth.session(self.cookie_token())
+                if not session:
+                    return self.json_response({"error": "请先登录"}, 401)
+                if not hmac.compare_digest(self.headers.get("X-DMR-CSRF", ""), session["csrf"]):
+                    return self.json_response({"error": "验证已过期，请重新打开设置"}, 403)
+                if path == "/api/settings":
+                    if controller is None:
+                        return self.json_response({"error": "本机配置服务尚未启动"}, 503)
+                    try:
+                        result = controller("apply", data)
+                    except (OSError, ValueError):
+                        return self.json_response({"error": "配置服务不可用或等待超时"}, 503)
+                    return self.json_response(result, 200 if result.get("ok") else 400)
+                if path == "/api/logout":
+                    auth.logout(self.cookie_token())
+                    return self.json_response({"ok": True}, cookie="dmr_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0")
+                return self.json_response({"error": "此管理接口尚未实现"}, 404)
+            except AuthError as exc:
+                return self.json_response({"error": str(exc)}, 400)
+        def send_data(self, data, content_type, status=200, cookie=None):
+            self.send_response(status)
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.end_headers()
+            self.wfile.write(data)
+        def log_message(self, fmt, *args):
+            if self.path != "/api/state":
+                logging.info(fmt, *args)
+    return Handler
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bind", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument("--database", type=Path, default=Path("/var/lib/dmr-dashboard/calls.sqlite"))
+    parser.add_argument("--identities", type=Path)
+    parser.add_argument("--identity-db", type=Path, default=Path("/var/lib/dmr-ids/current/identities.sqlite"))
+    parser.add_argument("--mqtt-host", default="127.0.0.1")
+    parser.add_argument("--control-socket", default="/run/dmr-control/control.sock")
+    parser.add_argument("--public-origin", action="append", default=[], help="Exact HTTPS origin of a trusted local reverse proxy; repeat for Tailscale and Cloudflare")
+    parser.add_argument("--demo", action="store_true", help="Synthetic calls only; no external DMR network connection")
+    args = parser.parse_args()
+    args.public_origin += [item.strip() for item in os.environ.get("DMR_PUBLIC_ORIGINS", "").split(",") if item.strip()]
+    for origin in args.public_origin:
+        parsed = urlsplit(origin)
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
+            parser.error("public origins must be exact HTTPS origins without a path")
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    args.database.parent.mkdir(parents=True, exist_ok=True)
+    from .identities import IdentityLookup
+    identities = json.loads(args.identities.read_text(encoding="utf-8")) if args.identities else IdentityLookup(args.identity_db)
+    if args.demo and not args.identities:
+        identities = {
+            "1000001": {"callsign":"TEST1","name":"示例用户 一","city":"Perth","country":"Australia"},
+            "1000002": {"callsign":"TEST2","name":"示例用户 二","city":"Shanghai","country":"China"},
+            "1000003": {"callsign":"TEST3","name":"示例用户 三","city":"London","country":"United Kingdom"},
+        }
+    state = State(args.database, identities=identities, demo=args.demo)
+    state.db_path = args.database
+    stop = threading.Event()
+    client = None
+    if args.demo:
+        threading.Thread(target=demo, args=(state, stop), daemon=True).start()
+    else:
+        from .mqtt import start
+        client = start(state, args.mqtt_host)
+        threading.Thread(target=health, args=(state, stop), daemon=True).start()
+    auth = Auth(args.database.parent / "auth.sqlite")
+    from .control import request as control_request
+    controller = lambda operation, settings=None: control_request(operation, settings, args.control_socket)
+    server = ThreadingHTTPServer((args.bind, args.port), handler(state, auth, args.public_origin, controller))
+    server.daemon_threads = True
+    logging.info("DMR dashboard ready at http://%s:%s", args.bind, args.port)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop.set()
+        server.server_close()
+        if client:
+            client.disconnect()
+            client.loop_stop()
+
+if __name__ == "__main__":
+    main()

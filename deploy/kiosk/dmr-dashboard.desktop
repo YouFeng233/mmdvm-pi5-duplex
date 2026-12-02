@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DMR Desk
+Comment=Open the local DMR dashboard after the desktop starts
+Exec=/usr/local/bin/dmr-kiosk
+Terminal=false
+X-GNOME-Autostart-enabled=true

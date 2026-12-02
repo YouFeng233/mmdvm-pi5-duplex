@@ -64,3 +64,7 @@ Debug=0
 
 [Remote Control]
 Enable=0
+
+[DMR Id Lookup]
+File=/var/lib/dmr-ids/current/users.csv
+Time=1
