@@ -1,8 +1,8 @@
 # MMDVM Duplex Hotspot for Raspberry Pi 5
 
-在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，记录可复现的硬件配置，并为后续修改主机程序、网关或 Web 面板做准备。
+在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**当前状态：资料整理阶段。** 尚未在本项目设备上验证 modem 通信、射频双工或两块 HAT 叠装。本仓库暂不发布可启动镜像或板载固件。
+**当前状态为方案研究阶段。** 已完成 BI7JTA J-STAR 镜像的离线配置分析，并核对 DMR 服务、面板和上游迁移接口。 尚未在本项目设备上验证 modem 通信、射频双工或两块 HAT 叠装。本仓库暂不发布可启动镜像或板载固件。
 
 ## 目标硬件
 
@@ -14,6 +14,7 @@
 
 ## 从这里开始
 
+- [DMR 开发研究](docs/dmr-development.md)记录 BI7JTA 镜像配置、启动依赖、上游接口差异和 DMR 精简顺序。
 - [镜像与上游源码](docs/references.md)：官方镜像入口、适用场景，以及 Host、面板和板载固件的源码。
 - [Pi 5 首次验证](docs/pi5-bring-up.md)：按 USB-C 供电、GPIO modem、双工、PoE 叠装的顺序分步验证，并记录可复现的配置。
 
