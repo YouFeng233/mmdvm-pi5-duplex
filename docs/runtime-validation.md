@@ -20,7 +20,7 @@
 
 新启动器通过仅在父子进程间存在的私有管道打开本地页面，确认实际 DOM 已完成首次数据渲染；超时或页面崩溃后重启。生产启动器不监听调试 TCP 端口。实现按 Chromium 的 [DevTools 管道协议](https://chromium.googlesource.com/chromium/src/+/HEAD/content/public/browser/devtools_agent_host.h) 使用 fd 3/4 与 NUL 分隔 JSON；额外调试端口仅存在于一次性模拟测试副本。25 项 ARM64 用户态自动测试通过，包含实际子进程管道、分段消息、未就绪恢复、页面崩溃恢复、健康页面保持、单实例及退出清理。[实际 ARM64 Chromium 管道验证](validation/runtime-20261203/private-pipe-verification.json) 已通过：在现有 Wayland 会话内使用全新 Guest 配置，启动后约 7.2 秒确认实际 DOM 完成数据渲染。测试脚本未导航页面；生产启动器通过私有管道导航。该分阶段记录不代表冷启动验收。随后从独立测试镜像副本冷启动，完成了 [27 项图形交互检查](validation/runtime-20261203/gui-cold-boot-verification.json)：主页渲染、800×480 尺寸、无页面溢出、ARM64 ELF、非 root 用户与 renderer sandbox、登录、实际设置保存、时区、退出、主动终止浏览器后自动恢复且管理登录清除。测试没有手动导航页面；生产启动器自行打开。模拟器正常 power down，退出码 0，没有 kernel panic。[实际截图](validation/runtime-20261203/preview-3-caller-800x480.png)。仍使用官方向导替代夹具和模拟显示，不等于实机向导、LightDM 或 Pi 5 GPU 验证。之前尝试从 console 日志判断就绪未能用于实际 Chromium，已弃用，旧记录不能作为当前实现通过的证据。
 
-这些修改已写入独立 Preview 3 候选镜像，发布核验进行中；Preview 2 的下载文件不含这些修复。新增默认关闭未使用 RPC/NFS 服务，并更新 NTP 本地时间下限文件，未修改生产镜像官方 watchdog，也未把真实 NTP 同步记为通过。
+这些修改已写入独立 [Preview 3 发布镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.3)，13 个附件的大小与服务器 SHA-256 全部核对，匿名镜像下载 HEAD 200；[核验记录](validation/runtime-20261203/preview-3-public-release-verification.json)。云端重建后的原始与压缩镜像哈希均与本机被测文件一致。Preview 2 的下载文件不含这些修复。新增默认关闭未使用 RPC/NFS 服务，并更新 NTP 本地时间下限文件，未修改生产镜像官方 watchdog，也未把真实 NTP 同步记为通过。
 
 ## 实机证据
 

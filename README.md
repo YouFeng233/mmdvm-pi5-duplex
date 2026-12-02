@@ -2,9 +2,9 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**Preview 3 候选镜像已构建，正在核验发布下载。** 基于官方 Raspberry Pi OS 桌面 ARM64，包含 MMDVM-Host / DMRGateway、Caller 面板与管理设置。25 项 ARM64 应用测试、13 项出厂状态检查，以及 27 项完整模拟桌面冷启动检查通过：实际 Chromium 渲染、登录、配置、时区、崩溃重启与登录清除均已验证，模拟器正常关机。Pi 5 实机、官方向导/扩容、UART、射频、PoE/风扇、实体屏与远程账户连通仍未验收。
+**已发布 [Preview 3 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.3)。** 基于官方 Raspberry Pi OS 桌面 ARM64，包含 MMDVM-Host / DMRGateway、Caller 面板与管理设置。25 项 ARM64 应用测试、13 项出厂状态检查，以及 27 项完整模拟桌面冷启动检查通过：实际 Chromium 渲染、登录、配置、时区、崩溃重启与登录清除均已验证，模拟器正常关机。Pi 5 实机、官方向导/扩容、UART、射频、PoE/风扇、实体屏与远程账户连通仍未验收。
 
-Preview 3 修复 Preview 2 开机浏览器可能停在空白页或触发密钥环提示的问题，使用独立 Guest 配置和私有启动管道；关闭未使用的 RPC/NFS，刷新本地时间下限。[Preview 3 使用说明](docs/preview-3.md)、[运行验证](docs/runtime-validation.md)。已发布的旧版仍可在 [Releases](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases) 下载；Preview 2 下载文件不含后续修复。
+Preview 3 修复 Preview 2 开机浏览器可能停在空白页或触发密钥环提示的问题，使用独立 Guest 配置和私有启动管道；关闭未使用的 RPC/NFS，刷新本地时间下限。[Preview 3 使用说明](docs/preview-3.md)、[运行验证](docs/runtime-validation.md)。下载镜像、SHA256SUMS 和烧录说明，使用独立 32 GB 或更大的测试卡。13 个附件的服务器大小和 SHA-256 均已核对，匿名下载可用；[发布核验记录](docs/validation/runtime-20261203/preview-3-public-release-verification.json)。Preview 2 下载文件不含后续修复。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
