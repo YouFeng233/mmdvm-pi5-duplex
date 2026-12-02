@@ -21,3 +21,7 @@
 应用与系统服务沿用 Preview 1 的 23 项 ARM64 测试、真实 broker 配置和 LightDM 配置解析验证；公开镜像另有五项出厂检查与 14 项全部通过的 QEMU 服务启动记录，随 Release 附件提供。QEMU 使用 raspi4b 兼容模型及测试专用硬件规避，未运行官方首次设置和图形桌面，不等于 Pi 5 实机验收。模拟器请求关机后曾发生 init-exit panic，关机尚未验收。
 
 完整版本、固定上游提交和应用哈希见 `image-manifest.json`，所有软件包见 `packages.tsv`；[构建说明](rebuild-image.md) 与对应源码随仓库提供。
+
+## 发布核对
+
+14 个正式附件的 GitHub 服务器 SHA-256 和大小全部匹配本地记录；匿名镜像下载返回 HTTP 200，大小为 1,616,212,288 字节。公开发布前已清理临时传输分块。[发布核对记录](validation/preview-20261203/public-github-verification.json) 保留对应摘要和云端恢复工作流链接。
