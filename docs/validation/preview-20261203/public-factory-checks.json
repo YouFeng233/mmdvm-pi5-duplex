@@ -1,0 +1,7 @@
+{
+  "no_identity_database": true,
+  "identity_directory_empty": true,
+  "no_auth_database": true,
+  "no_dmr_settings": true,
+  "no_tunnel_token": true
+}

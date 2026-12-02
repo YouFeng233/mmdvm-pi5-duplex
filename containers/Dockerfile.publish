@@ -1,0 +1,2 @@
+FROM mmdvm-image-tools:dev
+RUN apt-get update && apt-get install -y --no-install-recommends zerofree && rm -rf /var/lib/apt/lists/*

@@ -2,10 +2,11 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**当前为 0.1.0 preview 开发阶段。** 已生成基于官方 Raspberry Pi OS 桌面 ARM64 的本地开发镜像，MMDVM-Host / DMRGateway 的 ARM64 构建、23 项自动测试、实际 MQTT 配置启动检查和桌面自动登录配置检查通过。QEMU raspi4b 兼容性环境中 14 项启动自检通过；模拟器关机及 Pi 5 实机、UART、射频、PoE/风扇、实际屏幕验证仍未完成。当前发布源码和验证记录，尚不发布已验收的可直接部署固件。
+**当前为 0.1.0 preview 开发阶段。** 已生成基于官方 Raspberry Pi OS 桌面 ARM64 的本地开发镜像，MMDVM-Host / DMRGateway 的 ARM64 构建、23 项自动测试、实际 MQTT 配置启动检查和桌面自动登录配置检查通过。QEMU raspi4b 兼容性环境中 14 项启动自检通过；模拟器关机及 Pi 5 实机、UART、射频、PoE/风扇、实际屏幕验证仍未完成。提供源码、验证记录与可刷卡的实验性预览镜像；预览镜像尚未经过实机验收。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
+- [可刷卡 Preview 2 使用说明](docs/preview-2.md)
 - [Preview 更新与已知限制](docs/preview-20261203.md)
 - [镜像构建与复现](docs/rebuild-image.md)
 - [功能与验收表](docs/requirements.md)

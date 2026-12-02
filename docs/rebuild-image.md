@@ -23,3 +23,8 @@ Tailscale 和 cloudflared 独立安装，允许同时运行。管理 HTTPS 域�
 ## 已记录版本
 
 第一份开发镜像：Pi 5 内核 6.18.65，Chromium 156.0.8078.114，Tailscale 1.104.7，cloudflared 2026.11.2，Raspberry Pi Connect 2.16.0，WayVNC 0.10.2。精确发行版本以镜像 `packages.tsv` 为准。
+## 公开预览镜像
+
+使用 `containers/Dockerfile.publish` 构建工具，然后为 `scripts/prepare-public-image.sh` 挂载只读 `/candidate`（已完成 finalizer 的镜像）和空的可写 `/output`。脚本复制为独立镜像，检查出厂状态，删除身份库全部内容，并在卸载后运行 e2fsck、zerofree 和只读文件系统检查。这样公开文件中不携带完整 RadioID 用户目录，也不残留被删除的数据块。原始候选镜像不修改。
+
+对这份公开镜像重新运行 QEMU 服务启动自检；随后 `xz --keep --threads=4 -3 --check=sha256`，执行 `xz --test` 并为压缩文件和原始镜像生成 SHA-256。QEMU 仍使用只读基盘和独立覆盖层。
