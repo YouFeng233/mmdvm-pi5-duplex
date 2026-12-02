@@ -1,0 +1,14 @@
+{
+  "tag": "v0.1.0-preview.3",
+  "prepared_utc": "2026-12-02T21:41:00.850721+00:00",
+  "raw_image_bytes": 12884901888,
+  "raw_image_sha256": "b5d357f1586b7aad3cbad79b0fd09e9de451f37150f9ebad88bc041178782a04",
+  "image_bytes": 1616240428,
+  "image_sha256": "ed6f1b0cf00fa778e37562d17a85248d36f9c6560adb73f909a7043e5ddb07af",
+  "xz_test": "passed",
+  "arm64_unit_tests": 25,
+  "factory_checks": 13,
+  "qemu_gui_checks": 27,
+  "qemu_exit_code": 0,
+  "hardware_validated": false
+}
