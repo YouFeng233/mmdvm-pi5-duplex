@@ -1,5 +1,5 @@
 "use strict";
-let latest, filter="all", csrf="", setup=false;
+let latest, filter="all", csrf="", setup=false, readinessReported=false;
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v};
 const metric=(v,suffix)=>v===null||v===undefined?"—":Number(v).toFixed(1)+suffix;
@@ -40,7 +40,7 @@ function render(state){
  text("#system",[sys.architecture,sys.kernel,sys.timezone,sys.ntp_synchronized===true?"NTP 已同步":sys.ntp_synchronized===false?"NTP 未同步":"校时状态未知",sys.temperature===null||sys.temperature===undefined?null:sys.temperature.toFixed(0)+"°C", "DMR Desk "+(sys.dashboard_version||"")].filter(Boolean).join(" · "));
  text("#admin-version","面板版本："+(sys.dashboard_version||"未知"));
 }
-async function poll(){try{const r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)throw Error();render(await r.json());$("#connection").hidden=true;}catch{$("#connection").hidden=false;text("#network","面板离线");$("#network").classList.remove("online");for(const slot of [1,2]){$("#slot"+slot).classList.remove("active");text("#slot"+slot+" .state","数据过期");}}finally{setTimeout(poll,1000)}}
+async function poll(){try{const r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)throw Error();render(await r.json());$("#connection").hidden=true;if(!readinessReported){document.documentElement.dataset.dmrReady="1";readinessReported=true;}}catch{$("#connection").hidden=false;text("#network","面板离线");$("#network").classList.remove("online");for(const slot of [1,2]){$("#slot"+slot).classList.remove("active");text("#slot"+slot+" .state","数据过期");}}finally{setTimeout(poll,1000)}}
 document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("selected",b===button));if(latest)render(latest)}));
 async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-DMR-CSRF":csrf},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||"请求失败");return data}
 $("#settings").addEventListener("click",async()=>{text("#auth-error","");$("#admin").showModal();try{const r=await fetch("/api/session");const info=await r.json();setup=info.setup_required;csrf=info.csrf||"";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;if(info.authenticated)await loadSettings();text("#login-submit",setup?"创建管理员":"登录");text("#auth-note",setup?"首次使用：请在树莓派本机创建管理员。密码至少 12 个字符。":"修改配置需要管理员验证，主页无需登录。")}catch{text("#auth-error","无法读取登录状态")}});

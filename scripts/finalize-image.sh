@@ -34,6 +34,8 @@ cp /project/deploy/mosquitto/dmr-local.conf "$root/etc/mosquitto/conf.d/dmr-loca
 chown -R root:root "$root/opt/dmr-dashboard" "$root/opt/dmr-install"
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type f -exec chmod 644 {} +
+install -m 755 /project/scripts/inspect-device.py "$root/usr/local/bin/dmr-inspect"
+install -m 755 /project/deploy/kiosk/dmr-kiosk "$root/usr/local/bin/dmr-kiosk"
 install -m 755 /project/deploy/kiosk/dmr-desktop-setup "$root/usr/local/sbin/dmr-desktop-setup"
 install -m 755 /project/deploy/dmr-remote "$root/usr/local/sbin/dmr-remote"
 install -d -m 755 "$root/usr/share/doc/dmr-dashboard"
@@ -57,6 +59,17 @@ for unit in tailscaled.service ddclient.service ssh.service ssh.socket wayvnc.se
   chroot "$root" systemctl preset "$unit"
  fi
 done
+# These RPC/NFS services are not used by the TF-card DMR appliance.
+for unit in rpcbind.service rpcbind.socket nfs-client.target nfs-blkmap.service; do
+ if [ -e "$root/usr/lib/systemd/system/$unit" ] || [ -e "$root/lib/systemd/system/$unit" ]; then
+  chroot "$root" systemctl disable "$unit"
+ fi
+done
+for unit in rpcbind.service rpcbind.socket; do
+ if [ -e "$root/usr/lib/systemd/system/$unit" ] || [ -e "$root/lib/systemd/system/$unit" ]; then
+  chroot "$root" systemctl mask "$unit"
+ fi
+done
 chroot "$root" systemctl preset dmr-dashboard.service dmr-control.service dmr-ids-update.timer dmr-desktop-setup.service mmdvm-dmr-host.service mmdvm-dmr-gateway.service dmr-cloudflared.service
 chroot "$root" sh -c 'systemd-analyze verify /etc/systemd/system/dmr-*.service /etc/systemd/system/dmr-*.timer /etc/systemd/system/mmdvm-dmr-*.service' > /output/unit-verification.log 2>&1
 ROOT="$root" python3 - <<'PY'
@@ -71,8 +84,12 @@ dbus_id.symlink_to('/etc/machine-id')
 (r/'var/lib/systemd/random-seed').unlink(missing_ok=True)
 m=json.loads((r/'etc/dmr-image.json').read_text())
 m['application_sha256']={str(p.relative_to(r/'opt/dmr-dashboard')):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((r/'opt/dmr-dashboard').rglob('*')) if p.is_file() and '__pycache__' not in str(p)}
+clock=r/'var/lib/systemd/timesync/clock'
+assert clock.is_file()
+clock.touch()
+m['clock_floor_utc']=datetime.datetime.fromtimestamp(clock.stat().st_mtime,datetime.timezone.utc).isoformat()
 m['finalized_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
-m['revision']='development-02'
+m['revision']='development-03'
 m['identity_seed']='Personal device build only; RadioID verified 318998 rows'
 import re
 count=re.search(r'Ran (\d+) tests',Path('/output/rootfs-tests.log').read_text()).group(1)
@@ -88,8 +105,10 @@ checks={'no_auth_db':not (r/'var/lib/dmr-dashboard/auth.sqlite').exists(),
 'no_ssh_host_keys':not list((r/'etc/ssh').glob('ssh_host_*_key')),
 'code_owned_by_root':all(p.lstat().st_uid==0 for p in (r/'opt/dmr-dashboard').rglob('*')),
 'code_not_group_or_world_writable':all(not (p.stat().st_mode & 0o022) for p in (r/'opt/dmr-dashboard').rglob('*')),
+'no_test_diagnostics':not (r/'etc/dmr-ui-selftest-image').exists() and not (r/'etc/dmr-power-selftest-image').exists() and not (r/'usr/local/bin/chromium').exists() and not (r/'etc/systemd/system.conf.d/zzzz-dmr-qemu.conf').exists(),
 'no_cloudflare_token':not (r/'etc/cloudflared/token').exists(),
 'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+unit)) for unit in ('tailscaled.service','dmr-cloudflared.service','ddclient.service','ssh.service','ssh.socket','wayvnc.service')),
+'rpc_services_masked':all((r/'etc/systemd/system'/unit).is_symlink() and os.readlink(r/'etc/systemd/system'/unit)=='/dev/null' for unit in ('rpcbind.service','rpcbind.socket')),
 'first_boot_preset_installed':(r/'etc/systemd/system-preset/00-dmr-defaults.preset').is_file()}
 Path('/output/factory-checks.json').write_text(json.dumps(checks,indent=2)+'\n')
 assert all(checks.values()),checks

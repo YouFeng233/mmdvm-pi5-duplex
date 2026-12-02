@@ -14,3 +14,8 @@ disable ssh.service
 disable ssh.socket
 disable wayvnc.service
 disable wayvnc-control.service
+
+disable rpcbind.service
+disable rpcbind.socket
+disable nfs-client.target
+disable nfs-blkmap.service

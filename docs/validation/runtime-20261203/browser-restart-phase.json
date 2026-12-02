@@ -1,0 +1,97 @@
+{
+  "guest_utc": "2026-12-02T04:44:37.432533+00:00",
+  "clock_file_mtime": "2026-12-02T04:39:40.172981+00:00",
+  "network": [
+    {
+      "ifindex": 1,
+      "ifname": "lo",
+      "flags": [
+        "LOOPBACK",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 65536,
+      "qdisc": "noqueue",
+      "operstate": "UNKNOWN",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "loopback",
+      "address": "00:00:00:00:00:00",
+      "broadcast": "00:00:00:00:00:00",
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "127.0.0.1",
+          "prefixlen": 8,
+          "scope": "host",
+          "label": "lo",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        },
+        {
+          "family": "inet6",
+          "local": "::1",
+          "prefixlen": 128,
+          "scope": "host",
+          "noprefixroute": true,
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    }
+  ],
+  "usb_status": "disabled",
+  "initial_navigation_forced": false,
+  "automatic_root_document": true,
+  "document": {
+    "url": "http://127.0.0.1:8080/",
+    "title": "DMR Desk \u00b7 \u53cc\u65f6\u9699\u70ed\u70b9",
+    "body": "D\nDMR DESK\n\u6b63\u5728\u8fde\u63a5\u9762\u677f\n--:--:--\n\u8bbe\u7f6e\nTIME SLOT 1\n\u7b49\u5f85\u6570\u636e\n\u2014\nDMR ID \u2014\n\u5c1a\u65e0\u901a\u8bdd\n\u8fde\u63a5\u540e\u663e\u793a\u547c\u53f7\u4e0e\u59d3\u540d\nTG \u2014\n\u2014\n\u2014\nBER \u2014\n\u4e22\u5305 \u2014\nRSSI \u2014\nTIME SLOT 2\n\u7b49\u5f85\u6570\u636e\n\u2014\nDMR ID \u2014\n\u5c1a\u65e0\u901a\u8bdd\n\u8fde\u63a5\u540e\u663e\u793a\u547c\u53f7\u4e0e\u59d3\u540d\nTG \u2014\n\u2014\n\u2014\nBER \u2014\n\u4e22\u5305 \u2014\nRSSI \u2014\n\u6700\u8fd1\u901a\u8bdd LAST 20 CALLS\n\u5168\u90e8\n\u672c\u5730 RF\n\u7f51\u7edc\n\u65f6\u95f4\t\u547c\u53f7 / ID\t\u59d3\u540d / \u56fd\u5bb6\t\u65f6\u9699\t\u76ee\u6807\t\u6765\u6e90\t\u65f6\u957f\tBER\n\n\u5c1a\u65e0\u901a\u8bdd\u8bb0\u5f55\u3002\u5386\u53f2\u4f1a\u4fdd\u5b58\u5728\u672c\u673a\u3002\n\nModem \u00b7 \u7b49\u5f85\u8fde\u63a5\n\u672c\u5730\u670d\u52a1 \u00b7 DMR only"
+  },
+  "screen_result": {
+    "code": 0,
+    "error": ""
+  },
+  "desktop_log_tail": [
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:27:53.507: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "** Message: 12:28:50.420: up: No network connection - polling...",
+    "** Message: 12:29:50.419: up: No network connection - polling...",
+    "** Message: 12:30:50.420: up: No network connection - polling...",
+    "** Message: 12:31:50.420: up: No network connection - polling...",
+    "** Message: 12:32:50.423: up: No network connection - polling...",
+    "** Message: 12:33:50.419: up: No network connection - polling...",
+    "** Message: 12:34:50.420: up: No network connection - polling...",
+    "** Message: 12:35:50.420: up: No network connection - polling...",
+    "** Message: 12:36:50.421: up: No network connection - polling...",
+    "** Message: 12:37:50.421: up: No network connection - polling...",
+    "** Message: 12:38:50.425: up: No network connection - polling...",
+    "** Message: 12:39:50.420: up: No network connection - polling...",
+    "** Message: 12:40:50.420: up: No network connection - polling...",
+    "** Message: 12:41:50.420: up: No network connection - polling...",
+    "** Message: 12:42:50.420: up: No network connection - polling...",
+    "** Message: 12:43:50.420: up: No network connection - polling...",
+    "[3477:3477:1202/124444.321003:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:40] drmGetDevices2() has not found any devices: No such file or directory (2)",
+    "[3535:3535:1202/124445.922899:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:40] drmGetDevices2() has not found any devices: No such file or directory (2)",
+    "",
+    "DevTools listening on ws://127.0.0.1:9222/devtools/browser/cc9a722c-a791-48e5-92ac-765582c3bb36",
+    "[3477:3477:1202/124448.691251:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files",
+    "** Message: 12:44:50.446: up: No network connection - polling...",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.881: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.882: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.883: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.883: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.908: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.909: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.910: Invalid UTF-8 string passed to pango_layout_set_text()",
+    "",
+    "(wf-panel-pi:912): Pango-WARNING **: 12:44:50.910: Invalid UTF-8 string passed to pango_layout_set_text()"
+  ]
+}

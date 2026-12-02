@@ -23,6 +23,7 @@ for parent in ('etc/systemd','usr/lib/systemd'):
    for line in p.read_text(errors='replace').splitlines():
     if 'Watchdog' in line:print(str(p.relative_to(r))+': '+line)
 PY
+printf "TEST ONLY\n" > "$root/etc/dmr-power-selftest-image"
 install -d -m 755 "$root/etc/systemd/system.conf.d"
 cat > "$root/etc/systemd/system.conf.d/zzzz-dmr-qemu.conf" <<'EOF'
 # QEMU power test only: its watchdog model resets immediately when armed.

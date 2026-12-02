@@ -1,0 +1,14 @@
+{
+  "environment": "Linux ARM64 Docker userspace via QEMU user emulation",
+  "command": "PYTHONPATH=/app python3 -B -m unittest discover -s tests -v",
+  "test_count": 25,
+  "elapsed_seconds": 14.227,
+  "result": "OK",
+  "evidence": "Observed completed process exit code 0. Summary, not raw test log.",
+  "scope": "Application tests and real fake-browser subprocess CDP-pipe lifecycle. Not native Chromium or cold GUI or RF verification.",
+  "source_sha256": {
+    "dashboard\\dmr_dashboard\\kiosk.py": "a990c779e21c5c9ee87471193620d8123cbaadf3ddf32cdb65cb135c696805e6",
+    "dashboard\\dmr_dashboard\\static\\app.js": "267f77a4f9f9e69875583a3421f92fd03283105c36fe18dbb0b4c4d4d11e7433",
+    "dashboard\\tests\\test_kiosk.py": "6b5b4a992faf4f7c0b905db35d7ce97db12369b3d26687754b9ab76910eb9afc"
+  }
+}

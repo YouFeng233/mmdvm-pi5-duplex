@@ -16,7 +16,11 @@
 
 当前源码将专用 kiosk 设为 Guest 模式，使用 XDG_RUNTIME_DIR 下独立、权限 0700 的配置目录，并指定 `--password-store=basic`，避免新屏幕账户初始化密钥环。Chromium 定义 basic 为明文存储后端；这组参数限定在专用 Guest kiosk，普通桌面浏览器参数不变。Guest 具有独立的临时会话，不提供密码保存；退出时清除 cookies 和站点数据。[Chromium 存储文档](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/linux/password_storage.md)、[Chrome Guest 说明](https://support.google.com/chrome/answer/6130773?co=GENIE.Platform%3DDesktop&hl=en-GB)。
 
-第三轮正在实际验证新启动器、渲染、sandbox、管理员创建与登录、配置保存、时区、退出登录，以及已登录浏览器被终止后自动恢复且不保留会话。当前不能将这些项目记为通过；修复也尚未写入 Preview 2 的下载镜像。
+[第三轮](validation/runtime-20261203/gui-attempt-03.json) 使用 Guest/basic 参数后，首次页面仍可能停在 about:blank，因此这组参数本身不足以修复启动。随后在同一模拟桌面中进行诊断导航，确认了实际页面渲染、管理员登录、受保护配置保存、时区切换及退出登录。配置使用独立 PTY 串口夹具、禁用 DMR 网络，没有接触物理 UART 或射频。[配置验证](validation/runtime-20261203/browser-settings-phase.json)、[渲染截图](validation/runtime-20261203/manual-navigation-desktop.png)。这些分阶段记录不代表冷启动 GUI 验收通过。
+
+新启动器通过仅在父子进程间存在的私有管道打开本地页面，确认实际 DOM 已完成首次数据渲染；超时或页面崩溃后重启。生产启动器不监听调试 TCP 端口。实现按 Chromium 的 [DevTools 管道协议](https://chromium.googlesource.com/chromium/src/+/HEAD/content/public/browser/devtools_agent_host.h) 使用 fd 3/4 与 NUL 分隔 JSON；额外调试端口仅存在于一次性模拟测试副本。25 项 ARM64 用户态自动测试通过，包含实际子进程管道、分段消息、未就绪恢复、页面崩溃恢复、健康页面保持、单实例及退出清理。实际 Chromium 管道兼容性和新的完整冷启动交互测试仍在进行。之前尝试从 console 日志判断就绪未能用于实际 Chromium，已弃用，旧记录不能作为当前实现通过的证据。
+
+这些后续修改正在构建独立 Preview 3 候选镜像，尚未发布；Preview 2 的下载文件不含这些修复。新增默认关闭未使用 RPC/NFS 服务，并更新 NTP 本地时间下限文件，未修改生产镜像官方 watchdog，也未把真实 NTP 同步记为通过。
 
 ## 实机证据
 

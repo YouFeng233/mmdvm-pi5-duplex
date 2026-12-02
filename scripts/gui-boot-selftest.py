@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 """Actual ARM64 GUI test in an isolated QEMU overlay; never a production service."""
-import base64, hashlib, json, os, pwd, secrets, signal, socket, struct, subprocess, time
+import base64, hashlib, json, os, pty, pwd, secrets, shlex, signal, socket, struct, subprocess, time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-checks={}; details={}; desktop=None; client=None
+checks={}; details={}; desktop=None; client=None; fake_uart=None
 
 def stage(name):print('DMR_GUI_STAGE='+name,flush=True)
 
@@ -63,12 +63,28 @@ class Devtools:
         return r.get('result',{}).get('value')
     def close(self):self.sock.close()
 
+def ready_browser(seconds=600):
+    until=time.monotonic()+seconds
+    last_error=None
+    while time.monotonic()<until:
+        client=None
+        try:
+            page=get_page()
+            if page:
+                client=Devtools(page['webSocketDebuggerUrl'])
+                ready=client.evaluate('location.href === "http://127.0.0.1:8080/" && document.readyState === "complete" && !!document.querySelector("#network") && !document.querySelector("#network").textContent.includes("正在连接")')
+                if ready:return page,client
+        except Exception as error:last_error=error
+        if client:client.close()
+        time.sleep(1)
+    raise RuntimeError('Browser did not render the local dashboard: '+str(last_error))
+
 def browser_processes():
     found=[]
     for path in Path('/proc').iterdir():
         if not path.name.isdigit():continue
         try:
-            args=(path/'cmdline').read_bytes().decode(errors='replace').split('\0')
+            args=shlex.split((path/'cmdline').read_bytes().decode(errors='replace').replace('\0',' '))
             if '--remote-debugging-port=9222' in args and not any(a.startswith('--type=') for a in args):
                 found.append((int(path.name),args,path.stat().st_uid))
         except (OSError,ValueError):pass
@@ -107,8 +123,9 @@ try:
     checks['headless_output_800x480']=changed.returncode==0
     details['output_command_error']=changed.stderr[-1000:]
     stage('waiting_for_autostart_browser')
-    page=wait_for(get_page,600);client=Devtools(page['webSocketDebuggerUrl'])
-    checks['xdg_autostart_opened_dashboard']=page['url'].startswith('http://127.0.0.1:8080/')
+    page,client=ready_browser(600)
+    checks['xdg_autostart_opened_dashboard']=client.evaluate('location.href === "http://127.0.0.1:8080/" && !!document.querySelector("#network")')
+    checks['supervisor_observed_ready']=bool(wait_for(lambda:'[dmr-kiosk] Dashboard is ready' in Path('/run/dmr-ui-desktop.log').read_text(errors='replace'),60))
     stage('waiting_for_dashboard_document')
     wait_for(lambda:client.evaluate('location.href !== "about:blank" && document.readyState === "complete"'),180)
     details['loaded_document']=client.evaluate('({url:location.href,title:document.title,body:document.body?.innerText.slice(0,2000),hasNetwork:!!document.querySelector("#network")})')
@@ -133,7 +150,7 @@ try:
     renderer_sandbox=[]
     for p in Path('/proc').iterdir():
         try:
-            if p.stat().st_uid==user.pw_uid and b'--type=renderer\0' in (p/'cmdline').read_bytes():
+            if p.stat().st_uid==user.pw_uid and '--type=renderer' in shlex.split((p/'cmdline').read_bytes().decode(errors='replace').replace('\0',' ')):
                 status=(p/'status').read_text();renderer_sandbox.append('Seccomp:\t2' in status and 'NoNewPrivs:\t1' in status)
         except OSError:pass
     checks['renderer_seccomp']=bool(renderer_sandbox) and all(renderer_sandbox)
@@ -148,6 +165,13 @@ try:
     client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
     checks['browser_bootstrap_and_login']=bool(wait_for(lambda:client.evaluate('!document.querySelector("#admin-content").hidden && !document.querySelector("#save-settings").disabled'),120))
     stage('testing_real_settings_and_timezone_apply')
+    assert not Path('/dev/ttyAMA99').exists() and not Path('/dev/ttyAMA99').is_symlink()
+    fake_uart=pty.openpty()
+    uart_user=pwd.getpwnam('mmdvm')
+    os.chown(os.ttyname(fake_uart[1]),uart_user.pw_uid,uart_user.pw_gid)
+    os.chmod(os.ttyname(fake_uart[1]),0o660)
+    Path('/dev/ttyAMA99').symlink_to(os.ttyname(fake_uart[1]))
+    details['uart_fixture']='A private PTY with no modem responder; no RF or physical UART is accessed.'
     values={'callsign':'N0CALL','dmr_id':'1','essid':'0','rx_frequency':'434.755','tx_frequency':'439.755','color_code':'1','uart_port':'/dev/ttyAMA99','uart_speed':'115200','master':'example.invalid','master_port':'62031','timezone':'Asia/Shanghai'}
     expression='const f=document.querySelector("#settings-form");const v='+json.dumps(values)+';for(const [k,x] of Object.entries(v))f.elements[k].value=x;f.elements.slot1.checked=true;f.elements.slot2.checked=true;f.elements.network_enabled.checked=false;f.requestSubmit();true'
     client.evaluate(expression)
@@ -155,6 +179,7 @@ try:
     details['settings_result']=status
     checks['browser_settings_applied']=not status['error'] and Path('/etc/mmdvm-dmr/configured').exists()
     checks['timezone_applied']=subprocess.check_output(['timedatectl','show','--property=Timezone','--value'],text=True).strip()=='Asia/Shanghai'
+    checks['timezone_visible_in_browser']=bool(wait_for(lambda:client.evaluate('document.querySelector("#system").textContent.includes("Asia/Shanghai")'),60))
     checks['private_settings_permissions']=Path('/etc/mmdvm-dmr/settings.json').stat().st_mode&0o777==0o600
     subprocess.run(['systemctl','stop','mmdvm-dmr-host.service','mmdvm-dmr-gateway.service'],timeout=60)
     client.evaluate('document.querySelector("#logout").click();true')
@@ -168,9 +193,9 @@ try:
     def restarted():
         ps=browser_processes()
         return ps and ps[0][0]!=pid and get_page()
-    page=wait_for(restarted,240)
+    wait_for(restarted,300)
+    page,client=ready_browser(600)
     checks['kiosk_restarts_browser']=bool(page)
-    client=Devtools(page['webSocketDebuggerUrl'])
     checks['guest_session_not_retained_after_crash']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return !(await r.json()).authenticated})()'),120))
     details['browser_inspection']='Test-only loopback DevTools port, disable-gpu for the GPU-less QEMU model; actual updated production kiosk launcher and its private runtime profile; no sandbox-disable flags.'
 except Exception as exc:
@@ -182,10 +207,13 @@ except Exception as exc:
         except Exception as diagnostic_error:details['diagnostic_error']=str(diagnostic_error)
     checks['completed_without_exception']=False
 finally:
+    if fake_uart:
+        Path('/dev/ttyAMA99').unlink(missing_ok=True)
+        for descriptor in fake_uart:os.close(descriptor)
     if desktop and desktop.poll() is None:
         try:os.killpg(desktop.pid,signal.SIGTERM)
         except ProcessLookupError:pass
-    result={'environment':'ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation','fixture':'Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.','checks':checks,'details':details,'passed':bool(checks) and all(checks.values()),'shutdown_verified':False}
+    result={'environment':'ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation','fixture':'Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.','checks':checks,'details':details,'passed':bool(checks) and all(checks.values()),'test_driver_navigated':False,'shutdown_verified':False}
     print('DMR_GUI_SELFTEST='+json.dumps(result),flush=True)
     Path('/run/dmr-gui-selftest.json').write_text(json.dumps(result))
     if not result['passed'] and Path('/run/dmr-ui-desktop.log').exists():

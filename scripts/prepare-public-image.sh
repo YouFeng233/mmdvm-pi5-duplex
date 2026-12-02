@@ -17,6 +17,10 @@ from pathlib import Path
 import os,json,shutil
 root=Path(os.environ['ROOT']).resolve()
 assert (root/'etc/dmr-image.json').is_file()
+assert not (root/'etc/dmr-ui-selftest-image').exists()
+assert not (root/'etc/dmr-power-selftest-image').exists()
+assert not (root/'usr/local/bin/chromium').exists()
+assert not (root/'etc/systemd/system.conf.d/zzzz-dmr-qemu.conf').exists()
 assert not (root/'etc/mmdvm-dmr/configured').exists()
 assert not (root/'var/lib/dmr-dashboard/auth.sqlite').exists()
 identities=root/'var/lib/dmr-ids'

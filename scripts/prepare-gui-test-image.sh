@@ -14,6 +14,11 @@ trap cleanup EXIT INT TERM
 mount "$loop" "$root"
 [ -f "$root/etc/dmr-image.json" ]
 [ ! -e "$root/usr/local/bin/chromium" ]
+cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
+chown -R root:root "$root/opt/dmr-dashboard"
+find "$root/opt/dmr-dashboard" -type d -exec chmod 755 {} +
+find "$root/opt/dmr-dashboard" -type f -exec chmod 644 {} +
+touch "$root/var/lib/systemd/timesync/clock"
 install -m 755 /project/deploy/kiosk/dmr-kiosk "$root/usr/local/bin/dmr-kiosk"
 install -m 755 /project/scripts/gui-boot-selftest.py "$root/usr/local/sbin/dmr-boot-selftest"
 printf 'DISPOSABLE QEMU GUI TEST COPY\n' > "$root/etc/dmr-ui-selftest-image"

@@ -1,0 +1,18 @@
+{
+  "scope": "Actual ARM64 browser setting/timezone/logout phase after manual initial navigation; isolated PTY replaces UART. Not cold-autostart or RF validation.",
+  "checks": {
+    "existing_browser_authenticated": true,
+    "browser_settings_applied": true,
+    "timezone_applied": true,
+    "settings_private": true,
+    "logout_blocks_private_settings": true
+  },
+  "details": {
+    "fixture": "PTY only; network disabled and no physical UART or RF.",
+    "settings_result": {
+      "error": "",
+      "status": "\u8bbe\u7f6e\u5df2\u4fdd\u5b58\uff0c\u672c\u673a DMR \u670d\u52a1\u5df2\u91cd\u65b0\u542f\u52a8\u3002"
+    }
+  },
+  "passed": true
+}
