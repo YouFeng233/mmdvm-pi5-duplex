@@ -1,0 +1,66 @@
+# Fill identity, frequencies and calibrated modem values before UART use.
+# UARTPort is the vendor-image candidate and needs verification on your Pi 5.
+[General]
+Callsign=CHANGE_ME
+Id=0
+Timeout=180
+Duplex=1
+Daemon=0
+
+[Log]
+DisplayLevel=1
+MQTTLevel=1
+
+[MQTT]
+Host=127.0.0.1
+Port=1883
+Auth=0
+Keepalive=60
+Name=dmr-host
+
+[CW Id]
+Enable=0
+
+[Modem]
+Protocol=uart
+UARTPort=/dev/ttyAMA0
+UARTSpeed=115200
+RXFrequency=0
+TXFrequency=0
+TXInvert=1
+RXInvert=0
+PTTInvert=0
+TXDelay=100
+RXOffset=0
+TXOffset=0
+DMRDelay=0
+RXLevel=50
+TXLevel=50
+RFLevel=100
+Trace=0
+Debug=0
+
+[DMR]
+Enable=1
+ColorCode=1
+Beacons=0
+SelfOnly=0
+CallHang=3
+TXHang=4
+
+[DMR Trunking]
+Enable=0
+
+[DMR Network]
+Enable=0
+LocalAddress=127.0.0.1
+LocalPort=62032
+GatewayAddress=127.0.0.1
+GatewayPort=62031
+Slot1=1
+Slot2=1
+Jitter=360
+Debug=0
+
+[Remote Control]
+Enable=0

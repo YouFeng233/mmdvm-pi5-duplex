@@ -1,0 +1,12 @@
+{
+  "host": {
+    "repository": "https://github.com/g4klx/MMDVM-Host.git",
+    "commit": "348d65ac138162287d5987a1c2d2d09be1cb081b",
+    "binary": "MMDVM-Host"
+  },
+  "gateway": {
+    "repository": "https://github.com/g4klx/DMRGateway.git",
+    "commit": "d75d466c4bb4168a67ea6b36b006a05865b87f97",
+    "binary": "DMRGateway"
+  }
+}

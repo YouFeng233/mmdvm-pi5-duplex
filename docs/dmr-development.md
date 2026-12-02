@@ -92,7 +92,7 @@ J-STAR 主仓库的子模块记录指向下列源码。分支名称中的 BPiM2 
 
 源码依据为 [Host Makefile](https://github.com/g4klx/MMDVM-Host/blob/master/Makefile)、[Host 默认配置](https://github.com/g4klx/MMDVM-Host/blob/master/MMDVM-Host.ini)、[配置解析](https://github.com/g4klx/MMDVM-Host/blob/master/Conf.cpp)、[主程序](https://github.com/g4klx/MMDVM-Host/blob/master/MMDVM-Host.cpp)、[日志接口](https://github.com/g4klx/MMDVM-Host/blob/master/Log.cpp)、[systemd 示例](https://github.com/g4klx/MMDVM-Host/blob/master/linux/systemd/mmdvmhost.service)和[DMRGateway 配置](https://github.com/g4klx/DMRGateway/blob/master/DMRGateway.ini)。
 
-上游 Defines.h 提供 USE_DMR 等制式编译开关，可以进一步研究仅保留 DMR 的构建。Makefile 仍通配编译全部 cpp 文件，仅修改宏定义能减少多少代码和依赖，需要实际编译验证。初次迁移先在运行配置中关闭其他制式。[制式定义](https://github.com/g4klx/MMDVM-Host/blob/master/Defines.h)
+上游 Defines.h 提供 USE_DMR 等制式编译开关。本项目已在固定提交上仅启用 DMR，修复 Modem.cpp 和 P25Trellis.cpp 的条件编译问题，并完成 x86_64 编译与虚拟 modem 启动检查。Makefile 仍通配编译全部 cpp 文件，关闭的制式代码由条件编译处理。ARM64 与实机验证仍待完成。[DMR 专用构建与验证](dmr-build.md) · [制式定义](https://github.com/g4klx/MMDVM-Host/blob/master/Defines.h)
 
 ## 精简范围与实施顺序
 
@@ -111,7 +111,7 @@ J-STAR 主仓库的子模块记录指向下列源码。分支名称中的 BPiM2 
 4. 调整配置页面、服务集合、watchdog，使保存 DMR 配置后只管理所需服务，并验证重启和断网恢复。
 5. 精简其他程序与桌面组件，重启后重复 DMR 验收，再考虑 pi-gen 自动构建。
 
-验收记录应包含两个程序的提交号、配置差异、modem 版本、时隙与 TG、收发结果和异常日志。本文完成了源码和既有镜像读数的研究，后续构建、设备收发和镜像发布仍待实施。
+验收记录应包含两个程序的提交号、配置差异、modem 版本、时隙与 TG、收发结果和异常日志。本文记录源码和既有镜像读数的研究。后续已完成的 x86_64 构建与无射频启动验证见 [DMR 构建记录](dmr-build.md)，ARM64 构建、设备收发和镜像发布仍待实施。
 
 ## 本轮源码文件标识
 

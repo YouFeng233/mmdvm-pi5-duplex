@@ -1,0 +1,18 @@
+[Unit]
+Description=DMR network gateway
+Wants=network-online.target
+After=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=mmdvm
+StateDirectory=mmdvm-dmr
+WorkingDirectory=/var/lib/mmdvm-dmr
+ExecStart=/usr/local/bin/DMRGateway /etc/mmdvm-dmr/Gateway.ini
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

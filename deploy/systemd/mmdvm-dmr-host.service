@@ -1,0 +1,19 @@
+[Unit]
+Description=DMR duplex modem host
+Wants=network-online.target mmdvm-dmr-gateway.service
+After=network-online.target mosquitto.service mmdvm-dmr-gateway.service
+
+[Service]
+Type=simple
+User=mmdvm
+SupplementaryGroups=dialout
+StateDirectory=mmdvm-dmr
+WorkingDirectory=/var/lib/mmdvm-dmr
+ExecStart=/usr/local/bin/MMDVM-Host /etc/mmdvm-dmr/Host.ini
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

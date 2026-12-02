@@ -1,0 +1,19 @@
+{
+  "architecture": "x86_64",
+  "compiler": "GCC 14.2.0",
+  "native_build": true,
+  "dmr_only_symbols_checked": true,
+  "null_modem_startup_seconds": 8,
+  "host_udp_port": 62032,
+  "gateway_udp_port": 62031,
+  "external_dmr_networks_enabled": false,
+  "mqtt_broker_running": false,
+  "shutdown_return_codes": {
+    "gateway": 0,
+    "host": 0
+  },
+  "systemd_verify_returncode": 0,
+  "systemd_validation_uses_local_binary_paths": true,
+  "arm64_build_verified": false,
+  "pi5_hardware_verified": false
+}

@@ -1,0 +1,51 @@
+# Fill identity and chosen DMR master before enabling DMR Network 1.
+[General]
+Id=0
+Timeout=10
+RptAddress=127.0.0.1
+RptPort=62032
+LocalAddress=127.0.0.1
+LocalPort=62031
+Daemon=0
+TrunkingEnabled=0
+RuleTrace=0
+Debug=0
+
+[Log]
+DisplayLevel=1
+MQTTLevel=1
+
+[MQTT]
+Address=127.0.0.1
+Port=1883
+Keepalive=60
+Auth=0
+Name=dmr-gateway
+
+[Voice]
+Enabled=0
+
+[XLX Network]
+Enabled=0
+
+[DMR Network 1]
+Enabled=0
+Name=CHANGE_ME
+Address=CHANGE_ME
+Port=0
+Password=CHANGE_ME
+PassAllTG=1
+PassAllTG=2
+PassAllPC=1
+PassAllPC=2
+Location=0
+Debug=0
+
+[GPSD]
+Enable=0
+
+[APRS]
+Enable=0
+
+[Remote Commands]
+Enable=0

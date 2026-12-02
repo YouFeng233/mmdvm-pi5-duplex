@@ -1,0 +1,69 @@
+--- a/Defines.h
++++ b/Defines.h
+@@ -20,14 +20,13 @@
+ #define	Defines_H
+ 
+ // Define the wanted modes to compile into the host here
+-#define	USE_DSTAR
++// #define	USE_DSTAR
+ #define	USE_DMR
+-#define	USE_YSF
+-#define	USE_P25
+-#define	USE_NXDN
+-#define	USE_POCSAG
+-#define	USE_FM
+-
++// #define	USE_YSF
++// #define	USE_P25
++// #define	USE_NXDN
++// #define	USE_POCSAG
++// #define	USE_FM
+ // WPSD: how many modes have their own offsets (MMDVM_SET_OFFSETS): D-Star,
+ // DMR, System Fusion, P25, NXDN, in that order.
+ const unsigned int MODE_OFFSETS = 5U;
+--- a/Modem.cpp
++++ b/Modem.cpp
+@@ -3494,14 +3494,30 @@
+ 	m_txInhibit = inhibit;
+ 
+ 	if (inhibit) {
++#if defined(USE_DMR)
+ 		writeDMRStart(false);
++#endif
++#if defined(USE_DSTAR)
+ 		m_txDStarData.clear();
++#endif
++#if defined(USE_DMR)
+ 		m_txDMRData1.clear();
+ 		m_txDMRData2.clear();
++#endif
++#if defined(USE_YSF)
+ 		m_txYSFData.clear();
++#endif
++#if defined(USE_P25)
+ 		m_txP25Data.clear();
++#endif
++#if defined(USE_NXDN)
+ 		m_txNXDNData.clear();
++#endif
++#if defined(USE_POCSAG)
+ 		m_txPOCSAGData.clear();
++#endif
++#if defined(USE_FM)
+ 		m_txFMData.clear();
+-	}
+-}
++#endif
++	}
++}
+--- a/P25Trellis.cpp
++++ b/P25Trellis.cpp
+@@ -14,7 +14,7 @@
+ #include "P25Trellis.h"
+ #include "Log.h"
+ 
+-#if defined(USE_P25) || defined(USE_DMR)
++#if defined(USE_P25)
+ 
+ #include <cstdio>
+ #include <cassert>
