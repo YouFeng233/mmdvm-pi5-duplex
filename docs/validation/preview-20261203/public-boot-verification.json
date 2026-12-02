@@ -22,5 +22,6 @@
   "image_variant": "public-preview-download-identities-on-first-boot",
   "shutdown_verified": false,
   "shutdown_observation": "After successful boot checks and a requested poweroff, QEMU emitted an init-exit panic; shutdown is not verified.",
-  "test_profile": "raspi4b, patched QEMU 10.0.13 upper-RAM description, test-only watchdog/Bluetooth/SD-TRIM adjustments, user setup masked; no network or RF hardware."
+  "test_profile": "raspi4b, patched QEMU 10.0.13 upper-RAM description, test-only watchdog/Bluetooth/SD-TRIM adjustments, user setup masked; no network or RF hardware.",
+  "image_raw_sha256": "fb725982d6f5587001d2ad85bdba7f09bf0aa4a80afab31b294f052687e6664a"
 }

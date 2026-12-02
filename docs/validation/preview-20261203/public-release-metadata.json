@@ -1,0 +1,15 @@
+{
+  "release_tag": "v0.1.0-preview.2",
+  "release_source_commit": "a95bbd7f4f1f18b8c8d3af6717e49a2d57531e909f711633b4c57802c7904b92",
+  "application_source_commit": "c2520a7446949307504f1c892c374098d85e4f868e093c7f1acfbe4ab694020a",
+  "image_filename": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img.xz",
+  "image_raw_bytes": 12884901888,
+  "hardware_verified": false,
+  "qemu_boot_service_checks_passed": 14,
+  "qemu_shutdown_verified": false,
+  "identity_database_bundled": false,
+  "default_web_credentials": false,
+  "image_raw_sha256": "fb725982d6f5587001d2ad85bdba7f09bf0aa4a80afab31b294f052687e6664a",
+  "image_compressed_sha256": "14a5b8ba392fbc0b5ecbb5a6d76140848ddeb7e918da1708a6e05db9a83ed2db",
+  "image_compressed_bytes": 1616212288
+}
