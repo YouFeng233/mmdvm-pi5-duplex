@@ -1,0 +1,25 @@
+{
+  "environment": "QEMU raspi4b compatibility boot; not Pi 5 hardware validation",
+  "checks": {
+    "dashboard_http": true,
+    "aarch64": true,
+    "no_demo_calls": true,
+    "mosquitto": true,
+    "nginx": true,
+    "dmr-dashboard": true,
+    "dmr-control": true,
+    "host_waits_for_configuration": true,
+    "settings_need_login": true,
+    "dashboard_user_can_read_control": true,
+    "private_control_rejects_screen_user": true,
+    "identity_timer": true,
+    "control_socket": true,
+    "arm64_userspace": true
+  },
+  "passed": true,
+  "kernel": "6.18.65+rpt-rpi-v8",
+  "source_commit": "c2520a7446949307504f1c892c374098d85e4f868e093c7f1acfbe4ab694020a",
+  "shutdown_verified": false,
+  "shutdown_observation": "After successful boot checks and a requested poweroff, QEMU emitted an init-exit panic; shutdown is not verified.",
+  "test_profile": "raspi4b, patched QEMU 10.0.13 upper-RAM description, test-only watchdog/Bluetooth/SD-TRIM adjustments, user setup masked; no network or RF hardware."
+}

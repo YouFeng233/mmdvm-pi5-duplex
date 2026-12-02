@@ -1,0 +1,14 @@
+{
+  "no_auth_db": true,
+  "no_configured_marker": true,
+  "no_saved_dmr_settings": true,
+  "identity_seed": true,
+  "official_first_boot_preserved": true,
+  "no_shared_machine_id": true,
+  "no_ssh_host_keys": true,
+  "code_owned_by_root": true,
+  "code_not_group_or_world_writable": true,
+  "no_cloudflare_token": true,
+  "remote_defaults_off": true,
+  "first_boot_preset_installed": true
+}

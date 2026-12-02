@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "computed_autologin_is_screen_user": true,
+    "computed_session_is_wayland": true,
+    "old_wizard_autologin_removed": true,
+    "guest_disabled": true,
+    "personal_admin_requires_sudo_password": true,
+    "ready_marker": true
+  },
+  "passed": true,
+  "scope": "Actual ARM64 LightDM parser with temporary configuration and UID fixture; base image read-only"
+}

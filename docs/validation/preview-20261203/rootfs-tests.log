@@ -1,0 +1,28 @@
+test_login_csrf_expiry_logout (test_auth.AuthTests.test_login_csrf_expiry_logout) ... ok
+test_login_is_rate_limited (test_auth.AuthTests.test_login_is_rate_limited) ... ok
+test_no_default_account_and_password_is_not_stored (test_auth.AuthTests.test_no_default_account_and_password_is_not_stored) ... ok
+test_authenticated_settings_persist_without_exposing_secret (test_http.HTTPTests.test_authenticated_settings_persist_without_exposing_secret) ... ok
+test_bootstrap_login_cookie_csrf_and_logout (test_http.HTTPTests.test_bootstrap_login_cookie_csrf_and_logout) ... ok
+test_cross_origin_and_dns_rebinding_rejected (test_http.HTTPTests.test_cross_origin_and_dns_rebinding_rejected) ... ok
+test_public_state_and_unauthorized_writes (test_http.HTTPTests.test_public_state_and_unauthorized_writes) ... ok
+test_schema_names_countries_and_rejected_download_keeps_old (test_identities.IdentityTests.test_schema_names_countries_and_rejected_download_keeps_old) ... ok
+test_two_https_origins_coexist_and_both_require_tls_proxy_header (test_origins.OriginTests.test_two_https_origins_coexist_and_both_require_tls_proxy_header) ... ok
+test_cloudflare_restart_failure_restores_old_token_and_origins (test_remote.RemoteTests.test_cloudflare_restart_failure_restores_old_token_and_origins) ... ok
+test_coexisting_origins_and_secret_not_in_commands_or_result (test_remote.RemoteTests.test_coexisting_origins_and_secret_not_in_commands_or_result) ... ok
+test_invalid_origin_or_token_never_creates_credentials (test_remote.RemoteTests.test_invalid_origin_or_token_never_creates_credentials) ... ok
+test_restart_failure_restores_old_environment (test_remote.RemoteTests.test_restart_failure_restores_old_environment) ... ok
+test_apply_keeps_password_and_rejects_invalid_before_writing (test_settings.SettingsTests.test_apply_keeps_password_and_rejects_invalid_before_writing) ... ok
+test_dmr_fields_and_both_bands (test_settings.SettingsTests.test_dmr_fields_and_both_bands) ... ok
+test_partial_write_failure_restores_every_previous_file (test_settings.SettingsTests.test_partial_write_failure_restores_every_previous_file) ... ok
+test_bad_input_and_old_metrics (test_state.TelemetryTests.test_bad_input_and_old_metrics) ... ok
+test_disconnect_interrupts_call_and_invalidates_network (test_state.TelemetryTests.test_disconnect_interrupts_call_and_invalidates_network) ... ok
+test_history_survives_restart_but_active_does_not (test_state.TelemetryTests.test_history_survives_restart_but_active_does_not) ... ok
+test_out_of_order_end_cannot_close_new_call (test_state.TelemetryTests.test_out_of_order_end_cannot_close_new_call) ... ok
+test_two_slots_independent_and_deduplicated (test_state.TelemetryTests.test_two_slots_independent_and_deduplicated) ... ok
+test_unknown_metrics_stay_unknown_and_only_20_visible (test_state.TelemetryTests.test_unknown_metrics_stay_unknown_and_only_20_visible) ... ok
+test_atomic_pair_failed_download_and_failed_promotion_preserve_old_release (test_update.UpdateTests.test_atomic_pair_failed_download_and_failed_promotion_preserve_old_release) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 7.998s
+
+OK
