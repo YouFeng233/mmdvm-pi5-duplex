@@ -1,0 +1,46 @@
+name: Reassemble verified preview 2 image
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: preview-2-image-assembly
+  cancel-in-progress: false
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: YouFeng233/mmdvm-pi5-duplex
+    steps:
+      - name: Download the verified base and transport delta
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/preview-2-assembly"
+          cd "$RUNNER_TEMP/preview-2-assembly"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xdelta3 xz-utils
+          gh release download v0.1.0-preview.2 --pattern transport-public-preview-2.vcdiff --pattern transport-SHA256SUMS
+          sha256sum -c transport-SHA256SUMS
+          curl --fail --location --retry 3 --output base.img.xz https://downloads.raspberrypi.com/raspios_arm64/images/raspios_arm64-2026-12-02/2026-12-02-raspios-trixie-arm64.img.xz
+          echo '8a224ffdf4c755418d74419a0e5a3a73e3017f546e4d8af1b95a0696fdb240b5  base.img.xz' | sha256sum -c -
+          xz --decompress base.img.xz
+      - name: Restore the exact tested image and verify it
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/preview-2-assembly"
+          xdelta3 -d -s base.img transport-public-preview-2.vcdiff MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img
+          echo 'fb725982d6f5587001d2ad85bdba7f09bf0aa4a80afab31b294f052687e6664a  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img' | sha256sum -c -
+          rm -- base.img
+          docker run --rm --mount "type=bind,source=$PWD,target=/image" debian:trixie-slim sh -ec 'apt-get update -qq; apt-get install -y --no-install-recommends xz-utils; xz --version; xz --keep --threads=4 -3 --check=sha256 /image/MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img'
+          echo '14a5b8ba392fbc0b5ecbb5a6d76140848ddeb7e918da1708a6e05db9a83ed2db  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img.xz' | sha256sum -c -
+          xz --test MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img.xz
+      - name: Upload the verified image to the existing draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/preview-2-assembly"
+          gh release upload v0.1.0-preview.2 MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.2.img.xz --clobber
