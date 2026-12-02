@@ -28,3 +28,11 @@ Tailscale 和 cloudflared 独立安装，允许同时运行。管理 HTTPS 域�
 使用 `containers/Dockerfile.publish` 构建工具，然后为 `scripts/prepare-public-image.sh` 挂载只读 `/candidate`（已完成 finalizer 的镜像）和空的可写 `/output`。脚本复制为独立镜像，检查出厂状态，删除身份库全部内容，并在卸载后运行 e2fsck、zerofree 和只读文件系统检查。这样公开文件中不携带完整 RadioID 用户目录，也不残留被删除的数据块。原始候选镜像不修改。
 
 对这份公开镜像重新运行 QEMU 服务启动自检；随后 `xz --keep --threads=4 -3 --check=sha256`，执行 `xz --test` 并为压缩文件和原始镜像生成 SHA-256。QEMU 仍使用只读基盘和独立覆盖层。
+
+## Preview 3 增量构建
+
+`scripts/revise-public-image.sh` 仅从 `identity_seed=false` 且无管理员、设置、测试标记的公开出厂镜像复制到空输出目录。挂载只读 `/image`（公开 Preview 2 的原始镜像目录）、只读 `/project`、空的可写 `/output`，使用 `containers/Dockerfile.publish` 工具容器。它更新应用和 kiosk，禁用未使用 RPC/NFS，运行实际 ARM64 文件系统内测试及 13 项出厂检查。不会从个人候选镜像携带用户目录。
+
+GUI 自测先由 `prepare-gui-test-image.sh` 生成一次性副本，再用 QEMU 和独立 qcow2 覆盖层运行。其测试专用 Chromium 参数、watchdog override、调试 shell 和账户夹具不得进入发布镜像。测试 DTB 必须保留 PM 节点，配合测试专用 watchdog=0；生产官方配置不修改。
+
+`.github/workflows/assemble-preview-3.yml` 手动执行。它校验已发布 Preview 2、极小差分及重建后的原始/压缩 SHA-256，再上传到已有草稿，不会自动发布。重建输出流经 SHA-256 和 xz，避免同时保留两份原始镜像。压缩文件必须与本机已经测试的候选逐字节相同；否则任务失败。

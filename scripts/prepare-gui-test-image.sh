@@ -29,4 +29,13 @@ mkdir -p "$HOME/.cache"
 exec /usr/bin/chromium --disable-gpu --remote-debugging-port=9222 "$@"
 WRAPPER
 chmod 755 "$root/usr/local/bin/chromium"
+# Pair with the test DTB that preserves PM/poweroff. Never ship this override.
+install -d -m 755 "$root/etc/systemd/system.conf.d"
+cat > "$root/etc/systemd/system.conf.d/zzzz-dmr-qemu.conf" <<'WATCHDOG'
+[Manager]
+RuntimeWatchdogSec=0
+RuntimeWatchdogPreSec=0
+RebootWatchdogSec=0
+KExecWatchdogSec=0
+WATCHDOG
 sync

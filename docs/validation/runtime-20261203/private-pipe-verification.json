@@ -1,0 +1,24 @@
+{
+  "scope": "Native ARM64 browser in existing Wayland session; fresh guest profile. Production supervisor navigates via private pipe; test driver never navigates. Cold boot not tested here.",
+  "cold_boot_verified": false,
+  "test_driver_navigated": false,
+  "test_exit": 0,
+  "test_output": "test_recovers_blank_startup_and_keeps_ready_page (test_kiosk.KioskLifecycleTests.test_recovers_blank_startup_and_keeps_ready_page) ... Dashboard startup timed out; restarting browser\nok\ntest_recovers_renderer_crash_and_keeps_ready_page (test_kiosk.KioskLifecycleTests.test_recovers_renderer_crash_and_keeps_ready_page) ... Browser page crashed; restarting\nok\n\n----------------------------------------------------------------------\nRan 2 tests in 7.550s\n\nOK\n",
+  "source_sha256": {
+    "/opt/dmr-dashboard/dmr_dashboard/kiosk.py": "a990c779e21c5c9ee87471193620d8123cbaadf3ddf32cdb65cb135c696805e6",
+    "/opt/dmr-dashboard/dmr_dashboard/static/app.js": "267f77a4f9f9e69875583a3421f92fd03283105c36fe18dbb0b4c4d4d11e7433",
+    "/usr/local/bin/dmr-kiosk": "1d2931f1200dc3e9ea24ddd4c0d1ddb094f0edecc8c6ade414c93daa3af83c7f",
+    "/run/test_kiosk.py": "6b5b4a992faf4f7c0b905db35d7ce97db12369b3d26687754b9ab76910eb9afc"
+  },
+  "document": {
+    "url": "http://127.0.0.1:8080/",
+    "title": "DMR Desk \u00b7 \u53cc\u65f6\u9699\u70ed\u70b9",
+    "ready": "1",
+    "status": "\u7f51\u7edc\u672a\u8fde\u63a5"
+  },
+  "elapsed_seconds": 7.2,
+  "supervisor_log": [
+    "[dmr-kiosk] Dashboard is ready"
+  ],
+  "passed": true
+}

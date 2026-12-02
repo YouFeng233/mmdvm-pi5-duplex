@@ -1,0 +1,15 @@
+{
+  "no_identity_database": true,
+  "no_auth_database": true,
+  "no_dmr_settings": true,
+  "no_configured_marker": true,
+  "no_tunnel_token": true,
+  "no_test_diagnostics": true,
+  "official_first_boot_preserved": true,
+  "no_shared_machine_id": true,
+  "no_ssh_host_keys": true,
+  "rpc_services_masked": true,
+  "remote_defaults_off": true,
+  "code_owned_by_root": true,
+  "code_not_group_or_world_writable": true
+}
