@@ -16,3 +16,5 @@ Dockerfile* text eol=lf
 *.md text eol=lf
 deploy/dmr-remote text eol=lf
 deploy/kiosk/dmr-* text eol=lf
+
+deploy/headless-setup text eol=lf
