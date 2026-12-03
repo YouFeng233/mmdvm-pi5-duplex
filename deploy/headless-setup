@@ -16,6 +16,7 @@ if [ ! -e /etc/dmr-headless-image ]; then
 fi
 install -d -m 755 /etc/ssh/sshd_config.d /etc/systemd/system/ssh.service.d
 cat > /etc/ssh/sshd_config.d/00-dmr-headless.conf <<'EOF'
+Banner none
 PermitRootLogin no
 PasswordAuthentication yes
 KbdInteractiveAuthentication no

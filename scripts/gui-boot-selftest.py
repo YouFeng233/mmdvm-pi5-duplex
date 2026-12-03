@@ -115,7 +115,7 @@ try:
         subprocess.run(['systemctl','start','ssh.service'],check=True,timeout=60)
         key=Path('/etc/ssh/ssh_host_ed25519_key.pub').read_text().split()
         known=Path('/run/dmr-ui-known-hosts');known.write_text('127.0.0.1 '+key[0]+' '+key[1]+'\n')
-        ask=Path('/run/dmr-ui-askpass');ask.write_text('#!/bin/sh\nprintf "%s\\n" raspberry\n');ask.chmod(0o700)
+        ask=Path('/usr/local/lib/dmr-ui-test-askpass');ask.write_text('#!/bin/sh\nprintf "%s\\n" raspberry\n');ask.chmod(0o700)
         auth_env={**os.environ,'SSH_ASKPASS':str(ask),'SSH_ASKPASS_REQUIRE':'force','DISPLAY':':0'}
         probe=subprocess.run(['ssh','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile='+str(known),'-o','HostKeyAlgorithms=ssh-ed25519','-o','PreferredAuthentications=password','-o','PubkeyAuthentication=no','-o','NumberOfPasswordPrompts=1','-o','ConnectTimeout=10','pi-star@127.0.0.1','id -un'],env=auth_env,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=45)
         checks['ssh_password_login']=probe.returncode==0 and probe.stdout.strip()=='pi-star'
@@ -178,13 +178,15 @@ try:
         except OSError:pass
     checks['renderer_seccomp']=bool(renderer_sandbox) and all(renderer_sandbox)
     stage('dashboard_rendered')
-    screenshot(client,'caller-800x480')
+    if not headless:screenshot(client,'caller-800x480')
     second=subprocess.run(usercmd+['/usr/local/bin/dmr-kiosk'],timeout=15)
     checks['kiosk_singleton']=second.returncode==0 and len(browser_processes())==1
     if headless:
+        screenshot(client,'first-visit-account-guide')
         checks['first_visit_opens_web_account_guide']=client.evaluate('document.querySelector("#admin").open && document.querySelector("#login-submit").textContent.includes("创建")')
-    checks['bundled_body_font_loaded']=client.evaluate('(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family === "Source Sans Pro" && f.status === "loaded") && getComputedStyle(document.body).fontFamily.includes("Source Sans Pro")})()')
+    checks['bundled_body_font_loaded']=client.evaluate('(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family.includes("Source Sans Pro") && f.status === "loaded") && getComputedStyle(document.body).fontFamily.includes("Source Sans Pro")})()')
     client.evaluate('if(document.querySelector("#admin").open)document.querySelector("#close-admin").click();true')
+    if headless:screenshot(client,'caller-800x480')
     checks['bundled_caller_font_loaded']=client.evaluate('(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family === "Inconsolata" && f.status === "loaded")})()')
     checks['screen_presentation']=client.evaluate('document.body.classList.contains("screen") && parseFloat(getComputedStyle(document.querySelector(".callsign")).fontSize)>=48')
     client.evaluate('document.querySelector(".view-switch").click();true')

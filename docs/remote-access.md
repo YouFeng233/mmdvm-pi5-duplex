@@ -1,6 +1,6 @@
 # 远程管理设置
 
-这些步骤在新树莓派完成个人操作系统账户与 Web 管理员设置后执行。镜像不包含你的 Tailscale、Cloudflare、DDNS 或远程桌面凭据，也不预先发布外网入口。
+这些步骤在新树莓派首次创建独立 Web 管理员后执行。Preview 5 的系统账户预设为 `pi-star / raspberry`，可在局域网通过 SSH 进入，无需显示器创建操作系统账户。镜像不包含你的 Tailscale、Cloudflare、DDNS 或远程桌面凭据，也不预先发布外网入口。
 
 ## Tailscale
 
