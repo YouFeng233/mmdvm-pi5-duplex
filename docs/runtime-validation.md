@@ -25,3 +25,11 @@
 ## 实机证据
 
 [`scripts/inspect-device.py`](../scripts/inspect-device.py) 只执行本地状态查询，检查新镜像标记，拒绝在旧系统中继续。它报告 Pi 型号、内核、内存、核心 ELF/哈希、服务、时间、风扇 cooling 状态与输入设备，不打开 modem 串口，不返回账号密码。它不会自动宣布整机验收通过。实际步骤见[首次实机测试](first-hardware-test.md)。
+
+## Preview 5：无显示器安装与经典页面
+
+31 项镜像内 ARM64 应用测试、18 项出厂状态检查、41 项完整模拟桌面冷启动检查全部通过，模拟器正常关机。验证覆盖预设账户的真实 SSH 密码登录（严格校验测试主机密钥）、局域网 Nginx 代理、首次网页引导、独立 Web 管理员、系统密码不被网页设置改动、字体加载、页面切换、配置保存、时区与浏览器崩溃恢复。详见 [冷启动记录](validation/preview-5/gui-cold-boot-verification.json)。
+
+此版本直接使用生产预设账户，未替换系统账户向导。测试仍使用 raspi4b、无 GPU Wayland/pixman、测试专用 Chromium 参数和 PTY；无外部网络或真实 modem。Pi 5 原生启动、首次扩容、LightDM、UART、射频、PoE / 风扇、实体屏和真实远程账户连通仍待实机验收。
+
+[七英寸页面截图](validation/preview-5/preview-5-caller-800x480.png)、[首次 Web 管理员引导截图](validation/preview-5/preview-5-first-visit-account-guide.png)。公开镜像没有 Web 账户、DMR 设置、RadioID 目录或共享 SSH 私钥；SSH 主机密钥首次启动时生成，系统账户按用户要求预设。

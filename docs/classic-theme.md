@@ -8,4 +8,4 @@
 
 [浏览器观察记录](validation/classic-theme/browser-observation.json) 不包含原设备的真实通话人资料。原设备仅进行只读观察，没有修改设置、重启或发射。
 
-之前的大色块 Preview 4 保持内部草稿，未公开发布；按新设计构建的下一份预览镜像验证进行中。Preview 3 下载仍保持原样。
+之前的大色块 Preview 4 保持内部草稿，未公开发布；Preview 5 已通过 41 项模拟桌面检查，包含 Source Sans Pro 与 Inconsolata 加载；发布状态以 Releases 为准。Preview 3 下载仍保持原样。

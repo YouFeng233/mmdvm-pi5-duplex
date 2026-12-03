@@ -38,7 +38,7 @@
     "license": "SIL Open Font License 1.1",
     "ttf_sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb"
   },
-  "full_image_validation": "pending",
+  "full_image_validation": "../preview-5/gui-cold-boot-verification.json",
   "additional_layouts": [
     {
       "path": "/screen",
@@ -56,5 +56,15 @@
       "scroll_height": 720,
       "surface": "rgb(148, 148, 148)"
     }
-  ]
+  ],
+  "body_font": {
+    "family": "Source Sans Pro",
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "bundled": true,
+    "license": "SIL OFL"
+  }
 }

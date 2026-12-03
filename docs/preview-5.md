@@ -1,6 +1,6 @@
 # Preview 5：无显示器安装与经典 Caller 页面
 
-本版候选镜像基于官方 Raspberry Pi OS 桌面 ARM64，保留 DMR 专用 MMDVM-Host 与 DMRGateway。原始镜像 12 GiB，可用独立的 32 GB 或更大 TF 卡测试。系统、内核和已安装软件包沿用 Preview 3，本次集中完成无显示器配置与界面调整。
+本版预览镜像基于官方 Raspberry Pi OS 桌面 ARM64，保留 DMR 专用 MMDVM-Host 与 DMRGateway。原始镜像 12 GiB，可用独立的 32 GB 或更大 TF 卡测试。系统、内核和已安装软件包沿用 Preview 3，本次集中完成无显示器配置与界面调整。
 
 ## 烧录与首次连接
 
@@ -34,4 +34,6 @@ Tailscale 和 Cloudflare Tunnel 可同时配置，均需要你自己的账户；
 
 ## 验证
 
-候选验证进行中，发布前补充实际 ARM64 文件系统、出厂状态和完整模拟桌面冷启动记录。模拟器不代替 Pi 5 实机、UART、射频、PoE / 风扇、实体屏和真实远程账户连通验收。
+31 项镜像内 ARM64 应用测试、18 项出厂状态检查、41 项完整模拟桌面冷启动检查全部通过，模拟器正常关机。验证覆盖预设账户的真实 SSH 密码登录（严格校验测试主机密钥）、局域网 Nginx 代理、首次网页引导、独立 Web 管理员、系统密码不被网页设置改动、字体加载、页面切换、配置保存、时区与浏览器崩溃恢复。详见 [冷启动记录](validation/preview-5/gui-cold-boot-verification.json)。
+
+此版本直接使用生产预设账户，未替换系统账户向导。测试仍使用 raspi4b、无 GPU Wayland/pixman、测试专用 Chromium 参数和 PTY；无外部网络或真实 modem。Pi 5 原生启动、首次扩容、LightDM、UART、射频、PoE / 风扇、实体屏和真实远程账户连通仍待实机验收。
