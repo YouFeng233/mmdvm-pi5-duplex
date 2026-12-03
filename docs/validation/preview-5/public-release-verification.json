@@ -1,0 +1,95 @@
+{
+  "verified_utc": "2026-12-03T18:48:47.324604+00:00",
+  "release_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.5",
+  "tag": "v0.1.0-preview.5",
+  "draft": false,
+  "prerelease": true,
+  "all_asset_sizes_and_server_sha256_match": true,
+  "verified_asset_count": 14,
+  "assets": [
+    {
+      "name": "MMDVM-DMR-upstream-source.zip",
+      "size": 1878848,
+      "digest": "sha256:893926c3ea13a594cb4568d22bf1c9f97536c0ae08cd85a3c366f1e4f7f4f03e"
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.5-source.zip",
+      "size": 940203,
+      "digest": "sha256:e4a67dac3408f40150a16c9c74d3ecc35dba03b59abada20223b6e8454998a29"
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.5.img.xz",
+      "size": 1617078904,
+      "digest": "sha256:e646e38c46fc17137cb503ed8f9ad4319ca98ddb7b107ff0bd8bc299bfcb8e8d"
+    },
+    {
+      "name": "README-preview-5.md",
+      "size": 4317,
+      "digest": "sha256:7814395ca72fb701febc0b8730ea1201dac65c8420f0bed549a59f8d151cb103"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 1238,
+      "digest": "sha256:8501f17a6219032f99aea09da6bd716cb5321efd8345b47c2771d7d978598c55"
+    },
+    {
+      "name": "gui-cold-boot-verification.json",
+      "size": 3931,
+      "digest": "sha256:ca23e6fa77c20a118351adb43ee91b9f979c6eadb8eac04617b66195e20b40dc"
+    },
+    {
+      "name": "image-manifest.json",
+      "size": 4628,
+      "digest": "sha256:77a2841a7b7671aa7bdec475bd607dd979d758fc4992a1fdef7b4a2f8b619288"
+    },
+    {
+      "name": "packages.tsv",
+      "size": 58442,
+      "digest": "sha256:0b8ba63b0d070e3ab77f6bc924d63d153e3a371be2c8a2fcdb40c766999c16aa"
+    },
+    {
+      "name": "preview-5-caller-800x480.png",
+      "size": 34486,
+      "digest": "sha256:b072d84d986b0e234fb1c8432e2bf2538e0c5e660aff149b15e390b7e331ec46"
+    },
+    {
+      "name": "preview-5-first-visit-account-guide.png",
+      "size": 44026,
+      "digest": "sha256:5ed6a3bee024ed2f2a1b58b4613673fd3b161891caaa40bbfeeacb528120062e"
+    },
+    {
+      "name": "public-factory-checks.json",
+      "size": 560,
+      "digest": "sha256:c6dc32f042209d992ea0ac16792d36819e3d6d290304ce3b7c2dac6dabd5404e"
+    },
+    {
+      "name": "raw-image-sha256.txt",
+      "size": 110,
+      "digest": "sha256:b839bac4daec0ae9deda54c6567638daa80abf1d711093a950004b10889542a1"
+    },
+    {
+      "name": "release-metadata.json",
+      "size": 669,
+      "digest": "sha256:3e2e7333284f0a78a3f43890e297e1a83ce94aa675c83bfc7f255d9640f7e6b1"
+    },
+    {
+      "name": "rootfs-tests.log",
+      "size": 4255,
+      "digest": "sha256:9a94f84b1d21c2909342eae96e6c55682c14b189089ded6c850671235517ee21"
+    }
+  ],
+  "anonymous_image_head": {
+    "status": 200,
+    "content_length": 1617078904,
+    "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/download/v0.1.0-preview.5/MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.5.img.xz"
+  },
+  "workflow": {
+    "run_id": 47175303215,
+    "job_id": 144499411985,
+    "conclusion": "success",
+    "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/47175303215"
+  },
+  "anonymous_public_release_api_verified": true,
+  "tag_commit": "ea5072070ab6f44e9a22f0d33336af5e828b45cf801e5b4a5c8f5c652ac72fd6",
+  "source_archive_application_bytes_match_tested_image": true
+}

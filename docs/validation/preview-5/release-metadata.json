@@ -1,0 +1,17 @@
+{
+  "tag": "v0.1.0-preview.5",
+  "prepared_utc": "2026-12-03T18:33:27.031030+00:00",
+  "source_commit": "ea5072070ab6f44e9a22f0d33336af5e828b45cf801e5b4a5c8f5c652ac72fd6",
+  "raw_image_bytes": 12884901888,
+  "raw_image_sha256": "edfb9ed7ff909ca5aa79151057af46d2c7ca753115ce3e1c90e0921e4fb7edca",
+  "image_bytes": 1617078904,
+  "image_sha256": "e646e38c46fc17137cb503ed8f9ad4319ca98ddb7b107ff0bd8bc299bfcb8e8d",
+  "xz_test": "passed",
+  "arm64_unit_tests": 31,
+  "factory_checks": 18,
+  "qemu_gui_checks": 41,
+  "qemu_exit_code": 0,
+  "hardware_validated": false,
+  "headless_system_user": "pi-star",
+  "web_admin": "independent first-visit creation"
+}

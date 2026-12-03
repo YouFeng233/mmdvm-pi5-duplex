@@ -15,3 +15,5 @@ Preview 5 起，局域网浏览器首次访问会引导创建独立 Web 管理�
 灰色主题已完成 800×480、1024×600 及普通面板 1280×720 浏览器观察，整页无溢出；800×480 / 1024×600 呼号分别为 64px / 76px。[观察记录](validation/classic-theme/browser-observation.json) 不含原设备真实通联者资料。旧版 30 / 31 项 GUI 记录只对应原候选，不能代替新增无显示器功能的整镜像验证。
 
 Preview 4 大色块候选没有公开。最新源码与 Preview 5 的功能不包含在旧 Preview 3 下载中；旧 Release 和 tag 保持原样。[Preview 5 安装说明](preview-5.md)。
+
+[Preview 5 已发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.5)：新增无显示器流程已通过 [41 项完整冷启动检查](validation/preview-5/gui-cold-boot-verification.json)，并核对全部 14 个公开附件。

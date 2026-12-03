@@ -2,15 +2,19 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**已发布 [Preview 3 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.3)。** 基于官方 Raspberry Pi OS 桌面 ARM64，包含 MMDVM-Host / DMRGateway、Caller 面板与管理设置。25 项 ARM64 应用测试、13 项出厂状态检查，以及 27 项完整模拟桌面冷启动检查通过：实际 Chromium 渲染、登录、配置、时区、崩溃重启与登录清除均已验证，模拟器正常关机。Pi 5 实机、官方向导/扩容、UART、射频、PoE/风扇、实体屏与远程账户连通仍未验收。
+**已发布 [Preview 5 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.5)。** 基于官方 Raspberry Pi OS 桌面 ARM64，支持无显示器安装：系统账户预设 `pi-star / raspberry`、私有网络 SSH 开启；接网线启动，在路由器查到 IP 后打开 `http://设备IP/`，首次创建独立 Web 管理员，无需系统账户向导。
 
-Preview 3 修复 Preview 2 开机浏览器可能停在空白页或触发密钥环提示的问题，使用独立 Guest 配置和私有启动管道；关闭未使用的 RPC/NFS，刷新本地时间下限。[Preview 3 使用说明](docs/preview-3.md)、[运行验证](docs/runtime-validation.md)。下载镜像、SHA256SUMS 和烧录说明，使用独立 32 GB 或更大的测试卡。13 个附件的服务器大小和 SHA-256 均已核对，匿名下载可用；[发布核验记录](docs/validation/runtime-20261203/preview-3-public-release-verification.json)。Preview 2 下载文件不含后续修复。
+Caller 使用深灰表头、灰色内容、蓝色呼号，Source Sans Pro 与 Inconsolata 字体本地内置；只在通话状态和时长小格显示颜色，不整卡闪烁。`/screen` 面向七英寸屏幕并作为桌面开机入口，`/dashboard` 用于普通浏览器。
+
+31 项镜像内 ARM64 测试、18 项出厂检查、41 项完整模拟桌面冷启动检查通过，涵盖真实 SSH 密码登录、Web 首次引导、配置保存、字体、时区及浏览器崩溃恢复；模拟器正常关机。14 个发布附件的服务器大小与 SHA-256 全部核对，匿名下载可用。[烧录与 BI7JTA / BrandMeister 配置](docs/preview-5.md)、[发布核验](docs/validation/preview-5/public-release-verification.json)、[运行验证](docs/runtime-validation.md)。
+
+系统、内核和软件包沿用 Preview 3；Pi 5 原生启动、首次扩容、LightDM、UART / 射频、PoE / 风扇、实体屏与真实远程账户连通仍待实机验收。旧 Release 文件与 tag 保持不变，Preview 4 大色块候选未公开。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
 - [完整实机验收与只读报告](docs/first-hardware-test.md)
 - [新增桌面运行与模拟关机验证](docs/runtime-validation.md)
-- [Preview 3 使用说明](docs/preview-3.md)
+- [Preview 5 使用说明](docs/preview-5.md)
 - [Preview 更新与已知限制](docs/preview-20261203.md)
 - [镜像构建与复现](docs/rebuild-image.md)
 - [功能与验收表](docs/requirements.md)
