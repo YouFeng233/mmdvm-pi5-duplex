@@ -1,0 +1,21 @@
+/* Stable grey surfaces and small status cells, inspired by the user's Pi-Star. */
+@font-face{font-family:Inconsolata;src:url('/fonts/Inconsolata.ttf') format('truetype');font-weight:200 900;font-style:normal;font-display:swap}
+:root{--bg:#212529;--panel:#949494;--text:#080a0c;--muted:#bebebe;--line:#454a50;--accent:#1a2573}
+body{background:#212529;color:#bebebe;font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+body *,body *::before,body *::after{animation:none!important;transition:none!important}
+header{background:#2e363f;border-color:#454a50}.brand,.brand b,.view-switch{color:#bebebe}.brandmark,.brand small{display:none}
+button{color:#dedede;background:#343c45;border-color:#59616a;border-radius:2px}button:hover,button:focus-visible{background:#424c57;outline-color:#9cabb9}.quiet{background:#2e363f}
+.pill{border-radius:2px;color:#dedede;border-color:#59616a}.pill.online{background:#287b25;color:#fff;border-color:#287b25}.pill.demo{background:#685528;color:#fff;border-color:#9b844e}
+time{font-family:Inconsolata,monospace;font-size:25px}
+.slot,.slot.active,#slot2.active{background:#949494;color:#080a0c;border:1px solid #454a50;border-radius:0}
+.slot-top{background:#2e363f;color:#bebebe;padding:6px 10px}.slot-label{color:#bebebe;font-size:15px;letter-spacing:0}.slot .state{color:#bebebe;padding:2px 8px;font-weight:700;white-space:nowrap}
+.callsign{font-family:Inconsolata,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#1a2573;font-weight:800;letter-spacing:0}
+.dmr-id,.identity span{font-family:Inconsolata,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#161a1d}.identity strong{font-family:Inconsolata,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#080a0c;font-weight:600}
+.target,.duration,.source{font-family:Inconsolata,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#080a0c}.source{background:transparent;border-radius:0;padding:0}.duration{padding:3px 8px;border-radius:0;min-width:82px;text-align:center}
+.quality,.quality b{color:#171b1f;border-color:#62676b;font-family:Inconsolata,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+.slot.active[data-source="network"] .state,.slot.active[data-source="network"] .duration,#slot2.active[data-source="network"] .state,#slot2.active[data-source="network"] .duration{background:#d11141;color:#fff}
+.slot.active[data-source="rf"] .state,.slot.active[data-source="rf"] .duration,#slot2.active[data-source="rf"] .state,#slot2.active[data-source="rf"] .duration{background:#287b25;color:#fff}
+h2,h2 span{color:#bebebe}.filters button{color:#bebebe;border-radius:2px}.filters .selected{background:#2e363f;border-color:#69717a}
+.table-wrap{border-radius:0;border-color:#454a50;background:#949494;color:#080a0c}th{background:#2e363f;color:#bebebe;font-weight:700;border:1px solid #454a50}td{font-family:Inconsolata,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#080a0c;border:1px solid #454a50}td:nth-child(2){font-family:Inconsolata,monospace;color:#1a2573;font-weight:600}tbody tr{background:#949494}tbody tr:nth-child(even){background:#7a7c80}tbody tr:hover{background:#a3a3a3}.empty{color:#15191d}
+footer{color:#bebebe;border-color:#454a50}.notice{background:#49412f;color:#fff0ba;border-color:#8b7950;border-radius:0}
+dialog{background:#2e363f;color:#dedede;border-color:#68717b;border-radius:3px}dialog label{color:#dedede}dialog input,dialog select{background:#212529;color:#eee;border-color:#69717a}.primary{background:#287b25;color:#fff;border-radius:2px}

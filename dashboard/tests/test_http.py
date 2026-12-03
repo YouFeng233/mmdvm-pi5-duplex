@@ -60,6 +60,8 @@ class HTTPTests(unittest.TestCase):
             self.assertIn(b'href="/dashboard"', body)
             self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
         self.assertEqual(self.request("GET", "/screen.css")[0], 200)
+        self.assertEqual(self.request("GET", "/classic.css")[0], 200)
+        self.assertEqual(self.request("GET", "/fonts/Inconsolata.ttf")[2][:4], b"\x00\x01\x00\x00")
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 

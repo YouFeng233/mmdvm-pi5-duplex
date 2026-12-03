@@ -1,0 +1,42 @@
+{
+  "reference": "Read-only observation of the user-provided existing Pi-Star dashboard; no settings changed and no real caller identities retained here.",
+  "reference_styles": {
+    "page": "#212529",
+    "heading": "#2e363f",
+    "caller_background": "#949494",
+    "alternating_row": "#7a7c80",
+    "callsign": "#1a2573",
+    "transmitting_cell": "#d11141",
+    "numeric_font": "Inconsolata"
+  },
+  "new_browser_observation": {
+    "viewport": [
+      800,
+      480
+    ],
+    "document_scroll_size": [
+      800,
+      480
+    ],
+    "callsign_px": 64,
+    "active_surface": "rgb(148, 148, 148)",
+    "ended_surface": "rgb(148, 148, 148)",
+    "active_callsign": "rgb(26, 37, 115)",
+    "ended_callsign": "rgb(26, 37, 115)",
+    "active_status": "rgb(209, 17, 65)",
+    "ended_status": "rgba(0, 0, 0, 0)",
+    "animation": "none",
+    "data": "Explicitly-labelled synthetic demo, not live RF"
+  },
+  "arm64_component_tests": {
+    "count": 26,
+    "elapsed_seconds": 15.037,
+    "result": "OK"
+  },
+  "font": {
+    "source": "https://github.com/google/fonts/tree/main/ofl/inconsolata",
+    "license": "SIL Open Font License 1.1",
+    "ttf_sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb"
+  },
+  "full_image_validation": "pending"
+}

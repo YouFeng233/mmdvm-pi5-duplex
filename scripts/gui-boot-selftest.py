@@ -158,6 +158,7 @@ try:
     screenshot(client,'caller-800x480')
     second=subprocess.run(usercmd+['/usr/local/bin/dmr-kiosk'],timeout=15)
     checks['kiosk_singleton']=second.returncode==0 and len(browser_processes())==1
+    checks['bundled_caller_font_loaded']=client.evaluate('(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family === "Inconsolata" && f.status === "loaded")})()')
     checks['screen_presentation']=client.evaluate('document.body.classList.contains("screen") && parseFloat(getComputedStyle(document.querySelector(".callsign")).fontSize)>=48')
     client.evaluate('document.querySelector(".view-switch").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/dashboard" && document.documentElement.dataset.dmrReady === "1"'),60)

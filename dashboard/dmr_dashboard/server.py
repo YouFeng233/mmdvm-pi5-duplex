@@ -135,7 +135,7 @@ def handler(state, auth=None, public_origin=None, controller=None):
                     page = page.replace('href="/screen" class="view-switch">屏幕模式',
                                         'href="/dashboard" class="view-switch">完整面板')
                 return self.send_data(page.encode(), "text/html; charset=utf-8")
-            assets = {"/app.css": "app.css", "/screen.css": "screen.css", "/app.js": "app.js"}
+            assets = {"/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return

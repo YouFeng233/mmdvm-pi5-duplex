@@ -14,6 +14,7 @@ function render(state){
   const call=state.slots[String(slot)],root="#slot"+slot;
   const active=call?.status==="active"&&state.broker;
   $(root).classList.toggle("active",active);
+  $(root).dataset.source=call?.source||"";
   text(root+" .state",active?(call.source==="rf"?"本地接收":"网络下行"):call?({stale:"数据过期",interrupted:"通话中断"}[call.status]||"上次通话"):"空闲");
   text(root+" .callsign",call?.callsign||"—");
   text(root+" .identity strong",call?.name|| (call?"名称未收录":"尚无通话"));
