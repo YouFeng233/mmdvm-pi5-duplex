@@ -1,0 +1,69 @@
+{
+  "name": "DMR Pi 5 Desktop",
+  "status": "development-unverified-hardware",
+  "architecture": "arm64",
+  "base_release": "2026-12-02",
+  "base_sha256": "8a224ffdf4c755418d74419a0e5a3a73e3017f546e4d8af1b95a0696fdb240b5",
+  "created_utc": "2026-12-02T16:44:05.997277+00:00",
+  "upstreams": {
+    "host": {
+      "repository": "https://github.com/g4klx/MMDVM-Host.git",
+      "commit": "348d65ac138162287d5987a1c2d2d09be1cb081b",
+      "binary": "MMDVM-Host"
+    },
+    "gateway": {
+      "repository": "https://github.com/g4klx/DMRGateway.git",
+      "commit": "d75d466c4bb4168a67ea6b36b006a05865b87f97",
+      "binary": "DMRGateway"
+    }
+  },
+  "build": {
+    "architecture": "aarch64",
+    "projects": {
+      "host": {
+        "repository": "https://github.com/g4klx/MMDVM-Host.git",
+        "commit": "348d65ac138162287d5987a1c2d2d09be1cb081b",
+        "binary": "MMDVM-Host",
+        "version": "MMDVM-Host version 20261028 git #348d65a",
+        "sha256": "028e55344dc496cda0f53ea05a41c43c8cef38c08d333acbb2adcf0948796eb6"
+      },
+      "gateway": {
+        "repository": "https://github.com/g4klx/DMRGateway.git",
+        "commit": "d75d466c4bb4168a67ea6b36b006a05865b87f97",
+        "binary": "DMRGateway",
+        "version": "DMRGateway version 20261028 git #d75d466",
+        "sha256": "25df28dfd141d28764c8a352d74163d236dd1ea26c84aa53346d95f6c6c45d48"
+      }
+    },
+    "host_patch_sha256": "55ceb5291d2cc2bbf211f4cb6a6419081686a71cb13b47e8cd5fe7edec8fe788"
+  },
+  "notes": [
+    "RF/UART/PoE/fan/display require physical Pi 5 testing",
+    "Remote services require user account linking",
+    "First boot retains official OS administrator setup"
+  ],
+  "application_sha256": {
+    "dmr_dashboard/__init__.py": "5a10951f4bde7f02af291d2ad127fa4205c668b291873ab6a2b097105fc0e529",
+    "dmr_dashboard/auth.py": "37d65aa4806101487c1e71fe4f2db54d4194960b3e63dacb518bede7503d389c",
+    "dmr_dashboard/control.py": "5734f5b0af31d423251c3eaa0da3e54498020ef1d9c7be38e29ce068360c4238",
+    "dmr_dashboard/identities.py": "6c4ac8199da60fb4e9085790c4de64df241b6a1d6ef7a7f69d2f09c06afc9a5a",
+    "dmr_dashboard/kiosk.py": "b82e065c46cd6b4c48bc0082b0bba38e19f1b651fdd9db4d9f9ecbd12f0b29a5",
+    "dmr_dashboard/mqtt.py": "2914272a82c040d9d200ebae2c6234764a21528359a592c006ad8afe76bd7291",
+    "dmr_dashboard/remote.py": "103685b1e7d2b0b8e60abc0d951c6711c160414a13411e36afbca2ffd397b0c9",
+    "dmr_dashboard/server.py": "2102066d4db1f5c2223be7f2a3ace4d5f3702db32fbe665f614264b75249d628",
+    "dmr_dashboard/settings.py": "b71c4b3e8cd3e9c7df7c019f9795cb2b90273399a9ce6518516383ecd2f9a59e",
+    "dmr_dashboard/state.py": "eb3599d52f42f1ff37fd47fede85d2bd1c37a1d944c04253d7d5026deb3910b3",
+    "dmr_dashboard/static/app.css": "78a22bb3bc8e0f6977d6916defe0264b3970cd596d366e2d50b422cd5d0b745b",
+    "dmr_dashboard/static/app.js": "267f77a4f9f9e69875583a3421f92fd03283105c36fe18dbb0b4c4d4d11e7433",
+    "dmr_dashboard/static/index.html": "0e05788b4ba811819af200809e526bfa01c1bdb5e0f42bbc9983e379bcf72635",
+    "dmr_dashboard/static/screen.css": "8613922a3880e84207304ad5cc5a4bff824d35c0875a3757f01c9faae0334c9a",
+    "dmr_dashboard/update_ids.py": "269e30be781417e3cbd898782736605ed3000feffad0044aea525ad50990e942"
+  },
+  "identity_seed": false,
+  "rootfs_tests": "26 tests passed inside actual ARM64 image userspace",
+  "finalized_utc": "2026-12-03T01:46:54.724482+00:00",
+  "revision": "v0.1.0-preview.4",
+  "variant": "public-preview-download-identities-on-first-boot",
+  "identity_update_policy": "check age hourly; first online boot downloads; later download when >= three days old",
+  "clock_floor_utc": "2026-12-03T01:46:54.722026+00:00"
+}

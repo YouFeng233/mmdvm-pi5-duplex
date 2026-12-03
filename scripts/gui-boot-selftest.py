@@ -185,7 +185,7 @@ try:
     details['settings_result']=status
     checks['browser_settings_applied']=not status['error'] and Path('/etc/mmdvm-dmr/configured').exists()
     checks['timezone_applied']=subprocess.check_output(['timedatectl','show','--property=Timezone','--value'],text=True).strip()=='Asia/Shanghai'
-    checks['timezone_visible_in_browser']=bool(wait_for(lambda:client.evaluate('document.querySelector("#system").textContent.includes("Asia/Shanghai")'),60))
+    checks['timezone_in_settings_form']=bool(wait_for(lambda:client.evaluate('document.querySelector("#settings-form").elements.timezone.value === "Asia/Shanghai" && document.querySelector("#admin").open'),60))
     checks['private_settings_permissions']=Path('/etc/mmdvm-dmr/settings.json').stat().st_mode&0o777==0o600
     subprocess.run(['systemctl','stop','mmdvm-dmr-host.service','mmdvm-dmr-gateway.service'],timeout=60)
     client.evaluate('document.querySelector("#logout").click();true')
