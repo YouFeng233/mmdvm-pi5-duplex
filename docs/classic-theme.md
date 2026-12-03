@@ -4,7 +4,7 @@
 
 来话时主体背景和呼号颜色保持不变，仅状态与时长小格提示：网络下行为红色，本地 RF 接收为绿色；结束后恢复普通底色，保留上次呼号。显式禁用动画和过渡，不采用整卡换色或闪烁。
 
-呼号和数字使用本地附带的 Inconsolata；中文使用系统无衬线字体。字体来自 [Google Fonts 官方仓库](https://github.com/google/fonts/tree/main/ofl/inconsolata)，SIL OFL 许可证随字体一同包含，不依赖外网字体服务。
+正文、菜单和标题使用本地 Source Sans Pro（Regular、Semibold、Bold），与原 Pi-Star 的拉丁字体一致；呼号和数字使用本地 Inconsolata。中文使用系统中文无衬线字体回退。Source Sans Pro 来自 [Adobe 官方仓库](https://github.com/adobe-fonts/source-sans/tree/2.045R-ro/1.095R-it)，采用 SIL OFL 许可证。Inconsolata 来自 [Google Fonts 官方仓库](https://github.com/google/fonts/tree/main/ofl/inconsolata)，SIL OFL 许可证随字体一同包含，不依赖外网字体服务。
 
 [浏览器观察记录](validation/classic-theme/browser-observation.json) 不包含原设备的真实通话人资料。原设备仅进行只读观察，没有修改设置、重启或发射。
 
