@@ -20,3 +20,4 @@ deploy/kiosk/dmr-* text eol=lf
 deploy/headless-setup text eol=lf
 
 dashboard/dmr_dashboard/static/fonts/*.txt text eol=lf
+dashboard/dmr_dashboard/static/fonts/OFL-SourceSansPro.txt text eol=crlf
