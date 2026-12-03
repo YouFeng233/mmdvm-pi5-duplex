@@ -63,7 +63,7 @@ checks={
 assert all(checks.values()),checks
 Path('/output/public-factory-checks.json').write_text(json.dumps(checks,indent=2)+'\n')
 m=json.loads((r/'etc/dmr-image.json').read_text())
-m['revision']='v0.1.0-preview.3'
+m['revision']='v'+re.search(r'__version__ = "([^"]+)"',(r/'opt/dmr-dashboard/dmr_dashboard/__init__.py').read_text()).group(1)
 m['finalized_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
 clock=r/'var/lib/systemd/timesync/clock';assert clock.is_file();clock.touch()
 m['clock_floor_utc']=datetime.datetime.fromtimestamp(clock.stat().st_mtime,datetime.timezone.utc).isoformat()
