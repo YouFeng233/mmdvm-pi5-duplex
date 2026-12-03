@@ -31,3 +31,5 @@
  .quality{padding-top:6px;font-size:11px}.source{font-size:12px;padding:2px 6px}
  .section-heading{margin:10px 0 8px}
 }
+
+.view-switch{color:var(--text);font-size:14px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}

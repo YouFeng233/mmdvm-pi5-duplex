@@ -72,7 +72,7 @@ def ready_browser(seconds=600):
             page=get_page()
             if page:
                 client=Devtools(page['webSocketDebuggerUrl'])
-                ready=client.evaluate('location.href === "http://127.0.0.1:8080/" && document.readyState === "complete" && !!document.querySelector("#network") && !document.querySelector("#network").textContent.includes("正在连接")')
+                ready=client.evaluate('location.href === "http://127.0.0.1:8080/screen" && document.readyState === "complete" && !!document.querySelector("#network") && !document.querySelector("#network").textContent.includes("正在连接")')
                 if ready:return page,client
         except Exception as error:last_error=error
         if client:client.close()
@@ -124,7 +124,7 @@ try:
     details['output_command_error']=changed.stderr[-1000:]
     stage('waiting_for_autostart_browser')
     page,client=ready_browser(600)
-    checks['xdg_autostart_opened_dashboard']=client.evaluate('location.href === "http://127.0.0.1:8080/" && !!document.querySelector("#network")')
+    checks['xdg_autostart_opened_dashboard']=client.evaluate('location.href === "http://127.0.0.1:8080/screen" && !!document.querySelector("#network")')
     checks['supervisor_observed_ready']=bool(wait_for(lambda:'[dmr-kiosk] Dashboard is ready' in Path('/run/dmr-ui-desktop.log').read_text(errors='replace'),60))
     stage('waiting_for_dashboard_document')
     wait_for(lambda:client.evaluate('location.href !== "about:blank" && document.readyState === "complete"'),180)

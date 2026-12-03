@@ -15,6 +15,7 @@ Preview 3 修复 Preview 2 开机浏览器可能停在空白页或触发密钥�
 - [镜像构建与复现](docs/rebuild-image.md)
 - [功能与验收表](docs/requirements.md)
 - [屏幕方案](docs/display-options.md)
+- [源码新增：屏幕大字页与普通面板](docs/display-views.md)
 - [远程管理设置](docs/remote-access.md)
 
 ## 目标硬件

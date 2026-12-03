@@ -46,6 +46,23 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/settings", {})[0], 401)
         self.assertEqual(self.request("GET", "/../../etc/passwd")[0], 404)
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+    def test_display_routes_share_data_but_have_distinct_presentations(self):
+        for path in ("/", "/dashboard", "/dashboard/"):
+            status, _, body = self.request("GET", path)
+            self.assertEqual(status, 200)
+            self.assertNotIn(b'<body class="screen">', body)
+            self.assertIn(b'href="/screen"', body)
+        for path in ("/screen", "/screen/"):
+            status, headers, body = self.request("GET", path)
+            self.assertEqual(status, 200)
+            self.assertIn(b'<body class="screen">', body)
+            self.assertIn(b'href="/screen.css"', body)
+            self.assertIn(b'href="/dashboard"', body)
+            self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
+        self.assertEqual(self.request("GET", "/screen.css")[0], 200)
+        self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
+        self.assertEqual(self.request("GET", "/api/settings")[0], 401)
+
     def test_bootstrap_login_cookie_csrf_and_logout(self):
         account = {"username": "admin", "password": "A-long-test-password"}
         self.assertEqual(self.request("POST", "/api/bootstrap", account)[0], 200)

@@ -127,7 +127,15 @@ def handler(state, auth=None, public_origin=None, controller=None):
                 return self.json_response(result, 200 if result.get("ok") else 503)
             if path == "/api/state":
                 return self.send_data(json.dumps(state.snapshot(), ensure_ascii=False, allow_nan=False).encode(), "application/json; charset=utf-8")
-            assets = {"/": "index.html", "/app.css": "app.css", "/app.js": "app.js"}
+            if path in ("/", "/dashboard", "/dashboard/", "/screen", "/screen/"):
+                page = (STATIC / "index.html").read_text(encoding="utf-8")
+                if path.rstrip("/") == "/screen":
+                    page = page.replace("<body>", '<body class="screen">')
+                    page = page.replace("</head>", '<link rel="stylesheet" href="/screen.css"></head>')
+                    page = page.replace('href="/screen" class="view-switch">屏幕模式',
+                                        'href="/dashboard" class="view-switch">完整面板')
+                return self.send_data(page.encode(), "text/html; charset=utf-8")
+            assets = {"/app.css": "app.css", "/screen.css": "screen.css", "/app.js": "app.js"}
             if path not in assets:
                 self.send_error(404)
                 return

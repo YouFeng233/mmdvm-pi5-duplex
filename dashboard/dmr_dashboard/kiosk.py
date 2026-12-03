@@ -161,7 +161,7 @@ def supervise(process, pipe, url, stop, startup_timeout, navigate_interval):
             pass
         stop.wait(.1)
 
-def run(*,runtime_dir=None,browser='chromium',url='http://127.0.0.1:8080/',
+def run(*,runtime_dir=None,browser='chromium',url='http://127.0.0.1:8080/screen',
         startup_timeout=180,retry_delay=3,navigate_interval=10,stop=None):
     if fcntl is None:raise RuntimeError('The kiosk runs on Linux')
     stop=stop or threading.Event()

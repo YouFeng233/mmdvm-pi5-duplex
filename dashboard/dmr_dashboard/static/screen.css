@@ -1,0 +1,28 @@
+/* Distance-readable presentation. Data, authentication and settings stay shared. */
+body.screen{--bg:#edf2f6;--panel:#fff;--text:#102b43;--muted:#3b5368;--line:#8ea6b9;--accent:#006c3c;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-weight:500}
+.screen header{background:#132e49;color:#fff;padding:6px 12px;gap:8px;flex-shrink:0;border:0}
+.screen .brand{font-size:18px;color:#fff;gap:8px;letter-spacing:1px}.screen .brand b{color:#fff}.screen .brandmark,.screen .brand small{display:none}
+.screen .top-status{gap:10px}.screen .view-switch{color:#fff;font-size:15px}.screen time{font-size:23px;font-weight:700}
+.screen button{min-height:38px;padding:6px 12px;font-weight:700}.screen header button{background:#fff;color:#132e49;border-color:#fff}
+.screen .pill{color:#fff;border-color:#8fa8be;font-size:14px;font-weight:700;padding:4px 8px}.screen .pill.online{background:#087340;border-color:#48cf8d}.screen .pill.demo{background:#815000;color:#fff;border-color:#ffd066}
+.screen main{width:100%;max-width:none;flex:1;min-height:0;padding:8px;gap:8px;display:flex;flex-direction:column}
+.screen .slot-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex-shrink:0}
+.screen .slot{padding:0 12px 9px;border:2px solid #314e69;border-radius:6px;background:#fff;min-width:0;overflow:hidden}
+.screen .slot-top{margin:0 -12px 5px;padding:5px 10px;background:#244767;color:#fff;min-height:32px}
+.screen .slot-label{font-size:17px;color:#fff;letter-spacing:1px}.screen .state{font-size:17px;color:#fff;font-weight:700}
+.screen .callsign{font:800 clamp(36px,7vw,68px)/1.08 "DejaVu Sans Mono",ui-monospace,monospace;letter-spacing:-1px;margin:6px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .dmr-id{font-size:18px;color:var(--text);margin:0 0 4px}.screen .identity{min-height:56px;gap:0}
+.screen .identity strong{font-size:25px;line-height:1.15;font-weight:800}.screen .identity span{font-size:21px;line-height:1.3;color:var(--text);font-weight:600}
+.screen .call-meta{margin:6px 0;gap:8px}.screen .target{font-size:30px;font-weight:800}.screen .duration{font-size:21px;font-weight:700}.screen .source{font-size:16px;padding:2px 5px;color:#102b43;background:#e0e9f1}
+.screen .quality{font-size:13px;color:var(--text);padding-top:5px;border-color:#9cafbe}.screen .quality b{color:inherit;font-weight:700}
+.screen .slot.active{background:#005c36;color:#fff;border-color:#003b22}.screen #slot2.active{background:#004b8c;color:#fff;border-color:#003568}
+.screen .active .slot-top{background:#003c23}.screen #slot2.active .slot-top{background:#00315c}
+.screen .active .callsign,.screen .active .target{color:#fff06a}.screen .active .dmr-id,.screen .active .identity span,.screen .active .quality,.screen .active .state{color:#fff}
+.screen .active .quality{border-color:#a9c5b8}.screen #slot2.active .quality{border-color:#a1c0dc}
+.screen .history{flex:1;min-height:0;display:flex;flex-direction:column}.screen .section-heading{margin:0 0 5px;flex-shrink:0}.screen h2{font-size:20px;font-weight:800}.screen h2 span{font-size:13px;color:#344e64;letter-spacing:1px}
+.screen .filters button{font-size:15px;color:#153750;padding:3px 10px;min-height:32px}.screen .filters .selected{background:#163f60;color:#fff}
+.screen .table-wrap{flex:1;min-height:0;max-height:none;border:1px solid #9cb0bf;border-radius:5px;background:#fff}.screen th{background:#173f60;color:#fff;padding:5px 10px;font-size:14px;font-weight:700}.screen td{padding:5px 10px;font-size:17px;border-color:#b8c9d6}.screen td:nth-child(2){font-size:19px;font-weight:800}.screen tbody tr:nth-child(even){background:#e6eef5}.screen tbody tr:hover{background:#d6e6f3}.screen .empty{padding:10px;color:#344e64}
+.screen footer{display:none}.screen .notice{margin:0;padding:5px 10px;background:#fff0b3;color:#502600;border:2px solid #b45e00;font-weight:700}
+.screen dialog{font-weight:400}.screen dialog button{background:#e5edf4;color:#102b43}.screen dialog .primary{background:#006c3c;color:#fff}.screen #auth-error,.screen #settings-error{color:#a51d18}
+@media(max-width:600px){.screen .brand{display:none}.screen .top-status{width:100%;justify-content:space-between;flex-wrap:wrap}.screen .slot-grid{grid-template-columns:minmax(0,1fr)}.screen main{overflow:auto}.screen .callsign{font-size:52px}.screen .history{min-height:200px;flex-shrink:0}.screen .section-heading{flex-direction:row}.screen .identity{min-height:56px}}
+@media(min-width:601px) and (max-height:420px){.screen .callsign{font-size:38px}.screen .identity{min-height:44px}.screen .identity strong{font-size:21px}.screen .identity span{font-size:18px}.screen .call-meta{margin:3px 0}.screen .target{font-size:25px}.screen .quality{display:none}.screen .slot-top{min-height:27px;padding:2px 10px}}

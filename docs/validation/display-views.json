@@ -1,0 +1,40 @@
+{
+  "scope": "Source changes after Preview 3; not a new image validation",
+  "arm64_tests": {
+    "count": 26,
+    "elapsed_seconds": 15.039,
+    "result": "OK"
+  },
+  "browser_checks": [
+    {
+      "path": "/screen",
+      "width": 800,
+      "height": 480,
+      "scroll_width": 800,
+      "scroll_height": 480,
+      "callsign_px": 56
+    },
+    {
+      "path": "/screen",
+      "width": 1024,
+      "height": 600,
+      "scroll_width": 1024,
+      "scroll_height": 600,
+      "callsign_px": 68
+    },
+    {
+      "path": "/dashboard",
+      "width": 800,
+      "scroll_width": 800,
+      "screen_class": false
+    }
+  ],
+  "shared_settings_dialog_observed": true,
+  "image_rebuilt": false,
+  "source_sha256": {
+    "dashboard\\dmr_dashboard\\server.py": "2102066d4db1f5c2223be7f2a3ace4d5f3702db32fbe665f614264b75249d628",
+    "dashboard\\dmr_dashboard\\static\\index.html": "0e05788b4ba811819af200809e526bfa01c1bdb5e0f42bbc9983e379bcf72635",
+    "dashboard\\dmr_dashboard\\static\\screen.css": "8613922a3880e84207304ad5cc5a4bff824d35c0875a3757f01c9faae0334c9a",
+    "dashboard\\dmr_dashboard\\kiosk.py": "b82e065c46cd6b4c48bc0082b0bba38e19f1b651fdd9db4d9f9ecbd12f0b29a5"
+  }
+}
