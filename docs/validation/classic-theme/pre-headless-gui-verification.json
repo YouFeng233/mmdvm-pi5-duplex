@@ -1,0 +1,71 @@
+{
+  "environment": "ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation",
+  "fixture": "Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.",
+  "checks": {
+    "dashboard_http": true,
+    "desktop_setup_ready": true,
+    "wayland_socket": true,
+    "headless_output_800x480": true,
+    "xdg_autostart_opened_dashboard": true,
+    "supervisor_observed_ready": true,
+    "actual_kiosk_viewport": true,
+    "two_slots_and_dmr_ids": true,
+    "no_page_overflow": true,
+    "no_demo_data": true,
+    "browser_runs_as_screen_user": true,
+    "kiosk_flags_preserved": true,
+    "runtime_profile_private": true,
+    "guest_skips_keyring": true,
+    "no_sandbox_bypass": true,
+    "native_arm64_browser": true,
+    "renderer_seccomp": true,
+    "kiosk_singleton": true,
+    "bundled_caller_font_loaded": true,
+    "screen_presentation": true,
+    "normal_dashboard_route": true,
+    "switch_back_to_screen": true,
+    "browser_bootstrap_and_login": true,
+    "browser_settings_applied": true,
+    "timezone_applied": true,
+    "timezone_in_settings_form": true,
+    "private_settings_permissions": true,
+    "logout_blocks_settings": true,
+    "login_before_restart": true,
+    "kiosk_restarts_browser": true,
+    "guest_session_not_retained_after_crash": true
+  },
+  "details": {
+    "output_command_error": "",
+    "loaded_document": {
+      "url": "http://127.0.0.1:8080/screen",
+      "title": "DMR Desk \u00b7 \u53cc\u65f6\u9699\u70ed\u70b9",
+      "body": "DMR DESK\n\u7f51\u7edc\u672a\u8fde\u63a5\n\u5b8c\u6574\u9762\u677f\n10:29:49\n\u8bbe\u7f6e\nTIME SLOT 1\n\u7a7a\u95f2\n\u2014\nDMR ID \u2014\n\u5c1a\u65e0\u901a\u8bdd\nTG \u2014\n\u2014\n\u2014\nBER \u2014\n\u4e22\u5305 \u2014\nRSSI \u2014\nTIME SLOT 2\n\u7a7a\u95f2\n\u2014\nDMR ID \u2014\n\u5c1a\u65e0\u901a\u8bdd\nTG \u2014\n\u2014\n\u2014\nBER \u2014\n\u4e22\u5305 \u2014\nRSSI \u2014\n\u6700\u8fd1\u901a\u8bdd LAST 20 CALLS\n\u5168\u90e8\n\u672c\u5730 RF\n\u7f51\u7edc\n\u65f6\u95f4\t\u547c\u53f7 / ID\t\u59d3\u540d / \u56fd\u5bb6\t\u65f6\u9699\t\u76ee\u6807\t\u6765\u6e90\t\u65f6\u957f\tBER\n\n\u5c1a\u65e0\u901a\u8bdd\u8bb0\u5f55\u3002\u5386\u53f2\u4f1a\u4fdd\u5b58\u5728\u672c\u673a\u3002",
+      "hasNetwork": true
+    },
+    "page": {
+      "width": 800,
+      "height": 480,
+      "bodyWidth": 800,
+      "bodyHeight": 480,
+      "slots": 2,
+      "ids": true,
+      "title": "DMR Desk \u00b7 \u53cc\u65f6\u9699\u70ed\u70b9",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+      "demoHidden": true
+    },
+    "caller-800x480": {
+      "bytes": 35477,
+      "sha256": "cd1d811dbeba49f2681adb2d6fa17bbc7b5e0c1c90f27a402c1f9b3dfad83ecc"
+    },
+    "uart_fixture": "A private PTY with no modem responder; no RF or physical UART is accessed.",
+    "settings_result": {
+      "error": "",
+      "status": "\u8bbe\u7f6e\u5df2\u4fdd\u5b58\uff0c\u672c\u673a DMR \u670d\u52a1\u5df2\u91cd\u65b0\u542f\u52a8\u3002"
+    },
+    "browser_inspection": "Test-only loopback DevTools port, disable-gpu for the GPU-less QEMU model; actual updated production kiosk launcher and its private runtime profile; no sandbox-disable flags."
+  },
+  "passed": true,
+  "test_driver_navigated": false,
+  "shutdown_verified": false,
+  "scope": "Grey UI candidate before the subsequent user request to remove the OS account wizard. Not headless-onboarding acceptance."
+}

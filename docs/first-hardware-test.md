@@ -2,8 +2,8 @@
 
 适用于新发布的 DMR 桌面镜像。保留当前可用卡，用独立的 32 GB 或更大 TF 卡测试。Pi 5、BI7JTA 双工板、PoE HAT 和屏幕尚未完成实机验收，软件模拟结果不能代替下列检查。
 
-1. 在 Raspberry Pi Imager 选择自定义 `.img.xz`，确认目标为测试卡后写入。完成官方账户向导，创建自己的系统管理员，然后重启。
-2. 确认进入专用屏幕用户的桌面，浏览器自动打开 Caller 面板。先不要填旧映像中的固定射频参数；使用自己的呼号、DMR ID、频率、色码和 BrandMeister Hotspot Security 密码。
+1. 在 Raspberry Pi Imager 选择自定义 `.img.xz`，确认目标为测试卡后写入。Preview 5 起跳过 Imager 账户自定义，接网线启动即可；系统账户为 `pi-star / raspberry`，无需显示器或系统账户向导。旧版仍以对应版本说明为准。
+2. 在路由器查找 `dmr-pi5` 的 IP，打开 `http://设备IP/` 创建独立 Web 管理员；可通过 `ssh pi-star@设备IP` 维护。有屏幕时确认浏览器自动打开 `/screen`。先不要填旧映像中的固定射频参数；使用自己的呼号、DMR ID、频率、色码和 BrandMeister Hotspot Security 密码。
 3. 下载仓库中的 `scripts/inspect-device.py` 到新系统，在终端执行 `python3 -B inspect-device.py > device-report.json`。不需要 sudo。脚本只查询本地信息，不改配置、不执行服务启停或重启命令、不打开 modem 串口，不返回热点密码或 Tunnel token。它检查新镜像标记，拒绝在旧 Pi-Star 系统上继续执行。
 4. 核对报告中的 Pi 5 型号、AArch64、两个 ARM64 核心程序及其哈希、根文件系统容量、面板服务、时区和 NTP 状态。DMR 尚未配置时 Host 未启动、远程组件尚未绑定时未启动，均是预期状态。`checks` 全部为真也不代表全部硬件已验收。
 5. 分别验证 TS1 和 TS2 的真实双向语音、面板时隙对应关系、BER、通话结束和最近 20 次记录。VHF/UHF 的实际覆盖须结合这块板卡的型号与射频链路确认，不能只看网页允许填写的范围。

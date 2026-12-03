@@ -36,3 +36,9 @@ Tailscale 和 cloudflared 独立安装，允许同时运行。管理 HTTPS 域�
 GUI 自测先由 `prepare-gui-test-image.sh` 生成一次性副本，再用 QEMU 和独立 qcow2 覆盖层运行。其测试专用 Chromium 参数、watchdog override、调试 shell 和账户夹具不得进入发布镜像。测试 DTB 必须保留 PM 节点，配合测试专用 watchdog=0；生产官方配置不修改。
 
 `.github/workflows/assemble-preview-3.yml` 手动执行。它校验已发布 Preview 2、极小差分及重建后的原始/压缩 SHA-256，再上传到已有草稿，不会自动发布。重建输出流经 SHA-256 和 xz，避免同时保留两份原始镜像。压缩文件必须与本机已经测试的候选逐字节相同；否则任务失败。
+
+## Preview 5 无显示器版本
+
+使用公开 Preview 3 作为只读 `/image/dmr-pi5-dev.img`，以当前源码只读挂载 `/project`，向空的 `/output` 运行 `scripts/revise-public-image.sh`。它复制新的应用与部署文件，在 ARM64 chroot 中运行 `dmr-headless-setup`，创建用户要求的系统账户、配置局域网 SSH 与独立 Web 首次引导，再运行应用测试和 18 项出厂检查。每台设备的 SSH 主机密钥由首启服务生成，公开镜像不携带共享私钥。
+
+完整从官方镜像构建时，`install-rootfs.sh` 与 `finalize-image.sh` 也使用同一 headless 安装脚本。GUI 测试识别此版本标记，直接验证生产预设账户和 SSH，不再替换 UID 1000 的账户向导。QEMU 仍采用一次性副本、无 GPU Wayland 与无外部网络模型；这些测试参数不进入发布镜像。

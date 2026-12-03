@@ -1,0 +1,43 @@
+#!/bin/sh
+# Image installation only: user-requested headless account, independent Web auth.
+set -eu
+[ "$(id -u)" = 0 ]
+if [ ! -e /etc/dmr-headless-image ]; then
+ account=$(getent passwd 1000 | cut -d: -f1)
+ [ "$account" = pi ] || [ "$account" = pi-star ]
+ if [ "$account" = pi ]; then
+  usermod --login pi-star --home /home/pi-star --move-home pi
+  if getent group pi >/dev/null; then groupmod --new-name pi-star pi; fi
+ fi
+ usermod --shell /bin/bash --append --groups sudo pi-star
+ printf 'pi-star:raspberry\n' | chpasswd
+ passwd -l root
+ printf 'Headless DMR image; Web administrator is created independently.\n' > /etc/dmr-headless-image
+fi
+install -d -m 755 /etc/ssh/sshd_config.d /etc/systemd/system/ssh.service.d
+cat > /etc/ssh/sshd_config.d/00-dmr-headless.conf <<'EOF'
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+MaxAuthTries 3
+LoginGraceTime 30
+AllowUsers pi-star@127.0.0.0/8 pi-star@::1/128 pi-star@10.0.0.0/8 pi-star@172.16.0.0/12 pi-star@192.168.0.0/16 pi-star@100.64.0.0/10 pi-star@169.254.0.0/16 pi-star@fc00::/7 pi-star@fe80::/10
+EOF
+cat > /etc/systemd/system/ssh.service.d/10-dmr-hostkeys.conf <<'EOF'
+[Unit]
+Requires=dmr-ssh-hostkeys.service
+After=dmr-ssh-hostkeys.service
+EOF
+# The main LightDM configuration must not launch the OS account wizard.
+rm -f /etc/xdg/autostart/piwiz.desktop
+systemctl mask userconfig.service
+/usr/local/sbin/dmr-desktop-setup
+install -m 644 /opt/dmr-install/deploy/nginx/dmr-dashboard.conf /etc/nginx/sites-available/dmr-dashboard
+rm -f /etc/nginx/sites-enabled/default
+ln -sfn ../sites-available/dmr-dashboard /etc/nginx/sites-enabled/dmr-dashboard
+if ! grep -q '^DMR_ALLOW_LAN_ADMIN=' /etc/dmr-dashboard/environment; then
+ printf '\nDMR_ALLOW_LAN_ADMIN=1\n' >> /etc/dmr-dashboard/environment
+fi
+systemctl enable ssh.service dmr-ssh-hostkeys.service
+nginx -t

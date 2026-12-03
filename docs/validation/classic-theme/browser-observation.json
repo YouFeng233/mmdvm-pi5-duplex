@@ -38,5 +38,23 @@
     "license": "SIL Open Font License 1.1",
     "ttf_sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb"
   },
-  "full_image_validation": "pending"
+  "full_image_validation": "pending",
+  "additional_layouts": [
+    {
+      "path": "/screen",
+      "width": 1024,
+      "height": 600,
+      "scroll_width": 1024,
+      "scroll_height": 600,
+      "callsign_px": 76
+    },
+    {
+      "path": "/dashboard",
+      "width": 1280,
+      "height": 720,
+      "scroll_width": 1280,
+      "scroll_height": 720,
+      "surface": "rgb(148, 148, 148)"
+    }
+  ]
 }

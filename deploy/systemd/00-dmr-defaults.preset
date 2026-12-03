@@ -10,7 +10,8 @@ enable nginx.service
 disable tailscaled.service
 disable dmr-cloudflared.service
 disable ddclient.service
-disable ssh.service
+enable ssh.service
+enable dmr-ssh-hostkeys.service
 disable ssh.socket
 disable wayvnc.service
 disable wayvnc-control.service

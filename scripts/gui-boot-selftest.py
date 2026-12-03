@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Actual ARM64 GUI test in an isolated QEMU overlay; never a production service."""
-import base64, hashlib, json, os, pty, pwd, secrets, shlex, signal, socket, struct, subprocess, time
+import base64, hashlib, http.client, json, os, pty, pwd, secrets, shlex, signal, socket, struct, subprocess, time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -105,10 +105,33 @@ try:
     assert Path('/etc/dmr-ui-selftest-image').exists(),'Refusing to change a production image'
     stage('waiting_for_dashboard')
     checks['dashboard_http']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state')))
+    headless=Path('/etc/dmr-headless-image').exists()
     admin=pwd.getpwuid(1000)
-    subprocess.run(['usermod','--shell','/bin/bash',admin.pw_name],check=True)
-    subprocess.run(['passwd','--lock',admin.pw_name],check=True,capture_output=True)
-    Path('/etc/xdg/autostart/piwiz.desktop').unlink(missing_ok=True)
+    if headless:
+        stage('testing_preset_account_and_ssh')
+        checks['preset_system_account']=admin.pw_name=='pi-star' and admin.pw_dir=='/home/pi-star' and admin.pw_shell=='/bin/bash'
+        checks['os_wizard_absent']=not Path('/etc/xdg/autostart/piwiz.desktop').exists()
+        checks['ssh_enabled']=subprocess.check_output(['systemctl','is-enabled','ssh.service'],text=True).strip()=='enabled'
+        subprocess.run(['systemctl','start','ssh.service'],check=True,timeout=60)
+        key=Path('/etc/ssh/ssh_host_ed25519_key.pub').read_text().split()
+        known=Path('/run/dmr-ui-known-hosts');known.write_text('127.0.0.1 '+key[0]+' '+key[1]+'\n')
+        ask=Path('/run/dmr-ui-askpass');ask.write_text('#!/bin/sh\nprintf "%s\\n" raspberry\n');ask.chmod(0o700)
+        auth_env={**os.environ,'SSH_ASKPASS':str(ask),'SSH_ASKPASS_REQUIRE':'force','DISPLAY':':0'}
+        probe=subprocess.run(['ssh','-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile='+str(known),'-o','HostKeyAlgorithms=ssh-ed25519','-o','PreferredAuthentications=password','-o','PubkeyAuthentication=no','-o','NumberOfPasswordPrompts=1','-o','ConnectTimeout=10','pi-star@127.0.0.1','id -un'],env=auth_env,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=45)
+        checks['ssh_password_login']=probe.returncode==0 and probe.stdout.strip()=='pi-star'
+        if not checks['ssh_password_login']:details['ssh_error']=probe.stderr[-1000:]
+        ask.unlink()
+        ssh_policy=subprocess.check_output(['sshd','-T','-C','user=pi-star,addr=192.168.2.10,host=dmr-pi5'],text=True)
+        checks['ssh_root_login_disabled']='permitrootlogin no' in ssh_policy
+        checks['ssh_private_source_policy']='allowusers pi-star@192.168.0.0/16' in ssh_policy
+        conn=http.client.HTTPConnection('127.0.0.1',80,timeout=10)
+        conn.request('POST','/api/logout','{}',{'Host':'192.168.2.99','Origin':'http://192.168.2.99','Content-Type':'application/json','X-DMR-LAN-Client':'8.8.8.8'})
+        response=conn.getresponse();response.read();checks['nginx_lan_proxy_overwrites_spoofed_header']=response.status==401;conn.close()
+        os_shadow_before=subprocess.check_output(['getent','shadow','pi-star'])
+    else:
+        subprocess.run(['usermod','--shell','/bin/bash',admin.pw_name],check=True)
+        subprocess.run(['passwd','--lock',admin.pw_name],check=True,capture_output=True)
+        Path('/etc/xdg/autostart/piwiz.desktop').unlink(missing_ok=True)
     subprocess.run(['/usr/local/sbin/dmr-desktop-setup'],check=True,timeout=60)
     checks['desktop_setup_ready']=Path('/var/lib/dmr-desktop/ready').exists()
     user=pwd.getpwnam('dmr-screen');runtime=Path('/run/dmr-ui-test-runtime')
@@ -158,12 +181,16 @@ try:
     screenshot(client,'caller-800x480')
     second=subprocess.run(usercmd+['/usr/local/bin/dmr-kiosk'],timeout=15)
     checks['kiosk_singleton']=second.returncode==0 and len(browser_processes())==1
+    if headless:
+        checks['first_visit_opens_web_account_guide']=client.evaluate('document.querySelector("#admin").open && document.querySelector("#login-submit").textContent.includes("创建")')
+    checks['bundled_body_font_loaded']=client.evaluate('(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family === "Source Sans Pro" && f.status === "loaded") && getComputedStyle(document.body).fontFamily.includes("Source Sans Pro")})()')
+    client.evaluate('if(document.querySelector("#admin").open)document.querySelector("#close-admin").click();true')
     checks['bundled_caller_font_loaded']=client.evaluate('(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family === "Inconsolata" && f.status === "loaded")})()')
     checks['screen_presentation']=client.evaluate('document.body.classList.contains("screen") && parseFloat(getComputedStyle(document.querySelector(".callsign")).fontSize)>=48')
     client.evaluate('document.querySelector(".view-switch").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/dashboard" && document.documentElement.dataset.dmrReady === "1"'),60)
     checks['normal_dashboard_route']=client.evaluate('!document.body.classList.contains("screen") && !!document.querySelector("#system")')
-    client.evaluate('document.querySelector(".view-switch").click();true')
+    client.evaluate('if(document.querySelector("#admin").open)document.querySelector("#close-admin").click();document.querySelector(".view-switch").click();true')
     checks['switch_back_to_screen']=bool(wait_for(lambda:client.evaluate('location.pathname === "/screen" && document.body.classList.contains("screen") && document.documentElement.dataset.dmrReady === "1"'),60))
     stage('testing_browser_authentication')
     client.evaluate('document.querySelector("#settings").click()')
@@ -171,6 +198,7 @@ try:
     password=secrets.token_urlsafe(32)
     client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
     checks['browser_bootstrap_and_login']=bool(wait_for(lambda:client.evaluate('!document.querySelector("#admin-content").hidden && !document.querySelector("#save-settings").disabled'),120))
+    if headless:checks['web_account_does_not_change_os_password']=subprocess.check_output(['getent','shadow','pi-star'])==os_shadow_before
     stage('testing_real_settings_and_timezone_apply')
     assert not Path('/dev/ttyAMA99').exists() and not Path('/dev/ttyAMA99').is_symlink()
     fake_uart=pty.openpty()
@@ -220,7 +248,7 @@ finally:
     if desktop and desktop.poll() is None:
         try:os.killpg(desktop.pid,signal.SIGTERM)
         except ProcessLookupError:pass
-    result={'environment':'ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation','fixture':'Official personal-account wizard substituted in disposable overlay; UID 1000 shell fixture, locked account and piwiz autostart removed only in test copy. No network or RF devices.','checks':checks,'details':details,'passed':bool(checks) and all(checks.values()),'test_driver_navigated':False,'shutdown_verified':False}
+    result={'environment':'ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation','fixture':('Production headless preset account and SSH policy used without account substitution. Isolated loopback SSH and Nginx, no external network or RF devices.' if Path('/etc/dmr-headless-image').exists() else 'Official wizard substituted in disposable test copy; no external network or RF devices.'),'checks':checks,'details':details,'passed':bool(checks) and all(checks.values()),'test_driver_navigated':False,'shutdown_verified':False}
     print('DMR_GUI_SELFTEST='+json.dumps(result),flush=True)
     Path('/run/dmr-gui-selftest.json').write_text(json.dumps(result))
     if not result['passed'] and Path('/run/dmr-ui-desktop.log').exists():

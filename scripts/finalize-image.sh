@@ -20,6 +20,7 @@ mount --rbind /dev "$root/dev"; mount --make-rslave "$root/dev"
 mount -t proc proc "$root/proc"
 mount -t sysfs sysfs "$root/sys"
 mount -t tmpfs tmpfs "$root/run"
+cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
 chroot "$root" getent passwd cloudflared >/dev/null || chroot "$root" useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin cloudflared
@@ -37,6 +38,8 @@ find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type f -exec chmod 644 {
 install -m 755 /project/scripts/inspect-device.py "$root/usr/local/bin/dmr-inspect"
 install -m 755 /project/deploy/kiosk/dmr-kiosk "$root/usr/local/bin/dmr-kiosk"
 install -m 755 /project/deploy/kiosk/dmr-desktop-setup "$root/usr/local/sbin/dmr-desktop-setup"
+install -m 755 /project/deploy/headless-setup "$root/usr/local/sbin/dmr-headless-setup"
+chroot "$root" /usr/local/sbin/dmr-headless-setup
 install -m 755 /project/deploy/dmr-remote "$root/usr/local/sbin/dmr-remote"
 install -d -m 755 "$root/usr/share/doc/dmr-dashboard"
 cp /project/docs/display-options.md /project/docs/rebuild-image.md /project/docs/remote-access.md "$root/usr/share/doc/dmr-dashboard/"
@@ -100,14 +103,15 @@ checks={'no_auth_db':not (r/'var/lib/dmr-dashboard/auth.sqlite').exists(),
 'no_configured_marker':not (r/'etc/mmdvm-dmr/configured').exists(),
 'no_saved_dmr_settings':not (r/'etc/mmdvm-dmr/settings.json').exists(),
 'identity_seed':(r/'var/lib/dmr-ids/current/identities.sqlite').is_file(),
-'official_first_boot_preserved': 'autologin-user=rpi-first-boot-wizard' in (r/'etc/lightdm/lightdm.conf').read_text(),
+'headless_account_ready':(r/'etc/dmr-headless-image').exists() and any(line.startswith('pi-star:x:1000:') for line in (r/'etc/passwd').read_text().splitlines()),
+'ssh_enabled':(r/'etc/systemd/system/multi-user.target.wants/ssh.service').is_symlink(),
 'no_shared_machine_id':(r/'etc/machine-id').read_text().strip() in ('','uninitialized'),
 'no_ssh_host_keys':not list((r/'etc/ssh').glob('ssh_host_*_key')),
 'code_owned_by_root':all(p.lstat().st_uid==0 for p in (r/'opt/dmr-dashboard').rglob('*')),
 'code_not_group_or_world_writable':all(not (p.stat().st_mode & 0o022) for p in (r/'opt/dmr-dashboard').rglob('*')),
 'no_test_diagnostics':not (r/'etc/dmr-ui-selftest-image').exists() and not (r/'etc/dmr-power-selftest-image').exists() and not (r/'usr/local/bin/chromium').exists() and not (r/'etc/systemd/system.conf.d/zzzz-dmr-qemu.conf').exists(),
 'no_cloudflare_token':not (r/'etc/cloudflared/token').exists(),
-'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+unit)) for unit in ('tailscaled.service','dmr-cloudflared.service','ddclient.service','ssh.service','ssh.socket','wayvnc.service')),
+'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+unit)) for unit in ('tailscaled.service','dmr-cloudflared.service','ddclient.service','ssh.socket','wayvnc.service')),
 'rpc_services_masked':all((r/'etc/systemd/system'/unit).is_symlink() and os.readlink(r/'etc/systemd/system'/unit)=='/dev/null' for unit in ('rpcbind.service','rpcbind.socket')),
 'first_boot_preset_installed':(r/'etc/systemd/system-preset/00-dmr-defaults.preset').is_file()}
 Path('/output/factory-checks.json').write_text(json.dumps(checks,indent=2)+'\n')

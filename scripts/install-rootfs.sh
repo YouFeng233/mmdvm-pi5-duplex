@@ -76,14 +76,10 @@ Path('/etc/timezone').write_text('Australia/Perth\n')
 PY
 ln -sf /usr/share/zoneinfo/Australia/Perth /etc/localtime
 systemctl enable mosquitto nginx dmr-dashboard dmr-control dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
-systemctl disable tailscaled ddclient ssh || true
-# Root and screen user have no shared/default password. OS admin is set by wizard.
-passwd -l root
-cat > /etc/ssh/sshd_config.d/50-dmr.conf <<'EOF'
-PermitRootLogin no
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-EOF
+systemctl disable tailscaled ddclient || true
+# Apply the requested preset system account and separate Web onboarding.
+install -m 755 /opt/dmr-install/deploy/headless-setup /usr/local/sbin/dmr-headless-setup
+/usr/local/sbin/dmr-headless-setup
 # Limit local journal writes on TF storage.
 mkdir -p /etc/systemd/journald.conf.d
 cat > /etc/systemd/journald.conf.d/dmr.conf <<'EOF'
@@ -101,7 +97,7 @@ manifest={'name':'DMR Pi 5 Desktop','status':'development-unverified-hardware','
 'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
 'upstreams':json.loads(Path('/opt/dmr-install/upstream.lock.json').read_text()),
 'build':json.loads(Path('/opt/dmr-install/arm64/build-result.json').read_text()),
-'notes':['RF/UART/PoE/fan/display require physical Pi 5 testing','Remote services require user account linking','First boot retains official OS administrator setup']}
+'notes':['RF/UART/PoE/fan/display require physical Pi 5 testing','Remote services require user account linking','Preset pi-star system account; independent Web administrator onboarding']}
 Path('/etc/dmr-image.json').write_text(json.dumps(manifest,indent=2)+'\n')
 PY
 apt-get clean

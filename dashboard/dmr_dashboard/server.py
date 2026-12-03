@@ -13,6 +13,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 import hmac
+import ipaddress
+import socket
 from .auth import Auth, AuthError
 from urllib.parse import urlsplit
 from .state import State
@@ -83,7 +85,20 @@ def demo(state, stop):
                          "slot": slot, "duration": 12, "ber": 0.1, "loss": 0}}))
         stop.wait(7)
 
-def handler(state, auth=None, public_origin=None, controller=None):
+LAN_NETWORKS = tuple(ipaddress.ip_network(value) for value in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
+    "127.0.0.0/8", "169.254.0.0/16", "::1/128", "fc00::/7", "fe80::/10"))
+
+def lan_address(value):
+    try:
+        address = ipaddress.ip_address(value)
+        if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+            address = address.ipv4_mapped
+        return any(address.version == network.version and address in network for network in LAN_NETWORKS)
+    except ValueError:
+        return False
+
+def handler(state, auth=None, public_origin=None, controller=None, allow_lan_admin=False):
     trusted_origins = {public_origin} if isinstance(public_origin, str) else set(public_origin or [])
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -98,11 +113,24 @@ def handler(state, auth=None, public_origin=None, controller=None):
         def json_response(self, data, status=200, cookie=None):
             self.send_data(json.dumps(data, ensure_ascii=False, allow_nan=False).encode(),
                            "application/json; charset=utf-8", status, cookie)
+        def allowed_lan_origin(self):
+            if not allow_lan_admin or self.client_address[0] not in ("127.0.0.1", "::1"):
+                return False
+            origin = urlsplit(self.headers.get("Origin", ""))
+            hostname = origin.hostname or ""
+            local_names = {socket.gethostname().lower(), socket.gethostname().lower() + ".local"}
+            return bool(origin.scheme == "http" and not origin.username and not origin.password
+                and origin.netloc == self.headers.get("Host")
+                and self.headers.get("X-Forwarded-Proto") == "http"
+                and lan_address(self.headers.get("X-DMR-LAN-Client", ""))
+                and (hostname.lower() in local_names or lan_address(hostname)))
         def allowed_origin(self):
             origin = self.headers.get("Origin", "")
             parsed = urlsplit(origin)
             if parsed.scheme == "http" and parsed.hostname in ("127.0.0.1", "localhost") and self.client_address[0] in ("127.0.0.1", "::1"):
-                return parsed.netloc == self.headers.get("Host")
+                return parsed.netloc == self.headers.get("Host") and (not self.headers.get("X-DMR-LAN-Client") or (allow_lan_admin and lan_address(self.headers["X-DMR-LAN-Client"])))
+            if self.allowed_lan_origin():
+                return True
             return bool(origin in trusted_origins and
                         self.client_address[0] in ("127.0.0.1", "::1") and
                         self.headers.get("X-Forwarded-Proto") == "https")
@@ -116,6 +144,7 @@ def handler(state, auth=None, public_origin=None, controller=None):
                 session = auth.session(self.cookie_token())
                 return self.json_response({"authenticated": bool(session),
                     "setup_required": auth.needs_setup(),
+                    "lan_setup_enabled": bool(allow_lan_admin),
                     "csrf": session["csrf"] if session else ""})
             if path == "/api/settings":
                 if auth is None or not auth.session(self.cookie_token()):
@@ -145,7 +174,7 @@ def handler(state, auth=None, public_origin=None, controller=None):
             if auth is None:
                 return self.json_response({"error": "认证服务未配置"}, 503)
             if not self.allowed_origin():
-                return self.json_response({"error": "管理操作需要受信任的本机或 HTTPS 入口"}, 403)
+                return self.json_response({"error": "管理操作需要受信任的本机、局域网或 HTTPS 入口"}, 403)
             if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
                 return self.json_response({"error": "只接受 JSON"}, 415)
             try:
@@ -160,8 +189,8 @@ def handler(state, auth=None, public_origin=None, controller=None):
             path = urlsplit(self.path).path
             try:
                 if path == "/api/bootstrap":
-                    if urlsplit(self.headers.get("Origin", "")).hostname not in ("127.0.0.1", "localhost"):
-                        return self.json_response({"error": "首次创建管理员需要在本机进行"}, 403)
+                    if urlsplit(self.headers.get("Origin", "")).hostname not in ("127.0.0.1", "localhost") and not self.allowed_lan_origin():
+                        return self.json_response({"error": "首次创建管理员需要在本机或可信局域网进行"}, 403)
                     auth.bootstrap(data.get("username"), data.get("password"))
                     return self.json_response({"ok": True})
                 if path == "/api/login":
@@ -214,6 +243,7 @@ def main():
     parser.add_argument("--mqtt-host", default="127.0.0.1")
     parser.add_argument("--control-socket", default="/run/dmr-control/control.sock")
     parser.add_argument("--public-origin", action="append", default=[], help="Exact HTTPS origin of a trusted local reverse proxy; repeat for Tailscale and Cloudflare")
+    parser.add_argument("--allow-lan-admin", action="store_true", help="Allow same-origin private-LAN management through the local trusted proxy")
     parser.add_argument("--demo", action="store_true", help="Synthetic calls only; no external DMR network connection")
     args = parser.parse_args()
     args.public_origin += [item.strip() for item in os.environ.get("DMR_PUBLIC_ORIGINS", "").split(",") if item.strip()]
@@ -244,7 +274,7 @@ def main():
     auth = Auth(args.database.parent / "auth.sqlite")
     from .control import request as control_request
     controller = lambda operation, settings=None: control_request(operation, settings, args.control_socket)
-    server = ThreadingHTTPServer((args.bind, args.port), handler(state, auth, args.public_origin, controller))
+    server = ThreadingHTTPServer((args.bind, args.port), handler(state, auth, args.public_origin, controller, args.allow_lan_admin or os.environ.get("DMR_ALLOW_LAN_ADMIN") == "1"))
     server.daemon_threads = True
     logging.info("DMR dashboard ready at http://%s:%s", args.bind, args.port)
     try:
