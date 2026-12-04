@@ -10,8 +10,8 @@ set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(
 root=$(mktemp -d)
 loop=$(losetup --find --show --offset "$1" --sizelimit "$2" "$image")
 cleanup() {
- for path in run sys proc dev ''; do umount -R "$root${path:+/$path}" 2>/dev/null || true; done
- losetup -d "$loop"; rmdir "$root"
+ for path in run sys proc dev boot/firmware ''; do umount -R "$root${path:+/$path}" 2>/dev/null || true; done
+ losetup -d "$loop"; [ -z "${bootloop:-}" ] || losetup -d "$bootloop"; rmdir "$root"
 }
 trap cleanup EXIT INT TERM
 mount "$loop" "$root"
@@ -29,6 +29,23 @@ mount --rbind /dev "$root/dev"; mount --make-rslave "$root/dev"
 mount -t proc proc "$root/proc"
 mount -t sysfs sysfs "$root/sys"
 mount -t tmpfs tmpfs "$root/run"
+if [ "${DMR_UPGRADE_PACKAGES:-0}" = 1 ]; then
+ set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); p=struct.unpack_from("<II",b,454); print(p[0]*512,p[1]*512)')
+ bootloop=$(losetup --find --show --offset "$1" --sizelimit "$2" "$image")
+ mount "$bootloop" "$root/boot/firmware"
+ cp -a "$root/etc/resolv.conf" "$root/etc/resolv.conf.dmr-upgrade-original"
+ rm "$root/etc/resolv.conf"
+ cp /etc/resolv.conf "$root/etc/resolv.conf"
+ [ ! -e "$root/usr/sbin/policy-rc.d" ] || { echo 'Unexpected existing service-start policy' >&2; exit 1; }
+ printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
+ chmod 755 "$root/usr/sbin/policy-rc.d"
+ install -m 755 /project/scripts/upgrade-rootfs.sh "$root/run/dmr-upgrade-rootfs"
+ chroot "$root" /bin/sh /run/dmr-upgrade-rootfs
+ cp -a "$root/run/dmr-upgrade" /output/upgrade
+ cp "$root/run/dmr-upgrade/packages-after.tsv" /output/packages.tsv
+ rm "$root/usr/sbin/policy-rc.d" "$root/etc/resolv.conf"
+ mv "$root/etc/resolv.conf.dmr-upgrade-original" "$root/etc/resolv.conf"
+fi
 cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
@@ -75,6 +92,8 @@ Path('/output/public-factory-checks.json').write_text(json.dumps(checks,indent=2
 m=json.loads((r/'etc/dmr-image.json').read_text())
 m['headless']={'system_user':'pi-star','web_admin':'created independently on first visit','ssh':'private LAN and Tailscale sources only; unique host keys at first boot'}
 m['notes']=[n for n in m.get('notes',[]) if 'wizard' not in n.lower() and 'administrator setup' not in n.lower()]
+if (r/'run/dmr-upgrade/upgrade-verification.json').exists():
+ m['system_upgrade']=json.loads((r/'run/dmr-upgrade/upgrade-verification.json').read_text())
 m['revision']='v'+re.search(r'__version__ = "([^"]+)"',(r/'opt/dmr-dashboard/dmr_dashboard/__init__.py').read_text()).group(1)
 m['finalized_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
 clock=r/'var/lib/systemd/timesync/clock';assert clock.is_file();clock.touch()
@@ -88,6 +107,7 @@ PY
 sync
 umount "$root/run" "$root/sys" "$root/proc"
 umount -R "$root/dev"
+if [ -n "${bootloop:-}" ]; then umount "$root/boot/firmware"; fi
 umount "$root"
 e2fsck -f -n "$loop"
 echo 'Public preview revision prepared'

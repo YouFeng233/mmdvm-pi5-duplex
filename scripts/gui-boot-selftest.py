@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Actual ARM64 GUI test in an isolated QEMU overlay; never a production service."""
-import base64, hashlib, http.client, json, os, pty, pwd, secrets, shlex, signal, socket, struct, subprocess, time
+import base64, hashlib, http.client, json, os, platform, pty, pwd, secrets, shlex, signal, socket, struct, subprocess, time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -103,6 +103,21 @@ def screenshot(client,name):
 
 try:
     assert Path('/etc/dmr-ui-selftest-image').exists(),'Refusing to change a production image'
+    image_manifest=json.loads(Path('/etc/dmr-image.json').read_text())
+    if image_manifest.get('system_upgrade'):
+        expected=image_manifest['system_upgrade']['boot_kernel_versions']['kernel8.img']
+        checks['running_candidate_kernel']=platform.release()==expected
+        checks['matching_kernel_modules_installed']=Path('/lib/modules',platform.release()).is_dir()
+        details['kernel']={'running':platform.release(),'expected':expected}
+        versions={}
+        statuses={}
+        for label,command in [('MMDVM-Host',['/usr/local/bin/MMDVM-Host','--version']),('DMRGateway',['/usr/local/bin/DMRGateway','--version']),('Tailscale',['tailscale','version']),('Cloudflared',['cloudflared','--version'])]:
+            probe=subprocess.run(command,capture_output=True,text=True,timeout=60)
+            statuses[label]=probe.returncode==0
+            versions[label]=(probe.stdout+probe.stderr).strip()[:1000]
+        checks['core_binaries_execute_after_upgrade']=statuses['MMDVM-Host'] and statuses['DMRGateway']
+        checks['updated_remote_tools_execute']=statuses['Tailscale'] and statuses['Cloudflared']
+        details['installed_tool_versions']=versions
     stage('waiting_for_dashboard')
     checks['dashboard_http']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state')))
     headless=Path('/etc/dmr-headless-image').exists()

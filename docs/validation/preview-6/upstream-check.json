@@ -1,0 +1,15 @@
+{
+  "checked_local_date": "2026-12-04",
+  "timezone": "Australia/Perth",
+  "host": {
+    "repository": "https://github.com/g4klx/MMDVM-Host",
+    "current_and_latest_commit": "348d65ac138162287d5987a1c2d2d09be1cb081b",
+    "source": "https://api.github.com/repos/g4klx/MMDVM-Host/commits?per_page=1"
+  },
+  "gateway": {
+    "repository": "https://github.com/g4klx/DMRGateway",
+    "current_and_latest_commit": "d75d466c4bb4168a67ea6b36b006a05865b87f97",
+    "source": "https://api.github.com/repos/g4klx/DMRGateway/commits?per_page=1"
+  },
+  "conclusion": "Both pinned sources match the default upstream branch HEAD; retain binaries and verify execution in upgraded ARM64 userspace."
+}

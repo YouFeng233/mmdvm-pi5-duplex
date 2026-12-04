@@ -42,3 +42,9 @@ GUI 自测先由 `prepare-gui-test-image.sh` 生成一次性副本，再用 QEMU
 使用公开 Preview 3 作为只读 `/image/dmr-pi5-dev.img`，以当前源码只读挂载 `/project`，向空的 `/output` 运行 `scripts/revise-public-image.sh`。它复制新的应用与部署文件，在 ARM64 chroot 中运行 `dmr-headless-setup`，创建用户要求的系统账户、配置局域网 SSH 与独立 Web 首次引导，再运行应用测试和 18 项出厂检查。每台设备的 SSH 主机密钥由首启服务生成，公开镜像不携带共享私钥。
 
 完整从官方镜像构建时，`install-rootfs.sh` 与 `finalize-image.sh` 也使用同一 headless 安装脚本。GUI 测试识别此版本标记，直接验证生产预设账户和 SSH，不再替换 UID 1000 的账户向导。QEMU 仍采用一次性副本、无 GPU Wayland 与无外部网络模型；这些测试参数不进入发布镜像。
+
+## Preview 6 系统全量升级
+
+从出厂状态的公开 Preview 5 原始镜像创建新文件，以 `DMR_UPGRADE_PACKAGES=1` 运行 `scripts/revise-public-image.sh`。这会同时映射候选的根分区和 FAT 启动分区，在 ARM64 chroot 中执行 `upgrade-rootfs.sh`，要求所有软件源刷新成功，再执行 `apt-get full-upgrade`，检查无剩余升级、无 held 包、依赖与 dpkg 审计干净。构建中禁止启动服务，完成后清除可能由包安装生成的 SSH 主机密钥与机器标识。
+
+`finalize-upgrade-evidence.sh` 将内核版本与升级证据保存到镜像和输出目录，并检查 ext4。`extract-qemu-kernel.sh` 只读提取候选启动分区的 kernel8 / initramfs8，为模拟器创建独立测试 DTB；生产 DTB 不修改。完整 GUI 自测增加运行内核、模块、DMR 核心与更新后的远程工具检查。精确升级清单和策略以本次构建附件为准。
