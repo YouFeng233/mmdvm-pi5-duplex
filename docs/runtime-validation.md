@@ -33,3 +33,9 @@
 此版本直接使用生产预设账户，未替换系统账户向导。测试仍使用 raspi4b、无 GPU Wayland/pixman、测试专用 Chromium 参数和 PTY；无外部网络或真实 modem。Pi 5 原生启动、首次扩容、LightDM、UART、射频、PoE / 风扇、实体屏和真实远程账户连通仍待实机验收。
 
 [七英寸页面截图](validation/preview-5/preview-5-caller-800x480.png)、[首次 Web 管理员引导截图](validation/preview-5/preview-5-first-visit-account-guide.png)。公开镜像没有 Web 账户、DMR 设置、RadioID 目录或共享 SSH 私钥；SSH 主机密钥首次启动时生成，系统账户按用户要求预设。
+
+## Preview 6：全量系统更新
+
+31 项镜像内 ARM64 应用测试、18 项出厂检查、45 项完整模拟冷启动检查全部通过，模拟器正常关机。使用候选启动分区的内核和 initramfs，确认运行内核、配套模块、DMR 核心及更新后的 Tailscale / Cloudflared 可执行；SSH 密码登录、独立网页管理员、配置保存、字体与浏览器崩溃恢复继续通过。[冷启动记录](validation/preview-6/gui-cold-boot-verification.json)、[升级清单](validation/preview-6/upgrade-verification.json)。
+
+1,660 个已安装包完成正式软件源候选核对，实际更新 19 个包，剩余升级和 held 包均为 0。内核 6.18.65 与 raspi-firmware 已是该次查询的官方稳定候选，版本号保持不变。两套 DMR 上游固定提交也已核对为当时默认分支最新提交。模拟器使用候选内核，生产启动分区及 DTB 未为模拟器修改；Pi 5、真实网络账户和射频 / 实体屏仍需实机验收。

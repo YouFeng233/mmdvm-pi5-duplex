@@ -53,6 +53,6 @@ MMDVM-Host 与 DMRGateway 的固定提交已重新核对，均与上游默认分
 
 ## 验证
 
-31 项镜像内 ARM64 应用测试、18 项出厂检查已通过。新的完整冷启动验证进行中，将使用候选镜像自身的内核和 initramfs，检查运行内核、配套模块、DMR 核心与新远程工具，以及首次网页引导、配置保存和浏览器恢复。
+31 项镜像内 ARM64 应用测试、18 项出厂检查、45 项完整模拟冷启动检查全部通过，模拟器正常关机。使用候选启动分区的内核和 initramfs，确认运行内核、配套模块、DMR 核心及更新后的 Tailscale / Cloudflared 可执行；SSH 密码登录、独立网页管理员、配置保存、字体与浏览器崩溃恢复继续通过。[冷启动记录](validation/preview-6/gui-cold-boot-verification.json)、[升级清单](validation/preview-6/upgrade-verification.json)。
 
 Pi 5 原生启动、首次扩容、LightDM、UART、射频、PoE / 风扇、实体屏和真实远程账户连通仍待实机验收。模拟测试没有连接外部 DMR 主站或真实 modem。

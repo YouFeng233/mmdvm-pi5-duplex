@@ -1,0 +1,323 @@
+{
+  "name": "DMR Pi 5 Desktop",
+  "status": "development-unverified-hardware",
+  "architecture": "arm64",
+  "base_release": "2026-12-02",
+  "base_sha256": "8a224ffdf4c755418d74419a0e5a3a73e3017f546e4d8af1b95a0696fdb240b5",
+  "created_utc": "2026-12-02T16:44:05.997277+00:00",
+  "upstreams": {
+    "host": {
+      "repository": "https://github.com/g4klx/MMDVM-Host.git",
+      "commit": "348d65ac138162287d5987a1c2d2d09be1cb081b",
+      "binary": "MMDVM-Host"
+    },
+    "gateway": {
+      "repository": "https://github.com/g4klx/DMRGateway.git",
+      "commit": "d75d466c4bb4168a67ea6b36b006a05865b87f97",
+      "binary": "DMRGateway"
+    }
+  },
+  "build": {
+    "architecture": "aarch64",
+    "projects": {
+      "host": {
+        "repository": "https://github.com/g4klx/MMDVM-Host.git",
+        "commit": "348d65ac138162287d5987a1c2d2d09be1cb081b",
+        "binary": "MMDVM-Host",
+        "version": "MMDVM-Host version 20261028 git #348d65a",
+        "sha256": "028e55344dc496cda0f53ea05a41c43c8cef38c08d333acbb2adcf0948796eb6"
+      },
+      "gateway": {
+        "repository": "https://github.com/g4klx/DMRGateway.git",
+        "commit": "d75d466c4bb4168a67ea6b36b006a05865b87f97",
+        "binary": "DMRGateway",
+        "version": "DMRGateway version 20261028 git #d75d466",
+        "sha256": "25df28dfd141d28764c8a352d74163d236dd1ea26c84aa53346d95f6c6c45d48"
+      }
+    },
+    "host_patch_sha256": "55ceb5291d2cc2bbf211f4cb6a6419081686a71cb13b47e8cd5fe7edec8fe788"
+  },
+  "notes": [
+    "RF/UART/PoE/fan/display require physical Pi 5 testing",
+    "Remote services require user account linking"
+  ],
+  "application_sha256": {
+    "dmr_dashboard/__init__.py": "5fc24dae40d0c614a730e8bd6f04b366f1a156c6a7c5309dee61bbfac6c85c15",
+    "dmr_dashboard/auth.py": "37d65aa4806101487c1e71fe4f2db54d4194960b3e63dacb518bede7503d389c",
+    "dmr_dashboard/control.py": "5734f5b0af31d423251c3eaa0da3e54498020ef1d9c7be38e29ce068360c4238",
+    "dmr_dashboard/identities.py": "6c4ac8199da60fb4e9085790c4de64df241b6a1d6ef7a7f69d2f09c06afc9a5a",
+    "dmr_dashboard/kiosk.py": "b82e065c46cd6b4c48bc0082b0bba38e19f1b651fdd9db4d9f9ecbd12f0b29a5",
+    "dmr_dashboard/mqtt.py": "2914272a82c040d9d200ebae2c6234764a21528359a592c006ad8afe76bd7291",
+    "dmr_dashboard/remote.py": "103685b1e7d2b0b8e60abc0d951c6711c160414a13411e36afbca2ffd397b0c9",
+    "dmr_dashboard/server.py": "f47751f5b6b95d85698dd5d40826709a5089c1f57d22022c9f66d51bd2bdb9f8",
+    "dmr_dashboard/settings.py": "b71c4b3e8cd3e9c7df7c019f9795cb2b90273399a9ce6518516383ecd2f9a59e",
+    "dmr_dashboard/state.py": "eb3599d52f42f1ff37fd47fede85d2bd1c37a1d944c04253d7d5026deb3910b3",
+    "dmr_dashboard/static/app.css": "78a22bb3bc8e0f6977d6916defe0264b3970cd596d366e2d50b422cd5d0b745b",
+    "dmr_dashboard/static/app.js": "53f74ba12bad5b82888b0fb3e63ffc2415225f4ace05a6154010e6f935a139cf",
+    "dmr_dashboard/static/classic.css": "71a54e873794b5822ed68f1db715afe947526417b15ad9a13cbe1e57fcb5648b",
+    "dmr_dashboard/static/fonts/Inconsolata.ttf": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb",
+    "dmr_dashboard/static/fonts/OFL-Inconsolata.txt": "29bd0cfd0fb2a45f9b057c834a057724bae1f63b525a8ac83d3e7525706d9f80",
+    "dmr_dashboard/static/fonts/OFL-SourceSansPro.txt": "e1d1fdcefb57985226c06fa9500d29caacfa2b1f8b8c74db911f13c6cad186a1",
+    "dmr_dashboard/static/fonts/SourceSansPro-Bold.ttf": "8d869f2aeac0220984a430120af819fbcb12a88e8ea4ad72aae4c5f6d6a2b985",
+    "dmr_dashboard/static/fonts/SourceSansPro-Regular.ttf": "c6f835b6a6d942b196e2607bf73a7b086407ae8dbdc928c23a2fb4893ec383f6",
+    "dmr_dashboard/static/fonts/SourceSansPro-Semibold.ttf": "72bf9aa2e78b8c78444ae74b6be09411d5fb5bf0eb9bcdfd47082cc5d9b536df",
+    "dmr_dashboard/static/index.html": "d31c81695805c180af4a6c9d09880ca35f5e87d6681ced28f653bb8aaf674c49",
+    "dmr_dashboard/static/screen.css": "8e08c3780b888dc2bae74a14d0a21c489fbabff269637f4c82375b18a929158a",
+    "dmr_dashboard/update_ids.py": "269e30be781417e3cbd898782736605ed3000feffad0044aea525ad50990e942"
+  },
+  "identity_seed": false,
+  "rootfs_tests": "31 tests passed inside actual ARM64 image userspace",
+  "finalized_utc": "2026-12-04T05:16:31.843257+00:00",
+  "revision": "v0.1.0-preview.6",
+  "variant": "public-preview-download-identities-on-first-boot",
+  "identity_update_policy": "check age hourly; first online boot downloads; later download when >= three days old",
+  "clock_floor_utc": "2026-12-04T05:15:26.427169+00:00",
+  "headless": {
+    "system_user": "pi-star",
+    "web_admin": "created independently on first visit",
+    "ssh": "private LAN and Tailscale sources only; unique host keys at first boot"
+  },
+  "system_upgrade": {
+    "checked_utc": "2026-12-04T05:15:03.389478+00:00",
+    "method": "apt-get update (all repositories required) and full-upgrade",
+    "remaining_upgrades": 0,
+    "held_packages": [],
+    "dpkg_audit_clean": true,
+    "dependency_check_passed": true,
+    "package_changes": [
+      {
+        "package": "cloudflared",
+        "before": {
+          "version": "2026.11.2",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "2026.12.0",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "libdtovl0:arm64",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "libgpiolib0:arm64",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "librpieepromab0:arm64",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "librpifwcrypto0:arm64",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "nginx",
+        "before": {
+          "version": "1.26.3-3+deb13u11",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.26.3-3+deb13u12",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "nginx-common",
+        "before": {
+          "version": "1.26.3-3+deb13u11",
+          "architecture": "all"
+        },
+        "after": {
+          "version": "1.26.3-3+deb13u12",
+          "architecture": "all"
+        }
+      },
+      {
+        "package": "nginx-light",
+        "before": {
+          "version": "1.26.3-3+deb13u11",
+          "architecture": "all"
+        },
+        "after": {
+          "version": "1.26.3-3+deb13u12",
+          "architecture": "all"
+        }
+      },
+      {
+        "package": "pishutdown",
+        "before": {
+          "version": "0.43",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "0.44",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "raspberrypi-net-mods",
+        "before": {
+          "version": "1.4.4",
+          "architecture": "all"
+        },
+        "after": {
+          "version": "1.4.5",
+          "architecture": "all"
+        }
+      },
+      {
+        "package": "raspi-utils",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "all"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "all"
+        }
+      },
+      {
+        "package": "raspi-utils-core",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "raspi-utils-dt",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "raspi-utils-eeprom",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "raspi-utils-otp",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "all"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "all"
+        }
+      },
+      {
+        "package": "raspinfo",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "all"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "all"
+        }
+      },
+      {
+        "package": "rpieepromab",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "rpifwcrypto",
+        "before": {
+          "version": "20261201-1",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "20261202-1",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "tailscale",
+        "before": {
+          "version": "1.104.7",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.106.3",
+          "architecture": "arm64"
+        }
+      }
+    ],
+    "changed_package_count": 19,
+    "installed_package_count": 1660,
+    "sources": {
+      "/etc/apt/sources.list": "",
+      "/etc/apt/sources.list.d/cloudflared.list": "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main\n",
+      "/etc/apt/sources.list.d/debian.sources": "Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n\nTypes: deb\nURIs: http://deb.debian.org/debian-security/\nSuites: trixie-security\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n",
+      "/etc/apt/sources.list.d/raspi.sources": "Types: deb\nURIs: http://archive.raspberrypi.com/debian/\nSuites: trixie\nComponents: main\nSigned-By: /usr/share/keyrings/raspberrypi-archive-keyring.pgp\n",
+      "/etc/apt/sources.list.d/tailscale.list": "# Tailscale packages for debian trixie\ndeb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main\n"
+    },
+    "kernel_module_directories": [
+      "6.18.65+rpt-rpi-2712",
+      "6.18.65+rpt-rpi-v8"
+    ],
+    "boot_sha256": {
+      "kernel8.img": "893b8a6de21c16d7e1031df0083a62b35804f5b9e7a0c44d60a5a8898fb1fecd",
+      "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+      "initramfs8": "71429937d24afb03802ccaaa293e7a7160e2f1b219c013e78bca1b9148e1ce8c",
+      "initramfs_2712": "afa87da7a34aaba7c91ca4a661a955be0252b9585aa74e7ab1a7eea6bb7ac81e",
+      "bcm2712-rpi-5-b.dtb": "19fdaa6f092b05b9678ef5e0368e2e6c8cc93f9592a4840f397c20acdb4836f2"
+    },
+    "boot_kernel_versions": {
+      "kernel8.img": "6.18.65+rpt-rpi-v8",
+      "kernel_2712.img": "6.18.65+rpt-rpi-2712"
+    }
+  }
+}
