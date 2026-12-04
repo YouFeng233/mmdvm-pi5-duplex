@@ -1,0 +1,22 @@
+{
+  "tag": "v0.1.0-preview.6",
+  "prepared_utc": "2026-12-04T09:26:26.097996+00:00",
+  "source_commit": "50cb256818be1e299a0a35406e44c8172991cffce0f4456ee7dad3f00149c92d",
+  "raw_image_bytes": 12884901888,
+  "raw_image_sha256": "b8bba23eab21b336d1928aae75123a9b8c9e4a79f5b4d28961f356eb7db6ca6b",
+  "image_bytes": 1717064156,
+  "image_sha256": "d90ce64cd53b2734413c8c077bdf51243b77a2f162e12c1714fe924a3c019214",
+  "xz_test": "passed",
+  "arm64_unit_tests": 31,
+  "factory_checks": 18,
+  "qemu_gui_checks": 45,
+  "qemu_exit_code": 0,
+  "hardware_validated": false,
+  "updated_package_count": 19,
+  "installed_package_count": 1660,
+  "remaining_upgrades": 0,
+  "pi5_kernel": "6.18.65+rpt-rpi-2712",
+  "kernel_is_current_stable_candidate": true,
+  "headless_system_user": "pi-star",
+  "web_admin": "independent first-visit creation"
+}

@@ -2,9 +2,13 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**Preview 6：系统全量升级。** 本版已完成正式软件源刷新和全量升级，更新 19 个包；1,660 个已安装包核对完成，剩余更新和 held 包均为 0。内核 `6.18.65` 与固件已是当前官方稳定源候选，已用候选镜像自身内核重新测试。
+**已发布 [Preview 6 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.6)。** 已完整刷新官方正式软件源并执行全量升级，1,660 个已安装软件包完成核对，实际更新 19 个，剩余更新与 held 包均为 0。
 
-31 项 ARM64 测试、18 项出厂检查、45 项完整模拟冷启动检查通过。保留 `pi-star / raspberry` 无显示器 SSH、独立 Web 管理员、经典灰色页面和本地字体。[Preview 6 安装与版本说明](docs/preview-6.md)。镜像下载以对应 Release 附件为准，发布核验进行中；旧 Preview 5 下载保持可用。
+内核 `6.18.65+rpt-rpi-2712`、通用 ARM64 内核和 raspi-firmware 已是该次查询的官方稳定候选，版本号保持不变。Tailscale 升至 1.106.3、Cloudflared 升至 2026.12.0、Nginx 更新至 Debian 安全修订 deb13u12，并更新树莓派网络、GPIO、EEPROM 与关机工具。两套 DMR 上游提交已核对为当时最新，且在升级后的系统中验证执行。
+
+31 项镜像内 ARM64 测试、18 项出厂检查和 45 项完整模拟冷启动检查通过，使用候选启动分区的内核 / initramfs 验证，模拟器正常关机。16 个发布附件的服务器大小与 SHA-256 全部核对，匿名下载可用。[安装与版本说明](docs/preview-6.md)、[完整升级记录](docs/validation/preview-6/upgrade-verification.json)、[发布核验](docs/validation/preview-6/public-release-verification.json)。
+
+保留 `pi-star / raspberry` 无显示器 SSH、独立 Web 管理员、灰色 Caller、Source Sans Pro / Inconsolata 字体、`/screen` 与 `/dashboard`。Pi 5 原生启动、扩容、LightDM、UART / 射频、PoE / 风扇、实体屏和真实远程账户连通仍待实机验收。旧 Release 与 tag 保持不变。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
