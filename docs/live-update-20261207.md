@@ -23,7 +23,9 @@
 
 独立的 `dmr-oled` 服务使用 Debian `python3-luma.oled` 和内核 I²C。默认关闭；启用失败不阻断 DMR。小屏单独改动只重启 OLED。128×64 页面显示本机呼号、温度、IPv4、两时隙 TG / 私呼目标及 Caller ID；128×32 保留紧凑信息。
 
-补充实机[地址检测](validation/live-20261207/oled-address-probe.json)：I²C-1 的 `0x3C` 有应答，`0x3D` 未应答。当前型号配置仍为 `off`，服务状态为 disabled；本次没有初始化显示驱动或更改电台参数。地址应答尚不能识别 SSD1306 / SH1106 等控制器，也不能证明显示内容正确。
+补充实机[地址检测](validation/live-20261207/oled-address-probe.json)：I²C-1 的 `0x3C` 有应答，`0x3D` 未应答。地址检测当时型号配置为 `off`，服务状态为 disabled；该次检测没有初始化显示驱动或更改电台参数。地址应答尚不能识别 SSD1306 / SH1106 等控制器，也不能证明显示内容正确。
+
+随后在现机试运行 SSD1306 128×64、I²C-1 / `0x3C` 的 Caller 显示：[持续状态核对](validation/live-20261207/oled-caller-trial.json)为 `sending`，BM 仍连接、板卡已初始化、Host / Gateway 保持运行。只重启 OLED，电台 INI 和两项 radio invocation 均未改变；旧 OLED / settings 备份只保留在设备 root 私有目录。当前等待用户观察屏幕，数据发送成功不代表已确认控制器与画面正确。完整 Preview 7 出厂仍默认关闭 OLED，由向导选择。
 
 仅支持直接接树莓派 I²C 的显示屏。驱动数据发送成功不能自动确认控制器型号，需用户观察实体测试图。接在 modem MCU 侧的屏幕需要核对板卡接线。
 

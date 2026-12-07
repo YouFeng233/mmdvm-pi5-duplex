@@ -1,0 +1,23 @@
+{
+  "checked_utc": "2026-12-07T12:04:46.309056+00:00",
+  "app_version": "0.1.0-preview.7-dev",
+  "broker": true,
+  "modem_open": true,
+  "brandmeister": "connected",
+  "services": {
+    "host": "active",
+    "gateway": "active"
+  },
+  "oled": {
+    "model": "ssd1306_128x64",
+    "bus": 1,
+    "address": "0x3c",
+    "state": "sending"
+  },
+  "physical_visual_verification": false,
+  "scope": "Existing Preview6 plus SSH updates; complete Preview7 image remains physically untested.",
+  "radio_restarted": false,
+  "radio_ini_unchanged": true,
+  "radio_invocations_unchanged": true,
+  "previous_profile_backup_on_device": true
+}
