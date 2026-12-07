@@ -276,6 +276,8 @@ try:
     wait_for(lambda:client.evaluate('!document.querySelector("#login-form").hidden && document.querySelector("#login-submit").textContent === "登录"'),60)
     client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
     checks['login_before_restart']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return (await r.json()).authenticated})()'),120))
+    import sys
+    sys.path.insert(0,"/opt/dmr-dashboard")
     from dmr_dashboard.control import Controller
     language_result=Controller().execute({'operation':'apply','settings':{'ui_language':'en'}})
     checks['device_default_language_save_keeps_radio_stopped']=not language_result['radio_restarted'] and not language_result['oled_restarted']
