@@ -34,4 +34,6 @@ Host 锁定 `728313877fe10c223512550471870ce163fa4d10`，Gateway 保持 `d75d466
 
 ![普通浏览器首次设置引导](validation/preview-7/first-boot-guide.png)
 
-完整镜像、软件包刷新、出厂检查、QEMU 冷启动和发布摘要仍在进行。本阶段不重刷用户的 TF 卡。
+包含新向导的完整候选镜像已通过 [53 项完整冷启动检查](validation/preview-7/gui-cold-boot-verification.json)、[26 项出厂检查](validation/preview-7/public-factory-checks.json)和压缩文件解压回读校验；模拟系统正常关机。稳定软件源本轮升级 13 个软件包、新增 5 个 OLED 依赖，1,665 个已安装包的核对结果为无剩余升级或 held；见[升级记录](validation/preview-7/upgrade-verification.json)。
+
+GitHub 发布附件正在更新到未公开草稿，尚未发布此镜像。本阶段不重刷用户的 TF 卡；完整镜像的 Pi 5 重新刷卡、实体 OLED / 七英寸屏和手台双向通话仍待实际验收。
