@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "app_version": "0.1.0-preview.9-dev",
+  "brandmeister": "connected",
+  "modem_open": true,
+  "radio_invocations_unchanged": true,
+  "existing_configuration_preserved": true,
+  "whitelist_enabled": false,
+  "backup_on_device": true,
+  "oled_restarted_with_pinned_runtime": true,
+  "oled_state": "sending",
+  "oled_model": "sh1106_128x64",
+  "oled_pixel_shift_enabled": true,
+  "oled_test_mode": false,
+  "oled_runtime": {
+    "luma.oled": "3.16.0",
+    "luma.core": "2.6.0"
+  },
+  "source_commit": "e373123bfc0e2b038b29cfa801cebd6e28c6beb8e34f9bd53ddb1eebc9982051",
+  "archive_sha256": "8cfe9efb636b5c3ffaecafcb4f2f5bbc8cea6212dfd6b34c6c30d7b2538d3835",
+  "native_application_tests": 60,
+  "isolated_browser_checks": 11,
+  "native_oled_profiles": 7
+}

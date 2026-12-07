@@ -1,0 +1,36 @@
+{
+  "first": {
+    "checked_utc": "2026-12-07T21:18:53.173146+00:00",
+    "oled_state": "sending",
+    "model": "sh1106_128x64",
+    "pixel_shift_enabled": true,
+    "phase": 0,
+    "pixels": 1,
+    "interval_seconds": 30,
+    "app_version": "0.1.0-preview.9-dev",
+    "brandmeister": "connected",
+    "modem_open": true,
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    }
+  },
+  "second": {
+    "checked_utc": "2026-12-07T21:19:25.176257+00:00",
+    "oled_state": "sending",
+    "model": "sh1106_128x64",
+    "pixel_shift_enabled": true,
+    "phase": 1,
+    "pixels": 1,
+    "interval_seconds": 30,
+    "app_version": "0.1.0-preview.9-dev",
+    "brandmeister": "connected",
+    "modem_open": true,
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    }
+  },
+  "phase_advanced": true,
+  "radio_invocations_unchanged": true
+}

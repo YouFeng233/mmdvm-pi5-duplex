@@ -1,0 +1,80 @@
+{
+  "scope": "Real ARM64 Chromium with synthetic caller data and dry-run controller; production configuration and radio untouched",
+  "checks": {
+    "1280px_dashboard_no_horizontal_overflow": true,
+    "1920px_dashboard_no_horizontal_overflow": true,
+    "390px_dashboard_no_horizontal_overflow": true,
+    "screen_font_and_weight_unchanged": true,
+    "screen_no_horizontal_overflow": true,
+    "pixel_shift_default_checked": true,
+    "pixel_shift_toggle_saved_without_radio_change": true,
+    "pixel_shift_reenabled": true,
+    "seven_oled_models_visible": true,
+    "english_oled_dimensions_visible": true,
+    "english_no_horizontal_overflow": true
+  },
+  "details": {
+    "before": {
+      "body": "\"Source Sans Pro\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "weight": "400",
+      "cell": "Inconsolata, \"Noto Sans CJK SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "cellWeight": "400",
+      "width": 1280,
+      "scrollWidth": 1280
+    },
+    "after": {
+      "body": "\"Noto Sans CJK SC\", \"Microsoft YaHei\", \"Source Sans Pro\", system-ui, sans-serif",
+      "weight": "600",
+      "cell": "\"Noto Sans CJK SC\", \"Microsoft YaHei\", \"Source Sans Pro\", system-ui, sans-serif",
+      "cellWeight": "600",
+      "width": 1280,
+      "scrollWidth": 1280
+    },
+    "actual_name_fonts": [
+      {
+        "familyName": "Noto Sans CJK SC",
+        "postScriptName": "NotoSansCJKsc-Bold",
+        "isCustomFont": false,
+        "glyphCount": 12
+      }
+    ],
+    "oled_choices": [
+      {
+        "value": "off",
+        "label": "关闭"
+      },
+      {
+        "value": "ssd1306_128x64",
+        "label": "常见 0.96 英寸 · SSD1306 · 128×64"
+      },
+      {
+        "value": "ssd1315_128x64",
+        "label": "常见 0.96 英寸 · SSD1315 · 128×64"
+      },
+      {
+        "value": "ssd1306_128x32",
+        "label": "常见 0.91 英寸 · SSD1306 · 128×32"
+      },
+      {
+        "value": "sh1106_128x64",
+        "label": "常见 1.3 英寸 · SH1106 · 128×64"
+      },
+      {
+        "value": "ssd1309_128x64",
+        "label": "常见 2.42 英寸 · SSD1309 · 128×64"
+      },
+      {
+        "value": "sh1107_128x128",
+        "label": "常见 1.12 英寸 · SH1107 · 128×128"
+      },
+      {
+        "value": "ssd1327_128x128",
+        "label": "常见 1.5 英寸 · SSD1327 · 128×128（灰度）"
+      }
+    ]
+  },
+  "passed": true,
+  "frontend_test_source_commit": "597273274ffd929a45db740e76d085dd48cc965da506d0e1f3d764272611bf35",
+  "deployment_source_commit": "e373123bfc0e2b038b29cfa801cebd6e28c6beb8e34f9bd53ddb1eebc9982051",
+  "frontend_identical_to_deployed_source": true
+}

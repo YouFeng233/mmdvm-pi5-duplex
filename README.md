@@ -2,6 +2,8 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
+**现机已热更新 Preview 9 开发版**：完整面板字体更清晰，OLED列表标注常见英寸尺寸，支持七种配置，默认开启30秒1像素防烧屏微移。[说明与验证](docs/preview-9.md)。以下完整下载仍为已验证的 Preview 8。
+
 **已发布 [Preview 8 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.8)。** Raspberry Pi OS 64 位桌面、DMR 双工专用，建议 32 GB 或更大 TF 卡。新增可手动开关的射频 DMR ID 白名单（默认关闭）和简体中文/English；现机已通过 SSH 安装这两项功能。[使用说明](docs/preview-8.md)。
 
 系统账户预设 `pi-star / raspberry`，无需显示器创建系统账户；Web 首次单独创建管理员。`/settings` 独立管理页、四步 `/setup` 向导，手动 Wi-Fi 地区、BM 服务器测速与凭据、频率、板卡检测、OLED 驱动、风扇、联系人和本地国旗。普通浏览器 `/dashboard`，开机屏 `/screen`；灰色稳定面板与本地字体。
