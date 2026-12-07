@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/RadioFoundry/RadioFoundry",
+  "commit": "a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783",
+  "sha256": {
+    "LICENSE": "9988da23b503eebd9b627eca5bea80742257eec657c2a6916a705a301de42f67",
+    "ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079",
+    "ambeFec.h": "21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947"
+  }
+}

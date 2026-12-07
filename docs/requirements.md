@@ -34,7 +34,7 @@ RealVNC 是远程桌面举例；Wayland 桌面优先核对官方 Connect/WayVNC 
 
 Preview 8 开发版已在现机热更新：射频 DMR ID 白名单（手动开关、默认关闭）与中英文界面；公开 Preview 7 镜像不含这两项。详见[新增功能与验证](preview-8.md)。
 
-## 可选射频加密（新增需求，尚未实现）
+## 可选射频加密（离线核心已有原型，尚未接入固件）
 
 用户要求默认关闭、可手动选择，用于同一系统在中国和澳大利亚部署。目标链路是 BrandMeister 明文下行 → 树莓派加密 → MMDVM 双工板射频发射 → 手台解密。不能以转发已有加密帧或仅增加密码输入框作为实现证明。所在地、频段和许可条件分别核对，地区选择不代表获得加密发射许可。
 
@@ -49,6 +49,6 @@ Preview 8 开发版已在现机热更新：射频 DMR ID 白名单（手动开�
 - 如需加密手台上行进入明文 BM 网络，单独实现反向解密；当前明确提出的首要范围为下行加密。
 - 加密配置缺失或失败时，启用的加密通道不得自动退回明文发射。
 
-当前 MMDVMHost 没有实现上述明文转加密流程；Preview 8 的已验证功能范围仍是白名单、多语言及原有 DMR 功能。加密功能不宣称已上线。
+当前生产 MMDVMHost 没有接入上述明文转加密流程，Preview 9 不含射频加密。独立离线原型已实现完整语音突发转换与迟入 MI，并通过 [ARM64 向量检查](validation/rf-privacy/voice-primitive-arm64.json)；LC/PI、持久 MI、管理员密钥和 Host 接入仍待完成。加密功能不宣称已上线。
 
 参考：[AnyTone 官方产品页](https://www.anytone.net/video/products-detail-935380)、[Motorola 官方 E8600i 系列资料（不作为 E8268i 已验证证据）](https://www.motorolasolutions.com/content/dam/msi/docs/zh_cn/mototrbo/NEW_XiR_E8600i_cn_web_2020.pdf)、[澳大利亚 ACMA 操作要求](https://www.acma.gov.au/amateur-radio-operating-procedures)。

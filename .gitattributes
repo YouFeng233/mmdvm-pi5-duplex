@@ -25,3 +25,6 @@ dashboard/dmr_dashboard/static/fonts/OFL-SourceSansPro.txt text eol=crlf
 *.json text eol=lf
 *.svg text eol=lf
 *.c text eol=lf
+
+native/rf-privacy/* text eol=lf
+scripts/test-fixtures/rf-privacy-test.cpp text eol=lf
