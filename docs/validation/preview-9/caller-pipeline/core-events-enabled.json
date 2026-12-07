@@ -1,0 +1,148 @@
+[
+  {
+    "payload": {
+      "action": "start",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 1,
+      "source": "rf",
+      "src_id": 1000001,
+      "src_info": "1000001",
+      "timestamp": "2026-12-07T22:28:08.885Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "end",
+      "ber": 0.0,
+      "duration": 0.05999879911541939,
+      "slot": 1,
+      "timestamp": "2026-12-07T22:28:09.122Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "rejected",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 1,
+      "source": "rf",
+      "src_id": 1000002,
+      "src_info": "1000002",
+      "timestamp": "2026-12-07T22:28:09.769Z"
+    },
+    "accepted": false
+  },
+  {
+    "payload": {
+      "action": "rejected",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 1,
+      "source": "rf",
+      "src_id": 1000999,
+      "src_info": "1000999",
+      "timestamp": "2026-12-07T22:28:10.638Z"
+    },
+    "accepted": false
+  },
+  {
+    "payload": {
+      "action": "start",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 2,
+      "source": "rf",
+      "src_id": 1000001,
+      "src_info": "1000001",
+      "timestamp": "2026-12-07T22:28:11.504Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "end",
+      "ber": 0.0,
+      "duration": 0.05999879911541939,
+      "slot": 2,
+      "timestamp": "2026-12-07T22:28:11.745Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "rejected",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 2,
+      "source": "rf",
+      "src_id": 1000002,
+      "src_info": "1000002",
+      "timestamp": "2026-12-07T22:28:12.384Z"
+    },
+    "accepted": false
+  },
+  {
+    "payload": {
+      "action": "rejected",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 2,
+      "source": "rf",
+      "src_id": 1000999,
+      "src_info": "1000999",
+      "timestamp": "2026-12-07T22:28:13.251Z"
+    },
+    "accepted": false
+  },
+  {
+    "payload": {
+      "action": "start",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 1,
+      "source": "network",
+      "src_id": 1000002,
+      "src_info": "1000002",
+      "timestamp": "2026-12-07T22:28:17.628Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "end",
+      "ber": 0.0,
+      "duration": 0.17999640107154846,
+      "loss": 0.0,
+      "slot": 1,
+      "timestamp": "2026-12-07T22:28:17.817Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "start",
+      "dst_id": 91,
+      "group": "yes",
+      "slot": 2,
+      "source": "network",
+      "src_id": 1000002,
+      "src_info": "1000002",
+      "timestamp": "2026-12-07T22:28:23.962Z"
+    },
+    "accepted": true
+  },
+  {
+    "payload": {
+      "action": "end",
+      "ber": 0.0,
+      "duration": 0.17999640107154846,
+      "loss": 0.0,
+      "slot": 2,
+      "timestamp": "2026-12-07T22:28:24.167Z"
+    },
+    "accepted": true
+  }
+]

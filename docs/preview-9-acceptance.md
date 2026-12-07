@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 64位Pi5、DMR双工专用 | ARM64 Host e7757d2/Gateway dba831c；其他制式编译关闭，内核6.18.65与模块对应；[核心构建](validation/preview-9/core-build.json) | 完整新镜像重刷 |
 | 参考J-STAR/Pi-Star风格 | 灰色主体、蓝色呼号、小状态格、无闪烁；完整面板Noto加粗，屏幕页保留Source Sans Pro/Inconsolata；[界面](preview-9.md) | 七英寸远距离观看 |
-| ID、呼号、国家国旗 | 本地联系人/249国旗，真实下行15条映射齐全；[先前实机记录](validation/live-20261207/downlink-and-caller.json) | 更多实际来话 |
+| ID、呼号、国家国旗 | 本地联系人/249国旗，真实下行15条映射齐全；[先前实机记录](validation/live-20261207/downlink-and-caller.json)；[真实核心MQTT→身份库→HTTP/OLED](validation/preview-9/caller-pipeline-arm64.json)与双时隙独立结束通过 | 更多实际来话 |
 | 独立管理员、BM、频率、联系人 | /settings与四步/setup，认证/CSRF/留空保密/回滚检查；现机BM连接、联系人刷新 | 新镜像重新配置后的实际连接 |
 | Wi-Fi与手动地区 | 73项包含手动地区限制/有线跳过，NetworkManager离线解析及回滚 | 用户选实际地区后连接Wi-Fi |
 | 风扇 | 三组持久配置，用户确认提速；[短测](pi5-performance-20261207.md)最高51.25°C无欠压/降频 | PoE实物与供电按实际核对 |

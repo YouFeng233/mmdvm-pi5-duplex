@@ -1,0 +1,109 @@
+{
+  "now": 1796682519.6669643,
+  "demo": false,
+  "broker": true,
+  "slots": {
+    "1": {
+      "slot": 1,
+      "started": 1796682518.892,
+      "ended": 1796682519.503,
+      "status": "end",
+      "dmr_id": 1000001,
+      "callsign": "TEST1",
+      "name": "Example One",
+      "country": "Australia",
+      "city": "Perth",
+      "source": "rf",
+      "target": 91,
+      "group": true,
+      "duration": 0.05999879911541939,
+      "ber": 0.0,
+      "loss": null,
+      "rssi": null
+    },
+    "2": {
+      "slot": 2,
+      "started": 1796682519.181,
+      "ended": 1796682519.606,
+      "status": "end",
+      "dmr_id": 1000002,
+      "callsign": "TEST2",
+      "name": "Example Two",
+      "country": "China",
+      "city": "Shanghai",
+      "source": "rf",
+      "target": 46001,
+      "group": true,
+      "duration": 0.05999879911541939,
+      "ber": 0.0,
+      "loss": null,
+      "rssi": null
+    }
+  },
+  "history": [
+    {
+      "slot": 2,
+      "started": 1796682519.181,
+      "ended": 1796682519.606,
+      "status": "end",
+      "dmr_id": 1000002,
+      "callsign": "TEST2",
+      "name": "Example Two",
+      "country": "China",
+      "city": "Shanghai",
+      "source": "rf",
+      "target": 46001,
+      "group": true,
+      "duration": 0.05999879911541939,
+      "ber": 0.0,
+      "loss": null,
+      "rssi": null
+    },
+    {
+      "slot": 1,
+      "started": 1796682518.892,
+      "ended": 1796682519.503,
+      "status": "end",
+      "dmr_id": 1000001,
+      "callsign": "TEST1",
+      "name": "Example One",
+      "country": "Australia",
+      "city": "Perth",
+      "source": "rf",
+      "target": 91,
+      "group": true,
+      "duration": 0.05999879911541939,
+      "ber": 0.0,
+      "loss": null,
+      "rssi": null
+    }
+  ],
+  "networks": {
+    "BrandMeister": {
+      "state": "connected",
+      "reason": "network",
+      "received": 1796682517.9516788
+    }
+  },
+  "modem": {
+    "open": true,
+    "protocol": 1,
+    "description": "MMDVM_HS_Dual_Hat integration-test",
+    "connection": "uart",
+    "port": "/dev/pts/0",
+    "speed": 115200,
+    "received": 1796682509.9022996
+  },
+  "services": {
+    "host": "active",
+    "gateway": "active"
+  },
+  "system": {
+    "temperature": 46,
+    "ip_addresses": [
+      "192.0.2.1"
+    ],
+    "timezone": "UTC"
+  },
+  "last_received": 1796682519.616382
+}

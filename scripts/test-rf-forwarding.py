@@ -205,7 +205,7 @@ class Scenario:
                     diagnostic[name]=(self.root/(name+'.log')).read_text(errors='replace')
                 (DIAGNOSTICS/'forwarding-failure.json').write_text(json.dumps(diagnostic,indent=2))
 
-def main():
+def main(scenario_factory=Scenario):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source-bundle',type=Path,required=True)
     p.add_argument('--binaries',type=Path,required=True)
@@ -242,7 +242,7 @@ def main():
         broker=subprocess.Popen(['mosquitto','-p','1883'],stdout=brokerlog,stderr=subprocess.STDOUT)
         try:
             time.sleep(.3);assert broker.poll() is None
-            results=[Scenario(root/str(enabled),a.binaries,encoder,shim,enabled).run() for enabled in (True,False)]
+            results=[scenario_factory(root/str(enabled),a.binaries,encoder,shim,enabled).run() for enabled in (True,False)]
         finally:
             broker.terminate();broker.wait(timeout=5);brokerlog.close()
         report=dict(passed=True,checked_utc=datetime.now(timezone.utc).isoformat(),architecture=platform.machine(),network_interfaces=['lo'],host_patch_sha256=build['host_patch_sha256'],host=build['projects']['host'],

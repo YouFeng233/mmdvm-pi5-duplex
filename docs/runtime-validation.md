@@ -46,3 +46,10 @@
 使用与公开 Preview 9 哈希一致的 ARM64 Host e7757d2 和 Gateway dba831c，在仅有 loopback 的隔离容器运行真实双工串口协议与认证假主服务器。12 组射频来源/时隙/开关对照、4 组网络下行、未授权待机唤醒拒绝及关闭后的同 ID 唤醒通过。网络下行来源不受 RF 白名单误拦；虚拟板输出 LC 解码核对来源和目标，不向上游反射。
 
 [结果](validation/preview-9/rf-forwarding-arm64.json)、[复现方法与范围](rf-whitelist-forwarding-test.md)。本轮只补测试和证据，未替换已发布镜像、未热更新现机核心，也不替代真实手台上行/语音音质/实体双工板验收。
+
+
+## Preview 9：真实核心来话显示链路
+
+[ARM64 报告](validation/preview-9/caller-pipeline-arm64.json)与[复现说明](caller-pipeline-test.md)：真实核心经 MQTT、生产身份 SQLite 查询及生产 HTTP 状态接口，再交给生产 OLED 渲染器。两种白名单状态合计 32 条核心 DMR 事件；未知资料保留数字 ID，射频拒绝不冒充活动 Caller。TS1/TG91 与 TS2/TG46001 同时活动，结束一个时隙不结束另一个；生成的 128×64 画面已查看。
+
+本轮身份/IP/温度为明确标注的合成夹具，无实体 I²C、真实射频或浏览器 DOM 声明；实际 GUI 和实机证据仍各自独立。未修改已发布镜像、标签或现机核心。
