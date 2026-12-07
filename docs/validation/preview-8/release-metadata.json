@@ -1,0 +1,26 @@
+{
+  "version": "v0.1.0-preview.8",
+  "source_commit": "d57c4f8b8b37d74c80aec79a9a77a97d0346dd5687cf808a3c4fcc70a285c48c",
+  "architecture": "arm64",
+  "created_utc": "2026-12-07T14:55:19.473480+00:00",
+  "image_filename": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.8.img.xz",
+  "image_bytes": 1624891732,
+  "image_sha256": "2053c5928bd0a24e7cb75c0be819cc57aeec3baa254782c7626ae12be1b85167",
+  "raw_image_bytes": 12884901888,
+  "raw_image_sha256": "4c79108aea01ea5e7552d43d2854ce4ee8d9b74f7db8178034df34920ab2c3d1",
+  "minimum_card": "32 GB recommended; raw image 12 GiB, expands at first boot",
+  "application_tests": 57,
+  "factory_checks": 26,
+  "gui_cold_boot_checks": 64,
+  "gui_shutdown_verified": true,
+  "installed_packages": 1665,
+  "upgraded_packages_from_preview7": 7,
+  "remaining_upgrades": 0,
+  "isolated_browser_checks": 31,
+  "native_whitelist_ids": 500,
+  "languages": [
+    "zh-CN",
+    "en"
+  ],
+  "hardware_scope": "Existing Pi5: SSH app update, BM downlink audio, OLED information and fan confirmed. New complete image not yet reflashed; handheld whitelist uplink, full duplex speech and physical 7-inch output remain pending. Optional RF encryption is not implemented."
+}

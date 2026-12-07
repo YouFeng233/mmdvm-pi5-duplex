@@ -1,6 +1,6 @@
 # Preview 8 开发版：射频白名单与多语言
 
-已通过 SSH 安装到现机，应用版本 `0.1.0-preview.8-dev`。公开可刷镜像仍是 [Preview 7](preview-7.md)，不包含本页两项新增功能；完整 Preview 8 镜像仍需构建与冷启动验证。
+已通过 SSH 安装到现机，应用版本 `0.1.0-preview.8-dev`。公开可刷镜像仍是 [Preview 7](preview-7.md)，不包含本页两项新增功能；完整 Preview 8 镜像已构建并通过 64 项完整冷启动检查；GitHub 草稿镜像复原与发布核对进行中。
 
 ## 手动开关的射频白名单
 
@@ -40,3 +40,5 @@ Host 固定到 `b5dc6af141b84a01cb023caf7de4f0dd5448490f`，Gateway 固定到 `d
 [ARM64 构建记录](validation/preview-8/core-build.json)、[MQTT 集成检查](validation/preview-8/arm64-smoke.json)、[真实 Host 的 PTY 初始化帧回归](validation/preview-8/legacy-frame-latest.json)均已通过。PTY 测试垫片仅补足虚拟终端没有的控制线 ioctl，不替代实际板卡测试。新版核心尚未安装到现机。
 
 可选射频加密的新增范围与尚未完成的验收列在[需求表](requirements.md#可选射频加密新增需求尚未实现)，本次不宣称已实现。
+
+[完整镜像 64 项冷启动记录](validation/preview-8/gui-cold-boot-verification.json)包括白名单开关、中英文与默认语言在浏览器重启后保留；[目标逐项核对与现场步骤](preview-8-acceptance.md)。
