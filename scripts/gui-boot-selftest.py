@@ -210,6 +210,15 @@ try:
     client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
     checks['browser_bootstrap_and_login']=bool(wait_for(lambda:client.evaluate('!document.querySelector("#admin-content").hidden && !document.querySelector("#save-settings").disabled'),120))
     if headless:checks['web_account_does_not_change_os_password']=subprocess.check_output(['getent','shadow','pi-star'])==os_shadow_before
+    stage('testing_first_run_network_step')
+    checks['wizard_network_after_account']=bool(wait_for(lambda:client.evaluate('document.documentElement.dataset.setupStep === "network"'),60))
+    checks['wizard_country_initially_unset']=client.evaluate('document.querySelector("#wifi-country").value === ""')
+    client.evaluate('var mode=document.querySelector("#setup-network-mode");mode.value="wifi";mode.dispatchEvent(new Event("change"));document.querySelector("#setup-next").click();true')
+    checks['wizard_requires_manual_wifi_region']=client.evaluate('document.documentElement.dataset.setupStep === "network" && document.querySelector("#setup-error").textContent.includes("国家")')
+    client.evaluate('const country=document.querySelector("#wifi-country");country.value="AU";document.querySelector("#setup-next").click();true')
+    checks['wizard_does_not_enable_wifi_implicitly']=client.evaluate('document.documentElement.dataset.setupStep === "network" && document.querySelector("#setup-error").textContent.includes("应用")') and not Path('/etc/mmdvm-dmr/WifiCountry.json').exists()
+    client.evaluate('var mode=document.querySelector("#setup-network-mode");mode.value="wired";mode.dispatchEvent(new Event("change"));document.querySelector("#setup-next").click();true')
+    checks['wizard_wired_skips_wifi']=client.evaluate('document.documentElement.dataset.setupStep === "radio" && document.querySelector("#wifi-section").hidden && !document.querySelector("#settings-form").hidden') and not Path('/etc/mmdvm-dmr/WifiCountry.json').exists()
     stage('testing_real_settings_and_timezone_apply')
     assert not Path('/dev/ttyAMA99').exists() and not Path('/dev/ttyAMA99').is_symlink()
     fake_uart=pty.openpty()
@@ -224,6 +233,7 @@ try:
     status=wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && ({error:document.querySelector("#settings-error").textContent,status:document.querySelector("#settings-status").textContent})'),120)
     details['settings_result']=status
     checks['browser_settings_applied']=not status['error'] and Path('/etc/mmdvm-dmr/configured').exists()
+    checks['wizard_save_opens_completion']=bool(wait_for(lambda:client.evaluate('document.documentElement.dataset.setupStep === "done" && !document.querySelector("#setup-done").hidden'),60))
     checks['timezone_applied']=subprocess.check_output(['timedatectl','show','--property=Timezone','--value'],text=True).strip()=='Asia/Shanghai'
     checks['timezone_in_settings_form']=bool(wait_for(lambda:client.evaluate('document.querySelector("#settings-form").elements.timezone.value === "Asia/Shanghai" && ["/settings","/setup"].includes(location.pathname)'),60))
     checks['private_settings_permissions']=Path('/etc/mmdvm-dmr/settings.json').stat().st_mode&0o777==0o600

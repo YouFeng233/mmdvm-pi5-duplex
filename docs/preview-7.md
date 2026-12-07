@@ -4,6 +4,18 @@
 
 另修复首次启动的页面分工：`/screen` 在尚未创建 Web 管理员时保持 Caller，不跳转设置，避免 kiosk 就绪检测反复重启。普通浏览器初次访问 `/dashboard` 跳到 `/setup`；以后在 `/settings` 管理。
 
+## 首次设置向导
+
+`/setup` 分为创建 Web 管理员、网络与地区、电台与屏幕、完成四步。系统账户保持预设的 `pi-star` / `raspberry`，Web 管理员独立创建。
+
+网络步骤默认继续使用有线网络；选择 Wi-Fi 后必须手动选择实际国家／地区并点击应用，再保存需要连接的 SSID。地区没有预选值，不从呼号、IP 或时区推断；载入本地完整地区目录，目录读取失败时保留常用地区选项。切换网络或修改凭据后需要重新保存。
+
+完成电台保存后展示完成页及实际检测状态；刷新仍保持完成状态。已有配置可在独立 `/settings` 页面继续修改，也可重新运行向导。
+
+[16 项 ARM64 Chromium 隔离向导检查](validation/preview-7/wizard-browser-verification.json)通过：实际创建临时管理员，验证手动地区和显式应用、未保存 SSID 的拦截、有线跳过、完成页与刷新持久化，以及完整管理页。测试控制器为 dry-run，不修改实机的网络和电台配置。
+
+![向导完成页（模拟配置）](validation/preview-7/wizard-complete.png)
+
 ## 核心与镜像构建
 
 Host 锁定 `728313877fe10c223512550471870ce163fa4d10`，Gateway 保持 `d75d466c4bb4168a67ea6b36b006a05865b87f97`，已核对上游 HEAD。Host 纳入 [MQTT 消息排队至主循环的并发修复](https://github.com/g4klx/MMDVM-Host/commit/56afc406fde46d06931c65047bb9e6286f5a87d9)与 [DMR Talker Alias 类型转换修正](https://github.com/g4klx/MMDVM-Host/commit/728313877fe10c223512550471870ce163fa4d10)；DMR-only 与旧 HS 设频兼容补丁保留。

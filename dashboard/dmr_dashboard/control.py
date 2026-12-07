@@ -100,7 +100,7 @@ class Controller:
                 oled_status = json.loads(self.status_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 oled_status = {"state":"unknown","message":"等待 OLED 服务状态"}
-            return {"ok": True, "settings": public_settings(self.load()), "oled_status": oled_status, "uart_present": Path(self.load()["uart_port"]).is_char_device()}
+            return {"ok": True, "settings": public_settings(self.load()), "configured": (self.root / "configured").is_file(), "oled_status": oled_status, "uart_present": Path(self.load()["uart_port"]).is_char_device()}
         if operation != "apply":
             raise ValueError("不支持的控制操作")
         previous = self.load()

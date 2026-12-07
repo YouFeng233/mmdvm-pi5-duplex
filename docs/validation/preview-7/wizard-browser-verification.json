@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "account_is_first_step": true,
+    "manual_country_has_no_default": true,
+    "country_directory_loaded": true,
+    "wired_is_initial_choice": true,
+    "missing_region_blocks_next": true,
+    "selection_requires_explicit_apply": true,
+    "unsaved_ssid_blocks_next": true,
+    "wifi_secret_cleared_after_save": true,
+    "wifi_applied_allows_next": true,
+    "network_selection_invalidates_save": true,
+    "wired_skips_wireless": true,
+    "completion_links_and_status": true,
+    "no_modal": true,
+    "configured_persists_after_reload": true,
+    "normal_settings_remains_full_page": true,
+    "dry_run_did_not_write_wifi_country": true
+  },
+  "passed": true,
+  "scope": "Real ARM64 Chromium, temporary Auth and Controller(dry_run=True), no production configuration or radio accessed"
+}

@@ -104,6 +104,7 @@ class HTTPTests(unittest.TestCase):
         self.request("POST","/api/bootstrap",account)
         _,headers,body=self.request("POST","/api/login",account)
         credentials={"Cookie":headers["Set-Cookie"].split(";")[0], "X-DMR-CSRF":json.loads(body)["csrf"]}
+        self.assertFalse(json.loads(self.request("GET","/api/settings",headers=credentials)[2])["configured"])
         config={"callsign":"TEST1","dmr_id":1000001,"rx_frequency":145000000,"tx_frequency":145600000,"hotspot_password":"private-test-secret"}
         self.assertEqual(self.request("POST","/api/settings",config,{"Cookie":credentials["Cookie"]})[0],403)
         status,_,body=self.request("POST","/api/settings",config,credentials)
@@ -112,6 +113,7 @@ class HTTPTests(unittest.TestCase):
         status,_,body=self.request("GET","/api/settings",headers=credentials)
         self.assertEqual(status,200)
         self.assertTrue(json.loads(body)["settings"]["hotspot_password_set"])
+        self.assertTrue(json.loads(body)["configured"])
         self.assertNotIn(b"private-test-secret",self.request("GET","/api/state")[2])
         status,_,body=self.request("POST","/api/wifi",{"ssid":"TEST-NET","password":"wifi-fixture-only"},credentials)
         self.assertEqual(status,200)
