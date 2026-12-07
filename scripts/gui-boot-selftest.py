@@ -270,7 +270,7 @@ try:
     client.evaluate('document.querySelector("#settings").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/settings" && !document.querySelector("#admin-content").hidden'),60)
     client.evaluate('document.querySelector("#language-select").value="zh-CN";document.querySelector("#language-select").dispatchEvent(new Event("change"));true')
-    checks['language_switch_back_to_chinese']=bool(wait_for(lambda:client.evaluate('document.documentElement.lang === "zh-CN" && document.querySelector("#logout")?.textContent === "退出登录"'),60))
+    checks['language_switch_back_to_chinese']=bool(wait_for(lambda:client.evaluate('document.documentElement.lang === "zh-CN" && document.querySelector("#logout")?.textContent === "退出登录" && !document.querySelector("#admin-content").hidden && !document.querySelector("#save-settings").disabled'),60))
     client.evaluate('document.querySelector("#logout").click();true')
     checks['logout_blocks_settings']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/settings");return r.status===401})()'),60))
     wait_for(lambda:client.evaluate('!document.querySelector("#login-form").hidden && document.querySelector("#login-submit").textContent === "登录"'),60)
