@@ -28,3 +28,4 @@ dashboard/dmr_dashboard/static/fonts/OFL-SourceSansPro.txt text eol=crlf
 
 native/rf-privacy/* text eol=lf
 scripts/test-fixtures/rf-privacy-test.cpp text eol=lf
+scripts/test-fixtures/mi-allocator-cli.cpp text eol=lf

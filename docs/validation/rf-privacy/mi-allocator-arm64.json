@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-07T22:54:50.569204+00:00",
+  "architecture": "aarch64",
+  "sequence_period_verified": 4294967295,
+  "small_jump_cross_checks": 15,
+  "concurrent_process_reservations": 24,
+  "concurrent_thread_reservations": 24,
+  "process_restart_preserved_offset": true,
+  "independent_keys_preserved": true,
+  "invalid_capacities_rejected": true,
+  "initial_sync_crash_points": 5,
+  "existing_sync_crash_points": 5,
+  "post_rename_crash_checked": true,
+  "fsync_failure_cases": 10,
+  "disk_full_and_random_failures_rejected": true,
+  "journal_tamper_cases": 9,
+  "temp_collision_preserves_existing_file": true,
+  "directory_permission_and_symlink_rejected": true,
+  "finite_sequence_exhaustion_rejected": true,
+  "undefined_behavior_sanitizer": true,
+  "plaintext_keys_written": false,
+  "integrated_into_host": false,
+  "physical_power_loss_tested": false,
+  "radio_accessed": false,
+  "source_sha256": {
+    "native/rf-privacy/MiAllocator.cpp": "20d1c6a4c287e4d2c14b8f16633b2efce09b432931598eefdeecc09ba05ccdb3",
+    "native/rf-privacy/MiAllocator.hpp": "42351042a4964775eecd6ce4b6e44037af83e3823b1ea8ac298e42170aa35a20",
+    "scripts/test-fixtures/mi-allocator-cli.cpp": "c86ac58d2ac120a8bd0e339424351a03802e425d1812798a71de7d3724465f80",
+    "scripts/test-fixtures/mi-journal-faults.c": "edbf06ecdb58de0a072edcb74e145040e0b759432f9852d9b4fc0c4ac2fe643c"
+  },
+  "scope": "Real POSIX journal, flock, HMAC, file/directory fsync, atomic rename, fresh worker processes, simultaneous threads and injected syscall faults on isolated ARM64 Linux. No physical SD power-cut or Host integration assertion."
+}
