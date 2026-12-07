@@ -72,7 +72,7 @@ def ready_browser(seconds=600):
             page=get_page()
             if page:
                 client=Devtools(page['webSocketDebuggerUrl'])
-                ready=client.evaluate('location.href === "http://127.0.0.1:8080/screen" && document.readyState === "complete" && !!document.querySelector("#network") && !document.querySelector("#network").textContent.includes("正在连接")')
+                ready=client.evaluate('location.href === "http://127.0.0.1:8080/screen" && document.readyState === "complete" && !!document.querySelector("#network") && document.documentElement.dataset.dmrReady === "1"')
                 if ready:return page,client
         except Exception as error:last_error=error
         if client:client.close()
@@ -237,6 +237,18 @@ try:
     checks['timezone_applied']=subprocess.check_output(['timedatectl','show','--property=Timezone','--value'],text=True).strip()=='Asia/Shanghai'
     checks['timezone_in_settings_form']=bool(wait_for(lambda:client.evaluate('document.querySelector("#settings-form").elements.timezone.value === "Asia/Shanghai" && ["/settings","/setup"].includes(location.pathname)'),60))
     checks['private_settings_permissions']=Path('/etc/mmdvm-dmr/settings.json').stat().st_mode&0o777==0o600
+    stage('testing_rf_whitelist_in_full_image')
+    client.call('Page.navigate',{'url':'http://127.0.0.1:8080/settings'})
+    wait_for(lambda:client.evaluate('location.pathname === "/settings" && !document.querySelector("#save-settings").disabled'),60)
+    checks['whitelist_default_off']=client.evaluate('!document.querySelector("[name=rf_whitelist_enabled]").checked')
+    client.evaluate('var w=document.querySelector("#settings-form");w.elements.rf_whitelist_ids.value="1000001,1000002";w.elements.rf_whitelist_enabled.checked=true;w.requestSubmit();true')
+    wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && !document.querySelector("#settings-error").textContent'),120)
+    checks['whitelist_saved_in_native_host_config']='WhiteList=1000001,1000002' in Path('/etc/mmdvm-dmr/Host.ini').read_text()
+    client.evaluate('var w=document.querySelector("#settings-form");w.elements.rf_whitelist_enabled.checked=false;w.requestSubmit();true')
+    wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && !document.querySelector("#settings-error").textContent'),120)
+    stored=json.loads(Path('/etc/mmdvm-dmr/settings.json').read_text())
+    checks['whitelist_switch_off_retains_ids']=not stored['rf_whitelist_enabled'] and stored['rf_whitelist_ids']==[1000001,1000002]
+    checks['whitelist_switch_off_removes_host_filter']='WhiteList=' not in Path('/etc/mmdvm-dmr/Host.ini').read_text()
     subprocess.run(['systemctl','stop','mmdvm-dmr-host.service','mmdvm-dmr-gateway.service'],timeout=60)
     client.evaluate('document.querySelector("header .brand").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/dashboard" && document.documentElement.dataset.dmrReady === "1"'),60)
@@ -245,11 +257,28 @@ try:
     checks['switch_back_to_screen']=bool(wait_for(lambda:client.evaluate('location.pathname === "/screen" && document.body.classList.contains("screen") && document.documentElement.dataset.dmrReady === "1"'),60))
     client.evaluate('document.querySelector("#settings").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/settings" && !document.querySelector("#admin-content").hidden'),60)
+    stage('testing_language_switch_in_full_image')
+    client.evaluate('document.querySelector("#language-select").value="en";document.querySelector("#language-select").dispatchEvent(new Event("change"));true')
+    checks['english_admin_interface']=bool(wait_for(lambda:client.evaluate('document.documentElement.lang === "en" && document.querySelector("#logout")?.textContent === "Sign out" && !document.querySelector("#save-settings").disabled'),60))
+    checks['english_whitelist_controls']=client.evaluate('document.querySelector("#rf-whitelist-section").textContent.includes("RF access whitelist")')
+    client.evaluate('document.querySelector("header .brand").click();true')
+    wait_for(lambda:client.evaluate('location.pathname === "/dashboard" && document.documentElement.dataset.dmrReady === "1"'),60)
+    client.evaluate('document.querySelector(".view-switch").click();true')
+    checks['english_screen_interface']=bool(wait_for(lambda:client.evaluate('location.pathname === "/screen" && document.documentElement.lang === "en" && document.querySelector("#settings").textContent === "Settings" && document.documentElement.dataset.dmrReady === "1"'),60))
+    checks['english_screen_no_page_overflow']=client.evaluate('document.documentElement.scrollWidth <= innerWidth && document.body.scrollHeight <= innerHeight')
+    if headless:screenshot(client,'english-caller-800x480')
+    client.evaluate('document.querySelector("#settings").click();true')
+    wait_for(lambda:client.evaluate('location.pathname === "/settings" && !document.querySelector("#admin-content").hidden'),60)
+    client.evaluate('document.querySelector("#language-select").value="zh-CN";document.querySelector("#language-select").dispatchEvent(new Event("change"));true')
+    checks['language_switch_back_to_chinese']=bool(wait_for(lambda:client.evaluate('document.documentElement.lang === "zh-CN" && document.querySelector("#logout")?.textContent === "退出登录"'),60))
     client.evaluate('document.querySelector("#logout").click();true')
     checks['logout_blocks_settings']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/settings");return r.status===401})()'),60))
     wait_for(lambda:client.evaluate('!document.querySelector("#login-form").hidden && document.querySelector("#login-submit").textContent === "登录"'),60)
     client.evaluate('document.querySelector("#username").value="ui_selftest";document.querySelector("#password").value='+json.dumps(password)+';document.querySelector("#login-form").requestSubmit();true')
     checks['login_before_restart']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return (await r.json()).authenticated})()'),120))
+    from dmr_dashboard.control import Controller
+    language_result=Controller().execute({'operation':'apply','settings':{'ui_language':'en'}})
+    checks['device_default_language_save_keeps_radio_stopped']=not language_result['radio_restarted'] and not language_result['oled_restarted']
     stage('testing_browser_restart')
     client.close();client=None;os.kill(pid,signal.SIGKILL)
     def restarted():
@@ -258,6 +287,7 @@ try:
     wait_for(restarted,300)
     page,client=ready_browser(600)
     checks['kiosk_restarts_browser']=bool(page)
+    checks['device_default_language_survives_guest_restart']=client.evaluate('document.documentElement.lang === "en"')
     checks['guest_session_not_retained_after_crash']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return !(await r.json()).authenticated})()'),120))
     details['browser_inspection']='Test-only loopback DevTools port, disable-gpu for the GPU-less QEMU model; actual updated production kiosk launcher and its private runtime profile; no sandbox-disable flags.'
 except Exception as exc:
