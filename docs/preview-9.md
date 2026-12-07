@@ -1,6 +1,6 @@
 # Preview 9 开发热更新：字体、OLED 尺寸与防烧屏
 
-应用 `0.1.0-preview.9-dev` 已安装到现机。完整可刷镜像仍是 [Preview 8](preview-8.md)，其 Release/tag 与附件保持原样；本页改动已进入源码和实机热更新，尚未打包成完整 Preview 9 镜像。
+应用 `0.1.0-preview.9-dev` 已安装到现机。完整 Preview 9 候选镜像已构建，通过60项镜像内应用、28项出厂与73项完整冷启动检查；GitHub草稿镜像组装和附件核对进行中。公开下载以Releases为准，旧版Release/tag不变。
 
 ## 完整面板字体
 
@@ -41,3 +41,11 @@
 - [285文件热更新核对](validation/preview-9/hot-update.json)，仅重启网页、配置服务和独立OLED；Host/Gateway invocation不变，BM仍连接，板卡打开，现有配置字节保留，设备端保存回滚备份。
 
 [实机32秒观测](validation/preview-9/pixel-shift-live-observation.json)确认OLED持续发送且微移phase变化，两个时点BM均连接、板卡打开，Host/Gateway未重启。OLED服务状态提供周期/范围/phase，便于核对实际运行。完整镜像重刷、手台白名单上行、双向语音和七英寸实体屏仍按[现场步骤](preview-8-acceptance.md)继续验证。可选语音加密仍为独立的未完成开发项。
+
+## 完整镜像候选
+
+冻结源码 `25335275de50443d6ed44a51f2144104264175802a91cb71d12f520c730dd4be`，Host `e7757d2`、Gateway `dba831c`。上游新增Self Only/白名单行为已审查；本项目保持SelfOnly关闭，未录入的本机ID也拒绝，原生500-ID回归通过。修复新增NXDN函数越出条件编译边界的问题，不启用NXDN/P25等其他制式。
+
+[73项完整冷启动与正常关机](validation/preview-9/gui-cold-boot-verification.json)、[60项镜像内应用测试](validation/preview-9/full-image-arm64-tests.txt)、[28项出厂检查](validation/preview-9/public-factory-checks.json)、[系统包复查](validation/preview-9/upgrade-verification.json)、[独立OLED运行环境](validation/preview-9/oled-runtime.json)与[最新核心策略](validation/preview-9/rf-whitelist-native.json)均已保存。系统源最终无待升级/held包，1665个系统包；独立OLED库通过固定wheel离线安装。
+
+完整冷启动实际检查OLED环境和服务路径、默认关闭的出厂OLED、七种型号/英寸标签、默认微移及关闭/开启保存不重启已停止的收发服务、完整面板加粗字体、预设SSH与Web向导、双页面、中英文和浏览器重启恢复。测试专用PTY/设备树/DevTools不会进入发布镜像；尚未进行完整镜像的实际TF卡重刷。

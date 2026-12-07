@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "source_files": 5,
+  "upstreams": {
+    "host": {
+      "repository": "https://github.com/g4klx/MMDVM-Host.git",
+      "commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+      "binary": "MMDVM-Host"
+    },
+    "gateway": {
+      "repository": "https://github.com/g4klx/DMRGateway.git",
+      "commit": "dba831cc441d77b4e9743d198ce3971543b18f66",
+      "binary": "DMRGateway"
+    }
+  }
+}

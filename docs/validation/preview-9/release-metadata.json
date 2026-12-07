@@ -1,0 +1,36 @@
+{
+  "version": "v0.1.0-preview.9",
+  "source_commit": "25335275de50443d6ed44a51f2144104264175802a91cb71d12f520c730dd4be",
+  "architecture": "arm64",
+  "created_utc": "2026-12-07T21:47:58.965469+00:00",
+  "image_filename": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.9.img.xz",
+  "image_bytes": 1629687172,
+  "image_sha256": "07c8e991ef9d44ece2826a5a055bd0f4aad5426b08e2127a18b293adaaacc591",
+  "raw_image_bytes": 12884901888,
+  "raw_image_sha256": "ca7d1d2e638b25252e0e01e182384113e7c4f06fd8be39087896b08650a38664",
+  "minimum_card": "32 GB recommended; raw image 12 GiB, expands at first boot",
+  "application_tests": 60,
+  "factory_checks": 28,
+  "gui_cold_boot_checks": 73,
+  "gui_shutdown_verified": true,
+  "installed_packages": 1665,
+  "upgraded_packages_from_preview8": 0,
+  "remaining_upgrades": 0,
+  "isolated_browser_checks": 11,
+  "native_whitelist_ids": 500,
+  "languages": [
+    "zh-CN",
+    "en"
+  ],
+  "oled_profiles": 7,
+  "oled_runtime": {
+    "luma.oled": "3.16.0",
+    "luma.core": "2.6.0"
+  },
+  "oled_pixel_shift": {
+    "default_enabled": true,
+    "max_pixels_per_axis": 1,
+    "interval_seconds": 30
+  },
+  "hardware_scope": "Existing Pi5: app9-dev SSH update with fonts, new OLED runtime and live shift phase verified; radio processes unchanged and BM connected. Complete Preview9 not yet reflashed; handheld whitelist uplink/full duplex speech, actual Wi-Fi and physical 7-inch output remain pending. Optional RF voice encryption is not implemented."
+}

@@ -1,0 +1,23 @@
+{
+  "runtime": {
+    "versions": {
+      "luma.oled": "3.16.0",
+      "luma.core": "2.6.0"
+    },
+    "system_site_packages": true
+  },
+  "pinned_wheels": {
+    "luma.oled": {
+      "version": "3.16.0",
+      "filename": "luma_oled-3.16.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/12/e1/0be3c65fcd315cccf86d8f00633585c23426600f1c1350099cc03d881c01/luma_oled-3.16.0-py3-none-any.whl",
+      "sha256": "2d863b759472b41ef3a75ddb9532100ce1d26042707d43472b5687b673e4e523"
+    },
+    "luma.core": {
+      "version": "2.6.0",
+      "filename": "luma_core-2.6.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/fd/b6/b69c1212282efec919ce6e1023e639f091ea7b3c16d33f0f6958950dff13/luma_core-2.6.0-py3-none-any.whl",
+      "sha256": "ee2c048982942d936eb3720f17d42262cd1a5085a401cce81de4cbc25bed86f9"
+    }
+  }
+}
