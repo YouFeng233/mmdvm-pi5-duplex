@@ -58,3 +58,9 @@
 以下仅为隔离测试数据，800×480，完整历史列适配屏宽。
 
 ![七英寸页面模拟通话与本地国旗](validation/live-20261207/screen-demo-800x480.png)
+
+## OLED 实物反馈后的候选调整
+
+用户反馈 SSD1306 128×64 候选下小屏全屏蓝色。排查确认反色关闭，程序生成图像为 7,686 个黑像素 / 506 个亮像素，非全亮画面；仅一个 OLED 进程占用 I²C-1。现切换 SH1106 128×64、0x3C 测试图（边框、SH1106 字样、条纹），亮度 20%，服务已发送；电台 INI 和 Host / Gateway invocation 未改变。见[候选测试记录](validation/live-20261207/oled-sh1106-trial.json)。等待用户观察后决定是否采用该驱动，尚不能声称已修复显示。
+
+驱动不匹配是显示异常的一种可能；参见 [Luma.OLED 官方故障排查](https://luma-oled.readthedocs.io/en/stable/troubleshooting.html)。当前证据不自动识别屏幕控制器，也不排除其他原因。

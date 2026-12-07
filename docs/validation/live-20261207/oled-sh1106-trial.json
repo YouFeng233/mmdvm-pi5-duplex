@@ -1,0 +1,21 @@
+{
+  "requested_model": "sh1106_128x64",
+  "test_pattern": true,
+  "brightness": 20,
+  "status": {
+    "state": "sending",
+    "message": "\u663e\u793a\u6570\u636e\u5df2\u53d1\u9001\uff1b\u8bf7\u89c2\u5bdf\u5b9e\u5c4f\u786e\u8ba4\u578b\u53f7\u4e0e\u65b9\u5411",
+    "model": "sh1106_128x64",
+    "address": "0x3c"
+  },
+  "radio_restarted": false,
+  "radio_ini_unchanged": true,
+  "radio_invocations_unchanged": true,
+  "checked_utc": "2026-12-07T12:26:06.288249+00:00",
+  "physical_feedback_before_change": "User reported a completely blue OLED with the SSD1306 candidate.",
+  "physical_feedback_after_change": "Pending user observation of SH1106 border/text/stripe pattern.",
+  "brandmeister_rechecked": "connected",
+  "modem_rechecked": "initialized",
+  "previous_profile": "ssd1306_128x64",
+  "physical_visual_verification": false
+}
