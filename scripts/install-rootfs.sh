@@ -6,19 +6,23 @@ set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get -o Acquire::Retries=3 update
 apt-get -y -o Dpkg::Options::=--force-confold full-upgrade
-apt-get install -y --no-install-recommends ca-certificates curl python3 python3-paho-mqtt mosquitto libmosquitto1 chromium nginx-light ddclient rpi-connect wayvnc systemd-timesyncd fonts-noto-cjk
+apt-get install -y --no-install-recommends ca-certificates curl python3 python3-paho-mqtt mosquitto libmosquitto1 chromium nginx-light ddclient rpi-connect wayvnc systemd-timesyncd fonts-noto-cjk python3-luma.oled fonts-dejavu-core i2c-tools iputils-ping
 curl --fail --location --retry 3 --max-time 180 https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg -o /usr/share/keyrings/tailscale-archive-keyring.gpg
 curl --fail --location --retry 3 --max-time 180 https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list -o /etc/apt/sources.list.d/tailscale.list
 curl --fail --location --retry 3 --max-time 180 https://pkg.cloudflare.com/cloudflare-main.gpg -o /usr/share/keyrings/cloudflare-main.gpg
 printf '%s\n' 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > /etc/apt/sources.list.d/cloudflared.list
 apt-get -o Acquire::Retries=3 update
 apt-get install -y --no-install-recommends tailscale cloudflared
-for name in mmdvm dmr-dashboard dmr-ids cloudflared; do
+for name in mmdvm dmr-dashboard dmr-ids cloudflared dmr-oled; do
  getent passwd "$name" >/dev/null || useradd --system --user-group --home-dir "/var/lib/$name" --shell /usr/sbin/nologin "$name"
 done
 getent passwd dmr-screen >/dev/null || useradd --create-home --user-group --shell /bin/bash --groups video,audio,render,input dmr-screen
 passwd -l dmr-screen
 usermod -aG dialout mmdvm
+getent group i2c >/dev/null || groupadd --system i2c
+usermod -aG i2c dmr-oled
+install -d -m 755 /etc/modules-load.d
+printf '%s\n' i2c-dev > /etc/modules-load.d/dmr-oled.conf
 install -d -m 755 /opt/dmr-dashboard /etc/mmdvm-dmr /etc/dmr-dashboard /etc/systemd/timesyncd.conf.d /home/dmr-screen/.config/autostart
 cp -a /opt/dmr-install/dashboard/dmr_dashboard /opt/dmr-dashboard/
 install -m 755 /opt/dmr-install/arm64/MMDVM-Host /opt/dmr-install/arm64/DMRGateway /usr/local/bin/
@@ -68,14 +72,14 @@ from pathlib import Path
 p=Path('/boot/firmware/cmdline.txt');items=p.read_text().split()
 p.write_text(' '.join(x for x in items if not x.startswith(('console=serial','console=ttyAMA','console=ttyS'))) + '\n')
 p=Path('/boot/firmware/config.txt');s=p.read_text()
-s+='\n# DMR duplex HAT UART on Pi 5 GPIO14/15\n[pi5]\ndtoverlay=uart0-pi5\n[all]\nenable_uart=1\n'
+s+='\n# DMR duplex HAT UART on Pi 5 GPIO14/15\n[pi5]\ndtoverlay=uart0-pi5\n# Earlier cooling for the desk enclosure\ndtparam=fan_temp0=40000\ndtparam=fan_temp1=43000\ndtparam=fan_temp2=46000\ndtparam=fan_temp3=50000\n[all]\nenable_uart=1\ndtparam=i2c_arm=on\n'
 p.write_text(s)
 Path('/etc/hostname').write_text('dmr-pi5\n')
 p=Path('/etc/hosts');p.write_text(p.read_text().replace('raspberrypi','dmr-pi5'))
 Path('/etc/timezone').write_text('Australia/Perth\n')
 PY
 ln -sf /usr/share/zoneinfo/Australia/Perth /etc/localtime
-systemctl enable mosquitto nginx dmr-dashboard dmr-control dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
+systemctl enable mosquitto nginx dmr-dashboard dmr-control dmr-oled dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
 systemctl disable tailscaled ddclient || true
 # Apply the requested preset system account and separate Web onboarding.
 install -m 755 /opt/dmr-install/deploy/headless-setup /usr/local/sbin/dmr-headless-setup

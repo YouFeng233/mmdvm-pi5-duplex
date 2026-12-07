@@ -4,17 +4,33 @@ import ipaddress
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-DEFAULTS = {"callsign": "", "dmr_id": 0, "essid": 0, "rx_frequency": 0,
-    "tx_frequency": 0, "color_code": 1, "slot1": True, "slot2": True,
+OLED_MODELS = {"off":None,"ssd1306_128x64":("ssd1306",128,64),"ssd1306_128x32":("ssd1306",128,32),"sh1106_128x64":("sh1106",128,64),"ssd1309_128x64":("ssd1309",128,64)}
+OLED_DEFAULTS = {"oled_model":"off","oled_bus":1,"oled_address":"0x3c","oled_rotation":0,"oled_brightness":50,"oled_invert":False,"oled_test":False}
+
+def validate_oled(settings):
+    if not isinstance(settings.get("oled_model"),str) or settings["oled_model"] not in OLED_MODELS:raise ValueError("不支持的 OLED 型号")
+    for key,choices in (("oled_bus",range(21)),("oled_rotation",(0,180)),("oled_brightness",range(101))):
+        if type(settings.get(key)) is not int or settings[key] not in choices:raise ValueError(key+" 超出有效范围")
+    if settings.get("oled_address") not in ("0x3c","0x3d"):raise ValueError("OLED 地址只接受 0x3c 或 0x3d")
+    for key in ("oled_invert","oled_test"):
+        if type(settings.get(key)) is not bool:raise ValueError(key+" 必须是布尔值")
+    return settings
+
+def oled_config(settings):
+    return {**{k:settings[k] for k in OLED_DEFAULTS},"station_callsign":settings["callsign"]}
+
+DEFAULTS = {"callsign": "", "dmr_id": 0, "essid": 0, "rx_frequency": 434755000,
+    "tx_frequency": 439755000, "color_code": 1, "slot1": True, "slot2": True,
     "bandwidth": 12500, "uart_port": "/dev/ttyAMA0", "uart_speed": 115200,
     "rx_offset": 0, "tx_offset": 0, "rf_level": 100,
     "master": "5051.master.brandmeister.network", "master_port": 62031,
-    "network_enabled": False, "hotspot_password": "", "timezone": "Australia/Perth"}
+    "network_enabled": False, "hotspot_password": "", "timezone": "Australia/Perth", **OLED_DEFAULTS}
 
 def validate(data, previous=None):
     if not isinstance(data, dict) or set(data) - set(DEFAULTS):
         raise ValueError("配置包含不支持的字段")
-    result = copy.deepcopy(previous or DEFAULTS)
+    result = copy.deepcopy(DEFAULTS)
+    result.update(previous or {})
     result.update(data)
     if not isinstance(result["callsign"], str) or not re.fullmatch(r"[A-Z0-9/]{3,16}", result["callsign"]):
         raise ValueError("请填写有效呼号，只接受大写字母、数字和斜线")
@@ -54,6 +70,7 @@ def validate(data, previous=None):
         ZoneInfo(result["timezone"])
     except (ZoneInfoNotFoundError, ValueError):
         raise ValueError("请选择有效的 IANA 时区") from None
+    validate_oled(result)
     return result
 
 def public_settings(settings):
@@ -64,7 +81,7 @@ def public_settings(settings):
 def render(settings):
     s = validate(settings)
     enabled = int(s["network_enabled"])
-    repeater_id = s["dmr_id"] * 100 + s["essid"]
+    repeater_id = s["dmr_id"] if s["essid"] == 0 else s["dmr_id"] * 100 + s["essid"]
     host = f"""[General]
 Callsign={s['callsign']}
 Id={s['dmr_id']}
@@ -128,7 +145,7 @@ Debug=0
 Enable=0
 """
     gateway = f"""[General]
-Id={repeater_id}
+Id={s['dmr_id']}
 RptAddress=127.0.0.1
 RptPort=62032
 LocalAddress=127.0.0.1
@@ -147,6 +164,22 @@ Name=dmr-gateway
 Auth=0
 Keepalive=60
 
+[Info]
+Callsign={s['callsign']}
+RXFrequency={s['rx_frequency']}
+TXFrequency={s['tx_frequency']}
+Power=1
+ColorCode={s['color_code']}
+Duplex=1
+Slot1={int(s['slot1'])}
+Slot2={int(s['slot2'])}
+Latitude=0.0
+Longitude=0.0
+Height=0
+Location=
+Description=DMR duplex hotspot
+URL=
+
 [Voice]
 Enabled=0
 
@@ -154,11 +187,12 @@ Enabled=0
 Enabled=0
 
 [DMR Network 1]
+Id={repeater_id}
 Enabled={enabled}
 Name=BrandMeister
 Address={s['master']}
 Port={s['master_port']}
-Password={s['hotspot_password']}
+Password="{s['hotspot_password']}"
 PassAllTG=1
 PassAllTG=2
 PassAllPC=1

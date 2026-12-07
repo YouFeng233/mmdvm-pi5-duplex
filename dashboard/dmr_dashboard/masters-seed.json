@@ -1,0 +1,242 @@
+[
+  {
+    "id": 2022,
+    "country": "GR",
+    "address": "185.4.134.95",
+    "host": "2022.master.brandmeister.network"
+  },
+  {
+    "id": 2041,
+    "country": "NL",
+    "address": "44.137.42.20",
+    "host": "2041.master.brandmeister.network"
+  },
+  {
+    "id": 2061,
+    "country": "BE",
+    "address": "194.146.121.130",
+    "host": "2061.master.brandmeister.network"
+  },
+  {
+    "id": 2081,
+    "country": "FR",
+    "address": "54.38.172.68",
+    "host": "2081.master.brandmeister.network"
+  },
+  {
+    "id": 2082,
+    "country": "FR",
+    "address": "217.182.129.131",
+    "host": "2082.master.brandmeister.network"
+  },
+  {
+    "id": 2141,
+    "country": "ES",
+    "address": "84.232.5.113",
+    "host": "2141.master.brandmeister.network"
+  },
+  {
+    "id": 2162,
+    "country": "HU",
+    "address": "185.187.75.192",
+    "host": "2162.master.brandmeister.network"
+  },
+  {
+    "id": 2222,
+    "country": "IT",
+    "address": "31.14.134.183",
+    "host": "2222.master.brandmeister.network"
+  },
+  {
+    "id": 2262,
+    "country": "RO",
+    "address": "94.176.6.38",
+    "host": "2262.master.brandmeister.network"
+  },
+  {
+    "id": 2282,
+    "country": "CH",
+    "address": "185.46.59.78",
+    "host": "2282.master.brandmeister.network"
+  },
+  {
+    "id": 2302,
+    "country": "CZ",
+    "address": "80.250.21.206",
+    "host": "2302.master.brandmeister.network"
+  },
+  {
+    "id": 2322,
+    "country": "AT",
+    "address": "62.171.130.35",
+    "host": "2322.master.brandmeister.network"
+  },
+  {
+    "id": 2341,
+    "country": "GB",
+    "address": "51.68.220.36",
+    "host": "2341.master.brandmeister.network"
+  },
+  {
+    "id": 2382,
+    "country": "DK",
+    "address": "185.51.76.16",
+    "host": "2382.master.brandmeister.network"
+  },
+  {
+    "id": 2402,
+    "country": "SE",
+    "address": "44.5.24.178",
+    "host": "2402.master.brandmeister.network"
+  },
+  {
+    "id": 2421,
+    "country": "NO",
+    "address": "80.89.46.242",
+    "host": "2421.master.brandmeister.network"
+  },
+  {
+    "id": 2441,
+    "country": "FI",
+    "address": "85.188.1.107",
+    "host": "2441.master.brandmeister.network"
+  },
+  {
+    "id": 2502,
+    "country": "RU",
+    "address": "44.32.144.132",
+    "host": "2502.master.brandmeister.network"
+  },
+  {
+    "id": 2503,
+    "country": "RU",
+    "address": "164.215.71.108",
+    "host": "2503.master.brandmeister.network"
+  },
+  {
+    "id": 2602,
+    "country": "PL",
+    "address": "195.26.76.59",
+    "host": "2602.master.brandmeister.network"
+  },
+  {
+    "id": 2621,
+    "country": "DE",
+    "address": "87.106.126.49",
+    "host": "2621.master.brandmeister.network"
+  },
+  {
+    "id": 2622,
+    "country": "DE",
+    "address": "178.238.234.72",
+    "host": "2622.master.brandmeister.network"
+  },
+  {
+    "id": 2682,
+    "country": "PT",
+    "address": "193.137.237.12",
+    "host": "2682.master.brandmeister.network"
+  },
+  {
+    "id": 2721,
+    "country": "IE",
+    "address": "44.155.254.5",
+    "host": "2721.master.brandmeister.network"
+  },
+  {
+    "id": 2841,
+    "country": "BG",
+    "address": "44.31.90.2",
+    "host": "2841.master.brandmeister.network"
+  },
+  {
+    "id": 2931,
+    "country": "SI",
+    "address": "46.54.227.93",
+    "host": "2931.master.brandmeister.network"
+  },
+  {
+    "id": 3021,
+    "country": "CA",
+    "address": "158.69.203.89",
+    "host": "3021.master.brandmeister.network"
+  },
+  {
+    "id": 3102,
+    "country": "US",
+    "address": "74.91.114.19",
+    "host": "3102.master.brandmeister.network"
+  },
+  {
+    "id": 3103,
+    "country": "US",
+    "address": "74.91.118.251",
+    "host": "3103.master.brandmeister.network"
+  },
+  {
+    "id": 3104,
+    "country": "US",
+    "address": "162.248.88.117",
+    "host": "3104.master.brandmeister.network"
+  },
+  {
+    "id": 3341,
+    "country": "MX",
+    "address": "72.1.241.232",
+    "host": "3341.master.brandmeister.network"
+  },
+  {
+    "id": 4251,
+    "country": "IL",
+    "address": "31.154.7.7",
+    "host": "4251.master.brandmeister.network"
+  },
+  {
+    "id": 4501,
+    "country": "KR",
+    "address": "211.60.41.188",
+    "host": "4501.master.brandmeister.network"
+  },
+  {
+    "id": 4602,
+    "country": "CN",
+    "address": "43.129.83.124",
+    "host": "4602.master.brandmeister.network"
+  },
+  {
+    "id": 5021,
+    "country": "MY",
+    "address": "103.197.58.171",
+    "host": "5021.master.brandmeister.network"
+  },
+  {
+    "id": 5051,
+    "country": "AU",
+    "address": "103.230.158.71",
+    "host": "5051.master.brandmeister.network"
+  },
+  {
+    "id": 5151,
+    "country": "PH",
+    "address": "120.89.61.77",
+    "host": "5151.master.brandmeister.network"
+  },
+  {
+    "id": 6551,
+    "country": "ZA",
+    "address": "154.66.196.131",
+    "host": "6551.master.brandmeister.network"
+  },
+  {
+    "id": 7242,
+    "country": "BR",
+    "address": "69.62.93.116",
+    "host": "7242.master.brandmeister.network"
+  },
+  {
+    "id": 7301,
+    "country": "CL",
+    "address": "170.239.84.17",
+    "host": "7301.master.brandmeister.network"
+  }
+]

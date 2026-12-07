@@ -1,6 +1,7 @@
 # Enforced on first boot, including when machine-id is uninitialized.
 enable dmr-dashboard.service
 enable dmr-control.service
+enable dmr-oled.service
 enable mmdvm-dmr-host.service
 enable mmdvm-dmr-gateway.service
 enable dmr-ids-update.timer

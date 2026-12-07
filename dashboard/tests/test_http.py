@@ -65,6 +65,17 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 
+    def test_settings_is_separate_page_and_master_directory_requires_login(self):
+        for path in ('/settings','/setup'):
+            status,_,body=self.request('GET',path)
+            self.assertEqual(status,200)
+            self.assertIn(b'/settings.js',body)
+            self.assertNotIn(b'<dialog',body)
+        status,_,body=self.request('GET','/dashboard')
+        self.assertIn(b'href="/settings"',body)
+        self.assertNotIn(b'<dialog',body)
+        self.assertEqual(self.request('GET','/api/masters')[0],401)
+
     def test_bootstrap_login_cookie_csrf_and_logout(self):
         account = {"username": "admin", "password": "A-long-test-password"}
         self.assertEqual(self.request("POST", "/api/bootstrap", account)[0], 200)

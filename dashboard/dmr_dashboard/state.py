@@ -111,7 +111,11 @@ class State:
                 return False
             modem = message.get("Modem")
             if isinstance(modem, dict):
-                self.modem = {k: modem[k] for k in ("open", "protocol", "description", "connection", "port", "speed") if k in modem}
+                self.modem.update({k: modem[k] for k in ("open", "protocol", "description", "connection", "port", "speed", "problem", "unknown_protocol") if k in modem})
+                if modem.get("open") is True:
+                    self.modem.pop("problem", None)
+                    self.modem.pop("unknown_protocol", None)
+                self.modem["received"] = self.clock()
                 return True
             for kind, field in (("BER", "ber"), ("RSSI", "rssi"), ("Text", "alias")):
                 item = message.get(kind)

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DMR Desk · 双时隙热点</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css"><script src="/app.js" defer></script></head>
 <body>
-<header><a class="brand" href="/"><span class="brandmark">D</span><span>DMR <b>DESK</b><small>双时隙数字语音热点</small></span></a><div class="top-status"><span id="network" class="pill">正在连接面板</span><span id="demo" class="pill demo" hidden>演示数据</span><a href="/screen" class="view-switch">屏幕模式</a><time id="clock">--:--:--</time><button id="settings" class="quiet">设置</button></div></header>
+<header><a class="brand" href="/"><span class="brandmark">D</span><span>DMR <b>DESK</b><small>双时隙数字语音热点</small></span></a><div class="top-status"><span id="network" class="pill">正在连接面板</span><span id="demo" class="pill demo" hidden>演示数据</span><a href="/screen" class="view-switch">屏幕模式</a><time id="clock">--:--:--</time><a id="settings" href="/settings" class="view-switch">设置</a></div></header>
 <main>
 <div id="connection" class="notice" hidden>面板连接中断。显示上次收到的数据。</div>
 <section class="slot-grid" aria-label="当前通话">
@@ -12,22 +12,4 @@
 <section class="history"><div class="section-heading"><h2>最近通话 <span>LAST 20 CALLS</span></h2><div class="filters" role="group" aria-label="通话来源"><button data-filter="all" class="selected">全部</button><button data-filter="rf">本地 RF</button><button data-filter="network">网络</button></div></div><div class="table-wrap"><table><thead><tr><th>时间</th><th>呼号 / ID</th><th>姓名 / 国家</th><th>时隙</th><th>目标</th><th>来源</th><th>时长</th><th>BER</th></tr></thead><tbody id="history"></tbody></table><p id="empty" class="empty">尚无通话记录。历史会保存在本机。</p></div></section>
 </main>
 <footer><span id="modem">Modem · 等待连接</span><span id="system">本地服务 · DMR only</span></footer>
-<dialog id="admin"><form id="login-form"><div class="dialog-top"><h2>管理设置</h2><button type="button" id="close-admin" class="quiet">关闭</button></div><p id="auth-note">查看主页无需登录，修改设置需要管理员验证。</p><label>管理员账号<input id="username" autocomplete="username" minlength="3" maxlength="32" required></label><label>密码<input id="password" type="password" autocomplete="current-password" minlength="12" maxlength="256" required></label><p id="auth-error" role="alert"></p><button class="primary" id="login-submit">登录</button></form><section id="admin-content" hidden><div class="dialog-top"><h2>管理设置</h2><button type="button" id="logout" class="quiet">退出登录</button></div><p id="settings-status" role="status">正在读取本机配置</p>
-<form id="settings-form">
-<fieldset><legend>1 · 电台身份</legend><label>呼号<input name="callsign" required maxlength="16" placeholder="例如 BD4XXX"></label>
-<label>DMR ID<input name="dmr_id" type="number" min="1" max="16777215" required></label>
-<label>ESSID<input name="essid" type="number" min="0" max="99" required></label>
-</fieldset><fieldset><legend>2 · 双工射频与串口</legend><div class="form-grid"><label>接收频率 MHz<input name="rx_frequency" type="number" step="0.000001" required></label><label>发射频率 MHz<input name="tx_frequency" type="number" step="0.000001" required></label></div>
-<label>色码 CC<input name="color_code" type="number" min="0" max="15" required></label>
-<p>DMR 双工 · 12.5 kHz</p>
-<div class="checks"><label><input name="slot1" type="checkbox">启用 TS1</label><label><input name="slot2" type="checkbox">启用 TS2</label></div>
-<label>UART 设备<input name="uart_port" required placeholder="/dev/ttyAMA0"></label>
-<label>UART 速率<select name="uart_speed"><option>115200</option><option>460800</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select></label>
-</fieldset><fieldset><legend>3 · BrandMeister 网络</legend><label>BrandMeister 主机<input name="master" required></label>
-<label>主机端口<input name="master_port" type="number" min="1" max="65535" required></label>
-<label>热点密码<input name="hotspot_password" type="password" autocomplete="new-password" placeholder="留空保持原密码"></label>
-<label class="check"><input name="network_enabled" type="checkbox">启用 BrandMeister 网络</label>
-</fieldset><fieldset><legend>4 · 系统时间</legend><label>时区<input name="timezone" required list="timezones"></label><datalist id="timezones"><option value="Australia/Perth"><option value="Asia/Shanghai"><option value="Asia/Hong_Kong"><option value="Europe/London"><option value="America/New_York"><option value="UTC"></datalist>
-</fieldset><p id="settings-error" role="alert"></p><button id="save-settings" class="primary" disabled>保存并应用 DMR 设置</button>
-</form><p id="admin-version"></p><button type="button" id="close-authenticated">关闭</button></section></dialog>
 </body></html>

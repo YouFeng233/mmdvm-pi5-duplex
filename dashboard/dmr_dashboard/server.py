@@ -31,6 +31,32 @@ def time_status():
     except (OSError, subprocess.SubprocessError, ValueError):
         return {"timezone": "UTC", "ntp_enabled": None, "ntp_synchronized": None}
 
+def local_addresses():
+    try:
+        result = subprocess.run(["hostname", "-I"], capture_output=True, text=True, timeout=2)
+        return [str(address) for value in result.stdout.split() if (address := ipaddress.ip_address(value)).version == 4 and not address.is_loopback and not address.is_link_local]
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+
+
+def fan_status():
+    result = {}
+    for path in Path("/sys/class/hwmon").glob("hwmon*"):
+        try:
+            if path.joinpath("name").read_text().strip() in ("pwmfan", "pwm-fan"):
+                result["fan_rpm"] = int(path.joinpath("fan1_input").read_text())
+        except (OSError, ValueError):
+            pass
+    for path in Path("/sys/class/thermal").glob("cooling_device*"):
+        try:
+            if path.joinpath("type").read_text().strip() == "pwm-fan":
+                result["fan_state"] = int(path.joinpath("cur_state").read_text())
+                result["fan_max_state"] = int(path.joinpath("max_state").read_text())
+        except (OSError, ValueError):
+            pass
+    return result
+
+
 def health(state, stop):
     while not stop.is_set():
         services = {}
@@ -46,11 +72,19 @@ def health(state, stop):
             temp = None
         disk = shutil.disk_usage(state.db_path.parent)
         clock_status = time_status()
+        try:
+            from .control import request as control_request
+            diagnostic = control_request("diagnostics")
+        except (OSError, ValueError):
+            diagnostic = {}
+
         with state.lock:
             state.services = services
+            if diagnostic.get("ok"):
+                state.modem = diagnostic["modem"]
             state.system = {"architecture": platform.machine(), "kernel": platform.release(),
                             "dashboard_version": __version__, "temperature": temp,
-                            "disk_free": disk.free, "disk_total": disk.total, **clock_status}
+                            "disk_free": disk.free, "disk_total": disk.total, **clock_status, **fan_status(), "ip_addresses": local_addresses()}
         stop.wait(5)
 
 def demo(state, stop):
@@ -98,7 +132,7 @@ def lan_address(value):
     except ValueError:
         return False
 
-def handler(state, auth=None, public_origin=None, controller=None, allow_lan_admin=False):
+def handler(state, auth=None, public_origin=None, controller=None, allow_lan_admin=False, masters=None):
     trusted_origins = {public_origin} if isinstance(public_origin, str) else set(public_origin or [])
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -146,6 +180,12 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     "setup_required": auth.needs_setup(),
                     "lan_setup_enabled": bool(allow_lan_admin),
                     "csrf": session["csrf"] if session else ""})
+            if path == "/api/masters":
+                if auth is None or not auth.session(self.cookie_token()):
+                    return self.json_response({"error": "请先登录"}, 401)
+                return self.json_response(masters.snapshot() if masters else {"masters": [], "updated": None, "measuring": False})
+            if path in ("/settings", "/settings/", "/setup", "/setup/"):
+                return self.send_data((STATIC / "settings.html").read_bytes(), "text/html; charset=utf-8")
             if path == "/api/settings":
                 if auth is None or not auth.session(self.cookie_token()):
                     return self.json_response({"error": "请先登录"}, 401)
@@ -164,7 +204,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     page = page.replace('href="/screen" class="view-switch">屏幕模式',
                                         'href="/dashboard" class="view-switch">完整面板')
                 return self.send_data(page.encode(), "text/html; charset=utf-8")
-            assets = {"/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
+            assets = {"/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return
@@ -229,7 +269,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
             self.end_headers()
             self.wfile.write(data)
         def log_message(self, fmt, *args):
-            if self.path != "/api/state":
+            if getattr(self, "path", "") != "/api/state":
                 logging.info(fmt, *args)
     return Handler
 
@@ -271,10 +311,14 @@ def main():
         from .mqtt import start
         client = start(state, args.mqtt_host)
         threading.Thread(target=health, args=(state, stop), daemon=True).start()
+    from .masters import Masters
+    masters = Masters(args.database.parent / "masters.json")
+    if not args.demo:
+        threading.Thread(target=masters.run, args=(stop,), daemon=True).start()
     auth = Auth(args.database.parent / "auth.sqlite")
     from .control import request as control_request
     controller = lambda operation, settings=None: control_request(operation, settings, args.control_socket)
-    server = ThreadingHTTPServer((args.bind, args.port), handler(state, auth, args.public_origin, controller, args.allow_lan_admin or os.environ.get("DMR_ALLOW_LAN_ADMIN") == "1"))
+    server = ThreadingHTTPServer((args.bind, args.port), handler(state, auth, args.public_origin, controller, args.allow_lan_admin or os.environ.get("DMR_ALLOW_LAN_ADMIN") == "1", masters))
     server.daemon_threads = True
     logging.info("DMR dashboard ready at http://%s:%s", args.bind, args.port)
     try:

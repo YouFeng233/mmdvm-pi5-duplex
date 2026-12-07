@@ -1,0 +1,30 @@
+[Unit]
+Description=Independent DMR OLED status display
+After=dmr-dashboard.service
+Wants=dmr-dashboard.service
+
+[Service]
+Type=simple
+User=dmr-oled
+Group=dmr-oled
+SupplementaryGroups=i2c
+WorkingDirectory=/opt/dmr-dashboard
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -m dmr_dashboard.oled
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=dmr-oled
+RuntimeDirectoryMode=0755
+UMask=0022
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/run/dmr-oled
+
+[Install]
+WantedBy=multi-user.target

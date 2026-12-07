@@ -20,6 +20,14 @@ class TelemetryTests(unittest.TestCase):
             payload.update(src_id=1000001, dst_id=91, src_info="TEST1", source="network", group="yes")
         payload.update(extra)
         return self.state.ingest("dmr-host/json", json.dumps({"DMR": payload}))
+    def test_modem_problem_keeps_handshake_identity_and_clears_on_success(self):
+        self.state.ingest('dmr-host/json',json.dumps({'Modem':{'description':'legacy-test','protocol':1,'open':False}}))
+        self.state.ingest('dmr-host/json',json.dumps({'Modem':{'open':False,'problem':'freq'}}))
+        self.assertEqual(self.state.modem['description'],'legacy-test')
+        self.assertEqual(self.state.modem['problem'],'freq')
+        self.state.ingest('dmr-host/json',json.dumps({'Modem':{'open':True}}))
+        self.assertNotIn('problem',self.state.modem)
+
     def test_two_slots_independent_and_deduplicated(self):
         self.assertTrue(self.send(1, "start"))
         self.assertTrue(self.send(2, "start", src_id=1000002))

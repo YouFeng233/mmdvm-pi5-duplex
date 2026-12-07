@@ -26,6 +26,27 @@ class SettingsTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate({**VALID, **bad})
 
+    def test_gateway_owns_complete_station_info(self):
+        import configparser
+        settings=validate({**VALID,'color_code':12,'slot2':False})
+        parser=configparser.ConfigParser(strict=False)
+        parser.read_string(render(settings)['Gateway.ini'])
+        self.assertEqual(parser['Info']['Callsign'],'TEST1')
+        self.assertEqual(parser['Info'].getint('RXFrequency'),434755000)
+        self.assertEqual(parser['Info'].getint('TXFrequency'),439755000)
+        self.assertEqual(parser['Info'].getint('ColorCode'),12)
+        self.assertEqual(parser['Info'].getint('Duplex'),1)
+        self.assertEqual(parser['Info'].getint('Slot2'),0)
+
+    def test_essid_none_uses_base_id_and_extension_is_per_network(self):
+        ini=render(validate(VALID))['Gateway.ini']
+        self.assertIn('[General]\nId=1000001\n',ini)
+        self.assertIn('[DMR Network 1]\nId=1000001\n',ini)
+        self.assertNotIn('Id=100000100',ini)
+        ini=render(validate({**VALID,'essid':3}))['Gateway.ini']
+        self.assertIn('[General]\nId=1000001\n',ini)
+        self.assertIn('[DMR Network 1]\nId=100000103\n',ini)
+
     def test_apply_keeps_password_and_rejects_invalid_before_writing(self):
         with tempfile.TemporaryDirectory() as directory:
             controller=Controller(Path(directory),dry_run=True)
@@ -38,7 +59,7 @@ class SettingsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 controller.execute({"operation":"apply","settings":{"color_code":99}})
             self.assertEqual((Path(directory)/"Host.ini").read_bytes(),before)
-            self.assertIn("Password=test-secret",(Path(directory)/"Gateway.ini").read_text())
+            self.assertIn('Password="test-secret"',(Path(directory)/"Gateway.ini").read_text())
 
     def test_partial_write_failure_restores_every_previous_file(self):
         import dmr_dashboard.control as control

@@ -22,6 +22,23 @@ Keepalive=60
 Auth=0
 Name=dmr-gateway
 
+# Current DMRGateway sends these values to the master; do not omit [Info].
+[Info]
+Callsign=CHANGE_ME
+RXFrequency=434755000
+TXFrequency=439755000
+Power=1
+ColorCode=1
+Duplex=1
+Slot1=1
+Slot2=1
+Latitude=0.0
+Longitude=0.0
+Height=0
+Location=
+Description=DMR duplex hotspot
+URL=
+
 [Voice]
 Enabled=0
 

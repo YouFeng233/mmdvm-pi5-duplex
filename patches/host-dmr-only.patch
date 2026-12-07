@@ -23,7 +23,20 @@
  const unsigned int MODE_OFFSETS = 5U;
 --- a/Modem.cpp
 +++ b/Modem.cpp
-@@ -3494,14 +3494,30 @@
+@@ -2682,6 +2682,8 @@
+ #else
+-	buffer[13U] = 0U;
+-	buffer[14U] = 0U;
+-	buffer[15U] = 0U;
+-	buffer[16U] = 0U;
++	// Legacy HS firmware validates this unused field even in DMR-only builds.
++	const unsigned int legacyFrequency = 433000000U;
++	buffer[13U] = (legacyFrequency >> 0) & 0xFFU;
++	buffer[14U] = (legacyFrequency >> 8) & 0xFFU;
++	buffer[15U] = (legacyFrequency >> 16) & 0xFFU;
++	buffer[16U] = (legacyFrequency >> 24) & 0xFFU;
+ #endif
+@@ -3494,14 +3496,30 @@
  	m_txInhibit = inhibit;
  
  	if (inhibit) {
