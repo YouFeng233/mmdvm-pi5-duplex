@@ -24,7 +24,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends xdelta3 xz-utils
           gh release download v0.1.0-preview.7 --pattern transport-public-preview-7.vcdiff
-          echo 'c3816e0c217bd61e256499e3957166c2e31e7d7cddb5030b505b360d06119244  transport-public-preview-7.vcdiff' | sha256sum -c -
+          echo '6e6059b7b338013c73ce2abc6e03212d09500b6a5995385c41d396f572085975  transport-public-preview-7.vcdiff' | sha256sum -c -
           gh release download v0.1.0-preview.6 --pattern MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.6.img.xz
           echo 'd90ce64cd53b2734413c8c077bdf51243b77a2f162e12c1714fe924a3c019214  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.6.img.xz' | sha256sum -c -
           xz --decompress MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.6.img.xz
@@ -41,8 +41,8 @@ jobs:
             tee raw-hash-pipe |
             docker run --rm -i debian:trixie-slim sh -ec 'apt-get update -qq >&2 </dev/null; apt-get install -y --no-install-recommends xz-utils >&2 </dev/null; xz --threads=4 -3 --check=sha256 --stdout' > MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.7.img.xz
           wait "$hash_pid"
-          test "$(cut -d ' ' -f 1 restored-raw.sha256)" = ecb50441bfa5d87b90b47d1cd636842109b048030dc71b7c0b8b70ab2c713062
-          echo 'ea39eb0b3ed0b17e6221e520f08a028a1776514a14f645216e40c0c72aa8b1c6  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.7.img.xz' | sha256sum -c -
+          test "$(cut -d ' ' -f 1 restored-raw.sha256)" = ea3d49c8c4a377a25657d074ed0367f6252eced516979db495f0eda700647de8
+          echo 'bd56e6b329c51ca5b7c48053872134811a2d529be4c0e8c1cb408b4cd0683edf  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.7.img.xz' | sha256sum -c -
           xz --test MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.7.img.xz
       - name: Upload the verified image to the existing draft
         shell: bash
