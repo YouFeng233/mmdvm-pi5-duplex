@@ -4,7 +4,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
-from dmr_dashboard.settings import DEFAULTS, validate, oled_config
+from dmr_dashboard.settings import DEFAULTS, OLED_MODELS, validate, oled_config
 from dmr_dashboard.control import Controller
 
 VALID={'callsign':'TEST1','dmr_id':1000001,'rx_frequency':434755000,'tx_frequency':439755000,'hotspot_password':'never-on-oled'}
@@ -58,13 +58,21 @@ class OLEDTests(unittest.TestCase):
             def command(self,*values):self.commands.append(values)
             def data(self,values):self.payloads.append(bytes(values))
             def cleanup(self):pass
-        for model in ('ssd1306_128x64','ssd1306_128x32','sh1106_128x64','ssd1309_128x64'):
+        for model in (name for name in OLED_MODELS if name!='off'):
             for rotation in (0,180):
                 with self.subTest(model=model,rotation=rotation):
                     config=oled_config(validate({**VALID,'oled_model':model,'oled_rotation':rotation,'oled_test':True}))
                     serial=Serial();device=open_device(config,serial)
-                    image=frame({},config,(device.width,device.height));device.display(image)
+                    image=frame({},config,(device.width,device.height));device.display(image.convert(device.mode))
                     self.assertTrue(serial.commands)
                     self.assertGreater(sum(map(len,serial.payloads)),0)
                     self.assertIsNotNone(image.getbbox())
                     device.cleanup()
+
+    def test_square_screen_uses_both_slot_regions(self):
+        from dmr_dashboard.oled import frame
+        config=oled_config(validate({**VALID,'oled_model':'sh1107_128x128'}))
+        state={'broker':True,'slots':{'2':{'target':91,'group':True,'callsign':'TEST2','dmr_id':1000002,'status':'active'}}}
+        image=frame(state,config,(128,128))
+        self.assertEqual(image.size,(128,128))
+        self.assertIsNotNone(image.crop((0,100,128,128)).getbbox())

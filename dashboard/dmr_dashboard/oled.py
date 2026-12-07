@@ -15,15 +15,19 @@ def frame(state,config,size):
     image=Image.new('1',size,0);draw=ImageDraw.Draw(image)
     try:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',10)
     except OSError:font=ImageFont.load_default()
-    def text(y,value):
+    def text(y,value,font_size=10):
+        current_font=font
+        if font_size!=10:
+            try:current_font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',font_size)
+            except OSError:pass
         value=str(value).encode('ascii','replace').decode()
-        while value and draw.textlength(value,font=font)>size[0]-2:value=value[:-1]
-        draw.text((1,y),value,font=font,fill=255)
+        while value and draw.textlength(value,font=current_font)>size[0]-2:value=value[:-1]
+        draw.text((1,y),value,font=current_font,fill=255)
     if config['oled_test']:
         draw.rectangle((0,0,size[0]-1,size[1]-1),outline=255)
         text(2,config['oled_model'].split('_')[0].upper());text(14,'I2C '+config['oled_address'])
         if size[1]>=64:
-            text(26,'128 x '+str(size[1]))
+            text(26,str(size[0])+' x '+str(size[1]))
             for x in range(2,size[0]-2,8):draw.rectangle((x,42,x+3,size[1]-4),fill=255)
     else:
         system=state.get('system') or {}
@@ -36,6 +40,15 @@ def frame(state,config,size):
         for index in (1,2):
             call=(state.get('slots') or {}).get(str(index))
             active=bool(call and call.get('status')=='active' and state.get('broker'))
+            if size[1]>=96:
+                y=32+(index-1)*50
+                draw.line((0,y-4,size[0]-1,y-4),fill=255)
+                if not call:text(y,'TS'+str(index)+' IDLE',12)
+                else:
+                    text(y,'TS'+str(index)+' '+('TG' if call.get('group') else 'PC')+str(call.get('target','?')))
+                    text(y+12,call.get('callsign') or '?',14)
+                    text(y+30,'ID '+str(call.get('dmr_id','?'))+(' LIVE' if active else ' LAST'))
+                continue
             y=10*index if size[1]==32 else 22+(index-1)*21
             if not call:text(y,'TS'+str(index)+' IDLE')
             else:
@@ -45,11 +58,11 @@ def frame(state,config,size):
 
 def open_device(config,serial=None):
     from luma.core.interface.serial import i2c
-    from luma.oled.device import ssd1306,sh1106,ssd1309
+    from luma.oled.device import ssd1306,sh1106,ssd1309,sh1107,ssd1327
     name,width,height=OLED_MODELS[config['oled_model']]
     serial=serial if serial is not None else i2c(port=config['oled_bus'],address=int(config['oled_address'],16))
     try:
-        device={'ssd1306':ssd1306,'sh1106':sh1106,'ssd1309':ssd1309}[name](serial,width=width,height=height,rotate=config['oled_rotation']//90)
+        device={'ssd1306':ssd1306,'sh1106':sh1106,'ssd1309':ssd1309,'sh1107':sh1107,'ssd1327':ssd1327}[name](serial,width=width,height=height,rotate=config['oled_rotation']//90)
         device.contrast(config['oled_brightness']*255//100)
         return device
     except Exception:
@@ -85,7 +98,7 @@ def run(stop,config_path=CONFIG,status_path=STATUS,opener=None,device_factory=op
                         with opener.open('http://127.0.0.1:8080/api/state',timeout=3) as response:state=json.load(response)
                     except Exception:state={}
                     image=frame(state,config,(device.width,device.height));data=image.tobytes()
-                    if data!=last:device.display(image);last=data
+                    if data!=last:device.display(image.convert(device.mode));last=data
                     status({'state':'sending','message':'显示数据已发送；请观察实屏确认型号与方向','model':config['oled_model'],'address':config['oled_address']})
                     stop.wait(1)
             except Exception as error:status({'state':'error','message':'OLED 未就绪：'+str(error)[:200]})
