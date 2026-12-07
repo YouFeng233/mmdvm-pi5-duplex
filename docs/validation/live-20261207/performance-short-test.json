@@ -1,0 +1,63 @@
+{
+  "tested_utc": "2026-12-07T14:38:32.445543+00:00",
+  "hardware": "Raspberry Pi 5 4GB, Cortex-A76 4x2.4GHz",
+  "kernel": "6.18.65+rpt-rpi-2712",
+  "short_test_passed": true,
+  "business_pause_seconds": 104.361617,
+  "cpu": {
+    "test": "sysbench 1.0.20 cpu, max-prime=20000; 1 thread 10s / 4 threads 15s",
+    "single_events_per_second": 1016.77,
+    "quad_events_per_second": 3999.54
+  },
+  "memory": {
+    "test": "sysbench sequential, single thread, 256MiB block > L3, each 8s",
+    "read_mib_per_second": 12493.23,
+    "write_mib_per_second": 11917.77
+  },
+  "gpu": {
+    "test": "glmark2-es2-wayland 2023.01, off-screen 800x600, five scenes x5s; subset score, not standard full suite",
+    "renderer": "V3D 7.1.7.0",
+    "mesa": "26.2.7-1~bpo13+0~rpt1",
+    "subset_score": 1001,
+    "fps": {
+      "build": 1267,
+      "texture": 1135,
+      "shading": 1143,
+      "bump": 1393,
+      "terrain": 73
+    }
+  },
+  "storage": {
+    "test": "fio3.39; dedicated temporary 256MiB file, direct IO; sequential 1MiB QD1; random 4KiB QD4 70/30 mix 8s",
+    "sequential_read_bytes_per_second": 93174403,
+    "sequential_write_bytes_per_second": 56181552,
+    "mixed_4k_read_iops": 896.590483,
+    "mixed_4k_write_iops": 387.660797
+  },
+  "lan": {
+    "test": "User-provided LAN HTTP server; 4 connections, 1GiB per direction; no external Internet test",
+    "download_mbps": 912.225626091261,
+    "upload_mbps": 907.1444307683689,
+    "ping_average_ms": 0.222,
+    "ping_loss_percent": 0
+  },
+  "max_temp_c": 51.25,
+  "throttled_before": "throttled=0x0",
+  "throttled_after": "throttled=0x0",
+  "recovery": {
+    "kernel": "6.18.65+rpt-rpi-2712",
+    "temperature": "temp=46.6'C",
+    "throttled": "throttled=0x0",
+    "modem_open": true,
+    "brandmeister": "connected",
+    "services": {
+      "mmdvm-dmr-host": true,
+      "mmdvm-dmr-gateway": true,
+      "dmr-oled": true,
+      "dmr-dashboard": true
+    },
+    "tf_temporary_files_left": 0,
+    "ram_temporary_files_left": 0,
+    "recovery_timer_active": false
+  }
+}
