@@ -6,3 +6,5 @@ provenance.json for original bytes and SHA-256. Used by the experimental offline
 RF privacy primitive; not installed in current firmware. The original AES core
 is not vendored: this project uses OpenSSL EVP and compares against the separate
 hash-verified reference during tests. Reference test keys are throwaway vectors.
+
+AUTHORS is included unchanged from the same commit. Additional signalling-reference.json pins independent test-only FEC/LC source and Host archive/patch bytes; those extra encoders are not vendored into the runtime.

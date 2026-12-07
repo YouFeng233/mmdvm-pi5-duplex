@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/RadioFoundry/RadioFoundry",
+  "commit": "a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783",
+  "sha256": {
+    "core/dmr/fec/dmrFec.c": "e016605103af941476c076a0d88e93a38e1d090318d9b49aa534af479c6c5a38",
+    "core/dmr/fec/dmrFec.h": "0dd87dd9dfc95ff647a24bfcd5d44ff2a4c5841f72d1d2f4dd57f3dadeed1b8b",
+    "core/dmr/call/dmr_lc.c": "e205a79ba9095f2d27633cf9160996a238a828276edf7cc17116f6f4d77c5be0",
+    "tests/host/dmrFecTest.c": "f5ce5c7a8ef6f7e8c8f2df005f8a5542003ea7071f7965aba1bdfe6f85b3a13e",
+    "AUTHORS": "5a154798f7da71c7d43f90183912439bc62df2dd4c7a0d88322a86a1e7813695"
+  },
+  "host_commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+  "host_archive_sha256": "59dee27532345d725f608c4fb7023a904930c2db05667bff1a34e66f89696db1",
+  "host_patch_sha256": "3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f"
+}

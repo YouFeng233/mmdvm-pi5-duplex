@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "colour_address_group_key_combinations": 384,
+  "full_lc_bursts_cross_checked": 768,
+  "pi_headers_cross_checked": 384,
+  "voice_bursts_cross_checked": 2304,
+  "auxiliary_talker_alias_lcs": 4,
+  "golden_burst_f_field": "44428881",
+  "emb_pi_kept_false": true,
+  "voice_payload_preserved": true,
+  "two_reserved_calls_cipher_signalling_roundtrip": true,
+  "invalid_inputs_clear_output": true,
+  "checked_utc": "2026-12-07T23:09:37.618136+00:00",
+  "architecture": "aarch64",
+  "host_commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+  "reference_commit": "a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783",
+  "undefined_behavior_sanitizer": true,
+  "undefined_behavior_sanitizer_scope": "Project adapter, cipher, allocator and fixture; upstream Host/C reference objects not instrumented",
+  "source_sha256": {
+    "native/rf-privacy/PrivacySignalling.cpp": "37e456fed48e627674d066cc412f2557a22a7418582afa1fd4a4269e2300645a",
+    "native/rf-privacy/BurstCipher.cpp": "ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13",
+    "native/rf-privacy/MiAllocator.cpp": "20d1c6a4c287e4d2c14b8f16633b2efce09b432931598eefdeecc09ba05ccdb3",
+    "scripts/test-fixtures/privacy-signalling-test.cpp": "c85bb2773fa5ac67325c90626dcafb5a18d44edcfd21869fc253e387ce44ce55",
+    "native/rf-privacy/PrivacySignalling.hpp": "670ab5a34e22060963b185f1861335b3b974b779fd1fcea420a2acb88faefce6"
+  },
+  "integrated_into_host_event_loop": false,
+  "physical_radio_accessed": false,
+  "scope": "Actual locked Host codecs versus independent locked RadioFoundry CRC/RS/BPTC/slot/EMB/embedded-LC/Burst-F encoders, plus composed reservation/cipher/signalling calls. No live Host queue, admin configuration or handheld interoperability assertion."
+}

@@ -2,7 +2,7 @@
 
 此目录是离线开发模块，**没有接入 Host、网页设置或任何已发布镜像**。当前实际通联继续使用原有明文路径。本模块不是完整可用的射频加密功能。
 
-`BurstCipher.hpp/.cpp` 提供完整 33 字节 DMR 语音突发的参数位转换。AES 使用系统 OpenSSL EVP 的 AES-256/OFB；AMBE FEC 来自固定 MIT 参考，来源与许可证在 `vendor/radiofoundry-ambe`。DMRA AES-256 的 PI Algorithm ID 是 `0x25`，PI 生成尚未接入。
+`BurstCipher.hpp/.cpp` 提供完整 33 字节 DMR 语音突发的参数位转换。AES 使用系统 OpenSSL EVP 的 AES-256/OFB；AMBE FEC 来自固定 MIT 参考，来源与许可证在 `vendor/radiofoundry-ambe`。DMRA AES-256 的 PI Algorithm ID 是 `0x25`，PI 等信令由独立 [Host 编码适配器](SIGNALLING.md)生成，仍未接入 Host 事件循环。
 
 处理步骤：
 
@@ -17,7 +17,7 @@
 
 独立 [MI 持久预留组件](MI_STATE.md) 已实现按密钥的原子日志、并发锁和预先持久消耗，并经过进程崩溃及 I/O 故障验证；尚未接入实际时隙与通话。
 
-接入固件前仍须完成：将持久预留接入实际通话与双时隙并验证真实存储断电恢复；LC 隐私标志与 PI header；逐时隙通话、迟入、缺帧与队列处理；管理员密钥存储与不泄露 API；真实 Host→虚拟板完整密文路径；手台兼容性验证。当前没有安装或启用入口。
+接入固件前仍须完成：将持久预留接入实际通话与双时隙并验证真实存储断电恢复；验证 LC/PI 与 Burst F 在实际发送队列中的行为；将已验证的信令适配器接入实际 Host；逐时隙通话、迟入、缺帧与队列处理；管理员密钥存储与不泄露 API；真实 Host→虚拟板完整密文路径；手台兼容性验证。当前没有安装或启用入口。
 
 ## 验证
 
