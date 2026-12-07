@@ -22,9 +22,10 @@ def apply(profile,zone=Path('/sys/class/thermal/thermal_zone0')):
     return {'profile':profile,'thresholds_celsius':[v//1000 for v in PROFILES[profile]]}
 
 
-def main():
-    path=Path('/etc/mmdvm-dmr/Fan.json')
+def main(path=Path('/etc/mmdvm-dmr/Fan.json'),zone=Path('/sys/class/thermal/thermal_zone0')):
     config=json.loads(path.read_text()) if path.exists() else {'profile':'cool'}
-    print(json.dumps(apply(config['profile'])))
+    if not all((zone/('trip_point_'+str(i)+'_type')).exists() and (zone/('trip_point_'+str(i)+'_type')).read_text().strip()=='active' for i in range(1,5)):
+        print(json.dumps({'profile':config['profile'],'state':'unavailable','reason':'Four active fan trips are not exposed by this hardware'}));return
+    print(json.dumps(apply(config['profile'],zone)))
 
 if __name__=='__main__':main()

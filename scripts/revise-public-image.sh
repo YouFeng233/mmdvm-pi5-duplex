@@ -4,6 +4,7 @@ set -eu
 base=/image/dmr-pi5-dev.img
 image=/output/dmr-pi5-dev.img
 [ -f "$base" ] && [ ! -b "$base" ]
+python3 /project/scripts/verify-source-bundle.py /sources /project > /output/source-verification.json
 [ ! -e "$image" ] || { echo 'Refusing overwrite' >&2; exit 1; }
 cp --reflink=auto --sparse=always "$base" "$image"
 set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); assert b[510:]==b"\x55\xaa"; p=struct.unpack_from("<II",b,470); print(p[0]*512,p[1]*512)')
@@ -21,37 +22,49 @@ import os,json
 r=Path(os.environ['ROOT'])
 m=json.loads((r/'etc/dmr-image.json').read_text())
 assert m['identity_seed'] is False, 'Only a public factory-clean base is permitted'
-for p in ['etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf','var/lib/dmr-dashboard/auth.sqlite','etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/configured','etc/cloudflared/token']:
+for p in ['etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf','var/lib/dmr-dashboard/auth.sqlite','etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/configured','etc/mmdvm-dmr/Host.ini','etc/mmdvm-dmr/Gateway.ini','etc/mmdvm-dmr/OLED.json','etc/mmdvm-dmr/Fan.json','etc/mmdvm-dmr/WifiCountry.json','etc/cloudflared/token']:
  assert not (r/p).exists(),p
 assert not list((r/'var/lib/dmr-ids').iterdir())
+assert not list((r/'etc/NetworkManager/system-connections').glob('*.nmconnection')), 'User Wi-Fi profiles are not factory input'
 PY
 mount --rbind /dev "$root/dev"; mount --make-rslave "$root/dev"
 mount -t proc proc "$root/proc"
 mount -t sysfs sysfs "$root/sys"
 mount -t tmpfs tmpfs "$root/run"
-if [ "${DMR_UPGRADE_PACKAGES:-0}" = 1 ]; then
- set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); p=struct.unpack_from("<II",b,454); print(p[0]*512,p[1]*512)')
- bootloop=$(losetup --find --show --offset "$1" --sizelimit "$2" "$image")
- mount "$bootloop" "$root/boot/firmware"
- cp -a "$root/etc/resolv.conf" "$root/etc/resolv.conf.dmr-upgrade-original"
- rm "$root/etc/resolv.conf"
- cp /etc/resolv.conf "$root/etc/resolv.conf"
- [ ! -e "$root/usr/sbin/policy-rc.d" ] || { echo 'Unexpected existing service-start policy' >&2; exit 1; }
- printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
- chmod 755 "$root/usr/sbin/policy-rc.d"
- install -m 755 /project/scripts/upgrade-rootfs.sh "$root/run/dmr-upgrade-rootfs"
- chroot "$root" /bin/sh /run/dmr-upgrade-rootfs
- cp -a "$root/run/dmr-upgrade" /output/upgrade
- cp "$root/run/dmr-upgrade/packages-after.tsv" /output/packages.tsv
- rm "$root/usr/sbin/policy-rc.d" "$root/etc/resolv.conf"
- mv "$root/etc/resolv.conf.dmr-upgrade-original" "$root/etc/resolv.conf"
-fi
+# Always mount this candidate's FAT partition: features need persistent Pi settings.
+set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); p=struct.unpack_from("<II",b,454); print(p[0]*512,p[1]*512)')
+bootloop=$(losetup --find --show --offset "$1" --sizelimit "$2" "$image")
+mount "$bootloop" "$root/boot/firmware"
+cp -a "$root/etc/resolv.conf" "$root/etc/resolv.conf.dmr-upgrade-original"
+rm "$root/etc/resolv.conf"
+cp /etc/resolv.conf "$root/etc/resolv.conf"
+[ ! -e "$root/usr/sbin/policy-rc.d" ] || { echo 'Unexpected existing service-start policy' >&2; exit 1; }
+printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
+chmod 755 "$root/usr/sbin/policy-rc.d"
+
 cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
+install -d -m 755 "$root/opt/dmr-install/scripts" "$root/opt/dmr-install/patches" "$root/opt/dmr-install/arm64"
+cp /project/scripts/install-core.py /project/scripts/install-appliance-features.sh "$root/opt/dmr-install/scripts/"
+cp /project/patches/host-dmr-only.patch "$root/opt/dmr-install/patches/"
+cp /project/upstream.lock.json "$root/opt/dmr-install/"
+cp -a /project/build/arm64/. "$root/opt/dmr-install/arm64/"
+install -d -m 755 "$root/usr/share/doc/mmdvm-dmr/source"
+cp -a /sources/. "$root/usr/share/doc/mmdvm-dmr/source/"
 chown -R root:root "$root/opt/dmr-dashboard" "$root/opt/dmr-install"
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type f -exec chmod 644 {} +
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin > /output/core-build.json
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
+if [ "${DMR_UPGRADE_PACKAGES:-0}" = 1 ]; then
+ install -m 755 /project/scripts/upgrade-rootfs.sh "$root/run/dmr-upgrade-rootfs"
+ chroot "$root" /bin/sh /run/dmr-upgrade-rootfs
+ cp -a "$root/run/dmr-upgrade" /output/upgrade
+fi
+rm "$root/usr/sbin/policy-rc.d" "$root/etc/resolv.conf"
+mv "$root/etc/resolv.conf.dmr-upgrade-original" "$root/etc/resolv.conf"
+chroot "$root" dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > /output/packages.tsv
 install -m 755 /project/deploy/kiosk/dmr-kiosk "$root/usr/local/bin/dmr-kiosk"
 install -m 755 /project/scripts/inspect-device.py "$root/usr/local/bin/dmr-inspect"
 install -m 644 /project/deploy/systemd/00-dmr-defaults.preset "$root/etc/systemd/system-preset/"
@@ -69,6 +82,14 @@ from pathlib import Path
 import os,json,hashlib,datetime,re
 r=Path(os.environ['ROOT'])
 checks={
+ 'peripheral_services_enabled':all((r/'etc/systemd/system/multi-user.target.wants'/(name+'.service')).is_symlink() for name in ('dmr-oled','dmr-fan','dmr-wifi-country')),
+ 'oled_service_account':any(line.startswith('dmr-oled:') for line in (r/'etc/passwd').read_text().splitlines()),
+ 'i2c_boot_enabled':'dtparam=i2c_arm=on' in (r/'boot/firmware/config.txt').read_text(),
+ 'fan_boot_profile':'dtparam=fan_temp3=50000' in (r/'boot/firmware/config.txt').read_text(),
+ 'current_core_binaries':all(hashlib.sha256((r/'usr/local/bin'/item['binary']).read_bytes()).hexdigest()==item['sha256'] for item in json.loads(Path('/output/core-build.json').read_text())['projects'].values()),
+ 'no_wifi_profiles':not list((r/'etc/NetworkManager/system-connections').glob('*.nmconnection')),
+ 'no_peripheral_settings':all(not (r/'etc/mmdvm-dmr'/name).exists() for name in ('OLED.json','Fan.json','WifiCountry.json')),
+ 'no_radio_ini_credentials':all(not (r/'etc/mmdvm-dmr'/name).exists() for name in ('Host.ini','Gateway.ini')),
  'no_identity_database':not list((r/'var/lib/dmr-ids').iterdir()),
  'no_auth_database':not (r/'var/lib/dmr-dashboard/auth.sqlite').exists(),
  'no_dmr_settings':not (r/'etc/mmdvm-dmr/settings.json').exists(),
@@ -90,6 +111,8 @@ checks={
 assert all(checks.values()),checks
 Path('/output/public-factory-checks.json').write_text(json.dumps(checks,indent=2)+'\n')
 m=json.loads((r/'etc/dmr-image.json').read_text())
+m['build']=json.loads(Path('/output/core-build.json').read_text())
+m['upstreams']=json.loads((r/'opt/dmr-install/upstream.lock.json').read_text())
 m['headless']={'system_user':'pi-star','web_admin':'created independently on first visit','ssh':'private LAN and Tailscale sources only; unique host keys at first boot'}
 m['notes']=[n for n in m.get('notes',[]) if 'wizard' not in n.lower() and 'administrator setup' not in n.lower()]
 if (r/'run/dmr-upgrade/upgrade-verification.json').exists():

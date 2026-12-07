@@ -25,7 +25,7 @@ install -d -m 755 /etc/modules-load.d
 printf '%s\n' i2c-dev > /etc/modules-load.d/dmr-oled.conf
 install -d -m 755 /opt/dmr-dashboard /etc/mmdvm-dmr /etc/dmr-dashboard /etc/systemd/timesyncd.conf.d /home/dmr-screen/.config/autostart
 cp -a /opt/dmr-install/dashboard/dmr_dashboard /opt/dmr-dashboard/
-install -m 755 /opt/dmr-install/arm64/MMDVM-Host /opt/dmr-install/arm64/DMRGateway /usr/local/bin/
+DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin
 install -m 644 /opt/dmr-install/deploy/systemd/*.service /opt/dmr-install/deploy/systemd/*.timer /etc/systemd/system/
 for unit in systemd-networkd-wait-online.service NetworkManager-wait-online.service; do
  install -d -m 755 "/etc/systemd/system/$unit.d"
@@ -84,6 +84,7 @@ systemctl disable tailscaled ddclient || true
 # Apply the requested preset system account and separate Web onboarding.
 install -m 755 /opt/dmr-install/deploy/headless-setup /usr/local/sbin/dmr-headless-setup
 /usr/local/sbin/dmr-headless-setup
+DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
 # Limit local journal writes on TF storage.
 mkdir -p /etc/systemd/journald.conf.d
 cat > /etc/systemd/journald.conf.d/dmr.conf <<'EOF'

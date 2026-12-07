@@ -2,6 +2,7 @@
 set -eu
 image=/output/dmr-pi5-dev.img
 [ -f "$image" ] && [ ! -b "$image" ]
+python3 /project/scripts/verify-source-bundle.py /sources /project > /output/source-verification.json
 set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); assert b[510:]==b"\x55\xaa"; p=[struct.unpack_from("<II",b,446+i*16+8) for i in range(2)]; print(p[0][0]*512,p[0][1]*512,p[1][0]*512,p[1][1]*512)')
 root=$(mktemp -d /tmp/dmr-finalize.XXXXXX)
 bootloop=''; rootloop=''
@@ -23,6 +24,13 @@ mount -t tmpfs tmpfs "$root/run"
 cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
+install -d -m 755 "$root/opt/dmr-install/scripts" "$root/opt/dmr-install/patches" "$root/opt/dmr-install/arm64"
+cp /project/scripts/install-core.py /project/scripts/install-appliance-features.sh "$root/opt/dmr-install/scripts/"
+cp /project/patches/host-dmr-only.patch "$root/opt/dmr-install/patches/"
+cp /project/upstream.lock.json "$root/opt/dmr-install/"
+cp -a /project/build/arm64/. "$root/opt/dmr-install/arm64/"
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin > /output/core-build.json
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
 chroot "$root" getent passwd cloudflared >/dev/null || chroot "$root" useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin cloudflared
 install -m 644 /project/deploy/systemd/*.service /project/deploy/systemd/*.timer "$root/etc/systemd/system/"
 for unit in systemd-networkd-wait-online.service NetworkManager-wait-online.service; do
@@ -73,7 +81,7 @@ for unit in rpcbind.service rpcbind.socket; do
   chroot "$root" systemctl mask "$unit"
  fi
 done
-chroot "$root" systemctl preset dmr-dashboard.service dmr-control.service dmr-ids-update.timer dmr-desktop-setup.service mmdvm-dmr-host.service mmdvm-dmr-gateway.service dmr-cloudflared.service
+chroot "$root" systemctl preset dmr-dashboard.service dmr-control.service dmr-oled.service dmr-fan.service dmr-wifi-country.service dmr-ids-update.timer dmr-desktop-setup.service mmdvm-dmr-host.service mmdvm-dmr-gateway.service dmr-cloudflared.service
 chroot "$root" sh -c 'systemd-analyze verify /etc/systemd/system/dmr-*.service /etc/systemd/system/dmr-*.timer /etc/systemd/system/mmdvm-dmr-*.service' > /output/unit-verification.log 2>&1
 ROOT="$root" python3 - <<'PY'
 from pathlib import Path
@@ -86,6 +94,8 @@ dbus_id.unlink(missing_ok=True)
 dbus_id.symlink_to('/etc/machine-id')
 (r/'var/lib/systemd/random-seed').unlink(missing_ok=True)
 m=json.loads((r/'etc/dmr-image.json').read_text())
+m['build']=json.loads(Path('/output/core-build.json').read_text())
+m['upstreams']=json.loads((r/'opt/dmr-install/upstream.lock.json').read_text())
 m['application_sha256']={str(p.relative_to(r/'opt/dmr-dashboard')):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((r/'opt/dmr-dashboard').rglob('*')) if p.is_file() and '__pycache__' not in str(p)}
 clock=r/'var/lib/systemd/timesync/clock'
 assert clock.is_file()

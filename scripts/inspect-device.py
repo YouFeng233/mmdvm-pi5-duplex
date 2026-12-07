@@ -44,13 +44,20 @@ for name,key in (('MMDVM-Host','host'),('DMRGateway','gateway')):
         expected=manifest.get('build',{}).get('projects',{}).get(key,{}).get('sha256')
         report['binaries'][name]={'elf64_aarch64':len(header)>=20 and header[:5]==b'\x7fELF\x02' and header[5]==1 and struct.unpack_from('<H',header,18)[0]==183,'sha256':digest.hexdigest(),'matches_manifest':digest.hexdigest()==expected if expected else None}
     except OSError as error:report['binaries'][name]={'error':type(error).__name__}
-for unit in ('dmr-dashboard','dmr-control','mosquitto','nginx','mmdvm-dmr-host','mmdvm-dmr-gateway','dmr-ids-update.timer','tailscaled','dmr-cloudflared','ddclient','wayvnc'):
+for unit in ('dmr-dashboard','dmr-control','dmr-oled','dmr-fan','dmr-wifi-country','mosquitto','nginx','mmdvm-dmr-host','mmdvm-dmr-gateway','dmr-ids-update.timer','tailscaled','dmr-cloudflared','ddclient','wayvnc'):
     name=unit if unit.endswith('.timer') else unit+'.service'
     report['services'][name]=command(['systemctl','is-active',name])
 report['time']=command(['timedatectl','show','--property=Timezone','--property=NTPSynchronized','--property=NTP'])
 report['root_filesystem']=command(['findmnt','--bytes','--json','--target','/','--output','SOURCE,FSTYPE,SIZE,AVAIL'])
 for cooling in sorted(Path('/sys/class/thermal').glob('cooling_device*')):
     report['cooling'].append({'type':read(cooling/'type'),'current_state':read(cooling/'cur_state'),'maximum_state':read(cooling/'max_state')})
+report['fan_rpm']=[]
+for hwmon in sorted(Path('/sys/class/hwmon').glob('hwmon*')):
+    if (read(hwmon/'name') or '').strip() in ('pwmfan','pwm-fan'):
+        report['fan_rpm'].append(read(hwmon/'fan1_input'))
+try:report['oled_status']=json.loads(Path('/run/dmr-oled/status.json').read_text())
+except (OSError,ValueError):report['oled_status']={'state':'unknown'}
+report['network_devices']=command(['nmcli','-t','-f','DEVICE,TYPE,STATE','device','status'])
 report['temperature_millidegrees_c']=read('/sys/class/thermal/thermal_zone0/temp')
 report['input_device_names']=[line[9:].strip('"') for line in (read('/proc/bus/input/devices') or '').splitlines() if line.startswith('N: Name=')]
 report['uart_device_present']=Path('/dev/ttyAMA0').is_char_device()
@@ -62,5 +69,5 @@ try:
     report['dashboard']={'reachable':True,'demo':state.get('demo'),'modem_open':modem.get('open'),'modem_description':modem.get('description')}
 except Exception as error:report['dashboard']={'reachable':False,'error':type(error).__name__}
 report['checks']={'pi5_model':bool(model and model.startswith('Raspberry Pi 5')),'arm64_kernel':platform.machine()=='aarch64','arm64_core_binaries':all(x.get('elf64_aarch64',False) for x in report['binaries'].values()),'core_binaries_match_manifest':all(x.get('matches_manifest') is True for x in report['binaries'].values()),'caller_api_reachable':report['dashboard']['reachable']}
-report['manual_checks_still_required']=['Official first-user wizard and automatic kiosk after reboot','Actual HDMI/DSI picture, touch alignment and portrait/landscape','VHF/UHF hardware coverage and TS1/TS2 voice/BER','PoE power and physical fan operation','Own Tailscale/Cloudflare/DDNS/remote-desktop account connectivity']
+report['manual_checks_still_required']=['Physical HDMI/DSI kiosk output; preset OS account requires no first-user wizard','Actual HDMI/DSI picture, touch alignment and portrait/landscape','VHF/UHF hardware coverage and TS1/TS2 voice/BER','Physical OLED model, address, rotation and Caller display','PoE power and physical fan operation','Own Tailscale/Cloudflare/DDNS/remote-desktop account connectivity']
 print(json.dumps(report,indent=2,ensure_ascii=True))

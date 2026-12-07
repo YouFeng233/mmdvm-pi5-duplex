@@ -1,0 +1,6 @@
+WARNING:dmr-kiosk:Dashboard startup timed out; restarting browser
+WARNING:dmr-kiosk:Browser page crashed; restarting
+----------------------------------------------------------------------
+Ran 50 tests in 15.701s
+
+OK

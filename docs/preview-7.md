@@ -1,0 +1,25 @@
+# Preview 7 构建记录（尚未发布镜像）
+
+本版将实机热更新中验证的板卡、BM 配置、独立管理页、OLED、风扇、Wi-Fi、联系人和国旗纳入出厂镜像。
+
+另修复首次启动的页面分工：`/screen` 在尚未创建 Web 管理员时保持 Caller，不跳转设置，避免 kiosk 就绪检测反复重启。普通浏览器初次访问 `/dashboard` 跳到 `/setup`；以后在 `/settings` 管理。
+
+## 核心与镜像构建
+
+Host 锁定 `728313877fe10c223512550471870ce163fa4d10`，Gateway 保持 `d75d466c4bb4168a67ea6b36b006a05865b87f97`，已核对上游 HEAD。Host 纳入 [MQTT 消息排队至主循环的并发修复](https://github.com/g4klx/MMDVM-Host/commit/56afc406fde46d06931c65047bb9e6286f5a87d9)与 [DMR Talker Alias 类型转换修正](https://github.com/g4klx/MMDVM-Host/commit/728313877fe10c223512550471870ce163fa4d10)；DMR-only 与旧 HS 设频兼容补丁保留。
+
+所有生成路径校验当前上游锁、补丁与二进制摘要后替换核心。完整安装 / finalizer / 旧公开镜像 revision 统一安装外设依赖、服务用户、新增服务和启动配置。revision 必须挂载对应源码包，并检查没有旧的用户射频 INI、Wi-Fi profile、外设设置或 Web 账户。
+
+## 已完成的构建前验证
+
+- [50 项 Pi ARM64 应用测试](validation/preview-7/prebuild-arm64-tests.txt)通过。
+- [真实核心与 MQTT smoke](validation/preview-7/core-smoke.json)通过，包括双时隙、历史和 SIGTERM 退出。
+- [新 Host 的旧 HS 帧测试](validation/preview-7/legacy-frame.json)通过：433 MHz 兼容占位值，随后进入 SET_CONFIG；附实际二进制 SHA-256。
+- 4 项安装器测试验证过期补丁 / 上游锁、错误架构和篡改 Gateway 被拒绝，且在验证失败前不替换 Host。
+- 实机 Chromium 隔离首次访问测试：未创建账户的屏幕页保持 Caller，普通面板进入独立设置引导。图片只含模拟身份。
+
+![无 Web 账户时的屏幕页](validation/preview-7/first-boot-screen.png)
+
+![普通浏览器首次设置引导](validation/preview-7/first-boot-guide.png)
+
+完整镜像、软件包刷新、出厂检查、QEMU 冷启动和发布摘要仍在进行。本阶段不重刷用户的 TF 卡。

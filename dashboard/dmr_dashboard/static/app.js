@@ -49,6 +49,6 @@ function render(state){
 }
 async function poll(){try{const r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)throw Error();render(await r.json());$("#connection").hidden=true;if(!readinessReported){document.documentElement.dataset.dmrReady="1";readinessReported=true;}}catch{$("#connection").hidden=false;text("#network","面板离线");$("#network").classList.remove("online");for(const slot of [1,2]){$("#slot"+slot).classList.remove("active");text("#slot"+slot+" .state","数据过期");}}finally{setTimeout(poll,1000)}}
 document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("selected",b===button));if(latest)render(latest)}));
-async function firstOpen(){try{const r=await fetch("/api/session");const info=await r.json();if(info.setup_required&&info.lan_setup_enabled)location.replace("/setup");}catch{}}
+async function firstOpen(){if(document.body.classList.contains("screen"))return;try{const r=await fetch("/api/session");const info=await r.json();if(info.setup_required&&info.lan_setup_enabled)location.replace("/setup");}catch{}}
 if(document.body.classList.contains("screen"))text("thead th:nth-child(2)","呼号");
 firstOpen();poll();

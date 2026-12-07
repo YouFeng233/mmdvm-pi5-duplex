@@ -14,9 +14,11 @@
 
 ## 初始使用设计
 
-首次启动保留官方向导，用于设置个人操作系统管理员。之后重新启动，由独立、锁定密码、没有 sudo 权限的 `dmr-screen` 用户自动进入桌面和本地全屏面板。本地面板首次创建独立 Web 管理员；没有默认密码。身份、射频参数与网络密码填写前，DMR 服务保持未配置。
+当前版本按用户要求预设系统账户 `pi-star / raspberry`，SSH 仅接受可信局域网 / Tailscale 等私有来源，首次启动生成每台机器独立的主机密钥。不会弹出系统账户创建向导。屏幕使用锁定密码、没有 sudo 权限的 `dmr-screen` 用户自动登录 Wayland 桌面并打开 `/screen`。
 
-局域网 HTTP 入口只允许读取 Caller 页面。修改配置使用本机 `http://127.0.0.1:8080/`，或正确配置的 HTTPS 管理入口。
+`/screen` 为只读 Caller 页面，未创建 Web 管理员时也保持显示。普通浏览器第一次访问面板会跳到 `/setup` 创建独立 Web 管理员，后续从 `/settings` 登录修改。身份、射频与网络参数填写前，DMR 服务保持未配置。
+
+可信局域网同源 HTTP 支持首次引导、登录和配置，包含会话与 CSRF 校验；远程入口使用显式配置的 HTTPS 域名。
 
 Tailscale 和 cloudflared 独立安装，允许同时运行。管理 HTTPS 域名填写到 `/etc/dmr-dashboard/environment` 的 `DMR_PUBLIC_ORIGINS`，用逗号分隔，随后重启 `dmr-dashboard`。入口必须代理到本机 8080 端口，并传递 HTTPS 的 `X-Forwarded-Proto`；请求仍须登录和 CSRF 校验。Tailscale 使用 Serve，Cloudflare 使用已绑定自己账户和域名的 Tunnel。DDNS 的 ddclient、远程桌面的 Connect/WayVNC 也需要先配置自己的账户与认证。具体远程配置与真实连通验证仍在进行。
 
@@ -48,3 +50,15 @@ GUI 自测先由 `prepare-gui-test-image.sh` 生成一次性副本，再用 QEMU
 从出厂状态的公开 Preview 5 原始镜像创建新文件，以 `DMR_UPGRADE_PACKAGES=1` 运行 `scripts/revise-public-image.sh`。这会同时映射候选的根分区和 FAT 启动分区，在 ARM64 chroot 中执行 `upgrade-rootfs.sh`，要求所有软件源刷新成功，再执行 `apt-get full-upgrade`，检查无剩余升级、无 held 包、依赖与 dpkg 审计干净。构建中禁止启动服务，完成后清除可能由包安装生成的 SSH 主机密钥与机器标识。
 
 `finalize-upgrade-evidence.sh` 将内核版本与升级证据保存到镜像和输出目录，并检查 ext4。`extract-qemu-kernel.sh` 只读提取候选启动分区的 kernel8 / initramfs8，为模拟器创建独立测试 DTB；生产 DTB 不修改。完整 GUI 自测增加运行内核、模块、DMR 核心与更新后的远程工具检查。精确升级清单和策略以本次构建附件为准。
+
+## Preview 7 外设与核心构建
+
+完整构建、finalizer 和公开旧镜像 revision 统一运行 `install-appliance-features.sh`。仅离线 ARM64 factory image、已挂载候选 FAT 启动分区且没有用户配置 / Web 管理员时允许执行。它安装 OLED、I²C、Wi-Fi / ping 依赖，创建 OLED 服务用户和 I²C 组，安装新增 systemd 单元，启用默认散热 / I²C 启动配置。不在构建容器中操作实际风扇或无线接口。
+
+`install-core.py` 在替换二进制前核对上游锁、当前补丁摘要、ELF64 AArch64 架构和两个二进制 SHA-256，任何一个不一致都会在替换之前失败。revision 现在必须提供本次构建的 `build/arm64`，会把 Host / Gateway 和构建清单一起更新；不能仅更新网页后继续携带旧 Host。
+
+revision 无论是否全量升级都会挂载自己的启动分区。启用 `DMR_UPGRADE_PACKAGES=1` 时，在补齐外设依赖之后执行稳定软件源全量升级并生成完整证据。用户账户、Wi-Fi profile、OLED / 风扇 / 无线地区保存值、射频 INI 和 Web 数据库均不允许作为公开 factory input。
+
+GUI 冷启动检查分别验证：未创建管理员时 `/screen` 保持 Caller、普通浏览器跳 `/setup`、独立设置页创建账户 / 登录 / 保存参数 / 退出、Guest 浏览器崩溃重启后清除会话。测试仅在独立副本 / overlay 上执行，不将 QEMU 参数写入发布镜像。
+
+Preview 7 的 revision 还需将对应源码包只读挂载为 `/sources`：两个固定提交 tar.gz、当前 `upstream.lock.json`、`host-dmr-only.patch`、`build-dmr.py` 与含逐文件 SHA-256 的 `source-manifest.json`。`verify-source-bundle.py` 核对它们与当前构建一致，随后放入镜像的 `/usr/share/doc/mmdvm-dmr/source`。

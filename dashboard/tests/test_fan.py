@@ -21,6 +21,19 @@ class FanTests(unittest.TestCase):
             with self.assertRaises(ValueError):apply('cool',zone)
         with self.assertRaises(ValueError):validate({**VALID,'fan_profile':[]})
 
+    def test_missing_fan_hardware_does_not_block_service_startup(self):
+        from dmr_dashboard.fan import main
+        from unittest.mock import patch
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            with patch('builtins.print') as output:
+                main(root/'not-configured.json',root/'no-thermal-zone')
+            result=json.loads(output.call_args.args[0])
+            self.assertEqual(result['state'],'unavailable')
+            self.assertEqual(result['profile'],'cool')
+            self.assertEqual(list(root.iterdir()),[])
+
     def test_fan_only_save_keeps_radio_and_oled_running(self):
         with tempfile.TemporaryDirectory() as directory:
             controller=Controller(Path(directory),dry_run=True)
