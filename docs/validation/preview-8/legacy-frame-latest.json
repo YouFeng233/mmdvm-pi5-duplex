@@ -1,0 +1,1 @@
+{"packets": [{"command": "SET_FREQ", "unused_frequency": 433000000, "rx": 434755000, "tx": 439755000}, {"command": "SET_CONFIG"}], "configuration_reached": true, "binary_sha256": "74a931e465a81ed7aa2430887b81d6436e3345b8235dccb410ca6c30e8d656d4", "pty_control_line_fixture": true}

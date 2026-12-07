@@ -1,0 +1,22 @@
+DMRGateway (dmr-gateway) connecting to MQTT as DMRGateway.15
+MQTT: on_connect: Connection Accepted.
+I: 2026-12-07 14:32:42.819 This software is for use on amateur radio networks only,
+I: 2026-12-07 14:32:42.834 it is to be used for educational purposes only. Its use on
+I: 2026-12-07 14:32:42.837 commercial networks is strictly prohibited.
+I: 2026-12-07 14:32:42.837 Copyright(C) 2017-2026 by Jonathan Naylor, G4KLX and others
+I: 2026-12-07 14:32:42.838 DMRGateway-20261028 is starting
+I: 2026-12-07 14:32:42.839 Built 14:31:32 Dec  7 2026 (GitID #dba831c)
+I: 2026-12-07 14:32:42.844 MMDVM Network Parameters
+I: 2026-12-07 14:32:42.848     Rpt Address: 127.0.0.1
+I: 2026-12-07 14:32:42.848     Rpt Port: 62032
+I: 2026-12-07 14:32:42.849     Local Address: 127.0.0.1
+I: 2026-12-07 14:32:42.849     Local Port: 62031
+M: 2026-12-07 14:32:42.851 MMDVM Network, Opening
+Opening UDP port on 62031
+I: 2026-12-07 14:32:42.852 Rule trace: no
+I: 2026-12-07 14:32:42.853 DMRGateway-20261028 is starting
+I: 2026-12-07 14:32:42.853 Built 14:31:32 Dec  7 2026 (GitID #dba831c)
+I: 2026-12-07 14:32:45.077 DMRGateway is stopping
+M: 2026-12-07 14:32:45.077 MMDVM Network, Closing
+I: 2026-12-07 14:32:45.078 DMRGateway-20261028 exited on receipt of SIGTERM
+MQTT: on_disconnect: Success

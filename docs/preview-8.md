@@ -32,3 +32,11 @@
 ![英文管理页](validation/preview-8/english-settings.png)
 
 用户已确认现机 BM 下行可听到、SH1106 OLED 正式信息可见。名单启用后的实际手台上行、完整新镜像重刷和未来七英寸实体屏仍待验证。
+
+## 本次完整镜像的核心更新
+
+Host 固定到 `b5dc6af141b84a01cb023caf7de4f0dd5448490f`，Gateway 固定到 `dba831cc441d77b4e9743d198ce3971543b18f66`。纳入串口重新打开失败时保留端口对象的修复及上游远程命令改进；服务仍使用本地配置，未因此开启公网管理入口。保留 DMR-only 与旧 HS 设频兼容补丁。
+
+[ARM64 构建记录](validation/preview-8/core-build.json)、[MQTT 集成检查](validation/preview-8/arm64-smoke.json)、[真实 Host 的 PTY 初始化帧回归](validation/preview-8/legacy-frame-latest.json)均已通过。PTY 测试垫片仅补足虚拟终端没有的控制线 ioctl，不替代实际板卡测试。新版核心尚未安装到现机。
+
+可选射频加密的新增范围与尚未完成的验收列在[需求表](requirements.md#可选射频加密新增需求尚未实现)，本次不宣称已实现。

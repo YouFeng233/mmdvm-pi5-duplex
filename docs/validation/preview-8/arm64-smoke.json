@@ -1,0 +1,12 @@
+{
+  "architecture": "aarch64",
+  "checks": {
+    "mqtt_connection": true,
+    "host_and_gateway_running": true,
+    "two_slots_over_real_mqtt": true,
+    "history_over_real_mqtt": true,
+    "clean_sigterm": true
+  },
+  "no_external_master": true,
+  "passed": true
+}

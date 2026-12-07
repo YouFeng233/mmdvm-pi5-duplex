@@ -41,4 +41,8 @@ def run(binary,shim=None):
     os.close(master);os.close(slave)
 
 if __name__=='__main__':
- result=run(sys.argv[1]);print(json.dumps(result));assert result['configuration_reached']
+ import argparse,hashlib
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('binary');parser.add_argument('--pty-shim',default=None)
+ args=parser.parse_args();result=run(args.binary,args.pty_shim)
+ result['binary_sha256']=hashlib.sha256(Path(args.binary).read_bytes()).hexdigest();result['pty_control_line_fixture']=bool(args.pty_shim)
+ print(json.dumps(result));assert result['configuration_reached']
