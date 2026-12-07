@@ -102,7 +102,7 @@ class OLEDTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate({**VALID,'oled_pixel_shift':1})
         with tempfile.TemporaryDirectory() as directory:
             controller=Controller(Path(directory),dry_run=True)
-            controller.execute({'operation':'apply','settings':VALID})
+            controller.execute({'operation':'apply','settings':{**VALID,'oled_model':'sh1106_128x64'}})
             before=(Path(directory)/'Host.ini').read_bytes()
             result=controller.execute({'operation':'apply','settings':{'oled_pixel_shift':False}})
             self.assertFalse(result['radio_restarted']);self.assertTrue(result['oled_restarted'])

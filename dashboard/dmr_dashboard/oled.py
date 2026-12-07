@@ -115,9 +115,10 @@ def run(stop,config_path=CONFIG,status_path=STATUS,opener=None,device_factory=op
                     try:
                         with opener.open('http://127.0.0.1:8080/api/state',timeout=3) as response:state=json.load(response)
                     except Exception:state={}
-                    image=frame(state,config,(device.width,device.height),shift_phase=int(time.monotonic()//PIXEL_SHIFT_SECONDS));data=image.tobytes()
+                    shift_phase=int(time.monotonic()//PIXEL_SHIFT_SECONDS)
+                    image=frame(state,config,(device.width,device.height),shift_phase=shift_phase);data=image.tobytes()
                     if data!=last:device.display(image.convert(device.mode));last=data
-                    status({'state':'sending','message':'显示数据已发送；请观察实屏确认型号与方向','model':config['oled_model'],'address':config['oled_address'],'pixel_shift_enabled':config['oled_pixel_shift'] and not config['oled_test'],'pixel_shift_pixels':1,'pixel_shift_seconds':PIXEL_SHIFT_SECONDS})
+                    status({'state':'sending','message':'显示数据已发送；请观察实屏确认型号与方向','model':config['oled_model'],'address':config['oled_address'],'pixel_shift_enabled':config['oled_pixel_shift'] and not config['oled_test'],'pixel_shift_pixels':1,'pixel_shift_seconds':PIXEL_SHIFT_SECONDS,'pixel_shift_phase':shift_phase%len(PIXEL_SHIFT_OFFSETS)})
                     stop.wait(1)
             except Exception as error:status({'state':'error','message':'OLED 未就绪：'+str(error)[:200]})
             finally:
