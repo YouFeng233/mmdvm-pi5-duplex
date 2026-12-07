@@ -1,0 +1,42 @@
+{
+  "checked_utc": "2026-12-07T15:02:24.371781+00:00",
+  "scope": "Unmodified upstream reference tests only; not integrated into MMDVMHost, image or live Pi",
+  "reference_repository": "https://github.com/RadioFoundry/RadioFoundry",
+  "reference_commit": "a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783",
+  "license": "MIT",
+  "architecture": "aarch64",
+  "command": "gcc -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Icore -Ihal -o /tmp/dmr-aes-test tests/host/dmrAesTest.c core/dmr/dmrAes.c core/dmr/dmrPrivacy.c core/dmr/ambe/ambeFec.c && /tmp/dmr-aes-test",
+  "exit_code": 0,
+  "stdout": "dmrAesTest: all passed",
+  "test_groups": [
+    "FIPS-197 AES-256",
+    "DMR MI expansion",
+    "known captured call",
+    "burst roundtrip",
+    "TX matches capture",
+    "late entry",
+    "TX key policy",
+    "MI sequence reservation"
+  ],
+  "algorithm_id": 37,
+  "reference_file_sha256": {
+    "LICENSE": "9988da23b503eebd9b627eca5bea80742257eec657c2a6916a705a301de42f67",
+    "core/dmr/dmrAes.c": "637149df6b8fe34dc2049ed7d81b3e5a60234fdcea734f2bf8b61efbcacaa2ef",
+    "core/dmr/dmrAes.h": "232cb693fa479762ee0fd380da5158c140ccc1b59957932851322fbe708dd881",
+    "tests/host/dmrAesTest.c": "c012b48a06a2961f57bc311f8a3ff58975b9a0720dcece99aca538e0884fe1f1",
+    "docs/spec/dmr-voice.md": "2857e2cdd7ade50284d0a2640f7db493368cd177c8edc5f048999947af5a9497",
+    "core/dmr/dmrPrivacy.c": "d084645b141bd0ecda52f2eab8f6f706ce433d7c532f1593bc4d380e7ee04bd9",
+    "core/dmr/dmrPrivacy.h": "27fe395fc9c07d18921115bdddf4dcb7d150a72669351fb7db38286e4e275303",
+    "core/dmr/ambe/ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079",
+    "core/dmr/ambe/ambeFec.h": "21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947",
+    "core/dmr/call/dmr_call.h": "e30763e9e49723dd55cb30291a181c0687c26dc430e83f131a958fc5f6fc0f2a",
+    "tests/host/Makefile": "626428d62178d812740e487900f7f5f7a8994462de717bc0dfcb553402f4ac49",
+    "core/dmr/dmrData.h": "04986b76ecbeb92ef3d3099984a66e669f2947ef865f920598db65564fa9ac91",
+    "core/dmr/call/dmr_lc.h": "241bb97f58134ed806253965df4bca2545bdb851e7912fc96ee18fe7d0c4b7b2",
+    "core/config.h": "8a1082f338e2419c03484750fe020d2ff1337e0b486649e4e30d3078d3d908c6",
+    "hal/hal_dmr_modem.h": "a2c98fa32fc819c2668dac89419f37ec86c9d700edf20e04e372bb49a0be2b66"
+  },
+  "radio_accessed": false,
+  "brandmeister_accessed": false,
+  "current_firmware_encryption_implemented": false
+}
