@@ -39,3 +39,10 @@
 31 项镜像内 ARM64 应用测试、18 项出厂检查、45 项完整模拟冷启动检查全部通过，模拟器正常关机。使用候选启动分区的内核和 initramfs，确认运行内核、配套模块、DMR 核心及更新后的 Tailscale / Cloudflared 可执行；SSH 密码登录、独立网页管理员、配置保存、字体与浏览器崩溃恢复继续通过。[冷启动记录](validation/preview-6/gui-cold-boot-verification.json)、[升级清单](validation/preview-6/upgrade-verification.json)。
 
 1,660 个已安装包完成正式软件源候选核对，实际更新 19 个包，剩余升级和 held 包均为 0。内核 6.18.65 与 raspi-firmware 已是该次查询的官方稳定候选，版本号保持不变。两套 DMR 上游固定提交也已核对为当时默认分支最新提交。模拟器使用候选内核，生产启动分区及 DTB 未为模拟器修改；Pi 5、真实网络账户和射频 / 实体屏仍需实机验收。
+
+
+## Preview 9：发布后补充白名单完整转发验证
+
+使用与公开 Preview 9 哈希一致的 ARM64 Host e7757d2 和 Gateway dba831c，在仅有 loopback 的隔离容器运行真实双工串口协议与认证假主服务器。12 组射频来源/时隙/开关对照、4 组网络下行、未授权待机唤醒拒绝及关闭后的同 ID 唤醒通过。网络下行来源不受 RF 白名单误拦；虚拟板输出 LC 解码核对来源和目标，不向上游反射。
+
+[结果](validation/preview-9/rf-forwarding-arm64.json)、[复现方法与范围](rf-whitelist-forwarding-test.md)。本轮只补测试和证据，未替换已发布镜像、未热更新现机核心，也不替代真实手台上行/语音音质/实体双工板验收。

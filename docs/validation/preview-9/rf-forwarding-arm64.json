@@ -1,0 +1,151 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-07T22:20:49.082371+00:00",
+  "architecture": "aarch64",
+  "network_interfaces": [
+    "lo"
+  ],
+  "host_patch_sha256": "3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f",
+  "host": {
+    "repository": "https://github.com/g4klx/MMDVM-Host.git",
+    "commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+    "binary": "MMDVM-Host",
+    "version": "MMDVM-Host version 20261028 git #e7757d2",
+    "sha256": "246a441c3b99699676a018ced32b07ffd7b5ff6f303036376c3225e3e39741c5"
+  },
+  "gateway": {
+    "repository": "https://github.com/g4klx/DMRGateway.git",
+    "commit": "dba831cc441d77b4e9743d198ce3971543b18f66",
+    "binary": "DMRGateway",
+    "version": "DMRGateway version 20261028 git #dba831c",
+    "sha256": "52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"
+  },
+  "scenarios": [
+    {
+      "whitelist_enabled": true,
+      "authenticated": true,
+      "idle_blocked_wakeup_rejected": true,
+      "wake_source_id": 1000001,
+      "wake_started_duplex_tx": true,
+      "checks": [
+        {
+          "source_id": 1000001,
+          "slot": 1,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000002,
+          "slot": 1,
+          "expected_allowed": false,
+          "master_frames": 0
+        },
+        {
+          "source_id": 1000999,
+          "slot": 1,
+          "expected_allowed": false,
+          "master_frames": 0
+        },
+        {
+          "source_id": 1000001,
+          "slot": 2,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000002,
+          "slot": 2,
+          "expected_allowed": false,
+          "master_frames": 0
+        },
+        {
+          "source_id": 1000999,
+          "slot": 2,
+          "expected_allowed": false,
+          "master_frames": 0
+        }
+      ],
+      "downlink": [
+        {
+          "source_id": 1000002,
+          "slot": 1,
+          "board_headers": 3,
+          "decoded_source_and_target_verified": true,
+          "no_upstream_reflection": true
+        },
+        {
+          "source_id": 1000002,
+          "slot": 2,
+          "board_headers": 3,
+          "decoded_source_and_target_verified": true,
+          "no_upstream_reflection": true
+        }
+      ]
+    },
+    {
+      "whitelist_enabled": false,
+      "authenticated": true,
+      "idle_blocked_wakeup_rejected": null,
+      "wake_source_id": 1000002,
+      "wake_started_duplex_tx": true,
+      "checks": [
+        {
+          "source_id": 1000001,
+          "slot": 1,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000002,
+          "slot": 1,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000999,
+          "slot": 1,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000001,
+          "slot": 2,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000002,
+          "slot": 2,
+          "expected_allowed": true,
+          "master_frames": 3
+        },
+        {
+          "source_id": 1000999,
+          "slot": 2,
+          "expected_allowed": true,
+          "master_frames": 3
+        }
+      ],
+      "downlink": [
+        {
+          "source_id": 1000002,
+          "slot": 1,
+          "board_headers": 3,
+          "decoded_source_and_target_verified": true,
+          "no_upstream_reflection": true
+        },
+        {
+          "source_id": 1000002,
+          "slot": 2,
+          "board_headers": 3,
+          "decoded_source_and_target_verified": true,
+          "no_upstream_reflection": true
+        }
+      ]
+    }
+  ],
+  "modem_receive_end_notifications": true,
+  "physical_radio_accessed": false,
+  "real_brandmeister_accessed": false,
+  "scope": "Actual ARM64 binaries, duplex PTY modem and authenticated loopback fake master; no physical RF verification."
+}

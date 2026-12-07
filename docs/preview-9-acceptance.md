@@ -14,7 +14,7 @@
 | OLED轻微换位 | 默认30秒各轴最多1px、Web开关、亮点保留/不裁切/测试图固定；[现机phase变化](validation/preview-9/pixel-shift-live-observation.json) | 用户观察实屏位置效果 |
 | SSH小更新 | 285文件校验、现有配置保留、只重启网页/配置/OLED；[热更新](validation/preview-9/hot-update.json) | 大镜像可等用户方便时刷写 |
 | 普通浏览器和开机七英寸页 | /dashboard与/screen，真实ARM64 Wayland/Chromium、Guest登录清除及崩溃恢复 | HDMI/DSI实体输出、触摸/旋转 |
-| 可开关RF ID白名单 | 默认关闭，启用须非空，最多500基础ID；原生C++与4处RF边界审查；[未录入本机ID也拒绝](validation/preview-9/rf-whitelist-native.json) | 手台白名单上行放行/拒绝、完整双向语音 |
+| 可开关RF ID白名单 | 默认关闭，启用须非空，最多500基础ID；原生C++500ID与4处RF边界审查；[真实ARM64双工Host/Gateway转发](validation/preview-9/rf-forwarding-arm64.json)：12组上行开关对照、4组下行通过，未录入本机ID也拒绝 | 手台白名单上行放行/拒绝、完整双向语音 |
 | 多语言 | 简体中文/English、327文案；设备默认与浏览器偏好、重启保留；新OLED选项与微移文案已翻译 | 用户文案反馈 |
 
 软件检查不替代射频或实屏验收。用户此前确认手台下行可听到和OLED常规信息；新运行环境已发送数据并观测到微移phase变化，不把服务状态当作所有实物已验证。可选RF语音加密是后续独立工作，[尚未实现](rf-encryption-research.md)。
