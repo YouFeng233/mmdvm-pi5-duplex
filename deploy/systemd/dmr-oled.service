@@ -10,7 +10,7 @@ Group=dmr-oled
 SupplementaryGroups=i2c
 WorkingDirectory=/opt/dmr-dashboard
 Environment=PYTHONPATH=/opt/dmr-dashboard
-ExecStart=/usr/bin/python3 -m dmr_dashboard.oled
+ExecStart=/opt/dmr-oled-venv/bin/python3 -B -m dmr_dashboard.oled
 Restart=on-failure
 RestartSec=5
 RuntimeDirectory=dmr-oled

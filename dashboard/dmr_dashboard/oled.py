@@ -58,11 +58,11 @@ def frame(state,config,size):
 
 def open_device(config,serial=None):
     from luma.core.interface.serial import i2c
-    from luma.oled.device import ssd1306,sh1106,ssd1309,sh1107,ssd1327
+    from luma.oled.device import ssd1306,sh1106,ssd1309,sh1107,ssd1327,ssd1315
     name,width,height=OLED_MODELS[config['oled_model']]
     serial=serial if serial is not None else i2c(port=config['oled_bus'],address=int(config['oled_address'],16))
     try:
-        device={'ssd1306':ssd1306,'sh1106':sh1106,'ssd1309':ssd1309,'sh1107':sh1107,'ssd1327':ssd1327}[name](serial,width=width,height=height,rotate=config['oled_rotation']//90)
+        device={'ssd1306':ssd1306,'sh1106':sh1106,'ssd1309':ssd1309,'sh1107':sh1107,'ssd1327':ssd1327,'ssd1315':ssd1315}[name](serial,width=width,height=height,rotate=config['oled_rotation']//90)
         device.contrast(config['oled_brightness']*255//100)
         return device
     except Exception:

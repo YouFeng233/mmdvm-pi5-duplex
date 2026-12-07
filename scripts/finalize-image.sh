@@ -25,7 +25,9 @@ cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
 install -d -m 755 "$root/opt/dmr-install/scripts" "$root/opt/dmr-install/patches" "$root/opt/dmr-install/arm64"
-cp /project/scripts/install-core.py /project/scripts/install-appliance-features.sh "$root/opt/dmr-install/scripts/"
+cp /project/scripts/install-core.py /project/scripts/install-appliance-features.sh /project/scripts/install-oled-runtime.sh "$root/opt/dmr-install/scripts/"
+install -d -m 755 "$root/opt/dmr-install/vendor"
+cp -a /project/vendor/oled-wheels "$root/opt/dmr-install/vendor/"
 cp /project/patches/host-dmr-only.patch "$root/opt/dmr-install/patches/"
 cp /project/upstream.lock.json "$root/opt/dmr-install/"
 cp -a /project/build/arm64/. "$root/opt/dmr-install/arm64/"
@@ -57,7 +59,7 @@ install -d -m 755 "$root/var/lib/dmr-ids" "$root/usr/share/doc/mmdvm-dmr/source"
 cp -a /project/build/ids/. "$root/var/lib/dmr-ids/"
 chroot "$root" chown -R dmr-ids:dmr-ids /var/lib/dmr-ids
 cp -a /sources/. "$root/usr/share/doc/mmdvm-dmr/source/"
-chroot "$root" /usr/bin/env PYTHONPATH=/opt/dmr-dashboard python3 -B -m unittest discover -s /opt/dmr-install/dashboard/tests -v > /output/rootfs-tests.log 2>&1
+chroot "$root" /usr/bin/env PYTHONPATH=/opt/dmr-dashboard /opt/dmr-oled-venv/bin/python3 -B -m unittest discover -s /opt/dmr-install/dashboard/tests -v > /output/rootfs-tests.log 2>&1
 python3 /project/scripts/verify-image-broker.py "$root" /output/broker-verification.json
 chroot "$root" dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > /output/packages.tsv
 chroot "$root" ldconfig

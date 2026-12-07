@@ -10,13 +10,14 @@ set -eu
 [ ! -e /etc/mmdvm-dmr/Gateway.ini ]
 mountpoint -q /boot/firmware
 missing=''
-for package in python3-luma.oled fonts-dejavu-core iputils-ping i2c-tools iw wireless-regdb; do
+for package in python3-venv python3-smbus2 python3-cbor2 python3-luma.oled fonts-dejavu-core iputils-ping i2c-tools iw wireless-regdb; do
  if [ "$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)" != 'install ok installed' ]; then missing="$missing $package"; fi
 done
 if [ -n "$missing" ]; then
  apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $missing
 fi
+/bin/sh /opt/dmr-install/scripts/install-oled-runtime.sh /opt/dmr-install/vendor/oled-wheels
 getent group i2c >/dev/null || groupadd --system i2c
 getent passwd dmr-oled >/dev/null || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin dmr-oled
 usermod -aG i2c dmr-oled
@@ -37,7 +38,7 @@ text+='\n'+begin+'\n[pi5]\ndtparam=fan_temp0=40000\ndtparam=fan_temp1=43000\ndtp
 p.write_text(text)
 PY
 systemctl enable dmr-oled.service dmr-fan.service dmr-wifi-country.service
-PYTHONPATH=/opt/dmr-dashboard python3 -B - <<'PY'
+PYTHONPATH=/opt/dmr-dashboard /opt/dmr-oled-venv/bin/python3 -B - <<'PY'
 from luma.core.interface.serial import i2c
 from luma.oled.device import ssd1306,ssd1309,sh1106
 from dmr_dashboard.oled import frame

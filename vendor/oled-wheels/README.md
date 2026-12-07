@@ -1,0 +1,1 @@
+Pinned pure-Python wheels for the independent OLED virtual environment. Original Python source and MIT licence notices are retained inside each wheel. Download provenance and SHA256 are in manifest.json. System Python packages are not replaced.
