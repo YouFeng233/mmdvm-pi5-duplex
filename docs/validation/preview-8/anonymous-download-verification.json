@@ -1,0 +1,14 @@
+{
+  "verified_utc": "2026-12-07T15:07:51.070970+00:00",
+  "release_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.8",
+  "anonymous_catalog_visible": true,
+  "anonymous_asset_count": 24,
+  "image_server_sha256_matches_local": true,
+  "anonymous_download_status": 206,
+  "content_range": "bytes 0-15/1624891732",
+  "first_16_bytes_hex": "fd377a585a00000ae1fb0ca104c0e0e7",
+  "xz_magic_valid": true,
+  "source_tag_commit": "d57c4f8b8b37d74c80aec79a9a77a97d0346dd5687cf808a3c4fcc70a285c48c",
+  "tag_matches_tested_source": true,
+  "scope": "Anonymous catalogue, exact server digest and small header download; full image was separately decompressed and hashed locally and in Actions."
+}
