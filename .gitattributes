@@ -30,3 +30,5 @@ native/rf-privacy/* text eol=lf
 scripts/test-fixtures/rf-privacy-test.cpp text eol=lf
 scripts/test-fixtures/mi-allocator-cli.cpp text eol=lf
 scripts/test-fixtures/privacy-signalling-test.cpp text eol=lf
+scripts/test-fixtures/privacy-wire-inspector.cpp text eol=lf
+scripts/test-fixtures/dmr-frame-encoder.cpp text eol=lf

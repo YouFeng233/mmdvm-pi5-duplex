@@ -22,8 +22,8 @@ int main(int argc,char** argv) {
   unsigned char data[12]={};data[0]=0xB8;data[4]=dst>>16;data[5]=dst>>8;data[6]=dst;data[7]=src>>16;data[8]=src>>8;data[9]=src;
   CCRC::addCCITT162(data,12);data[10]^=CSBK_CRC_MASK[0];data[11]^=CSBK_CRC_MASK[1];CBPTC19696 b;b.encode(data,frame);
   CDMRCSBK check;assert(check.put(frame));assert(check.getSrcId()==src && check.getCSBKO()==CSBKO::BSDWNACT);
- } else if(kind=="lc") {
-  CDMRLC lc(FLCO::GROUP,src,dst);CDMRFullLC codec;codec.encode(lc,frame,type);CDMRLC* check=codec.decode(frame,type);assert(check && check->getSrcId()==src && check->getDstId()==dst);delete check;
+ } else if(kind=="lc" || kind=="private-lc") {
+  CDMRLC lc(FLCO::GROUP,src,dst);unsigned char raw[9];lc.getData(raw);if(kind=="private-lc"){raw[1]=0x10;raw[2]|=0x40;}CDMRLC prepared(raw);CDMRFullLC codec;codec.encode(prepared,frame,type);CDMRLC* check=codec.decode(frame,type);assert(check && check->getSrcId()==src && check->getDstId()==dst);delete check;
  } else {
   assert(kind=="voice");std::memcpy(frame,DMR_SILENCE_DATA+2,33);CSync::addDMRAudioSync(frame,false);
  }

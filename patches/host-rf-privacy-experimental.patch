@@ -1,0 +1,295 @@
+--- a/Conf.h
++++ b/Conf.h
+@@ -149,6 +149,9 @@
+ 
+ #if defined(USE_DMR)
+ 	// The DMR section
++	bool         getDMRPrivacyEnabled() const;
++	std::string  getDMRPrivacyKeyFile() const;
++	std::string  getDMRPrivacyStateDirectory() const;
+ 	bool         getDMREnabled() const;
+ 	DMR_BEACONS  getDMRBeacons() const;
+ 	unsigned int getDMRBeaconInterval() const;
+@@ -453,6 +456,9 @@
+ 	unsigned int m_dstarModeHang;
+ 
+ #if defined(USE_DMR)
++	bool         m_dmrPrivacyEnabled;
++	std::string  m_dmrPrivacyKeyFile;
++	std::string  m_dmrPrivacyStateDirectory;
+ 	bool         m_dmrEnabled;
+ 	DMR_BEACONS  m_dmrBeacons;
+ 	unsigned int m_dmrBeaconInterval;
+--- a/Conf.cpp
++++ b/Conf.cpp
+@@ -170,6 +170,9 @@
+ #endif
+ m_dstarModeHang(10U),
+ #if defined(USE_DMR)
++m_dmrPrivacyEnabled(false),
++m_dmrPrivacyKeyFile("/etc/mmdvm-dmr/RFPrivacy.key"),
++m_dmrPrivacyStateDirectory("/var/lib/mmdvm-dmr/privacy"),
+ m_dmrEnabled(false),
+ m_dmrBeacons(DMR_BEACONS::OFF),
+ m_dmrBeaconInterval(60U),
+@@ -748,7 +751,14 @@
+ 		} else if (section == SECTION::DMR) {
+ 			if (::strcmp(key, "Enable") == 0)
+ 				m_dmrEnabled = ::atoi(value) == 1;
+-			else if (::strcmp(key, "Beacons") == 0)
++			else if (::strcmp(key, "PrivacyEnable") == 0) {
++                if (::strcmp(value,"0") && ::strcmp(value,"1")) { ::fclose(fp); return false; }
++                m_dmrPrivacyEnabled = ::strcmp(value,"1") == 0;
++            } else if (::strcmp(key,"PrivacyKeyFile") == 0)
++                m_dmrPrivacyKeyFile = value;
++            else if (::strcmp(key,"PrivacyStateDirectory") == 0)
++                m_dmrPrivacyStateDirectory = value;
++            else if (::strcmp(key, "Beacons") == 0)
+ 				m_dmrBeacons = ::atoi(value) == 1 ? DMR_BEACONS::NETWORK : DMR_BEACONS::OFF;
+ 			else if (::strcmp(key, "BeaconInterval") == 0) {
+ 				m_dmrBeacons = m_dmrBeacons != DMR_BEACONS::OFF ? DMR_BEACONS::TIMED : DMR_BEACONS::OFF;
+@@ -1553,6 +1563,10 @@
+ #endif
+ 
+ #if defined(USE_DMR)
++bool CConf::getDMRPrivacyEnabled() const { return m_dmrPrivacyEnabled; }
++std::string CConf::getDMRPrivacyKeyFile() const { return m_dmrPrivacyKeyFile; }
++std::string CConf::getDMRPrivacyStateDirectory() const { return m_dmrPrivacyStateDirectory; }
++
+ bool CConf::getDMREnabled() const
+ {
+ 	return m_dmrEnabled;
+--- a/DMRSlot.h
++++ b/DMRSlot.h
+@@ -34,6 +34,7 @@
+ #include "Timer.h"
+ #include "Modem.h"
+ #include "DMRLC.h"
++#include "QueueCipher.hpp"
+ 
+ #if defined(USE_DMR)
+ 
+@@ -64,6 +65,7 @@
+ 
+ 	bool isBusy() const;
+ 
++	void configurePrivacy(bool enabled,const std::string& keyFile,const std::string& directory);
+ 	void enable(bool enabled);
+ 
+ 	static void init(unsigned int colorCode, bool embeddedLCOnly, bool dumpTAData, bool talkerAlias, unsigned int callHang, CModem* modem, CDMRNetwork* network, bool duplex, CDMRLookup* lookup, CRSSIInterpolator* rssiMapper, unsigned int jitter, DMR_OVCM ovcm, bool protect);
+@@ -155,6 +157,11 @@
+ 	static unsigned char       m_id2;
+ 	static ACTIVITY_TYPE       m_activity2;
+ 	unsigned int               m_rcCommand;
++	unsigned int               m_privacyTimeout;
++	dmr::privacy::QueueCipher  m_rfPrivacy;
++	dmr::privacy::QueueCipher  m_netPrivacy;
++	bool                       m_rfInputPrivate;
++	void writePrivacyQueue(const unsigned char* data,bool network);
+ 
+ 	void logGPSPosition(const unsigned char* data);
+ 
+--- a/DMRSlot.cpp
++++ b/DMRSlot.cpp
+@@ -139,7 +139,11 @@
+ m_bitErrsAccum(0U),
+ m_bitsCount(0U),
+ m_enabled(true),
+-m_rcCommand(0U)
++m_rcCommand(0U),
++m_privacyTimeout(timeout),
++m_rfPrivacy(),
++m_netPrivacy(),
++m_rfInputPrivate(false)
+ {
+ 	m_lastFrame = new unsigned char[DMR_FRAME_LENGTH_BYTES + 2U];
+ 
+@@ -286,6 +290,8 @@
+ 				lc->setOVCM(false);
+ 
+ 			m_rfLC = lc;
++                m_rfPrivacy.reset();
++                m_rfInputPrivate = false;
+ 
+ 			// The standby LC data
+ 			m_rfEmbeddedLC.setLC(*m_rfLC);
+@@ -923,6 +929,8 @@
+ 					lc->setOVCM(false);
+ 
+ 				m_rfLC = lc;
++                m_rfPrivacy.reset();
++                m_rfInputPrivate = false;
+ 
+ 				// The standby LC data
+ 				m_rfEmbeddedLC.setLC(*m_rfLC);
+@@ -1183,6 +1191,7 @@
+ 			lc->setOVCM(false);
+ 
+ 		m_netLC = lc;
++            m_netPrivacy.reset();
+ 
+ 		// The standby LC data
+ 		m_netEmbeddedLC.setLC(*m_netLC);
+@@ -1258,6 +1267,7 @@
+ 				lc->setOVCM(false);
+ 
+ 			m_netLC = lc;
++            m_netPrivacy.reset();
+ 
+ 			m_lastFrameValid = false;
+ 
+@@ -1290,10 +1300,10 @@
+ 
+ 			if (m_duplex) {
+ 				for (unsigned int i = 0U; i < NO_HEADERS_DUPLEX; i++)
+-					writeQueueRF(start);
++					if(m_netPrivacy.enabled())writeQueueNet(start);else writeQueueRF(start);
+ 			} else {
+ 				for (unsigned int i = 0U; i < NO_HEADERS_SIMPLEX; i++)
+-					writeQueueRF(start);
++					if(m_netPrivacy.enabled())writeQueueNet(start);else writeQueueRF(start);
+ 			}
+ 
+ 			m_netFrames = 0U;
+@@ -1440,6 +1450,7 @@
+ 				lc->setOVCM(false);
+ 
+ 			m_netLC = lc;
++            m_netPrivacy.reset();
+ 
+ 			// The standby LC data
+ 			m_netEmbeddedLC.setLC(*m_netLC);
+@@ -1477,10 +1488,10 @@
+ 
+ 			if (m_duplex) {
+ 				for (unsigned int i = 0U; i < NO_HEADERS_DUPLEX; i++)
+-					writeQueueRF(start);
++					if(m_netPrivacy.enabled())writeQueueNet(start);else writeQueueRF(start);
+ 			} else {
+ 				for (unsigned int i = 0U; i < NO_HEADERS_SIMPLEX; i++)
+-					writeQueueRF(start);
++					if(m_netPrivacy.enabled())writeQueueNet(start);else writeQueueRF(start);
+ 			}
+ 
+ 			m_netFrames = 0U;
+@@ -2260,6 +2271,8 @@
+ 	if (m_netState != RPT_NET_STATE::IDLE)
+ 		return;
+ 
++	if (m_rfPrivacy.enabled()) { writePrivacyQueue(data,false); return; }
++
+ 	unsigned char len = DMR_FRAME_LENGTH_BYTES + 2U;
+ 
+ 	unsigned int space = m_queue.freeSpace();
+@@ -2281,6 +2294,15 @@
+ 
+ 	if (m_network == nullptr)
+ 		return;
++
++    if(m_rfPrivacy.enabled()) {
++        if(dataType==DT_VOICE_LC_HEADER && m_rfLC) {
++            unsigned char lc[9U];m_rfLC->getData(lc);m_rfInputPrivate=(lc[2]&0x40U)!=0;
++        }
++        if(dataType==DT_VOICE_PI_HEADER)m_rfInputPrivate=true;
++        if(m_rfInputPrivate)return; // Reverse decrypt is not implemented.
++        if(dataType!=DT_VOICE_LC_HEADER && dataType!=DT_TERMINATOR_WITH_LC && dataType!=DT_VOICE && dataType!=DT_VOICE_SYNC)return;
++    }
+ 
+ 	CDMRData dmrData;
+ 	dmrData.setSlotNo(m_slotNo);
+@@ -2312,6 +2334,8 @@
+ {
+ 	assert(data != nullptr);
+ 
++	if (m_netPrivacy.enabled()) { writePrivacyQueue(data,true); return; }
++
+ 	unsigned char len = DMR_FRAME_LENGTH_BYTES + 2U;
+ 
+ 	unsigned int space = m_queue.freeSpace();
+@@ -2322,6 +2346,42 @@
+ 
+ 	m_queue.addData(&len, 1U);
+ 	m_queue.addData(data, len);
++}
++
++void CDMRSlot::configurePrivacy(bool enabled,const std::string& file,const std::string& directory)
++{
++    m_rfPrivacy.configure(enabled,file,directory,m_colorCode,m_privacyTimeout);
++    m_netPrivacy.configure(enabled,file,directory,m_colorCode,m_privacyTimeout);
++    if(enabled && (!m_rfPrivacy.available() || !m_netPrivacy.available()))
++        LogWarning("DMR Slot %u RF privacy required but key/config unavailable",m_slotNo);
++}
++void CDMRSlot::writePrivacyQueue(const unsigned char* data,bool network)
++{
++    auto& cipher=network?m_netPrivacy:m_rfPrivacy;
++    dmr::privacy::LcBytes call{},auxiliary{};
++    auto* lc=network?m_netLC:m_rfLC;
++    if(lc)lc->getData(call.data());
++    const CDMREmbeddedData* selected=nullptr;
++    if(network) {
++        if(m_netAliasNow)selected=m_netAliasNow;
++        else if(!m_embeddedLCOnly && m_netEmbeddedData[m_netEmbeddedReadN].isValid())selected=&m_netEmbeddedData[m_netEmbeddedReadN];
++        else selected=&m_netEmbeddedLC;
++    } else {
++        if(!m_embeddedLCOnly && m_rfEmbeddedData[m_rfEmbeddedReadN].isValid())selected=&m_rfEmbeddedData[m_rfEmbeddedReadN];
++        else selected=&m_rfEmbeddedLC;
++    }
++    const auto* aux=(selected && selected->getRawData(auxiliary.data()))?&auxiliary:nullptr;
++    dmr::privacy::HostFrame input{};::memcpy(input.data(),data,input.size());
++    const auto converted=cipher.filter(input,call,aux);
++    if(converted.error)LogWarning("DMR Slot %u RF privacy call rejected: %s",m_slotNo,converted.error);
++    const unsigned char len=DMR_FRAME_LENGTH_BYTES+2U;
++    if(m_queue.freeSpace()<converted.count*(len+1U)) {
++        cipher.abort();m_queue.clear();
++        LogWarning("DMR Slot %u RF privacy queue overflow; call suppressed",m_slotNo);return;
++    }
++    for(unsigned i=0;i<converted.count;++i) {
++        m_queue.addData(&len,1U);m_queue.addData(converted.frames[i].data(),len);
++    }
+ }
+ 
+ void CDMRSlot::init(unsigned int colorCode, bool embeddedLCOnly, bool dumpTAData, bool talkerAlias, unsigned int callHang, CModem* modem, CDMRNetwork* network, bool duplex, CDMRLookup* lookup, CRSSIInterpolator* rssiMapper, unsigned int jitter, DMR_OVCM ovcm, bool protect)
+--- a/DMRControl.h
++++ b/DMRControl.h
+@@ -49,6 +49,7 @@
+ 
+ 	bool isBusy() const;
+ 
++	void configurePrivacy(bool enabled,const std::string& file,const std::string& directory);
+ 	void enable(bool enabled);
+ 
+ private:
+--- a/DMRControl.cpp
++++ b/DMRControl.cpp
+@@ -149,6 +149,11 @@
+ 	return m_slot2.isBusy();
+ }
+ 
++void CDMRControl::configurePrivacy(bool enabled,const std::string& file,const std::string& directory)
++{
++    m_slot1.configurePrivacy(enabled,file,directory);m_slot2.configurePrivacy(enabled,file,directory);
++}
++
+ void CDMRControl::enable(bool enabled)
+ {
+ 	m_slot1.enable(enabled);
+--- a/MMDVM-Host.cpp
++++ b/MMDVM-Host.cpp
+@@ -87,6 +87,9 @@
+ 			if ((arg == "-v") || (arg == "--version")) {
+ 				::fprintf(stdout, "MMDVM-Host version %s git #%.7s\n", VERSION, gitversion);
+ 				return 0;
++			} else if (arg == "--capabilities") {
++                ::puts("{\"schema\":1,\"rf_privacy_downlink\":true,\"experimental\":true,\"algorithm\":\"dmra-aes256\",\"reverse_decryption\":false}");
++                return 0;
+ 			} else if (arg.substr(0,1) == "-") {
+ 				::fprintf(stderr, "Usage: MMDVM-Host [-v|--version] [filename]\n");
+ 				return 1;
+@@ -726,6 +729,7 @@
+ 		}
+ 
+ 		m_dmr = new CDMRControl(id, colorCode, callHang, selfOnly, embeddedLCOnly, dumpTAData, talkerAlias, prefixes, blackList, whiteList, slot1TGWhiteList, slot2TGWhiteList, m_timeout, m_modem, m_dmrNetwork, m_duplex, m_dmrLookup, rssi, jitter, ovcm, protect);
++        m_dmr->configurePrivacy(m_conf.getDMRPrivacyEnabled(),m_conf.getDMRPrivacyKeyFile(),m_conf.getDMRPrivacyStateDirectory());
+ 
+ 		m_dmrTXTimer.setTimeout(txHang);
+ 

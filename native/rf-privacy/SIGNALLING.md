@@ -1,6 +1,6 @@
 # 实验性隐私信令适配器
 
-`PrivacySignalling.hpp/.cpp` 把离线加密组件接到固定 Host 的编码器上：生成隐私语音 LC、PI header、嵌入 LC 与 Burst F 算法/Key ID。**尚未接入 Host 事件循环、真实发送队列、管理配置或已发布镜像。**
+`PrivacySignalling.hpp/.cpp` 把离线加密组件接到固定 Host 的编码器上：生成隐私语音 LC、PI header、嵌入 LC 与 Burst F 算法/Key ID。现由独立的[实验 Host 队列](QUEUE.md)调用，**尚未接入管理配置或已发布镜像，也未安装到实际树莓派。**
 
 ## 实现
 
@@ -8,7 +8,7 @@
 
 `privacyHeader` 生成类型 0 的 PI 突发：算法 0x25、FID 0x10、八位 Key ID、大端 32 位 MI、大端 24 位目标，以及带 0x6969 掩码的 CRC-CCITT；再交给 Host BPTC、Slot Type 和 BS 数据同步编码。PI 的外层编码及 CRC 掩码由 [ETSI TS 102 361-1](https://www.etsi.org/deliver/etsi_ts/102300_102399/10236101/02.07.01_60/ts_10236101v020701p.pdf)规定；厂商负载布局不是该公开标准定义的通用 AES 互通保证。目标字段采用 [dmrgo v2.1.0 的公开 PI 解释](https://github.com/USA-RedDragon/dmrgo/blob/v2.1.0/v2/layer2/pdu/pi_header_decode_gen.go)，同时与固定 RadioFoundry 布局比较；不同手台和实际目标仍须互通验证。
 
-`voiceSignalling` 只改中间 48 位，保留三帧 AMBE 语音载荷：A 写 BS 音频同步，B–E 写四片嵌入 LC，F 写算法/Key ID 字段。低级接口接受已准备的九字节 LC，因而也能保留 Talker Alias 的 FLCO 4–7 负载；Host 何时调度这些负载仍待接入，不把任意九字节往返当作别名文本互通。
+`voiceSignalling` 只改中间 48 位，保留三帧 AMBE 语音载荷：A 写 BS 音频同步，B–E 写四片嵌入 LC，F 写算法/Key ID 字段。低级接口接受已准备的九字节 LC，因而也能保留 Talker Alias 的 FLCO 4–7 负载；实验适配器沿用 Host 选择的辅助负载，完整别名调度仍待验证，不把任意九字节往返当作别名文本互通。
 
 这里区分两个不同的 PI 名称：ETSI 9.3.2 的 EMB PI 位是抢占/功率控制指示，并非语音隐私开关。适配器为本逻辑信道的嵌入信息保持该位为 0。此选择也与 [RadioFoundry 对 AES 空口 EMB 的观察](https://radiofoundry.org/docs/spec/modem-hrc7000)相符。隐私由 LC 服务选项及独立 PI header 宣告。
 
@@ -46,4 +46,4 @@ docker run --rm --network none --platform linux/arm64 \
 
 ## 剩余工作
 
-本轮把三个离线组件串起来，并未证明实际 Host 队列集成、默认关闭时原样透传、丢帧/重复帧/迟入时的通话计数、辅助 LC 的实际调度、密钥管理、重载与停止处理。这些还需真正接入并在虚拟板出口验证，之后才能安排真实手台互通和实体存储断电测试。当前不向实机安装或发射，也不宣称 Motorola、Hytera、AnyTone 已经互通。
+上述报告是三个组件与编码器的独立验证；实验 Host 最终串口队列的验证范围单独记录在 [QUEUE.md](QUEUE.md)。辅助 LC 的完整调度、管理员密钥、重载与停止处理，以及实体存储断电和真实手台互通仍待完成。当前不向实机安装或发射，也不宣称 Motorola、Hytera、AnyTone 已经互通。

@@ -1,0 +1,65 @@
+# 实验 Host 最终射频队列
+
+此分支提供独立构建入口，还未集成管理员密钥设置，也未安装到现机或已发布镜像。Preview 9 保持原明文核心。手台互通、真实双工板时序和 TF 卡断电恢复仍未验证。
+
+`QueueCipher` 位于 Host 最终 RF/网络发送队列之前。每个时隙分别维护 RF 本地重复与网络下行通话状态；所有实例以同一个私有目录按密钥持久预留 MI，先消耗整个通话预算，再输出密文。
+
+- 未设置或显式 `PrivacyEnable=0` 时绕过适配器，保留原队列路径。
+- 开启后，将明文 LC 转换为隐私 LC，在首个 A 突发之前插入 PI，并按实际输出的 A–F 次序加密。提前到来的 A 先补齐当前超帧；上游漏掉 A 时补发加密静音 A。
+- 保留非语音辅助嵌入 LC 的负载。Talker Alias 的完整调度与手台显示仍须另行验证。
+- RF 明文上行继续原路径到 BM，本地重复发射经过加密。已带隐私标志或 PI 的 RF 上行被拒绝；本版不提供反向解密。
+- 密钥、持久预留、编码或位置预算失败时丢弃该通话输出，不回退明文；队列容量不足时清空队列并中止当前转换。空闲帧仍可通过。
+
+## 开发配置与密钥
+
+以下是实验 Host 的开发接口，尚无面向用户的安装入口：
+
+```ini
+[DMR]
+PrivacyEnable=0
+PrivacyKeyFile=/etc/mmdvm-dmr/RFPrivacy.key
+PrivacyStateDirectory=/var/lib/mmdvm-dmr/privacy
+```
+
+开关严格接受 `0`/`1`。密钥文件为 41 字节：ASCII `DMRAES1` 后一个换行字节、一个 Key ID 字节、32 字节 AES 密钥。必须是绝对路径、当前 Host 用户所有、0600、单硬链接的普通文件，不允许最终路径为符号链接。密钥仅在启动配置时加载；更改或撤销密钥需要重启 Host。今后的管理员控制流程必须同步执行重启，不能仅删除文件。
+
+状态目录须由 Host 用户所有且权限 0700。两个时隙与两个来源必须共用同一目录。不要删除或回退 MI 日志；跨设备和重刷后重复使用同一密钥需要额外的密钥生命周期设计，详见 [MI 状态约束](MI_STATE.md)。
+
+## 构建和验证
+
+`scripts/build-privacy-host.py` 在无网络 ARM64 容器内校验固定 Host 源码归档和基础补丁，生成并核对 `patches/host-rf-privacy-experimental.patch`，再编译所有本项目模块。原有发布构建不自动应用该实验补丁。输出包含二进制 SHA-256、每个原生源文件 SHA-256、补丁 SHA-256 和能力报告。
+
+`scripts/test-privacy-host.py` 使用原核心与实验核心、私有 PTY 双工板及本地认证假主服务器，回读最终串口帧。它只使用公开测试密钥与合成电台身份，不访问真实射频或 BM。测试完成前不应把构建成功视为端到端验证通过；测试报告还应分别标明管理员 UI、真实硬件与手台互通未验证。
+
+本地示例（目录均需预先准备；不是现机安装命令）：
+
+```sh
+docker run --rm --network none --platform linux/arm64 \
+  -v "$PWD:/project:ro" -v "/absolute/preview9-sources:/sources:ro" \
+  -v "/absolute/preview9-core:/baseline:ro" -v "/absolute/privacy-build:/out" \
+  mmdvm-rf-privacy-test:dev python3 /project/scripts/build-privacy-host.py \
+  --source-bundle /sources --gateway-binaries /baseline --output /out --jobs 4
+
+docker run --rm --network none --platform linux/arm64 \
+  -v "$PWD:/project:ro" -v "/absolute/preview9-sources:/sources:ro" \
+  -v "/absolute/preview9-core:/baseline:ro" -v "/absolute/privacy-build:/binaries:ro" \
+  -v "/absolute/privacy-results:/results" mmdvm-rf-privacy-test:dev \
+  python3 /project/scripts/test-privacy-host.py --source-bundle /sources \
+  --binaries /binaries --baseline-binaries /baseline --output /results/host-wire-arm64.json
+```
+
+`preview9-sources` 包含固定 `host-<commit>.tar.gz`；`preview9-core` 包含原 Preview 9 Host、Gateway 和 `build-result.json`。容器镜像准备见[原语验证说明](README.md)。实验构建目录应与发布目录分开，不替换 Preview 9 的不可变产物。
+
+
+## 已验证范围
+
+[完整 ARM64 报告](../../docs/validation/rf-privacy/host-wire-arm64.json)通过，实验 Host SHA-256 为 `5044c2fb0b80ea48dabbb3de458dffbe2f78ff2a3ac27c2f35df14faec5b0683`。这不是实际 Pi 安装记录。
+
+- 原 Preview 9、实验核心默认关闭和显式关闭各输出 276 个串口帧，逐字节完全一致；覆盖两个时隙的 RF 上行/本地重复和网络下行。
+- 六个顺序加密场景、两个同时来话时隙与一次重启后的来话，共回读并解密 114 个最终语音突发；按实际输出次序核对 PI、MI、嵌入隐私 LC、Burst F 和语音参数。迟入 MI 使用的四个未保护语音位按原语验证约定屏蔽，不宣称全部 49 位无损。
+- 同时 TS1/TG91 和 TS2/TG46001 使用不同 MI；测试中的全部通话 MI 不重复，Host 重启后继续持久分配。
+- 丢帧/重复帧场景输出 18 个可解密突发；无网络头的迟入场景也通过。网络迟入补建的起始帧在开启时明确走网络加密状态，关闭时仍保留上游原路径。
+- RF 明文上行语音参数保留；已隐私标记的 RF/网络输入拒绝；RF 白名单仍拒绝未录入身份。
+- 缺少密钥、权限错误、格式错误、密钥符号链接和状态目录权限错误均无射频语音输出；非法开关值在打开 modem 前退出。
+
+这里的解密回读复用本项目语音转换模块；底层密码和信令的独立实现交叉验证由前述原语报告提供。完整别名调度、队列溢出/停止恢复的端到端故障注入、管理员设置、真实板卡/手台和 TF 卡断电仍是未完成项。

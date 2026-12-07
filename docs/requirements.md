@@ -49,6 +49,6 @@ Preview 8 开发版已在现机热更新：射频 DMR ID 白名单（手动开�
 - 如需加密手台上行进入明文 BM 网络，单独实现反向解密；当前明确提出的首要范围为下行加密。
 - 加密配置缺失或失败时，启用的加密通道不得自动退回明文发射。
 
-当前生产 MMDVMHost 没有接入上述明文转加密流程，Preview 9 不含射频加密。独立离线原型已实现完整语音突发转换与迟入 MI，并通过 [ARM64 向量检查](validation/rf-privacy/voice-primitive-arm64.json)；独立 [MI 持久预留](validation/rf-privacy/mi-allocator-arm64.json)已有并发与故障验证；LC/PI/嵌入信令的独立 [Host 编码适配器](validation/rf-privacy/privacy-signalling-arm64.json)也已有验证；实际 Host 通话/时隙/队列接入、管理员密钥和真实断电恢复仍待完成。加密功能不宣称已上线。
+当前生产 MMDVMHost 没有接入上述明文转加密流程，Preview 9 不含射频加密。独立离线原型已实现完整语音突发转换与迟入 MI，并通过 [ARM64 向量检查](validation/rf-privacy/voice-primitive-arm64.json)；独立 [MI 持久预留](validation/rf-privacy/mi-allocator-arm64.json)已有并发与故障验证；LC/PI/嵌入信令的独立 [Host 编码适配器](validation/rf-privacy/privacy-signalling-arm64.json)也已有验证；实际 Host 通话/时隙/队列已由独立实验构建接入，并通过[最终串口回读](validation/rf-privacy/host-wire-arm64.json)：关闭时原样、双时隙并发、迟入/缺帧、MI 重启及错误配置拒绝。管理员密钥、队列故障覆盖、真实手台及断电恢复仍待完成。加密功能不宣称已上线。
 
 参考：[AnyTone 官方产品页](https://www.anytone.net/video/products-detail-935380)、[Motorola 官方 E8600i 系列资料（不作为 E8268i 已验证证据）](https://www.motorolasolutions.com/content/dam/msi/docs/zh_cn/mototrbo/NEW_XiR_E8600i_cn_web_2020.pdf)、[澳大利亚 ACMA 操作要求](https://www.acma.gov.au/amateur-radio-operating-procedures)。

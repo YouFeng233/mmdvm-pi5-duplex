@@ -1,8 +1,8 @@
 # 实验性 DMRA AES-256 语音突发转换
 
-此目录是离线开发模块，**没有接入 Host、网页设置或任何已发布镜像**。当前实际通联继续使用原有明文路径。本模块不是完整可用的射频加密功能。
+此目录包含离线开发模块与独立构建的[实验 Host 队列适配器](QUEUE.md)，**没有接入网页设置或任何已发布镜像，也未安装到现机**。当前实际通联继续使用原有明文路径。本模块不是完整可用的射频加密功能。
 
-`BurstCipher.hpp/.cpp` 提供完整 33 字节 DMR 语音突发的参数位转换。AES 使用系统 OpenSSL EVP 的 AES-256/OFB；AMBE FEC 来自固定 MIT 参考，来源与许可证在 `vendor/radiofoundry-ambe`。DMRA AES-256 的 PI Algorithm ID 是 `0x25`，PI 等信令由独立 [Host 编码适配器](SIGNALLING.md)生成，仍未接入 Host 事件循环。
+`BurstCipher.hpp/.cpp` 提供完整 33 字节 DMR 语音突发的参数位转换。AES 使用系统 OpenSSL EVP 的 AES-256/OFB；AMBE FEC 来自固定 MIT 参考，来源与许可证在 `vendor/radiofoundry-ambe`。DMRA AES-256 的 PI Algorithm ID 是 `0x25`，PI 等信令由独立 [Host 编码适配器](SIGNALLING.md)生成，可由实验 Host 队列适配器调用。
 
 处理步骤：
 
@@ -15,9 +15,9 @@
 
 语音转换函数本身不分配 MI、不管理密钥文件和时隙、不生成 LC/PI，也不证明一个密钥正确；OFB 本身没有密钥认证。直接以固定 MI 重复调用不能作为安全发送方案。
 
-独立 [MI 持久预留组件](MI_STATE.md) 已实现按密钥的原子日志、并发锁和预先持久消耗，并经过进程崩溃及 I/O 故障验证；尚未接入实际时隙与通话。
+独立 [MI 持久预留组件](MI_STATE.md) 已实现按密钥的原子日志、并发锁和预先持久消耗，并经过进程崩溃及 I/O 故障验证；现由实验队列在每次通话开始前调用，生产核心仍未启用。
 
-接入固件前仍须完成：将持久预留接入实际通话与双时隙并验证真实存储断电恢复；验证 LC/PI 与 Burst F 在实际发送队列中的行为；将已验证的信令适配器接入实际 Host；逐时隙通话、迟入、缺帧与队列处理；管理员密钥存储与不泄露 API；真实 Host→虚拟板完整密文路径；手台兼容性验证。当前没有安装或启用入口。
+正式集成前仍须完成：队列报告范围以外的故障回归；辅助 LC/别名调度、队列耗尽与停止/恢复处理的进一步验证；管理员密钥存储与不泄露 API；真实存储断电恢复及手台兼容性验证。当前没有面向用户的安装或启用入口。
 
 ## 验证
 
@@ -39,3 +39,5 @@ docker run --rm --network none --platform linux/arm64 \
 ```
 
 测试核对全部参考文件和 vendored FEC 的 SHA-256 后才编译。构建基础镜像沿用项目 `containers/Dockerfile.build` 的 `mmdvm-dmr-builder:dev`。本模块不需要串口、I²C、真实 BM 账户或生产密钥。
+
+实际 Host 最终串口队列已通过独立的 [ARM64 端到端验证](QUEUE.md#已验证范围)，不等同于实体板卡或手台互通。

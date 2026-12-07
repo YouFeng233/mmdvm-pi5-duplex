@@ -23,7 +23,7 @@ def free_port():
         return s.getsockname()[1]
 
 class Scenario:
-    def __init__(self, root, binaries, encoder, shim, enabled):
+    def __init__(self, root, binaries, encoder, shim, enabled, config_transform=None):
         self.root, self.encoder, self.enabled = root, encoder, enabled
         root.mkdir()
         self.master, self.slave = pty.openpty()
@@ -51,6 +51,7 @@ class Scenario:
             text = text.replace('LocalPort=62031', 'LocalPort='+str(gp))
             text = text.replace('Debug=0', 'Debug=1')
             text = text.replace('/var/lib/dmr-ids/current/users.csv', str(root/'users.csv'))
+            if config_transform is not None: text=config_transform(name,text)
             path = root/(name+'.ini'); path.write_text(text)
             log = (root/(name+'.log')).open('wb'); self.logs.append(log)
             self.processes.append(subprocess.Popen([str(binaries/binary), str(path)],
