@@ -33,3 +33,5 @@ SSH 可运行 `sudo dmr-inspect` 收集只读证据。该命令不会打开 mode
 追加反馈：用户已确认 SH1106 测试图可见。已切回常规 Caller 模式，BM 保持连接；等待核对 IP / 温度 / TS1/TS2 的实体排版。[测试与切换记录](validation/live-20261207/oled-sh1106-caller.json)。
 
 下行追加验收：用户已确认添加 BM Group 后手台能听到对话。后台 15 条真实网络通话的 ID、呼号、国家与本地国旗映射齐全。[记录](validation/live-20261207/downlink-and-caller.json)。手台 → 热点 → BM 的上行与对端听到音频尚未测试；本记录对应现有安装加热更新。
+
+OLED 最新反馈：用户已看到常规信息，两个配置文件的测试开关均关闭；SH1106 配置保留。[用户反馈与配置核对](validation/live-20261207/oled-normal-user-confirmation.json)。手台上行仍未实测。

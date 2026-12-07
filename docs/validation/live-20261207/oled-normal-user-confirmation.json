@@ -1,0 +1,14 @@
+{
+  "recorded_utc": "2026-12-07T13:04:07.715257+00:00",
+  "user_feedback": "Screen now displays information, rather than 128*64 and stripes.",
+  "normal_information_visible_reported": true,
+  "model_profile": "sh1106_128x64",
+  "bus": 1,
+  "address": "0x3c",
+  "brightness": 20,
+  "settings_test_mode": false,
+  "oled_config_test_mode": false,
+  "every_individual_field_visually_verified": false,
+  "controller_chip_id_automatically_identified": false,
+  "config_note": "The earlier false setting was saved back as true at 12:52:56 UTC. Saving actor was not identified. Test mode was disabled again at 12:58:30 UTC; both files remain false."
+}
