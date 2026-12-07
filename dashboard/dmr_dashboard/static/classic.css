@@ -23,3 +23,5 @@ h2,h2 span{color:#bebebe}.filters button{color:#bebebe;border-radius:2px}.filter
 footer{color:#bebebe;border-color:#454a50}.notice{background:#49412f;color:#fff0ba;border-color:#8b7950;border-radius:0}
 dialog{background:#2e363f;color:#dedede;border-color:#68717b;border-radius:3px}dialog label{color:#dedede}dialog input,dialog select{background:#212529;color:#eee;border-color:#69717a}.primary{background:#287b25;color:#fff;border-radius:2px}
 fieldset{border:1px solid #65717d;margin:18px 0;padding:8px 14px 14px}legend{padding:0 7px;font-weight:700;color:#e0e0e0}
+
+.country-flag{display:inline-block;width:32px;height:24px;object-fit:contain;vertical-align:middle;margin-right:8px}.screen .identity .country-flag{width:36px;height:27px}

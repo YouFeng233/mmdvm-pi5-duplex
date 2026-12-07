@@ -1,0 +1,19 @@
+[Unit]
+Description=Manually refresh the public DMR identity table
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=dmr-ids
+Group=dmr-ids
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -m dmr_dashboard.update_ids --force
+StateDirectory=dmr-ids
+StateDirectoryMode=0755
+UMask=0022
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=15min

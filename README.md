@@ -2,7 +2,7 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**实机热更新（Preview 7 开发中）**：已修复双工 HS 板设频兼容和新版 Gateway 的 `[Info]` 上报，实机确认板卡初始化与 BrandMeister 连接成功。新增 `/settings` 独立管理页、树莓派侧服务器测速、密码保存提示、CPU / 风扇检测，以及四种 OLED 驱动选择。[热更新记录与验证范围](docs/live-update-20261207.md)。公开可刷镜像仍为 Preview 6，不包含这次修复。
+**实机热更新（Preview 7 开发中）**：已修复双工 HS 板设频兼容和新版 Gateway 的 `[Info]` 上报，实机确认板卡初始化与 BrandMeister 连接成功。新增 `/settings` 独立管理页、树莓派侧服务器测速、密码保存提示、CPU / 风扇检测、散热配置、Wi-Fi 管理、手动联系人更新、本地国旗及四种 OLED 驱动选择。[热更新记录与验证范围](docs/live-update-20261207.md)。公开可刷镜像仍为 Preview 6，不包含这次修复。
 
 **已发布 [Preview 6 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.6)。** 已完整刷新官方正式软件源并执行全量升级，1,660 个已安装软件包完成核对，实际更新 19 个，剩余更新与 held 包均为 0。
 

@@ -5,7 +5,7 @@ const text=(s,v)=>{const el=$(s);if(el)el.textContent=v};
 async function session(){
  try{const r=await fetch("/api/session");const info=await r.json();setup=info.setup_required;csrf=info.csrf||"";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;
  text("#login-submit",setup?"创建 Web 管理员":"登录");text("#auth-note",setup?"首次使用：创建 Web 管理员，密码至少 12 个字符。系统 SSH 账号保持不变。":"修改配置需要管理员验证，主页无需登录。");
- if(info.authenticated){await loadSettings();await diagnostics();}}
+ if(info.authenticated){await loadSettings();await diagnostics();await Promise.all([loadWifi(),loadContacts()]);}}
  catch{text("#auth-error","无法读取登录状态")}
 }
 $("#login-form").addEventListener("submit",async event=>{event.preventDefault();text("#auth-error","");try{const body={username:$("#username").value,password:$("#password").value};if(setup)await api("/api/bootstrap",body);await api("/api/login",body);$("#password").value="";await session();}catch(error){text("#auth-error",error.message)}});
@@ -64,7 +64,7 @@ $("#settings-form").addEventListener("submit",async event=>{
   else if(["dmr_id","essid","color_code","uart_speed","master_port","oled_bus","oled_rotation","oled_brightness"].includes(field.name))data[field.name]=Number(field.value);
   else data[field.name]=field.value;
  }
- try{const result=await api("/api/settings",data);if(!result.ok)throw Error(result.error||"应用失败");text("#settings-status",result.dry_run?"模拟环境已验证并保存，未操作真实服务。":result.radio_restarted?"设置已保存，本机 DMR 服务已重新启动。":result.oled_restarted?"小屏设置已保存。":"设置已保存。");savedPassword(result.settings?.hotspot_password_set);form.elements.namedItem("hotspot_password").value="";setTimeout(refreshOledStatus,1000);}
+ try{const result=await api("/api/settings",data);if(!result.ok)throw Error(result.error||"应用失败");text("#settings-status",result.dry_run?"模拟环境已验证并保存，未操作真实服务。":result.radio_restarted?"设置已保存，本机 DMR 服务已重新启动。":result.oled_restarted?"小屏设置已保存。":result.fan_applied?"散热配置已保存并应用。":"设置已保存。");savedPassword(result.settings?.hotspot_password_set);form.elements.namedItem("hotspot_password").value="";setTimeout(refreshOledStatus,1000);}
  catch(error){text("#settings-error",error.message);text("#settings-status","设置未确认成功，请核对后重试。")}
  finally{$("#save-settings").disabled=false}
 });
@@ -72,4 +72,12 @@ $("#settings-form").addEventListener("submit",async event=>{
 async function refreshOledStatus(){try{const r=await fetch("/api/settings");const data=await r.json();if(!r.ok)throw Error();text("#oled-status",data.oled_status?.message||"等待 OLED 服务状态");}catch{text("#oled-status","无法读取小屏状态，请确认管理登录状态。");}}
 $("#refresh-oled").addEventListener("click",refreshOledStatus);
 
+async function loadContacts(){try{const r=await fetch("/api/contacts");const d=await r.json();if(!r.ok)throw Error();const m=d.metadata||{};text("#contacts-status",m.rows?m.rows.toLocaleString()+" 条资料 · 最近更新 "+new Date(m.updated*1000).toLocaleString("zh-CN")+(d.updating?" · 正在更新":d.last_failed?" · 上次更新失败，保留原资料":""):"尚无联系人资料，可检查更新。");}catch{text("#contacts-status","无法读取联系人资料状态");}}
+$("#update-contacts").addEventListener("click",async()=>{const button=$("#update-contacts");button.disabled=true;try{await api("/api/contacts/update",{});text("#contacts-status","已请求立即更新；新资料下载和校验完成前继续使用原资料。");setTimeout(loadContacts,10000);}catch(error){text("#contacts-status",error.message);}finally{setTimeout(()=>button.disabled=false,10000);}});
+$("#enable-wifi").addEventListener("click",async()=>{const b=$("#enable-wifi");b.disabled=true;try{const d=await api("/api/wifi/enable",{country:$("#wifi-country").value});wifiList(d);text("#wifi-status","无线已启用，可扫描并选择网络。");setTimeout(loadWifi,3000);}catch(error){text("#wifi-status",error.message);}finally{b.disabled=false;}});
+function wifiList(data){const select=$("#wifi-networks");select.replaceChildren();const manual=document.createElement("option");manual.value="";manual.textContent="手动填写 / 隐藏网络";select.append(manual);for(const n of data.networks||[]){const opt=document.createElement("option");opt.value=n.ssid;opt.textContent=(n.active?"● ":"")+n.ssid+" · "+n.signal+"% · "+(n.security||"开放网络");select.append(opt);}if(data.country)$("#wifi-country").value=data.country;text("#wifi-status",data.radio_enabled===false?"Wi-Fi 已关闭，请先选择实际国家／地区并启用。":(data.networks||[]).length+" 个可见网络 · 选择后填写密码连接。");}
+async function loadWifi(){try{const r=await fetch("/api/wifi");const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"无法读取无线接口");wifiList(d);}catch(error){text("#wifi-status",error.message);}}
+$("#scan-wifi").addEventListener("click",async()=>{const b=$("#scan-wifi");b.disabled=true;text("#wifi-status","正在扫描…");try{wifiList(await api("/api/wifi/scan",{}));}catch(error){text("#wifi-status",error.message);}finally{b.disabled=false;}});
+$("#wifi-networks").addEventListener("change",event=>{if(event.target.value){$("#wifi-ssid").value=event.target.value;$("#wifi-hidden").checked=false;}});
+$("#wifi-form").addEventListener("submit",async event=>{event.preventDefault();const b=$("#save-wifi");b.disabled=true;text("#wifi-status","正在保存并连接网络，地址可能变化…");try{const result=await api("/api/wifi",{ssid:$("#wifi-ssid").value,password:$("#wifi-password").value,hidden:$("#wifi-hidden").checked});$("#wifi-password").value="";text("#wifi-status",result.dry_run?"模拟配置已验证，未改变真实网络。":result.message);}catch(error){text("#wifi-status",error.message+"；若网页已断开，请在路由器核对地址。");}finally{b.disabled=false;}});
 session();

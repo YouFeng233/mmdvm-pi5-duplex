@@ -1,0 +1,34 @@
+{
+  "checked_utc": "2026-12-07T09:36:49.797661+00:00",
+  "platform": "Raspberry Pi 5 Model B Rev 1.0, 4 GB",
+  "architecture": "aarch64",
+  "kernel": "6.18.65+rpt-rpi-2712",
+  "application_version": "0.1.0-preview.7-dev",
+  "arm64_unit_tests": 49,
+  "test_result": "passed",
+  "application_manifest_files_checked": 283,
+  "application_manifest_mismatches": 0,
+  "host_binary_sha256": "9011155c48840a667886e8b7bf981fc31e9798e78aeac33b59f45cfdf68a3573",
+  "modem_initialization": "passed on physical legacy HS 1.6.1 duplex board",
+  "brandmeister_link": "connected",
+  "fan_service": "active and enabled",
+  "fan_active_trips_celsius": [
+    40,
+    43,
+    46,
+    50
+  ],
+  "critical_trip_celsius": 110,
+  "identity_rows": 319098,
+  "manual_identity_refresh": "success",
+  "masters_icmp": {
+    "public_masters": 40,
+    "responded": 40
+  },
+  "unauthenticated_admin_endpoints": "401 for settings, masters, Wi-Fi and contacts",
+  "wifi_connection_test": "not performed; user country and network selection pending",
+  "oled_physical_display_test": "pending; default remains off",
+  "actual_handheld_two_way_call_test": "pending",
+  "screen_render_test": "Chromium on Pi; isolated synthetic calls, no real admin account used",
+  "new_flashable_image": "not rebuilt in this live-update iteration"
+}

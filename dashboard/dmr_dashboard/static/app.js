@@ -1,9 +1,14 @@
 "use strict";
-let latest, filter="all", readinessReported=false;
+let latest, filter="all", readinessReported=false, countries={};
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v};
 const metric=(v,suffix)=>v===null||v===undefined?"—":Number(v).toFixed(1)+suffix;
 const fmtTime=t=>new Date(t*1000).toLocaleTimeString("zh-CN",{hour12:false,timeZone:latest?.system?.timezone||"UTC"});
+function countryFlag(parent,country){
+ const code=countries[String(country||"").trim().toLowerCase()];if(typeof code!=="string"||! /^[a-z]{2}$/.test(code))return;
+ const img=document.createElement("img");img.src="/flags/"+code+".svg";img.alt="";img.title="登记国家／地区："+country;img.className="country-flag";img.width=32;img.height=24;parent.prepend(img);
+}
+fetch("/country-codes.json").then(r=>r.ok?r.json():{}).then(data=>{countries=data;if(latest)render(latest)}).catch(()=>{});
 function render(state){
  latest=state; $("#demo").hidden=!state.demo;
  const networks=Object.entries(state.networks||{}), connected=state.broker&&networks.some(([,n])=>n.state==="connected");
@@ -20,7 +25,7 @@ function render(state){
   text(root+" .identity strong",call?.name|| (call?"名称未收录":"尚无通话"));
   text(root+" .dmr-id",call?"DMR ID "+call.dmr_id:"DMR ID —");
   const location=call?[call.country||"国家／地区未收录",call.city].filter(Boolean).join(" · "):"";
-  text(root+" .identity span",location);
+  text(root+" .identity span",location);countryFlag($(root+" .identity span"),call?.country);
   $(root+" .identity strong").title=call?.name||"";$(root+" .identity span").title=location;
   text(root+" .target",call? (call.group?"TG ":"私呼 ")+call.target:"TG —");
   text(root+" .source",call?(call.source==="rf"?"本地 RF":"网络 NET"):"—");
@@ -31,9 +36,10 @@ function render(state){
  const tbody=$("#history");tbody.replaceChildren();
  for(const call of history){
   const row=document.createElement("tr");
-  for(const value of [fmtTime(call.started),call.callsign+" · "+call.dmr_id,[call.name,call.country].filter(Boolean).join(" · ")||"—","TS"+call.slot,(call.group?"TG ":"私呼 ")+call.target,call.source==="rf"?"RF":"NET",Number(call.duration).toFixed(1)+" s",metric(call.ber,"%")]){
-   const cell=document.createElement("td");cell.textContent=value;row.append(cell);
-  }tbody.append(row);
+  const screen=document.body.classList.contains("screen");
+  for(const value of [fmtTime(call.started),screen?call.callsign:call.callsign+" · "+call.dmr_id,screen?(call.name||call.country||"—"):[call.name,call.country].filter(Boolean).join(" · ")||"—","TS"+call.slot,(call.group?"TG ":"私呼 ")+call.target,call.source==="rf"?"RF":"NET",Number(call.duration).toFixed(1)+" s",metric(call.ber,"%")]){
+   const cell=document.createElement("td");cell.textContent=value;cell.title=String(value);row.append(cell);
+  }row.children[1].title=call.callsign+" · DMR ID "+call.dmr_id;countryFlag(row.children[2],call.country);tbody.append(row);
  }
  $("#empty").hidden=history.length>0;
  text("#modem","双工板 · "+(state.broker&&state.services?.host==="active"&&state.modem?.open?"通信正常 · "+state.modem.description:state.modem?.problem?"初始化失败 · "+state.modem.problem:"等待初始化"));
@@ -44,4 +50,5 @@ function render(state){
 async function poll(){try{const r=await fetch("/api/state",{cache:"no-store"});if(!r.ok)throw Error();render(await r.json());$("#connection").hidden=true;if(!readinessReported){document.documentElement.dataset.dmrReady="1";readinessReported=true;}}catch{$("#connection").hidden=false;text("#network","面板离线");$("#network").classList.remove("online");for(const slot of [1,2]){$("#slot"+slot).classList.remove("active");text("#slot"+slot+" .state","数据过期");}}finally{setTimeout(poll,1000)}}
 document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("selected",b===button));if(latest)render(latest)}));
 async function firstOpen(){try{const r=await fetch("/api/session");const info=await r.json();if(info.setup_required&&info.lan_setup_enabled)location.replace("/setup");}catch{}}
+if(document.body.classList.contains("screen"))text("thead th:nth-child(2)","呼号");
 firstOpen();poll();

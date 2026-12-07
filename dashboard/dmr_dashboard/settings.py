@@ -24,7 +24,7 @@ DEFAULTS = {"callsign": "", "dmr_id": 0, "essid": 0, "rx_frequency": 434755000,
     "bandwidth": 12500, "uart_port": "/dev/ttyAMA0", "uart_speed": 115200,
     "rx_offset": 0, "tx_offset": 0, "rf_level": 100,
     "master": "5051.master.brandmeister.network", "master_port": 62031,
-    "network_enabled": False, "hotspot_password": "", "timezone": "Australia/Perth", **OLED_DEFAULTS}
+    "network_enabled": False, "hotspot_password": "", "timezone": "Australia/Perth", "fan_profile":"cool", **OLED_DEFAULTS}
 
 def validate(data, previous=None):
     if not isinstance(data, dict) or set(data) - set(DEFAULTS):
@@ -70,6 +70,8 @@ def validate(data, previous=None):
         ZoneInfo(result["timezone"])
     except (ZoneInfoNotFoundError, ValueError):
         raise ValueError("请选择有效的 IANA 时区") from None
+    from .fan import PROFILES
+    if not isinstance(result["fan_profile"],str) or result["fan_profile"] not in PROFILES:raise ValueError("不支持的风扇配置")
     validate_oled(result)
     return result
 

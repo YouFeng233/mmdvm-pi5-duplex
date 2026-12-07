@@ -76,6 +76,15 @@ class HTTPTests(unittest.TestCase):
         self.assertNotIn(b'<dialog',body)
         self.assertEqual(self.request('GET','/api/masters')[0],401)
 
+    def test_wifi_contacts_and_flags_have_expected_access(self):
+        for path in ('/api/wifi','/api/contacts'):
+            self.assertEqual(self.request('GET',path)[0],401)
+        for path in ('/api/wifi','/api/wifi/scan','/api/wifi/enable','/api/contacts/update'):
+            self.assertEqual(self.request('POST',path,{})[0],401)
+        self.assertEqual(self.request('GET','/flags/us.svg')[0],200)
+        self.assertEqual(self.request('GET','/flags/../../etc/passwd')[0],404)
+        self.assertEqual(json.loads(self.request('GET','/country-codes.json')[2])['china'],'cn')
+
     def test_bootstrap_login_cookie_csrf_and_logout(self):
         account = {"username": "admin", "password": "A-long-test-password"}
         self.assertEqual(self.request("POST", "/api/bootstrap", account)[0], 200)
@@ -104,6 +113,12 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertTrue(json.loads(body)["settings"]["hotspot_password_set"])
         self.assertNotIn(b"private-test-secret",self.request("GET","/api/state")[2])
+        status,_,body=self.request("POST","/api/wifi",{"ssid":"TEST-NET","password":"wifi-fixture-only"},credentials)
+        self.assertEqual(status,200)
+        self.assertNotIn(b"wifi-fixture-only",body)
+        self.assertEqual(self.request("POST","/api/contacts/update",{},credentials)[0],200)
+        self.assertEqual(self.request("POST","/api/wifi/enable",{"country":"AU"},credentials)[0],200)
+        self.assertEqual(self.request("POST","/api/wifi/enable",{"country":"ZZ"},credentials)[0],400)
 
     def test_cross_origin_and_dns_rebinding_rejected(self):
         account = {"username": "admin", "password": "A-long-test-password"}

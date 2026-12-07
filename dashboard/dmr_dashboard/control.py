@@ -19,7 +19,7 @@ def request(operation, settings=None, socket_path=SOCKET_PATH):
     if settings is not None:
         payload["settings"] = settings
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(40)
+        client.settimeout(80 if operation=="wifi_apply" else 40)
         client.connect(str(socket_path))
         client.sendall(json.dumps(payload).encode() + b"\n")
         data = b""
@@ -56,6 +56,42 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation=="wifi_enable":
+            from .wifi_country import validate_country
+            from .wifi import status
+            data=message.get("settings")
+            if not isinstance(data,dict) or set(data)!={"country"}:raise ValueError("无线地区配置字段错误")
+            country=validate_country(data["country"])
+            if self.dry_run:return {"ok":True,"dry_run":True,"country":country,"networks":[],"devices":[],"radio_enabled":True}
+            path=self.root/"WifiCountry.json";old=path.read_bytes() if path.exists() else None
+            try:
+                write_atomic(path,(json.dumps({"country":country})+"\n").encode(),0o600)
+                subprocess.run(["systemctl","restart","dmr-wifi-country.service"],check=True,capture_output=True,timeout=20)
+            except (OSError,subprocess.SubprocessError):
+                if old is None:path.unlink(missing_ok=True)
+                else:write_atomic(path,old,0o600)
+                raise ValueError("无线启用失败，地区配置已恢复") from None
+            return status()
+        if operation in ("wifi_status","wifi_scan","wifi_apply"):
+            from . import wifi
+            if self.dry_run:
+                if operation=="wifi_apply":wifi.validate(message.get("settings"))
+                return {"ok":True,"dry_run":True,"networks":[],"devices":[]}
+            if operation=="wifi_status":return wifi.status()
+            return wifi.scan() if operation=="wifi_scan" else wifi.connect(message.get("settings"))
+        if operation in ("ids_status","ids_update"):
+            from .update_ids import metadata
+            info=metadata(Path("/var/lib/dmr-ids"))
+            statuses=[]
+            if not self.dry_run:
+                for unit in ("dmr-ids-update.service","dmr-ids-refresh.service"):
+                    status=subprocess.run(["systemctl","show",unit,"--property=ActiveState","--property=Result"],capture_output=True,text=True,timeout=3)
+                    statuses.append(dict(line.split("=",1) for line in status.stdout.splitlines() if "=" in line))
+            busy=any(item.get("ActiveState") in ("active","activating") for item in statuses)
+            if operation=="ids_update" and not self.dry_run and not busy:
+                subprocess.run(["systemctl","start","--no-block","dmr-ids-refresh.service"],check=True,capture_output=True,timeout=5)
+            return {"ok":True,"metadata":info,"requested":operation=="ids_update", "updating":busy,
+                    "last_failed":any(item.get("Result") not in (None,"success") for item in statuses)}
         if operation == "diagnostics":
             from .diagnostics import modem_status
             return {"ok": True, "modem": modem_status(self.load())}
@@ -71,12 +107,14 @@ class Controller:
         settings = validate(message.get("settings"), previous)
         files = render(settings)
         files["OLED.json"] = json.dumps(oled_config(settings), ensure_ascii=False, indent=2) + "\n"
+        files["Fan.json"] = json.dumps({"profile":settings["fan_profile"]})+"\n"
         files["settings.json"] = json.dumps(settings, ensure_ascii=False, indent=2) + "\n"
         files["configured"] = "configured\n"
         old = {name: (self.root / name).read_bytes() if (self.root / name).exists() else None for name in files}
         radio_changed = any(old[name] != files[name].encode() for name in ("Host.ini","Gateway.ini")) or old["configured"] is None
         oled_changed = old["OLED.json"] != files["OLED.json"].encode() and (settings["oled_model"] != "off" or previous["oled_model"] != "off")
-        services = (["mmdvm-dmr-gateway.service","mmdvm-dmr-host.service"] if radio_changed else []) + (["dmr-oled.service"] if oled_changed else [])
+        fan_changed = previous["fan_profile"] != settings["fan_profile"] or old["Fan.json"] is None
+        services = (["mmdvm-dmr-gateway.service","mmdvm-dmr-host.service"] if radio_changed else []) + (["dmr-oled.service"] if oled_changed else []) + (["dmr-fan.service"] if fan_changed else [])
         if not self.dry_run and radio_changed and not Path(settings["uart_port"]).exists():
             raise ValueError("指定的串口设备不存在；未应用配置")
         try:
@@ -102,7 +140,7 @@ class Controller:
                 subprocess.run(["timedatectl", "set-timezone", previous["timezone"]], capture_output=True, timeout=10)
                 if services:subprocess.run(["systemctl", "restart", *services], capture_output=True, timeout=25)
             raise ValueError("配置应用失败，已恢复之前的配置") from None
-        return {"ok": True, "settings": public_settings(settings), "dry_run": self.dry_run, "radio_restarted": radio_changed, "oled_restarted": oled_changed}
+        return {"ok": True, "settings": public_settings(settings), "dry_run": self.dry_run, "radio_restarted": radio_changed, "oled_restarted": oled_changed, "fan_applied": fan_changed}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

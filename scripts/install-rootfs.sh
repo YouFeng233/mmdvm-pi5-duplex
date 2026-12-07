@@ -79,7 +79,7 @@ p=Path('/etc/hosts');p.write_text(p.read_text().replace('raspberrypi','dmr-pi5')
 Path('/etc/timezone').write_text('Australia/Perth\n')
 PY
 ln -sf /usr/share/zoneinfo/Australia/Perth /etc/localtime
-systemctl enable mosquitto nginx dmr-dashboard dmr-control dmr-oled dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
+systemctl enable mosquitto nginx dmr-dashboard dmr-control dmr-oled dmr-fan dmr-wifi-country dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
 systemctl disable tailscaled ddclient || true
 # Apply the requested preset system account and separate Web onboarding.
 install -m 755 /opt/dmr-install/deploy/headless-setup /usr/local/sbin/dmr-headless-setup

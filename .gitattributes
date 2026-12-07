@@ -21,3 +21,7 @@ deploy/headless-setup text eol=lf
 
 dashboard/dmr_dashboard/static/fonts/*.txt text eol=lf
 dashboard/dmr_dashboard/static/fonts/OFL-SourceSansPro.txt text eol=crlf
+
+*.json text eol=lf
+*.svg text eol=lf
+*.c text eol=lf

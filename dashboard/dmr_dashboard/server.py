@@ -6,6 +6,7 @@ import mimetypes
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import threading
@@ -180,6 +181,13 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     "setup_required": auth.needs_setup(),
                     "lan_setup_enabled": bool(allow_lan_admin),
                     "csrf": session["csrf"] if session else ""})
+            if path in ("/api/wifi", "/api/contacts"):
+                if auth is None or not auth.session(self.cookie_token()):
+                    return self.json_response({"error":"请先登录"},401)
+                try:
+                    result=controller("wifi_status" if path=="/api/wifi" else "ids_status") if controller else {"ok":False,"error":"配置服务未启动"}
+                    return self.json_response(result,200 if result.get("ok") else 503)
+                except (OSError,ValueError):return self.json_response({"error":"本机服务不可用"},503)
             if path == "/api/masters":
                 if auth is None or not auth.session(self.cookie_token()):
                     return self.json_response({"error": "请先登录"}, 401)
@@ -204,7 +212,11 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     page = page.replace('href="/screen" class="view-switch">屏幕模式',
                                         'href="/dashboard" class="view-switch">完整面板')
                 return self.send_data(page.encode(), "text/html; charset=utf-8")
-            assets = {"/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
+            if re.fullmatch(r"/flags/[a-z]{2}\.svg", path):
+                file=STATIC/path.lstrip("/")
+                if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
+                self.send_error(404);return
+            assets = {"/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return
@@ -243,6 +255,13 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     return self.json_response({"error": "请先登录"}, 401)
                 if not hmac.compare_digest(self.headers.get("X-DMR-CSRF", ""), session["csrf"]):
                     return self.json_response({"error": "验证已过期，请重新打开设置"}, 403)
+                operations={"/api/wifi/enable":"wifi_enable","/api/wifi/scan":"wifi_scan","/api/wifi":"wifi_apply","/api/contacts/update":"ids_update"}
+                if path in operations:
+                    try:
+                        result=controller(operations[path],data) if controller else {"ok":False,"error":"配置服务未启动"}
+                    except ValueError as error:return self.json_response({"error":str(error)},400)
+                    except OSError:return self.json_response({"error":"配置服务不可用"},503)
+                    return self.json_response(result,200 if result.get("ok") else 400)
                 if path == "/api/settings":
                     if controller is None:
                         return self.json_response({"error": "本机配置服务尚未启动"}, 503)
@@ -263,7 +282,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 self.send_header("Set-Cookie", cookie)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", "public, max-age=86400" if content_type=="image/svg+xml" else "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'")
             self.end_headers()
