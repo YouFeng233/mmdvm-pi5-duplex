@@ -76,3 +76,35 @@ class OLEDTests(unittest.TestCase):
         image=frame(state,config,(128,128))
         self.assertEqual(image.size,(128,128))
         self.assertIsNotNone(image.crop((0,100,128,128)).getbbox())
+
+    def test_pixel_shift_preserves_pixels_and_test_pattern(self):
+        from dmr_dashboard.oled import frame
+        state={'broker':True,'system':{'temperature':46,'ip_addresses':['192.0.2.1']},'slots':{str(slot):{'target':91,'group':True,'callsign':'TEST'+str(slot),'dmr_id':1000000+slot,'status':'active'} for slot in (1,2)}}
+        for model,profile in OLED_MODELS.items():
+            if profile is None:continue
+            size=profile[1:]
+            config=oled_config(validate({**VALID,'oled_model':model,'oled_pixel_shift':True}))
+            base=frame(state,config,size,shift_phase=0)
+            pixels=sum(base.convert('L').getdata());bounds=base.getbbox();outputs=set()
+            for phase in range(8):
+                with self.subTest(model=model,phase=phase):
+                    moved=frame(state,config,size,shift_phase=phase);outputs.add(moved.tobytes())
+                    self.assertEqual(moved.size,size);self.assertEqual(sum(moved.convert('L').getdata()),pixels)
+                    self.assertTrue(all(abs(a-b)<=1 for a,b in zip(bounds,moved.getbbox())))
+            self.assertGreater(len(outputs),1)
+            off={**config,'oled_pixel_shift':False}
+            self.assertEqual(frame(state,off,size,shift_phase=5).tobytes(),base.tobytes())
+            pattern={**config,'oled_test':True}
+            self.assertEqual(frame(state,pattern,size,shift_phase=0).tobytes(),frame(state,pattern,size,shift_phase=5).tobytes())
+
+    def test_pixel_shift_default_and_oled_only_save(self):
+        self.assertTrue(validate(VALID)['oled_pixel_shift'])
+        with self.assertRaises(ValueError):validate({**VALID,'oled_pixel_shift':1})
+        with tempfile.TemporaryDirectory() as directory:
+            controller=Controller(Path(directory),dry_run=True)
+            controller.execute({'operation':'apply','settings':VALID})
+            before=(Path(directory)/'Host.ini').read_bytes()
+            result=controller.execute({'operation':'apply','settings':{'oled_pixel_shift':False}})
+            self.assertFalse(result['radio_restarted']);self.assertTrue(result['oled_restarted'])
+            self.assertFalse(controller.load()['oled_pixel_shift'])
+            self.assertEqual(before,(Path(directory)/'Host.ini').read_bytes())

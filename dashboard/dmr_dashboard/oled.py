@@ -3,6 +3,7 @@ import json
 import logging
 import signal
 import threading
+import time
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 from .settings import OLED_DEFAULTS, OLED_MODELS, validate_oled
@@ -10,7 +11,23 @@ from .settings import OLED_DEFAULTS, OLED_MODELS, validate_oled
 CONFIG=Path('/etc/mmdvm-dmr/OLED.json')
 STATUS=Path('/run/dmr-oled/status.json')
 
-def frame(state,config,size):
+PIXEL_SHIFT_SECONDS=30
+PIXEL_SHIFT_OFFSETS=((0,0),(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1),(0,-1))
+
+
+def shift_frame(image,phase):
+    """Move by at most one pixel; clear the old position and never clip lit pixels."""
+    from PIL import Image
+    bounds=image.getbbox()
+    if bounds is None:return image
+    dx,dy=PIXEL_SHIFT_OFFSETS[phase%len(PIXEL_SHIFT_OFFSETS)]
+    left,top,right,bottom=bounds
+    dx=max(-left,min(dx,image.width-right));dy=max(-top,min(dy,image.height-bottom))
+    moved=Image.new(image.mode,image.size,0);moved.paste(image,(dx,dy))
+    return moved
+
+
+def frame(state,config,size,shift_phase=0):
     from PIL import Image,ImageDraw,ImageFont,ImageOps
     image=Image.new('1',size,0);draw=ImageDraw.Draw(image)
     try:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',10)
@@ -42,7 +59,7 @@ def frame(state,config,size):
             active=bool(call and call.get('status')=='active' and state.get('broker'))
             if size[1]>=96:
                 y=32+(index-1)*50
-                draw.line((0,y-4,size[0]-1,y-4),fill=255)
+                draw.line((1,y-4,size[0]-2,y-4),fill=255)
                 if not call:text(y,'TS'+str(index)+' IDLE',12)
                 else:
                     text(y,'TS'+str(index)+' '+('TG' if call.get('group') else 'PC')+str(call.get('target','?')))
@@ -54,6 +71,7 @@ def frame(state,config,size):
             else:
                 text(y,str(index)+':'+('TG' if call.get('group') else 'PC')+str(call.get('target','?'))+' '+(call.get('callsign') or '?'))
                 if size[1]>=64:text(y+10,str(call.get('dmr_id','?'))+(' LIVE' if active else ' LAST'))
+    if config.get('oled_pixel_shift',True) and not config['oled_test']:image=shift_frame(image,shift_phase)
     return ImageOps.invert(image.convert('L')).convert('1') if config['oled_invert'] else image
 
 def open_device(config,serial=None):
@@ -97,9 +115,9 @@ def run(stop,config_path=CONFIG,status_path=STATUS,opener=None,device_factory=op
                     try:
                         with opener.open('http://127.0.0.1:8080/api/state',timeout=3) as response:state=json.load(response)
                     except Exception:state={}
-                    image=frame(state,config,(device.width,device.height));data=image.tobytes()
+                    image=frame(state,config,(device.width,device.height),shift_phase=int(time.monotonic()//PIXEL_SHIFT_SECONDS));data=image.tobytes()
                     if data!=last:device.display(image.convert(device.mode));last=data
-                    status({'state':'sending','message':'显示数据已发送；请观察实屏确认型号与方向','model':config['oled_model'],'address':config['oled_address']})
+                    status({'state':'sending','message':'显示数据已发送；请观察实屏确认型号与方向','model':config['oled_model'],'address':config['oled_address'],'pixel_shift_enabled':config['oled_pixel_shift'] and not config['oled_test'],'pixel_shift_pixels':1,'pixel_shift_seconds':PIXEL_SHIFT_SECONDS})
                     stop.wait(1)
             except Exception as error:status({'state':'error','message':'OLED 未就绪：'+str(error)[:200]})
             finally:

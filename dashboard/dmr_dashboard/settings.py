@@ -5,14 +5,14 @@ import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 OLED_MODELS = {"off":None,"ssd1306_128x64":("ssd1306",128,64),"ssd1306_128x32":("ssd1306",128,32),"sh1106_128x64":("sh1106",128,64),"ssd1309_128x64":("ssd1309",128,64),"sh1107_128x128":("sh1107",128,128),"ssd1327_128x128":("ssd1327",128,128),"ssd1315_128x64":("ssd1315",128,64)}
-OLED_DEFAULTS = {"oled_model":"off","oled_bus":1,"oled_address":"0x3c","oled_rotation":0,"oled_brightness":50,"oled_invert":False,"oled_test":False}
+OLED_DEFAULTS = {"oled_model":"off","oled_bus":1,"oled_address":"0x3c","oled_rotation":0,"oled_brightness":50,"oled_invert":False,"oled_test":False,"oled_pixel_shift":True}
 
 def validate_oled(settings):
     if not isinstance(settings.get("oled_model"),str) or settings["oled_model"] not in OLED_MODELS:raise ValueError("不支持的 OLED 型号")
     for key,choices in (("oled_bus",range(21)),("oled_rotation",(0,180)),("oled_brightness",range(101))):
         if type(settings.get(key)) is not int or settings[key] not in choices:raise ValueError(key+" 超出有效范围")
     if settings.get("oled_address") not in ("0x3c","0x3d"):raise ValueError("OLED 地址只接受 0x3c 或 0x3d")
-    for key in ("oled_invert","oled_test"):
+    for key in ("oled_invert","oled_test","oled_pixel_shift"):
         if type(settings.get(key)) is not bool:raise ValueError(key+" 必须是布尔值")
     return settings
 

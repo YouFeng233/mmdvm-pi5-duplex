@@ -30,7 +30,8 @@
 <label>I²C 地址<select name="oled_address"><option value="0x3c">0x3C（常见）</option><option value="0x3d">0x3D</option></select></label>
 <label>方向<select name="oled_rotation"><option value="0">正常</option><option value="180">旋转 180°</option></select></label>
 <label>亮度（0–100）<input name="oled_brightness" type="number" min="0" max="100" required></label>
-<div class="checks"><label><input name="oled_invert" type="checkbox">反色</label><label><input name="oled_test" type="checkbox">显示测试图</label></div>
+<div class="checks"><label><input name="oled_invert" type="checkbox">反色</label><label><input name="oled_test" type="checkbox">显示测试图</label><label><input name="oled_pixel_shift" type="checkbox">防烧屏微移（1 像素）</label></div>
+<p>正常显示时每 30 秒轻微换位，避免内容长期固定在同一位置；测试图不移动。建议配合适中亮度使用。</p>
 <p id="oled-status" role="status">等待 OLED 状态</p><button type="button" id="refresh-oled">刷新小屏状态</button>
 <p>不亮先检查总线 1 和地址 0x3C；偏移或乱码可改试 SH1106。尺寸不能保证型号，发送成功也不能自动识别控制器，请观察实屏。支持直接接树莓派 I²C 的小屏。</p>
 </fieldset><p id="settings-error" role="alert"></p><button id="save-settings" class="primary" disabled>保存并应用 DMR 设置</button>
