@@ -1,0 +1,7 @@
+{
+  "image_source_commit": "1da59393d1ea5f0e4be44dde002a0347ec682745f181e05b6ed7b5ace4edf5e2",
+  "application_files_matching_frozen_source_and_release_source_zip": 283,
+  "core_build_matches_image_manifest": true,
+  "upstream_lock_matches_image_manifest": true,
+  "wizard_included": true
+}

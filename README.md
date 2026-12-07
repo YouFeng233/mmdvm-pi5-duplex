@@ -2,21 +2,22 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**实机热更新（Preview 7 开发中）**：已修复双工 HS 板设频兼容和新版 Gateway 的 `[Info]` 上报，实机确认板卡初始化与 BrandMeister 连接成功。新增 `/settings` 独立管理页、树莓派侧服务器测速、密码保存提示、CPU / 风扇检测、散热配置、Wi-Fi 管理、手动联系人更新、本地国旗及四种 OLED 驱动选择。[热更新记录与验证范围](docs/live-update-20261207.md)。公开可刷镜像仍为 Preview 6，不包含这次修复。
+**已发布 [Preview 7 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.7)。** 64 位 Raspberry Pi OS 桌面、DMR 双工专用，建议 32 GB 或更大的 TF 卡。修复旧 HS 板卡设频兼容与新版 Gateway 的 BrandMeister 上报；系统账户 `pi-star / raspberry`，无需显示器创建系统账户。Web 首次单独创建管理员。
 
-**已发布 [Preview 6 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.6)。** 已完整刷新官方正式软件源并执行全量升级，1,660 个已安装软件包完成核对，实际更新 19 个，剩余更新与 held 包均为 0。
+新增 `/settings` 独立管理页与四步 `/setup` 向导：创建管理员、网络与地区、电台与屏幕、完成。Wi-Fi 地区手动选择并显式应用，也可继续有线。包含 BM 服务器测速、密码保存提示、板卡检测、OLED 多驱动、三组风扇配置、联系人更新与本地国旗。`/screen` 开机保持 Caller；普通浏览器使用 `/dashboard`。灰色面板与 Source Sans Pro / Inconsolata 字体沿用原设计。
 
-内核 `6.18.65+rpt-rpi-2712`、通用 ARM64 内核和 raspi-firmware 已是该次查询的官方稳定候选，版本号保持不变。Tailscale 升至 1.106.3、Cloudflared 升至 2026.12.0、Nginx 更新至 Debian 安全修订 deb13u12，并更新树莓派网络、GPIO、EEPROM 与关机工具。两套 DMR 上游提交已核对为当时最新，且在升级后的系统中验证执行。
+本轮完整刷新正式软件源，升级 13 个已有软件包、新增 5 个 OLED 依赖，核对 1,665 个已安装包，剩余升级与 held 均为 0。Pi 5 内核保持该次正式源候选 `6.18.65+rpt-rpi-2712`；Chromium 156.0.8078.129、OpenSSL 3.5.10、Mesa 26.2.8、Tailscale 1.106.4、Cloudflared 2026.12.0。Host 锁定 `7283138`，Gateway 锁定 `d75d466`。
 
-31 项镜像内 ARM64 测试、18 项出厂检查和 45 项完整模拟冷启动检查通过，使用候选启动分区的内核 / initramfs 验证，模拟器正常关机。16 个发布附件的服务器大小与 SHA-256 全部核对，匿名下载可用。[安装与版本说明](docs/preview-6.md)、[完整升级记录](docs/validation/preview-6/upgrade-verification.json)、[发布核验](docs/validation/preview-6/public-release-verification.json)。
+50 项镜像内 ARM64 应用测试、26 项出厂检查、53 项完整模拟冷启动检查通过，另通过 16 项实机 Chromium 隔离向导检查。压缩文件解压回读一致，21 个公开附件的服务器大小与 SHA-256 已核对。[安装与版本说明](docs/preview-7.md)、[升级记录](docs/validation/preview-7/upgrade-verification.json)、[发布核验](docs/validation/preview-7/public-release-verification.json)。
 
-保留 `pi-star / raspberry` 无显示器 SSH、独立 Web 管理员、灰色 Caller、Source Sans Pro / Inconsolata 字体、`/screen` 与 `/dashboard`。Pi 5 原生启动、扩容、UART 双工板初始化、BrandMeister 连接和风扇已完成实机检查；实际手台双向通话、实体 OLED / 七英寸屏及远程账户仍待验收。旧 Release 与 tag 保持不变。
+此前 Preview 6 加 SSH 热更新已在 Pi 5 确认启动 / 扩容、双工板初始化、BM 连接和风扇提速；OLED 的 I²C-1 `0x3C` 有应答。完整 Preview 7 重刷、手台双向语音、OLED 显示效果、七英寸实体屏及个人远程账户仍待实际验收。参见[目标证据与现场步骤](docs/preview-7-acceptance.md)、[实机热更新记录](docs/live-update-20261207.md)。[Preview 6](docs/preview-6.md)及更早 Release 和 tag 保持原样。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
 - [完整实机验收与只读报告](docs/first-hardware-test.md)
 - [新增桌面运行与模拟关机验证](docs/runtime-validation.md)
-- [Preview 6 使用说明](docs/preview-6.md)
+- [Preview 7 使用说明](docs/preview-7.md)
+- [Preview 7 目标证据与现场验收](docs/preview-7-acceptance.md)
 - [Preview 更新与已知限制](docs/preview-20261203.md)
 - [镜像构建与复现](docs/rebuild-image.md)
 - [功能与验收表](docs/requirements.md)
@@ -30,7 +31,7 @@
 | --- | --- |
 | Raspberry Pi 5 | 实机检测为 4 GB，32 GB TF 卡 |
 | BI7JTA 双工板 | 待核对 PCB 丝印、硬件版本和接口，暂按 GPIO 双工热点 HAT 做资料准备 |
-| 带风扇的 PoE HAT | 用户反馈官方纯净系统可直接使用；保留官方默认驱动，供电、风扇及叠装待实机检查 |
+| 带风扇的 PoE HAT | 已确认风扇提速与转速反馈；保留官方驱动，PoE 供电与叠装仍需实物核对 |
 
 ## 从这里开始
 
@@ -41,4 +42,4 @@
 - [镜像与上游源码](docs/references.md)：官方镜像入口、适用场景，以及 Host、面板和板载固件的源码。
 - [Pi 5 首次验证](docs/pi5-bring-up.md)：按 USB-C 供电、GPIO modem、双工、PoE 叠装的顺序分步验证，并记录可复现的配置。
 
-**首个里程碑**：只接双工板，使用 USB-C 供电和单独的测试卡，确认 Pi 5 能读取 modem 的固件版本。先保留原有 SD 卡和射频板固件，跑通后再选择要修改的代码层。
+**当前验收重点**：完整新镜像重刷后复核板卡初始化与 BM 连接，再分别确认 TS1 / TS2 双向语音、OLED 和未来七英寸屏的实际显示。

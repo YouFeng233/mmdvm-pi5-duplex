@@ -1,4 +1,4 @@
-# Preview 7 构建记录（尚未发布镜像）
+# Preview 7 桌面镜像
 
 本版将实机热更新中验证的板卡、BM 配置、独立管理页、OLED、风扇、Wi-Fi、联系人和国旗纳入出厂镜像。
 
@@ -36,6 +36,10 @@ Host 锁定 `728313877fe10c223512550471870ce163fa4d10`，Gateway 保持 `d75d466
 
 包含新向导的完整候选镜像已通过 [53 项完整冷启动检查](validation/preview-7/gui-cold-boot-verification.json)、[26 项出厂检查](validation/preview-7/public-factory-checks.json)和压缩文件解压回读校验；模拟系统正常关机。稳定软件源本轮升级 13 个软件包、新增 5 个 OLED 依赖，1,665 个已安装包的核对结果为无剩余升级或 held；见[升级记录](validation/preview-7/upgrade-verification.json)。
 
-GitHub 发布附件正在更新到未公开草稿，尚未发布此镜像。本阶段不重刷用户的 TF 卡；完整镜像的 Pi 5 重新刷卡、实体 OLED / 七英寸屏和手台双向通话仍待实际验收。
+[Preview 7 已发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.7)，下载 `.img.xz` 后按附件 `README-preview-7.md` 使用 Rufus 或自定义镜像方式写入 TF 卡。压缩大小 1,622,199,432 字节，解压后 12 GiB，首次启动扩容。
+
+压缩 SHA-256：`bd56e6b329c51ca5b7c48053872134811a2d529be4c0e8c1cb408b4cd0683edf`。21 个公开附件的大小与服务端摘要见[发布核验](validation/preview-7/public-release-verification.json)。完整镜像的 Pi 5 重新刷卡、实体 OLED / 七英寸屏和手台双向通话仍待实际验收。
 
 [目标对应证据与现场验收步骤](preview-7-acceptance.md)。
+
+[匿名下载与源码标签核验](validation/preview-7/anonymous-download-verification.json)、[镜像与源码文件一致性](validation/preview-7/source-consistency.json)。
