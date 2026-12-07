@@ -1,0 +1,19 @@
+{
+  "checked_utc": "2026-12-07T12:55:17.478306+00:00",
+  "brandmeister": "connected",
+  "broker": true,
+  "history_records": 15,
+  "network_history_records": 15,
+  "network_records_with_dmr_id": 15,
+  "network_records_with_resolved_callsign": 15,
+  "network_records_with_country": 15,
+  "network_records_with_local_flag_mapping": 15,
+  "sample_flag_endpoint_ok": true,
+  "active_network_slots": 0,
+  "scope": "Read-only summary of real incoming network calls; no callsigns, IDs, targets, IPs or passwords exported. This does not test RF uplink.",
+  "user_confirmed_handheld_network_reception": true,
+  "user_confirmed_rf_uplink": false,
+  "user_feedback": "After adding a group in BrandMeister, the handheld received conversation. Only reception has been tested.",
+  "path_verified_by_user": "BrandMeister -> hotspot RF downlink -> handheld audio",
+  "full_bidirectional_voice_verified": false
+}
