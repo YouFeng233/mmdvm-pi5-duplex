@@ -1,0 +1,20 @@
+{
+  "architecture": "aarch64",
+  "projects": {
+    "host": {
+      "repository": "https://github.com/g4klx/MMDVM-Host.git",
+      "commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+      "binary": "MMDVM-Host",
+      "version": "MMDVM-Host version 20261028 git #e7757d2",
+      "sha256": "246a441c3b99699676a018ced32b07ffd7b5ff6f303036376c3225e3e39741c5"
+    },
+    "gateway": {
+      "repository": "https://github.com/g4klx/DMRGateway.git",
+      "commit": "dba831cc441d77b4e9743d198ce3971543b18f66",
+      "binary": "DMRGateway",
+      "version": "DMRGateway version 20261028 git #dba831c",
+      "sha256": "52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"
+    }
+  },
+  "host_patch_sha256": "3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f"
+}

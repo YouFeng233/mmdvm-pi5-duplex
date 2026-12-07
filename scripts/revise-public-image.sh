@@ -85,6 +85,8 @@ import os,json,hashlib,datetime,re
 r=Path(os.environ['ROOT'])
 checks={
  'peripheral_services_enabled':all((r/'etc/systemd/system/multi-user.target.wants'/(name+'.service')).is_symlink() for name in ('dmr-oled','dmr-fan','dmr-wifi-country')),
+ 'pinned_oled_runtime':json.loads((r/'opt/dmr-oled-venv/dmr-runtime.json').read_text())['versions']=={'luma.oled':'3.16.0','luma.core':'2.6.0'},
+ 'oled_runtime_service':'ExecStart=/opt/dmr-oled-venv/bin/python3' in (r/'etc/systemd/system/dmr-oled.service').read_text(),
  'oled_service_account':any(line.startswith('dmr-oled:') for line in (r/'etc/passwd').read_text().splitlines()),
  'i2c_boot_enabled':'dtparam=i2c_arm=on' in (r/'boot/firmware/config.txt').read_text(),
  'fan_boot_profile':'dtparam=fan_temp3=50000' in (r/'boot/firmware/config.txt').read_text(),
@@ -125,6 +127,7 @@ clock=r/'var/lib/systemd/timesync/clock';assert clock.is_file();clock.touch()
 m['clock_floor_utc']=datetime.datetime.fromtimestamp(clock.stat().st_mtime,datetime.timezone.utc).isoformat()
 m['application_sha256']={str(p.relative_to(r/'opt/dmr-dashboard')):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((r/'opt/dmr-dashboard').rglob('*')) if p.is_file() and '__pycache__' not in str(p)}
 count=re.search(r'Ran (\d+) tests',Path('/output/rootfs-tests.log').read_text()).group(1)
+m['oled_runtime']=json.loads((r/'opt/dmr-oled-venv/dmr-runtime.json').read_text())
 m['rootfs_tests']=count+' tests passed inside actual ARM64 image userspace'
 (r/'etc/dmr-image.json').write_text(json.dumps(m,indent=2)+'\n')
 Path('/output/image-manifest.json').write_text(json.dumps(m,indent=2)+'\n')

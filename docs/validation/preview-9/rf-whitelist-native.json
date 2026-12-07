@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "architecture": "aarch64",
+  "host_commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+  "allowed_ids_checked": 500,
+  "native_parser_kept_first_and_last_id": true,
+  "native_policy_rejected_unlisted_ids": true,
+  "native_policy_switch_off_restored_access": true,
+  "native_self_only_disabled": true,
+  "unlisted_station_own_id_rejected": true,
+  "source_audit_rf_source_checks": 4,
+  "source_audit_network_path_has_no_source_whitelist_check": true,
+  "radio_accessed": false,
+  "scope": "Actual CConf/DMRAccessControl execution plus direction-boundary source audit; no physical RF or network forwarding test."
+}

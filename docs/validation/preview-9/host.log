@@ -1,0 +1,80 @@
+MMDVM-Host (dmr-host) connecting to MQTT as Host.21
+MQTT: on_connect: Connection Accepted.
+I: 2026-12-07 21:31:53.364 This software is for use on amateur radio networks only,
+MQTT: on_subscribe: 0:2
+MQTT: on_subscribe: 0:2
+I: 2026-12-07 21:31:53.384 it is to be used for educational purposes only. Its use on
+I: 2026-12-07 21:31:53.386 commercial networks is strictly prohibited.
+I: 2026-12-07 21:31:53.386 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+I: 2026-12-07 21:31:53.387 MMDVM-Host-20261028 is starting
+I: 2026-12-07 21:31:53.390 Built 21:29:09 Dec  7 2026 (GitID #e7757d2)
+I: 2026-12-07 21:31:53.398 General Parameters
+I: 2026-12-07 21:31:53.398     Callsign: TEST
+I: 2026-12-07 21:31:53.399     Id: 1000001
+I: 2026-12-07 21:31:53.400     Duplex: yes
+I: 2026-12-07 21:31:53.401     Timeout: 180s
+I: 2026-12-07 21:31:53.401     DMR: enabled
+I: 2026-12-07 21:31:53.402 Modem Parameters
+I: 2026-12-07 21:31:53.402     Protocol: null
+I: 2026-12-07 21:31:53.402     RX Invert: no
+I: 2026-12-07 21:31:53.403     TX Invert: yes
+I: 2026-12-07 21:31:53.403     PTT Invert: no
+I: 2026-12-07 21:31:53.404     TX Delay: 100ms
+I: 2026-12-07 21:31:53.404     RX Offset: 0Hz
+I: 2026-12-07 21:31:53.404     TX Offset: 0Hz
+I: 2026-12-07 21:31:53.404     RX DC Offset: 0
+I: 2026-12-07 21:31:53.405     TX DC Offset: 0
+I: 2026-12-07 21:31:53.405     RF Level: 100.0%
+I: 2026-12-07 21:31:53.406     DMR Delay: 0 (0.0ms)
+I: 2026-12-07 21:31:53.407     RX Level: 50.0%
+I: 2026-12-07 21:31:53.407     CW Id TX Level: 50.0%
+I: 2026-12-07 21:31:53.407     DMR TX Level: 50.0%
+I: 2026-12-07 21:31:53.407     TX Frequency: 0Hz (0Hz)
+I: 2026-12-07 21:31:53.408     RX Frequency: 0Hz (0Hz)
+I: 2026-12-07 21:31:53.408     Use COS as Lockout: no
+M: 2026-12-07 21:31:53.409 Opening the MMDVM
+I: 2026-12-07 21:31:55.420 MMDVM protocol version: 2, description: Null Modem Controller
+I: 2026-12-07 21:31:55.421 CPU: ST-Micro ARM, UDID: 000000000000000000000000
+I: 2026-12-07 21:31:55.422 Modes: D-Star DMR YSF P25 NXDN FM POCSAG
+I: 2026-12-07 21:31:55.446 Opening network connections
+I: 2026-12-07 21:31:55.448 DMR Network Parameters
+I: 2026-12-07 21:31:55.449     Gateway Address: 127.0.0.1
+I: 2026-12-07 21:31:55.450     Gateway Port: 62031
+I: 2026-12-07 21:31:55.450     Local Address: 127.0.0.1
+I: 2026-12-07 21:31:55.451     Local Port: 62032
+I: 2026-12-07 21:31:55.451     Jitter: 360ms
+I: 2026-12-07 21:31:55.452     Slot 1: enabled
+I: 2026-12-07 21:31:55.452     Slot 2: enabled
+I: 2026-12-07 21:31:55.452     Mode Hang: 3s
+M: 2026-12-07 21:31:55.454 DMR, Opening DMR Network
+I: 2026-12-07 21:31:55.455 Opening UDP port on 62032
+I: 2026-12-07 21:31:55.456 DMR Id Lookups
+I: 2026-12-07 21:31:55.456     File: /var/lib/dmr-ids/current/users.csv
+I: 2026-12-07 21:31:55.457     Reload: 1 hours
+I: 2026-12-07 21:31:55.457 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+W: 2026-12-07 21:31:55.459 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+I: 2026-12-07 21:31:55.462 Starting protocol handlers
+I: 2026-12-07 21:31:55.462 Started the DMR Id lookup reload thread
+I: 2026-12-07 21:31:55.462 DMR RF Parameters
+I: 2026-12-07 21:31:55.463     Id: 1000001
+I: 2026-12-07 21:31:55.463     Color Code: 1
+I: 2026-12-07 21:31:55.464     Self Only: no
+I: 2026-12-07 21:31:55.464     Embedded LC Only: no
+I: 2026-12-07 21:31:55.465     Dump Talker Alias Data: yes
+I: 2026-12-07 21:31:55.465     Talker Alias for network calls without one: no
+I: 2026-12-07 21:31:55.465     Prefixes: 0
+I: 2026-12-07 21:31:55.465     Call Hang: 3s
+I: 2026-12-07 21:31:55.466     TX Hang: 3s
+I: 2026-12-07 21:31:55.466     Mode Hang: 10s
+I: 2026-12-07 21:31:55.467     OVCM: off
+I: 2026-12-07 21:31:55.467     Trunking: no
+I: 2026-12-07 21:31:55.467     DMR Roaming Beacons Type: off
+I: 2026-12-07 21:31:55.643 MMDVM-Host is stopping
+I: 2026-12-07 21:31:56.463 Stopped the DMR Id lookup reload thread
+I: 2026-12-07 21:31:56.464 Closing network connections
+M: 2026-12-07 21:31:56.465 DMR, Closing DMR Network
+I: 2026-12-07 21:31:56.466 Stopping protocol handlers
+I: 2026-12-07 21:31:56.468 MMDVM-Host-20261028 has stopped
+M: 2026-12-07 21:31:56.469 Closing the MMDVM
+MQTT: on_disconnect: Success
+I: 2026-12-07 21:31:56.482 MMDVM-Host-20261028 exited on receipt of SIGTERM

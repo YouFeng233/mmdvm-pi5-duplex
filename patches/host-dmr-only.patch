@@ -80,3 +80,19 @@
  
  #include <cstdio>
  #include <cassert>
+--- a/NXDNControl.cpp
++++ b/NXDNControl.cpp
+@@ -1454,6 +1454,7 @@
+ 
+ #endif
+ 
++#if defined(USE_NXDN)
+ // With Self Only on: the station's own ID, or one on the white list.
+ bool CNXDNControl::isAllowed(unsigned short srcId) const
+ {
+@@ -1464,3 +1465,5 @@
+ {
+ 	m_whiteList = whiteList;
+ }
++
++#endif

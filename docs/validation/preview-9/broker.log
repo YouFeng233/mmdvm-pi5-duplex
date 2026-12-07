@@ -1,0 +1,26 @@
+1796679112: mosquitto version 2.0.21 starting
+1796679112: Config loaded from /tmp/tmp7n0ysh42/mosquitto.conf.
+1796679112: Opening ipv4 listen socket on port 1883.
+1796679112: mosquitto version 2.0.21 running
+1796679113: New connection from 127.0.0.1:38421 on port 1883.
+1796679113: New client connected from 127.0.0.1:38421 as dmr-desktop-observer (p2, c1, k60).
+1796679113: New connection from 127.0.0.1:43578 on port 1883.
+1796679113: New client connected from 127.0.0.1:43578 as DMRGateway.18 (p2, c1, k60).
+1796679113: New connection from 127.0.0.1:43592 on port 1883.
+1796679113: New client connected from 127.0.0.1:43592 as Host.21 (p2, c1, k60).
+1796679115: New connection from 127.0.0.1:58590 on port 1883.
+1796679115: New client connected from 127.0.0.1:58590 as auto-FA32E6C3-B1BD-51DD-F6C9-CE487890F786 (p2, c1, k60).
+1796679115: Client auto-FA32E6C3-B1BD-51DD-F6C9-CE487890F786 disconnected.
+1796679115: New connection from 127.0.0.1:58600 on port 1883.
+1796679115: New client connected from 127.0.0.1:58600 as auto-9E1622AF-969E-0135-93FB-7B5FB0C64609 (p2, c1, k60).
+1796679115: Client auto-9E1622AF-969E-0135-93FB-7B5FB0C64609 disconnected.
+1796679115: New connection from 127.0.0.1:58608 on port 1883.
+1796679115: New client connected from 127.0.0.1:58608 as auto-DCA3C4CF-073E-1FFD-8C5E-2BDDA7FC202A (p2, c1, k60).
+1796679115: Client auto-DCA3C4CF-073E-1FFD-8C5E-2BDDA7FC202A disconnected.
+1796679115: New connection from 127.0.0.1:58618 on port 1883.
+1796679115: New client connected from 127.0.0.1:58618 as auto-08549923-FC81-3363-EAB4-0FDDE6CA9C72 (p2, c1, k60).
+1796679115: Client auto-08549923-FC81-3363-EAB4-0FDDE6CA9C72 disconnected.
+1796679115: Client DMRGateway.18 disconnected.
+1796679116: Client Host.21 disconnected.
+1796679116: Client dmr-desktop-observer disconnected.
+1796679116: mosquitto version 2.0.21 terminating

@@ -118,8 +118,17 @@ try:
         checks['core_binaries_execute_after_upgrade']=statuses['MMDVM-Host'] and statuses['DMRGateway']
         checks['updated_remote_tools_execute']=statuses['Tailscale'] and statuses['Cloudflared']
         details['installed_tool_versions']=versions
+    stage('testing_pinned_oled_runtime')
+    oled_runtime=json.loads(subprocess.check_output(['/opt/dmr-oled-venv/bin/python3','-c',"import importlib.metadata,json;from luma.oled import device;print(json.dumps({'versions':{n:importlib.metadata.version(n) for n in ['luma.oled','luma.core']},'drivers':all(hasattr(device,n) for n in ['ssd1306','ssd1309','sh1106','sh1107','ssd1327','ssd1315'])}))"],text=True))
+    checks['pinned_oled_driver_versions']=oled_runtime['versions']=={'luma.oled':'3.16.0','luma.core':'2.6.0'} and oled_runtime['drivers']
+    details['oled_runtime']=oled_runtime
+    checks['oled_service_uses_pinned_runtime']='/opt/dmr-oled-venv/bin/python3' in subprocess.check_output(['systemctl','show','dmr-oled.service','--property=ExecStart','--value'],text=True)
+    wait_for(lambda:Path('/run/dmr-oled/status.json').exists(),60)
+    checks['factory_oled_stays_off']=json.loads(Path('/run/dmr-oled/status.json').read_text()).get('state')=='disabled' and not Path('/etc/mmdvm-dmr/OLED.json').exists()
     stage('waiting_for_dashboard')
     checks['dashboard_http']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state')))
+    image_revision=json.loads(Path('/etc/dmr-image.json').read_text())['revision'].removeprefix('v')
+    checks['dashboard_matches_image_revision']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state').get('system',{}).get('dashboard_version')==image_revision,60))
     headless=Path('/etc/dmr-headless-image').exists()
     admin=pwd.getpwuid(1000)
     if headless:
@@ -241,6 +250,9 @@ try:
     client.call('Page.navigate',{'url':'http://127.0.0.1:8080/settings'})
     wait_for(lambda:client.evaluate('location.pathname === "/settings" && !document.querySelector("#save-settings").disabled'),60)
     checks['whitelist_default_off']=client.evaluate('!document.querySelector("[name=rf_whitelist_enabled]").checked')
+    checks['oled_size_and_new_models_in_full_image']=client.evaluate('document.querySelector("[name=oled_model]").options.length === 8 && document.querySelector("[name=oled_model]").textContent.includes("英寸") && !!document.querySelector("option[value=sh1107_128x128]") && !!document.querySelector("option[value=ssd1327_128x128]") && !!document.querySelector("option[value=ssd1315_128x64]")')
+    checks['oled_pixel_shift_default_on_in_full_image']=client.evaluate('document.querySelector("[name=oled_pixel_shift]").checked')
+
     client.evaluate('var w=document.querySelector("#settings-form");w.elements.rf_whitelist_ids.value="1000001,1000002";w.elements.rf_whitelist_enabled.checked=true;w.requestSubmit();true')
     wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && !document.querySelector("#settings-error").textContent'),120)
     checks['whitelist_saved_in_native_host_config']='WhiteList=1000001,1000002' in Path('/etc/mmdvm-dmr/Host.ini').read_text()
@@ -253,10 +265,20 @@ try:
     client.evaluate('document.querySelector("header .brand").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/dashboard" && document.documentElement.dataset.dmrReady === "1"'),60)
     checks['normal_dashboard_route']=client.evaluate('!document.body.classList.contains("screen") && !!document.querySelector("#system")')
+    checks['full_dashboard_uses_readable_font']=client.evaluate('Number(getComputedStyle(document.body).fontWeight)>=600 && getComputedStyle(document.body).fontFamily.includes("Noto Sans CJK SC") && document.documentElement.scrollWidth <= innerWidth')
     client.evaluate('document.querySelector(".view-switch").click();true')
     checks['switch_back_to_screen']=bool(wait_for(lambda:client.evaluate('location.pathname === "/screen" && document.body.classList.contains("screen") && document.documentElement.dataset.dmrReady === "1"'),60))
     client.evaluate('document.querySelector("#settings").click();true')
     wait_for(lambda:client.evaluate('location.pathname === "/settings" && !document.querySelector("#admin-content").hidden'),60)
+    stage('testing_oled_pixel_shift_setting')
+    before_pixel_setting=Path('/etc/mmdvm-dmr/Host.ini').read_bytes()
+    wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled'),60)
+    client.evaluate('document.querySelector("[name=oled_pixel_shift]").checked=false;document.querySelector("#settings-form").requestSubmit();true')
+    wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && !document.querySelector("#settings-error").textContent'),120)
+    checks['oled_pixel_shift_can_be_disabled']=json.loads(Path('/etc/mmdvm-dmr/settings.json').read_text())['oled_pixel_shift'] is False
+    client.evaluate('document.querySelector("[name=oled_pixel_shift]").checked=true;document.querySelector("#settings-form").requestSubmit();true')
+    wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && !document.querySelector("#settings-error").textContent'),120)
+    checks['oled_pixel_shift_toggle_keeps_radio_stopped']=json.loads(Path('/etc/mmdvm-dmr/settings.json').read_text())['oled_pixel_shift'] is True and Path('/etc/mmdvm-dmr/Host.ini').read_bytes()==before_pixel_setting and all(subprocess.run(['systemctl','is-active','--quiet',u]).returncode!=0 for u in ['mmdvm-dmr-host.service','mmdvm-dmr-gateway.service'])
     stage('testing_language_switch_in_full_image')
     client.evaluate('document.querySelector("#language-select").value="en";document.querySelector("#language-select").dispatchEvent(new Event("change"));true')
     checks['english_admin_interface']=bool(wait_for(lambda:client.evaluate('document.documentElement.lang === "en" && document.querySelector("#logout")?.textContent === "Sign out" && !document.querySelector("#save-settings").disabled'),60))
