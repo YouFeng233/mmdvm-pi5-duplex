@@ -1,6 +1,6 @@
 # Preview 9 开发热更新：字体、OLED 尺寸与防烧屏
 
-应用 `0.1.0-preview.9-dev` 已安装到现机。完整 Preview 9 候选镜像已构建，通过60项镜像内应用、28项出厂与73项完整冷启动检查；GitHub草稿镜像组装和附件核对进行中。公开下载以Releases为准，旧版Release/tag不变。
+应用 `0.1.0-preview.9-dev` 已安装到现机。[Preview 9 完整镜像已公开发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.9)，通过60项镜像内应用、28项出厂与73项完整冷启动检查；25项公开附件大小/SHA256及匿名下载均已核对。旧版Release/tag不变。
 
 ## 完整面板字体
 

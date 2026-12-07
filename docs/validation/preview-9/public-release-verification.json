@@ -1,0 +1,137 @@
+{
+  "verified_utc": "2026-12-07T21:55:31.811397+00:00",
+  "release_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.9",
+  "tag": "v0.1.0-preview.9",
+  "draft": false,
+  "source_commit": "25335275de50443d6ed44a51f2144104264175802a91cb71d12f520c730dd4be",
+  "prerelease": true,
+  "all_asset_sizes_and_server_sha256_match": true,
+  "verified_asset_count": 25,
+  "assets": [
+    {
+      "name": "MMDVM-DMR-upstream-source.zip",
+      "size": 1875399,
+      "digest": "sha256:bb4479832caee769024e354220529e1ec906d1d06b8e616e3d8932c837c8bafe"
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.9-source.zip",
+      "size": 2711260,
+      "digest": "sha256:f10f2985ccc1b18d3b3a36973ee7957bfaf7a27b5f8ce48b3a6b6655bada4818"
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.9.img.xz",
+      "size": 1629687172,
+      "digest": "sha256:07c8e991ef9d44ece2826a5a055bd0f4aad5426b08e2127a18b293adaaacc591"
+    },
+    {
+      "name": "README-preview-9.md",
+      "size": 4983,
+      "digest": "sha256:94e8aa224819e70be6ad082072e7dd95312a5ae7edc265fb308d68d0b301741a"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 2215,
+      "digest": "sha256:46b1eca7e01df2df757be3ed50b6a6d9025caae1c40886680452a1f492c742b9"
+    },
+    {
+      "name": "core-build.json",
+      "size": 782,
+      "digest": "sha256:9f7f1aebf577f5c4ee3ade50261e4e3ba4d1175a45938cc14524fdfbc5763adf"
+    },
+    {
+      "name": "core-smoke.json",
+      "size": 266,
+      "digest": "sha256:c607e1aaa09893d02e819cd66333309f9f83cf6dc22c0518fc8dbf76117df0bb"
+    },
+    {
+      "name": "gui-cold-boot-verification.json",
+      "size": 6178,
+      "digest": "sha256:500dd75d9cb168432d7d0abca83987dbe47e8aa911b64aa303fcbfcea178707c"
+    },
+    {
+      "name": "image-manifest.json",
+      "size": 35544,
+      "digest": "sha256:b9e09a362fd900bdda522c12eb8e470d32e95bc151392a69f92ecd4559932a26"
+    },
+    {
+      "name": "isolated-browser-verification.json",
+      "size": 2754,
+      "digest": "sha256:84dd9402149ba06957e67e3eaa6638b76fd6448c453ec839f795ecf1d894e801"
+    },
+    {
+      "name": "kernel-profile.json",
+      "size": 744,
+      "digest": "sha256:6abf5672912da456cb8adfb9c31fd6c9149f1895531c0813429234ee669e6e61"
+    },
+    {
+      "name": "legacy-frame-regression.json",
+      "size": 281,
+      "digest": "sha256:38a93afcef7ce352e6984479d8d93b44d7ee0b70229ec73405d7a790e227fc38"
+    },
+    {
+      "name": "oled-runtime.json",
+      "size": 878,
+      "digest": "sha256:0d430798e23b8d6af02c452e5d259741f32915e9d88d521e238ae69357fdb83d"
+    },
+    {
+      "name": "packages.tsv",
+      "size": 58574,
+      "digest": "sha256:6481362d2e96c1f800f3cfa34d7d3fd73acbb5080cdbd5b842ed968f1febfd51"
+    },
+    {
+      "name": "preview-9-caller-800x480.png",
+      "size": 36062,
+      "digest": "sha256:3341859a9a0d0711f9589c2c075fad320d0b89e13f039a98728e43ba72fc07cf"
+    },
+    {
+      "name": "preview-9-english-caller-800x480.png",
+      "size": 32786,
+      "digest": "sha256:8a1c7816a143ef9577168ff1a6422f88b331a6d1072c9ced1cafa324c53018b0"
+    },
+    {
+      "name": "preview-9-first-visit-account-guide.png",
+      "size": 40464,
+      "digest": "sha256:d12f5076aa872b3d596fb91df88e686cf3eafd6319dd433cf5d82920808d8cb0"
+    },
+    {
+      "name": "public-factory-checks.json",
+      "size": 881,
+      "digest": "sha256:81dce4520364daffc22870697413a73d2e80c7d4140b65a81899f2388b5654ed"
+    },
+    {
+      "name": "raw-image-sha256.txt",
+      "size": 110,
+      "digest": "sha256:254c70e12b7133c38d090d22b4692cb1a836a412ee2fc00eab755b42f9d597ad"
+    },
+    {
+      "name": "release-metadata.json",
+      "size": 1509,
+      "digest": "sha256:4e0afe21e9325fa2fbff3a081b08fcddb3e7136ee3098efd0664443427196d28"
+    },
+    {
+      "name": "rf-whitelist-native.json",
+      "size": 636,
+      "digest": "sha256:eae2328782c8fcc727455ce8754ceecc26846ab42163fd9cf957a19f8c7191d5"
+    },
+    {
+      "name": "rootfs-tests.log",
+      "size": 8094,
+      "digest": "sha256:25ec6e5029c368113a2121816263e2e563429a61ee0845b9ae04030de9ec7e2a"
+    },
+    {
+      "name": "source-verification.json",
+      "size": 412,
+      "digest": "sha256:5785ab4a3d66f6250234ba4f7fb33c956413bd28d7461dc85f0921115d24b502"
+    },
+    {
+      "name": "upgrade-logs.zip",
+      "size": 36085,
+      "digest": "sha256:221f61aa91c499cc25ce307cee4bb4bae7862acb8effa8517a6dc9cb416270aa"
+    },
+    {
+      "name": "upgrade-verification.json",
+      "size": 2080,
+      "digest": "sha256:19015c1812fd49319cf9426d95206792b877615a9e8e9fb128f12afb09d34428"
+    }
+  ]
+}

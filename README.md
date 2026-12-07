@@ -2,24 +2,22 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**现机已热更新 Preview 9 开发版**：完整面板字体更清晰，OLED列表标注常见英寸尺寸，支持七种配置，默认开启30秒1像素防烧屏微移。[说明与验证](docs/preview-9.md)。以下完整下载仍为已验证的 Preview 8。
+**已发布 [Preview 9 完整可刷镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.9)。** Raspberry Pi OS 64位桌面、DMR双工专用，建议32GB或更大TF卡。加入完整面板更清晰的字体、OLED英寸尺寸与七种配置、默认开启的30秒1像素微移；保留默认关闭的RF DMR ID白名单与简体中文/English。[本版说明](docs/preview-9.md)。
 
-**已发布 [Preview 8 可刷卡镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.8)。** Raspberry Pi OS 64 位桌面、DMR 双工专用，建议 32 GB 或更大 TF 卡。新增可手动开关的射频 DMR ID 白名单（默认关闭）和简体中文/English；现机已通过 SSH 安装这两项功能。[使用说明](docs/preview-8.md)。
+系统账户 `pi-star / raspberry`，已启用SSH，无需显示器创建系统账户；Web首次单独创建管理员。`/settings`独立管理，四步`/setup`包含手动Wi-Fi地区、BM服务器/密码、频率、板卡检测、OLED、风扇、联系人与国旗。电脑用`/dashboard`，开机屏用`/screen`，灰色主体不闪烁。
 
-系统账户预设 `pi-star / raspberry`，无需显示器创建系统账户；Web 首次单独创建管理员。`/settings` 独立管理页、四步 `/setup` 向导，手动 Wi-Fi 地区、BM 服务器测速与凭据、频率、板卡检测、OLED 驱动、风扇、联系人和本地国旗。普通浏览器 `/dashboard`，开机屏 `/screen`；灰色稳定面板与本地字体。
+Host `e7757d2`、Gateway `dba831c`，保留旧HS设频兼容和DMR-only构建。系统源完整复查1,665包，待升级/held为0；Pi5内核6.18.65+rpt-rpi-2712。OLED独立环境固定luma.oled 3.16.0/core 2.6.0，wheel与许可证随源码提供；精确系统版本见packages.tsv。
 
-Host `b5dc6af`、Gateway `dba831c`，保留旧 HS 设频兼容补丁。本轮从 Preview 7 升级 7 个系统包，核对 1,665 个包，最终待升级与 held 均为 0。Pi 5 内核 `6.18.65+rpt-rpi-2712`；精确版本见发布附件 packages.tsv。
+60项镜像内ARM64应用、28项出厂、73项完整冷启动、11项实机ARM64 Chromium隔离界面、原生500-ID策略检查通过。压缩1,629,687,172字节、原始12GiB；解压回读一致，25项公开附件大小/SHA256、匿名下载与源码标签已核对。[现场步骤与范围](docs/preview-9-acceptance.md)、[发布核验](docs/validation/preview-9/public-release-verification.json)。
 
-57 项 ARM64 应用、26 项出厂、64 项完整冷启动、31 项 ARM64 Chromium 隔离浏览器及原生 500-ID 白名单检查通过。压缩镜像 1,624,891,732 字节，解压回读一致；24 个公开附件的服务器大小与 SHA256、匿名下载及源码标签均核对。[目标与现场步骤](docs/preview-8-acceptance.md)、[发布核验](docs/validation/preview-8/public-release-verification.json)。
-
-现机已确认板卡初始化、BM 连接、手台下行、OLED 常规信息和风扇；[短时性能测试](docs/pi5-performance-20261207.md)完成后业务已恢复。完整新镜像重刷、白名单手台上行、完整双向语音、实际 Wi-Fi 和未来七英寸实体屏仍待现场验证。可选射频加密[尚未实现，已有参考研究](docs/rf-encryption-research.md)。旧 Release/tag 保持原样。
+现机保持9-dev热更新版本，已验证新字体、SH1106数据发送、微移phase变化、BM连接且收发未重启；用户此前确认手台下行和OLED信息。完整Preview9重刷、手台白名单上行/双向、实际Wi-Fi、其他OLED实物和七英寸/触摸仍待现场核对。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务；[可选RF语音加密尚未实现](docs/rf-encryption-research.md)。旧Release/tag保持原样。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
 - [完整实机验收与只读报告](docs/first-hardware-test.md)
 - [新增桌面运行与模拟关机验证](docs/runtime-validation.md)
-- [Preview 8 使用说明](docs/preview-8.md)
-- [Preview 8 目标证据与现场验收](docs/preview-8-acceptance.md)
+- [Preview 9 使用说明](docs/preview-9.md)
+- [Preview 9 目标证据与现场验收](docs/preview-9-acceptance.md)
 - [Preview 更新与已知限制](docs/preview-20261203.md)
 - [镜像构建与复现](docs/rebuild-image.md)
 - [功能与验收表](docs/requirements.md)
