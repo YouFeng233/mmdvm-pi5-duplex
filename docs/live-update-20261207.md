@@ -64,3 +64,7 @@
 用户反馈 SSD1306 128×64 候选下小屏全屏蓝色。排查确认反色关闭，程序生成图像为 7,686 个黑像素 / 506 个亮像素，非全亮画面；仅一个 OLED 进程占用 I²C-1。现切换 SH1106 128×64、0x3C 测试图（边框、SH1106 字样、条纹），亮度 20%，服务已发送；电台 INI 和 Host / Gateway invocation 未改变。见[候选测试记录](validation/live-20261207/oled-sh1106-trial.json)。等待用户观察后决定是否采用该驱动，尚不能声称已修复显示。
 
 驱动不匹配是显示异常的一种可能；参见 [Luma.OLED 官方故障排查](https://luma-oled.readthedocs.io/en/stable/troubleshooting.html)。当前证据不自动识别屏幕控制器，也不排除其他原因。
+
+## SH1106 测试图获实体确认
+
+用户确认看到 `128*64` 与下方斑马线，符合测试图内容。该设备采用 SH1106 128×64 / I²C-1 / 0x3C 配置可显示测试图；这不是控制器芯片 ID 的自动识别。随后已关闭测试图，保留亮度 20%，切回 IP、温度和 TS1/TS2 Caller；[状态记录](validation/live-20261207/oled-sh1106-caller.json)确认正常发送，BM 在线且电台配置与 Host / Gateway invocation 未改变。常规 Caller 的实体排版等待用户确认。

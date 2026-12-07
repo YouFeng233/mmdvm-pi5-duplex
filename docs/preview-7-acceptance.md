@@ -29,3 +29,5 @@
 SSH 可运行 `sudo dmr-inspect` 收集只读证据。该命令不会打开 modem 串口或触发发射，也不会导出热点 / Wi-Fi 密码；结果可能含网络接口名称、屏幕输入设备等本机信息，分享前可自行检查。
 
 现机已试运行 SSD1306 128×64 / I²C-1 / 0x3C，服务持续发送 Caller，且 BM 与双工板保持正常。见[实机试跑记录](validation/live-20261207/oled-caller-trial.json)。这是现有安装上的小配置测试，完整 Preview 7 的出厂 OLED 仍关闭；屏幕实际效果等待用户确认。
+
+追加反馈：用户已确认 SH1106 测试图可见。已切回常规 Caller 模式，BM 保持连接；等待核对 IP / 温度 / TS1/TS2 的实体排版。[测试与切换记录](validation/live-20261207/oled-sh1106-caller.json)。

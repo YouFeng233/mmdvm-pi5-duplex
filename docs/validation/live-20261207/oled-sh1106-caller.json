@@ -1,0 +1,32 @@
+{
+  "checked_utc": "2026-12-07T12:52:31.449990+00:00",
+  "model": "sh1106_128x64",
+  "bus": 1,
+  "address": "0x3c",
+  "brightness": 20,
+  "test_pattern": false,
+  "status": {
+    "state": "sending",
+    "message": "\u663e\u793a\u6570\u636e\u5df2\u53d1\u9001\uff1b\u8bf7\u89c2\u5bdf\u5b9e\u5c4f\u786e\u8ba4\u578b\u53f7\u4e0e\u65b9\u5411",
+    "model": "sh1106_128x64",
+    "address": "0x3c"
+  },
+  "radio_restarted": false,
+  "radio_ini_unchanged": true,
+  "radio_invocations_unchanged": true,
+  "brandmeister": "connected",
+  "modem_open": true,
+  "display_fields": {
+    "ip_available": true,
+    "temperature_available": true,
+    "slots_available": [
+      "1",
+      "2"
+    ]
+  },
+  "user_observed_test_pattern": true,
+  "user_feedback": "Display showed 128*64 and zebra-like stripes.",
+  "controller_chip_id_confirmed": false,
+  "normal_caller_visual_confirmation_pending": true,
+  "scope": "Live existing installation; published Preview7 supports this selectable profile but is not yet physically reflashed."
+}

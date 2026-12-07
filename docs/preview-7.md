@@ -43,3 +43,7 @@ Host 锁定 `728313877fe10c223512550471870ce163fa4d10`，Gateway 保持 `d75d466
 [目标对应证据与现场验收步骤](preview-7-acceptance.md)。
 
 [匿名下载与源码标签核验](validation/preview-7/anonymous-download-verification.json)、[镜像与源码文件一致性](validation/preview-7/source-consistency.json)。
+
+## 此设备的 OLED 选择
+
+本次实机的 SSD1306 候选曾全屏蓝色，改用 **SH1106 128×64、总线 1、地址 0x3C** 后，用户已确认可见 `128*64` 和条纹测试图。当前保留亮度 20%，测试模式已关闭，发送 Caller 信息。重刷后可在向导的 OLED 设置中选择这组参数，关闭测试图并保存；出厂默认仍为关闭，其他板卡按各自型号选择。见[实机记录](validation/live-20261207/oled-sh1106-caller.json)。
