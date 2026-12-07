@@ -133,6 +133,18 @@ def lan_address(value):
     except ValueError:
         return False
 
+def localize_page(page, controller):
+    language = "zh-CN"
+    if controller:
+        try:
+            prefs = controller("public_preferences")
+            if isinstance(prefs, dict) and prefs.get("ui_language") in ("zh-CN", "en"):
+                language = prefs["ui_language"]
+        except (OSError, ValueError):
+            pass
+    return page.replace('<html lang="zh-CN">', '<html lang="'+language+'" data-default-language="'+language+'">', 1)
+
+
 def handler(state, auth=None, public_origin=None, controller=None, allow_lan_admin=False, masters=None):
     trusted_origins = {public_origin} if isinstance(public_origin, str) else set(public_origin or [])
     class Handler(BaseHTTPRequestHandler):
@@ -193,7 +205,8 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     return self.json_response({"error": "请先登录"}, 401)
                 return self.json_response(masters.snapshot() if masters else {"masters": [], "updated": None, "measuring": False})
             if path in ("/settings", "/settings/", "/setup", "/setup/"):
-                return self.send_data((STATIC / "settings.html").read_bytes(), "text/html; charset=utf-8")
+                page = localize_page((STATIC / "settings.html").read_text(encoding="utf-8"), controller)
+                return self.send_data(page.encode(), "text/html; charset=utf-8")
             if path == "/api/settings":
                 if auth is None or not auth.session(self.cookie_token()):
                     return self.json_response({"error": "请先登录"}, 401)
@@ -205,7 +218,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
             if path == "/api/state":
                 return self.send_data(json.dumps(state.snapshot(), ensure_ascii=False, allow_nan=False).encode(), "application/json; charset=utf-8")
             if path in ("/", "/dashboard", "/dashboard/", "/screen", "/screen/"):
-                page = (STATIC / "index.html").read_text(encoding="utf-8")
+                page = localize_page((STATIC / "index.html").read_text(encoding="utf-8"), controller)
                 if path.rstrip("/") == "/screen":
                     page = page.replace("<body>", '<body class="screen">')
                     page = page.replace("</head>", '<link rel="stylesheet" href="/screen.css"></head>')
@@ -216,7 +229,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 file=STATIC/path.lstrip("/")
                 if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
                 self.send_error(404);return
-            assets = {"/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
+            assets = {"/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return
@@ -267,7 +280,9 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                         return self.json_response({"error": "本机配置服务尚未启动"}, 503)
                     try:
                         result = controller("apply", data)
-                    except (OSError, ValueError):
+                    except ValueError as error:
+                        return self.json_response({"error": str(error)}, 400)
+                    except OSError:
                         return self.json_response({"error": "配置服务不可用或等待超时"}, 503)
                     return self.json_response(result, 200 if result.get("ok") else 400)
                 if path == "/api/logout":

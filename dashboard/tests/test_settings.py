@@ -79,3 +79,54 @@ class SettingsTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     controller.execute({"operation":"apply","settings":{"color_code":3}})
             self.assertEqual({p.name:p.read_bytes() for p in Path(directory).iterdir()},before)
+
+class RFWhitelistTests(unittest.TestCase):
+    def test_off_keeps_list_but_emits_no_filter(self):
+        settings=validate({**VALID,"rf_whitelist_ids":[1000002,1000001]})
+        self.assertFalse(settings["rf_whitelist_enabled"])
+        self.assertEqual(settings["rf_whitelist_ids"],[1000001,1000002])
+        self.assertNotIn("WhiteList=",render(settings)["Host.ini"])
+        self.assertEqual(render(settings)["Gateway.ini"],render(validate(VALID))["Gateway.ini"])
+
+    def test_enabled_list_is_normalized_and_chunked_for_native_reader(self):
+        ids=list(range(1000001,1000501))
+        settings=validate({**VALID,"rf_whitelist_enabled":True,"rf_whitelist_ids":ids[::-1]})
+        lines=[line for line in render(settings)["Host.ini"].splitlines() if line.startswith("WhiteList=")]
+        self.assertEqual([int(i) for line in lines for i in line.split("=",1)[1].split(",")],ids)
+        self.assertTrue(all(len(line)<400 for line in lines))
+        self.assertEqual(validate({**VALID,"rf_whitelist_ids":[1000001,1000001]})["rf_whitelist_ids"],[1000001])
+
+    def test_invalid_or_empty_enabled_list_rejected_without_config_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            c=Controller(Path(directory),dry_run=True);c.execute({"operation":"apply","settings":VALID})
+            before={p.name:p.read_bytes() for p in Path(directory).iterdir()}
+            cases=[{"rf_whitelist_enabled":True},{"rf_whitelist_enabled":1},{"rf_whitelist_ids":"1000001"},{"rf_whitelist_ids":[True]},{"rf_whitelist_ids":[0]},{"rf_whitelist_ids":[16777216]},{"rf_whitelist_ids":["1000001\nEnable=0"]},{"rf_whitelist_ids":[1000001]*501}]
+            for data in cases:
+                with self.subTest(data=data),self.assertRaises(ValueError):c.execute({"operation":"apply","settings":data})
+                self.assertEqual({p.name:p.read_bytes() for p in Path(directory).iterdir()},before)
+
+    def test_switch_off_retains_ids_and_existing_password(self):
+        with tempfile.TemporaryDirectory() as directory:
+            c=Controller(Path(directory),dry_run=True)
+            c.execute({"operation":"apply","settings":{**VALID,"rf_whitelist_enabled":True,"rf_whitelist_ids":[1000001]}})
+            result=c.execute({"operation":"apply","settings":{"rf_whitelist_enabled":False}})
+            self.assertEqual(result["settings"]["rf_whitelist_ids"],[1000001])
+            self.assertTrue(result["settings"]["hotspot_password_set"])
+            self.assertNotIn("WhiteList=",(Path(directory)/"Host.ini").read_text())
+
+class LanguageSettingsTests(unittest.TestCase):
+    def test_language_only_save_does_not_restart_radio_or_oled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            c=Controller(Path(directory),dry_run=True);c.execute({"operation":"apply","settings":VALID})
+            before={name:(Path(directory)/name).read_bytes() for name in ("Host.ini","Gateway.ini","OLED.json")}
+            result=c.execute({"operation":"apply","settings":{"ui_language":"en"}})
+            self.assertFalse(result["radio_restarted"])
+            self.assertFalse(result["oled_restarted"])
+            self.assertFalse(result["fan_applied"])
+            self.assertEqual(c.load()["ui_language"],"en")
+            self.assertEqual(c.execute({"operation":"public_preferences"}),{"ok":True,"ui_language":"en"})
+            self.assertEqual({name:(Path(directory)/name).read_bytes() for name in before},before)
+
+    def test_unknown_language_is_rejected(self):
+        for language in ("fr","<script>",True,None,[],{}):
+            with self.subTest(language=language),self.assertRaises(ValueError):validate({**VALID,"ui_language":language})

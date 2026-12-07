@@ -29,3 +29,5 @@ RealVNC 是远程桌面举例；Wayland 桌面优先核对官方 Connect/WayVNC 
 完整证据见 [运行验证](runtime-validation.md)。模拟器采用 raspi4b、无 GPU compositor、早期账户向导夹具（Preview 5 改为生产预设账户）及私有 PTY，不等同于真实 Pi 5 / BI7JTA 收发验收。
 
 [Preview 7 目标证据与现场步骤](preview-7-acceptance.md)。
+
+Preview 8 开发版已在现机热更新：射频 DMR ID 白名单（手动开关、默认关闭）与中英文界面；公开 Preview 7 镜像不含这两项。详见[新增功能与验证](preview-8.md)。

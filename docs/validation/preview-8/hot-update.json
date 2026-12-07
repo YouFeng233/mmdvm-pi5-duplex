@@ -1,0 +1,20 @@
+{
+  "preflight": {
+    "preflight_passed": true,
+    "verified_application_files": 285,
+    "whitelist_currently_enabled": false,
+    "ui_language": "zh-CN",
+    "radio_render_unchanged": true
+  },
+  "result": {
+    "ok": true,
+    "app_version": "0.1.0-preview.8-dev",
+    "brandmeister": "connected",
+    "modem_open": true,
+    "radio_and_oled_invocations_unchanged": true,
+    "existing_configuration_preserved": true,
+    "whitelist_enabled": false,
+    "backup_on_device": true
+  },
+  "scope": "Existing installation updated via SSH. No physical reflash of a complete Preview8 image has been performed."
+}

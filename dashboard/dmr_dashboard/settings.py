@@ -24,6 +24,7 @@ DEFAULTS = {"callsign": "", "dmr_id": 0, "essid": 0, "rx_frequency": 434755000,
     "bandwidth": 12500, "uart_port": "/dev/ttyAMA0", "uart_speed": 115200,
     "rx_offset": 0, "tx_offset": 0, "rf_level": 100,
     "master": "5051.master.brandmeister.network", "master_port": 62031,
+    "ui_language": "zh-CN", "rf_whitelist_enabled": False, "rf_whitelist_ids": [],
     "network_enabled": False, "hotspot_password": "", "timezone": "Australia/Perth", "fan_profile":"cool", **OLED_DEFAULTS}
 
 def validate(data, previous=None):
@@ -48,6 +49,14 @@ def validate(data, previous=None):
     for key in ("slot1", "slot2", "network_enabled"):
         if not isinstance(result[key], bool):
             raise ValueError(key + " 必须是布尔值")
+    if type(result["rf_whitelist_enabled"]) is not bool:
+        raise ValueError("白名单开关必须是布尔值")
+    ids = result["rf_whitelist_ids"]
+    if not isinstance(ids, list) or len(ids) > 500 or any(type(item) is not int or not 1 <= item <= 16777215 for item in ids):
+        raise ValueError("白名单最多 500 个 ID，每项须为 1–16777215 的十进制整数")
+    result["rf_whitelist_ids"] = sorted(set(ids))
+    if result["rf_whitelist_enabled"] and not result["rf_whitelist_ids"]:
+        raise ValueError("启用白名单前至少录入一个 DMR ID")
     if not result["slot1"] and not result["slot2"]:
         raise ValueError("至少启用一个时隙")
     if type(result["bandwidth"]) is not int or result["bandwidth"] != 12500:
@@ -70,6 +79,8 @@ def validate(data, previous=None):
         ZoneInfo(result["timezone"])
     except (ZoneInfoNotFoundError, ValueError):
         raise ValueError("请选择有效的 IANA 时区") from None
+    if result["ui_language"] not in ("zh-CN", "en"):
+        raise ValueError("不支持的界面语言")
     from .fan import PROFILES
     if not isinstance(result["fan_profile"],str) or result["fan_profile"] not in PROFILES:raise ValueError("不支持的风扇配置")
     validate_oled(result)
@@ -84,6 +95,9 @@ def render(settings):
     s = validate(settings)
     enabled = int(s["network_enabled"])
     repeater_id = s["dmr_id"] if s["essid"] == 0 else s["dmr_id"] * 100 + s["essid"]
+    # The native Conf.cpp reader has a bounded input line. Repeated keys append IDs.
+    ids = s["rf_whitelist_ids"] if s["rf_whitelist_enabled"] else []
+    whitelist_lines = "".join("WhiteList=" + ",".join(map(str, ids[start:start + 40])) + "\n" for start in range(0, len(ids), 40))
     host = f"""[General]
 Callsign={s['callsign']}
 Id={s['dmr_id']}
@@ -124,7 +138,7 @@ Enable=1
 ColorCode={s['color_code']}
 Beacons=0
 SelfOnly=0
-
+{whitelist_lines}
 [DMR Trunking]
 Enable=0
 

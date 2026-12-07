@@ -107,6 +107,7 @@ class HTTPTests(unittest.TestCase):
         self.assertFalse(json.loads(self.request("GET","/api/settings",headers=credentials)[2])["configured"])
         config={"callsign":"TEST1","dmr_id":1000001,"rx_frequency":145000000,"tx_frequency":145600000,"hotspot_password":"private-test-secret"}
         self.assertEqual(self.request("POST","/api/settings",config,{"Cookie":credentials["Cookie"]})[0],403)
+        self.assertEqual(self.request("POST","/api/settings",{"rf_whitelist_enabled":True,"rf_whitelist_ids":[]},credentials)[0],400)
         status,_,body=self.request("POST","/api/settings",config,credentials)
         self.assertEqual(status,200)
         self.assertNotIn(b"private-test-secret",body)
@@ -121,6 +122,18 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("POST","/api/contacts/update",{},credentials)[0],200)
         self.assertEqual(self.request("POST","/api/wifi/enable",{"country":"AU"},credentials)[0],200)
         self.assertEqual(self.request("POST","/api/wifi/enable",{"country":"ZZ"},credentials)[0],400)
+
+    def test_public_pages_expose_only_the_default_language(self):
+        self.controller.execute({"operation":"apply","settings":{"callsign":"TEST1","dmr_id":1000001,"hotspot_password":"private-language-test-secret","ui_language":"en","rf_whitelist_enabled":True,"rf_whitelist_ids":[1000001]}})
+        for path in ("/dashboard","/screen","/settings","/setup"):
+            status,_,body=self.request("GET",path)
+            self.assertEqual(status,200)
+            self.assertIn(b'lang="en" data-default-language="en"',body)
+            self.assertIn(b'/i18n.js',body)
+            self.assertNotIn(b'private-language-test-secret',body)
+            self.assertNotIn(b'1000001',body)
+        self.assertEqual(self.request("GET","/i18n.js")[0],200)
+        self.assertEqual(self.request("GET","/api/settings")[0],401)
 
     def test_cross_origin_and_dns_rebinding_rejected(self):
         account = {"username": "admin", "password": "A-long-test-password"}

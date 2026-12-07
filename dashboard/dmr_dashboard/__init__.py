@@ -1,2 +1,2 @@
 """DMR desktop dashboard."""
-__version__ = "0.1.0-preview.7"
+__version__ = "0.1.0-preview.8-dev"

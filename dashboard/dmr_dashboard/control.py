@@ -56,6 +56,9 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation == "public_preferences":
+            language = self.load().get("ui_language", "zh-CN")
+            return {"ok": True, "ui_language": language if language in ("zh-CN", "en") else "zh-CN"}
         if operation=="wifi_enable":
             from .wifi_country import validate_country
             from .wifi import status
