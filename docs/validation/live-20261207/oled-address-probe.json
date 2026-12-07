@@ -1,0 +1,18 @@
+{
+  "checked_utc": "2026-12-07T11:37:08.855617+00:00",
+  "method": "i2cdetect -y 1 0x3c 0x3d",
+  "bus_present": true,
+  "bus": 1,
+  "responsive_addresses": [
+    "0x3c"
+  ],
+  "no_reply_addresses": [
+    "0x3d"
+  ],
+  "driver_config_model": "off",
+  "oled_service_status": "disabled",
+  "radio_configuration_changed": false,
+  "display_driver_initialized": false,
+  "physical_model_identified": false,
+  "physical_display_verified": false
+}
