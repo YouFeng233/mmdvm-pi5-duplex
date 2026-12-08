@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 from .settings import DEFAULTS, public_settings, render, validate, oled_config
 from .maintenance import serialized_configuration, configuration_write
+from . import __version__
 
 SOCKET_PATH = "/run/dmr-control/control.sock"
 
@@ -86,7 +87,11 @@ class Controller:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
         if operation == "maintenance_capabilities":
-            return {"ok": True, "configuration_lock_schema": 1, "update_write_guard_schema": 1}
+            from .remote import RemoteConfig
+            return {"ok": True, "configuration_lock_schema": 1, "update_write_guard_schema": 1,
+                    "remote_configuration_lock_schema": RemoteConfig.configuration_lock_schema,
+                    "remote_write_guard_schema": RemoteConfig.update_write_guard_schema,
+                    "application_version": __version__}
         if operation in ("privacy_status", "privacy_apply"):
             return self.privacy.status() if operation == "privacy_status" else self.privacy.apply(message.get("settings"))
         if operation == "public_preferences":

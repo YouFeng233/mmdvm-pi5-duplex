@@ -184,7 +184,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
         def do_GET(self):
             path = urlsplit(self.path).path
             if path == "/api/health":
-                return self.send_data(b'{"status":"ready"}', "application/json")
+                return self.json_response({"status":"ready", "application_version":__version__})
             if path == "/api/session":
                 if auth is None:
                     return self.json_response({"error": "认证服务未配置"}, 503)

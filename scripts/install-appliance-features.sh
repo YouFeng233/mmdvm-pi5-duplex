@@ -40,7 +40,8 @@ if begin in text:
 text+='\n'+begin+'\n[pi5]\ndtparam=fan_temp0=40000\ndtparam=fan_temp1=43000\ndtparam=fan_temp2=46000\ndtparam=fan_temp3=50000\n[all]\ndtparam=i2c_arm=on\n'+end+'\n'
 p.write_text(text)
 PY
-systemctl enable dmr-oled.service dmr-fan.service dmr-wifi-country.service
+python3 -B /opt/dmr-install/scripts/install-update-runtime.py
+systemctl enable dmr-app-recover.service dmr-oled.service dmr-fan.service dmr-wifi-country.service
 PYTHONPATH=/opt/dmr-dashboard /opt/dmr-oled-venv/bin/python3 -B - <<'PY'
 from luma.core.interface.serial import i2c
 from luma.oled.device import ssd1306,ssd1309,sh1106

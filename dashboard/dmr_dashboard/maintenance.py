@@ -69,7 +69,7 @@ def configuration_write(root):
     root = Path(root)
     with configuration_lock(root / 'run/lock/dmr-updates.lock', timeout=0.2):
         with configuration_lock(root / 'run/lock/dmr-remote.lock'), configuration_lock(root / 'run/lock/dmr-config.lock'):
-            if os.path.lexists(root / 'var/lib/dmr-updates/pending.json'):
+            if any(os.path.lexists(root / ('var/lib/dmr-updates/' + name)) for name in ('pending.json', 'job.json')):
                 raise OSError('Application update requires recovery; configuration changes are unavailable')
             yield
 

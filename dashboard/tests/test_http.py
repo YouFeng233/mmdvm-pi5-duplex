@@ -39,6 +39,25 @@ class HTTPTests(unittest.TestCase):
         answer = (result.status, dict(result.getheaders()), body)
         conn.close()
         return answer
+    def test_health_identifies_running_application(self):
+        from dmr_dashboard import __version__
+        status, headers, body = self.request('GET','/api/health')
+        self.assertEqual(status,200)
+        self.assertEqual(json.loads(body),{'status':'ready','application_version':__version__})
+
+    def test_worker_health_uses_actual_http_and_matching_controller_version(self):
+        from http.client import HTTPConnection
+        from unittest.mock import patch
+        from dmr_dashboard import __version__, update_worker
+        connect=lambda *args,**kwargs:HTTPConnection('127.0.0.1',self.port,timeout=2)
+        probe=lambda:self.controller.execute({'operation':'maintenance_capabilities'})
+        with patch.object(update_worker,'HTTPConnection',side_effect=connect),patch.object(update_worker,'controller_capabilities',side_effect=probe):
+            self.assertTrue(update_worker.application_health(__version__,attempts=1))
+            self.assertFalse(update_worker.application_health('UNEXPECTED-VERSION',attempts=1))
+        wrong=probe();wrong['application_version']='WRONG-CONTROLLER'
+        with patch.object(update_worker,'HTTPConnection',side_effect=connect),patch.object(update_worker,'controller_capabilities',return_value=wrong):
+            self.assertFalse(update_worker.application_health(__version__,attempts=1))
+
     def test_public_state_and_unauthorized_writes(self):
         status, headers, body = self.request("GET", "/api/state")
         self.assertEqual(status, 200)

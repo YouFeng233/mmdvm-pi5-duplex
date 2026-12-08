@@ -39,6 +39,12 @@ class UpdateWriteGuardTests(unittest.TestCase):
         self.assertEqual(self.controller.execute({'operation':'maintenance_capabilities'})['configuration_lock_schema'],1)
         self.assertIn('ui_language',self.controller.execute({'operation':'public_preferences'}))
         self.assertEqual(self.pending.read_text(),'INTERRUPTED TRANSACTION')
+    def test_service_job_blocks_writes_before_application_transaction_exists(self):
+        job=self.root/'var/lib/dmr-updates/job.json';job.parent.mkdir(parents=True)
+        job.write_text('STOPPING APPLICATION SERVICES')
+        with self.assertRaises(OSError):self.controller.execute({'operation':'apply','settings':{}})
+        self.assertTrue(self.controller.execute({'operation':'maintenance_capabilities'})['ok'])
+
     def test_dangling_pending_journal_also_blocks_writes(self):
         self.pending.parent.mkdir(parents=True);self.pending.symlink_to(self.root/'missing')
         with self.assertRaises(OSError):self.controller.execute({'operation':'apply','settings':{}})

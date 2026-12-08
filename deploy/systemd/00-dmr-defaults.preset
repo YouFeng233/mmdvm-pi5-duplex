@@ -1,4 +1,5 @@
 # Enforced on first boot, including when machine-id is uninitialized.
+enable dmr-app-recover.service
 enable dmr-dashboard.service
 enable dmr-control.service
 enable dmr-oled.service

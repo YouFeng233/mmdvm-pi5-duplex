@@ -1,0 +1,19 @@
+[Unit]
+Description=Recover an interrupted DMR application update before starting applications
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target dmr-control.service dmr-dashboard.service dmr-oled.service dmr-ids-update.timer dmr-ids-update.service dmr-ids-refresh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dmr-app-update recover --boot
+RemainAfterExit=true
+TimeoutStartSec=120
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/dmr-dashboard /var/lib/dmr-updates /var/backups/dmr-updates /run/lock
+
+[Install]
+WantedBy=sysinit.target

@@ -1,4 +1,6 @@
 [Unit]
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service
 Description=Manually refresh the public DMR identity table
 Wants=network-online.target
 After=network-online.target time-sync.target

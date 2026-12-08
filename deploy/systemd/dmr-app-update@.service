@@ -1,0 +1,16 @@
+[Unit]
+Description=Install staged signed DMR application update %i
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service
+OnFailure=dmr-app-update-recover.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dmr-app-update install %i
+TimeoutStartSec=10min
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/dmr-dashboard /var/lib/dmr-updates /var/backups/dmr-updates /run/lock

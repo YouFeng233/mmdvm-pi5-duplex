@@ -1,4 +1,6 @@
 [Unit]
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service
 Description=Refresh DMR names and countries every three days
 
 [Timer]

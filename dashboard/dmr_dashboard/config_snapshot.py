@@ -113,15 +113,20 @@ def _fsync_directory(path):
         os.close(fd)
 
 
-def create_snapshot(root=Path('/')):
+def create_snapshot(root=Path('/'), *, capability_probe=None):
     root = Path(root).resolve()
     if not (root / 'etc/dmr-headless-image').is_file():
         raise ValueError('Not a DMR Desk image')
     if root == Path('/'):
-        from .control import request
-        from .remote import RemoteConfig
-        capabilities = request('maintenance_capabilities')
-        if not capabilities.get('ok') or capabilities.get('configuration_lock_schema') != 1 or getattr(RemoteConfig, 'configuration_lock_schema', None) != 1:
+        if capability_probe is None:
+            from .control import request
+            from .remote import RemoteConfig
+            capabilities = request('maintenance_capabilities')
+            remote_schema = getattr(RemoteConfig, 'configuration_lock_schema', None)
+        else:
+            capabilities = capability_probe()
+            remote_schema = capabilities.get('remote_configuration_lock_schema')
+        if not capabilities.get('ok') or capabilities.get('configuration_lock_schema') != 1 or remote_schema != 1:
             raise ValueError('Install the coordinated maintenance components before snapshotting')
     lock = root / 'run/lock/dmr-config.lock'
     # Snapshot shares the remote -> configuration suffix of the write lock order.

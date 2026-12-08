@@ -1,4 +1,6 @@
 [Unit]
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service
 Description=Allowlisted local DMR configuration controller
 After=local-fs.target
 

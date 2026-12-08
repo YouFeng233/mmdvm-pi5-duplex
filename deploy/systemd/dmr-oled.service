@@ -1,4 +1,6 @@
 [Unit]
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service
 Description=Independent DMR OLED status display
 After=dmr-dashboard.service
 Wants=dmr-dashboard.service

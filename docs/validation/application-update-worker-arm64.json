@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "environment": "Physical Raspberry Pi 5 ARM64; temporary fixtures only",
+  "tests": {
+    "total": 154,
+    "worker_runtime_and_backend_specific": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 22.908
+  },
+  "source_archive_sha256": "ef83da24faf4ccd7eba61bb7abcbda8c04ab9d53750cb005c04db423b88e6333",
+  "staged_git_files_sha256": {
+    "dashboard/dmr_dashboard/config_snapshot.py": "716e64713eeec8c8d399015cc7d0badd5e98c1c43c9988551696db787eb36a0b",
+    "dashboard/dmr_dashboard/control.py": "f96f40e778dc85bc50da8d7e0de29dfd299ac903bea8c5417e31d760328b92c8",
+    "dashboard/dmr_dashboard/maintenance.py": "f6839274b3d9d044bd7f214addc8934302089992717ff25d2af82d83cd5e3ab4",
+    "dashboard/dmr_dashboard/server.py": "573f8ab74c98296d952b0f925f9c5d6368cae31c5fa814973b8749216452cd32",
+    "dashboard/dmr_dashboard/update_worker.py": "33efb5d7493f4c55085250e82b1723cb333251d42c52f3d19ba98716e0b4fd41",
+    "dashboard/tests/test_config_snapshot.py": "53590c11a545cca3385ee392a7336685c26dbba73ce9716bc38d709d49229047",
+    "dashboard/tests/test_http.py": "6deed0601208d63952411748d1e302596cd6485b19199ceba653ae3fb22e5c02",
+    "dashboard/tests/test_update_worker.py": "22bb1b55fc101b320178c938cd0c85ef1b37476b81c4f8aea75c441d3dfea504",
+    "dashboard/tests/test_update_write_guard.py": "c3cc9b0256e389969708024794a9127e07816f56936ee1603657409e0d492754",
+    "deploy/dmr-app-update": "3bdfe499fc626c6781449c5b05c2cae46e7359bc14bfb3db501b75dd3c3cde5e",
+    "deploy/systemd/00-dmr-defaults.preset": "e74955728612486947ba48683fc9b5f42e484b0d6c2b887a6fc224d22ad815d9",
+    "deploy/systemd/dmr-app-recover.service": "f3e60749aad90a677d3c278fca5cef88d6b3dd0ffb82b69ee7fbf68e71e4a89e",
+    "deploy/systemd/dmr-app-update-recover.service": "0d01c757fef09e2d6e4996b4debf4e42d5e5f364ad33b47554ce108c9f6a42c2",
+    "deploy/systemd/dmr-app-update@.service": "387105c8aa99475653df10938c5f1b97ae5f0ce0294dead3f43eab4ecb2b657f",
+    "deploy/systemd/dmr-control.service": "a571093b249acc24052f48c9a20d451a879a85c44eb8ac70e10a9c4cd0cb2361",
+    "deploy/systemd/dmr-dashboard.service": "7638cd73496fbb1b84414026e6cc78593ac891830d5358e3ee287941fc982662",
+    "deploy/systemd/dmr-ids-refresh.service": "e0fc417cbc415567d9fa0e337fdd9ba2d6d60ff847e2602982b68faadc14f17f",
+    "deploy/systemd/dmr-ids-update.service": "700bfe03c60633ac93e7dcffc801295fe2bcdab00a633223405cbd09eb371c3a",
+    "deploy/systemd/dmr-ids-update.timer": "53f46364ae026148218374f731e46affce26b9e04a3046eb3d2c6fb442b8c052",
+    "deploy/systemd/dmr-oled.service": "4aa8292be819b36edb305d501d6affed6f163b55463f95f5e16117db6e74a61f",
+    "deploy/update-entry.py": "6771828545b2b667ae9800885ae7f949b023de026da068a7ceb1d4c93388395a",
+    "docs/application-update-worker.md": "9e2592b2f0631a283615461ddfbf9eddf581c58ce1d64c7ee4ce3bc006906d92",
+    "docs/signed-application-updates.md": "d44359690e510f22fda4e7d517f54e1040b62c8df7bc56f7aafd87cb2f822bc5",
+    "scripts/finalize-image.sh": "b77ad243582d5d0ab00215658e28ad6c15f297a219730194a0aff29f11aaab50",
+    "scripts/install-appliance-features.sh": "90b9844bf52468be20b0e54ea1d360653ecb78d078a6173d1cab4a16939ff60b",
+    "scripts/install-update-runtime.py": "0451b0fbf235c07ab24bdd597178c71f8959c453b1a5eb0f3ed8d81a98809b7a",
+    "scripts/prepare-gui-test-image.sh": "f149f79dff2d46fbc4891baa8a1fce862aba6dde1f28f2ebe8239e16ed921e53",
+    "scripts/revise-public-image.sh": "887d81ae615aa6fcc805eec70183382956d188eb9d797d0b405ea07e695e4090",
+    ".gitattributes": "f4e7a71bf0a8e973e41a6b35d141103da7650c73b62aedff285d919389d99b60"
+  },
+  "production": {
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "programs_replaced": false,
+    "new_systemd_units_loaded_or_started": false,
+    "published_assets_modified": false
+  },
+  "evidence": [
+    "Real Ed25519 signatures and private snapshots with synthetic settings/accounts",
+    "Real directory swaps and simulated abrupt process loss",
+    "Independent frozen Python process completes fixture installation without replaceable controller/remote imports",
+    "Actual ephemeral HTTP health endpoint and matching controller version",
+    "systemd-analyze source dependency graph verified with new maintenance ExecStart replaced by /usr/bin/true; no units loaded or executed",
+    "Factory shell syntax checked"
+  ],
+  "limits": [
+    "Service operations simulated; not a live systemd upgrade",
+    "Full cold boot not executed",
+    "No database/configuration migration or automatic configuration restore",
+    "No formal signing bootstrap/release channel, web update endpoint, system-package or A/B image updater"
+  ],
+  "line_endings": "Staged Git text uses LF; source archive hash records executed fixture bytes."
+}
