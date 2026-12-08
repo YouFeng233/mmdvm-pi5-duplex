@@ -233,6 +233,10 @@ def stage_bundle(bundle,root=Path('/')):
     if stat.S_IMODE(base.stat().st_mode)!=0o700 or base.stat().st_uid!=os.geteuid():raise BundleError('Update storage must be private')
     identifier=uuid.uuid4().hex;temporary=base/('.creating-'+identifier);complete=base/identifier;temporary.mkdir(mode=0o700)
     try:
+        original=temporary/'.archive.zip'
+        fd=os.open(original,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,'wb') as output:
+            output.write(verified._archive);output.flush();os.fsync(output.fileno())
         with zipfile.ZipFile(io.BytesIO(verified._archive)) as archive:
             for name in verified.manifest['files']:
                 path=temporary/'payload'/name;path.parent.mkdir(parents=True,exist_ok=True)

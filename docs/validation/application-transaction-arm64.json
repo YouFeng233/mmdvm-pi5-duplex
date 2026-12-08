@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "environment": "physical Raspberry Pi 5 ARM64; temporary fixtures only",
+  "tests": {
+    "total": 124,
+    "transaction_specific": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 19.724
+  },
+  "source_archive_sha256": "a32ff1c6f6690d9b7391fd85bfe6e3d7858abd4e63691313ef7d7fd0a1507420",
+  "production": {
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "programs_replaced": false,
+    "release_assets_modified": false
+  },
+  "boundaries": [
+    "Synthetic data and ephemeral signing keys only",
+    "Real signature checks, snapshot creation and filesystem renames",
+    "Simulated quiescence and health callbacks; no production service upgrade",
+    "No boot recovery worker, configuration migration or complete installer"
+  ],
+  "staged_git_files_sha256": {
+    "dashboard/dmr_dashboard/app_transaction.py": "429bec9b0de082603119427f9313eaa3a996441567d18615dfb2f8a622f56fd9",
+    "dashboard/dmr_dashboard/update_bundle.py": "b1b0c9383cc3ab879bb0e74645f7fed12da07d8a797280dfa487956b3bed7eb2",
+    "dashboard/tests/test_app_transaction.py": "bda83d9512ca4dd3a752dc43408653cfeb39b6c1aeecaebf74280640727e4e1a"
+  },
+  "line_endings": "Git normalizes text to LF; the executed archive hash records original fixture-source bytes."
+}
