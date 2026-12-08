@@ -1,0 +1,14 @@
+{
+  "base13": {
+    "revision": "v0.1.0-preview.13-dev",
+    "raw_filesystem_dbus_version": "1.16.2-2",
+    "sidecar_dbus_row": "dbus\t1.16.2-2\tarm64",
+    "factory_sequence": 1
+  },
+  "candidate14": {
+    "revision": "v0.1.0-preview.14-dev",
+    "raw_filesystem_dbus_version": "1.16.6-0+deb13u1",
+    "sidecar_dbus_row": "dbus\t1.16.6-0+deb13u1\tarm64",
+    "factory_sequence": 2
+  }
+}

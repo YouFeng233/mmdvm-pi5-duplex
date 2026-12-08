@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T20:13:24.359123+00:00",
+  "removed_volumes": [
+    "dmr-update-reboot-image-v2",
+    "dmr-update-reboot-artifacts-v2"
+  ],
+  "archive_relative_workspace_path": "../qemu/archived-update-reboot-v2",
+  "backing_raw_bytes": 12884901888,
+  "backing_raw_sha256": "dedc43b383f90c77964b40c3dfcc25e107457c658a4d9d83d5321f23ececa425",
+  "backing_compressed_bytes": 2242751251,
+  "backing_compressed_sha256": "371559caa5a7d783ed192c141bf572fe714a020139ba6662df208baaa9e02513",
+  "complete_decompression_verified": true,
+  "original_overlay_sha256": "d21f11c2b968beaf621814eb97ae72ad43bfd5c6052e87b9636acf8c54e1438a",
+  "artifacts_retained": 3,
+  "active_preview14_test_untouched": true,
+  "public_factory_images_untouched": true,
+  "physical_pi_changed": false
+}

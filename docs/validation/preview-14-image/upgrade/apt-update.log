@@ -1,0 +1,12 @@
+Hit:1 http://deb.debian.org/debian trixie InRelease
+Hit:2 http://deb.debian.org/debian trixie-updates InRelease
+Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+Get:4 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [330 kB]
+Get:5 https://pkgs.tailscale.com/stable/debian trixie InRelease
+Get:6 http://deb.debian.org/debian-security trixie-security/main armhf Packages [288 kB]
+Hit:7 https://pkg.cloudflare.com/cloudflared any InRelease
+Get:8 http://deb.debian.org/debian-security trixie-security/main Translation-en [196 kB]
+Get:9 http://archive.raspberrypi.com/debian trixie InRelease [54.9 kB]
+Get:10 http://archive.raspberrypi.com/debian trixie/main arm64 Packages [515 kB]
+Fetched 1434 kB in 3s (495 kB/s)
+Reading package lists...

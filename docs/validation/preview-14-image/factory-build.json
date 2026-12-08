@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "factory_image_build_source": "323d30a8e14e9fd0b360c3aefadbe4b9a01352b361352af73b6eb8a071e7038a",
+  "application_version": "0.1.0-preview.14-dev",
+  "application_sequence": 2,
+  "application_archive_sha256": "95966b9339ed2f335adb38c72ae03c523fc9ea81cfe3f5fa862b64eb2bc001c9",
+  "rootfs_tests": 214,
+  "rootfs_tests_skipped": 0,
+  "factory_checks": 31,
+  "gui_checks": 188,
+  "stable_package_sources_refreshed": true,
+  "installed_package_count": 1665,
+  "changed_package_count": 8,
+  "kernel_versions": {
+    "kernel8.img": "6.18.65+rpt-rpi-v8",
+    "kernel_2712.img": "6.18.65+rpt-rpi-2712"
+  },
+  "read_only_planning_entry_installed_and_executed": true,
+  "physical_pi_changed": false,
+  "compression_and_publication_pending": true
+}
