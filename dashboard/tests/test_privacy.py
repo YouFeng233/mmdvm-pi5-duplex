@@ -128,3 +128,19 @@ class PrivacyTests(unittest.TestCase):
         self.manager._write(self.manager.pending.name,journal)
         with self.assertRaisesRegex(ValueError,'刷新'):self.apply()
         self.assertEqual(self.snapshot(),old);self.assertFalse(self.manager.pending.exists())
+
+
+class ControlReplyTests(unittest.TestCase):
+    def test_closed_truncated_or_malformed_reply_is_transport_failure(self):
+        from dmr_dashboard.control import request
+        for payload in (b'',b'{"ok":tr',b'not-json\n',b'[]\n'):
+            with self.subTest(payload=payload),patch('dmr_dashboard.control.socket.socket') as socket_factory:
+                client=socket_factory.return_value.__enter__.return_value
+                client.recv.side_effect=[payload,b'']
+                with self.assertRaises(ConnectionError):request('privacy_status')
+    def test_valid_field_error_is_preserved_as_a_response(self):
+        from dmr_dashboard.control import request
+        with patch('dmr_dashboard.control.socket.socket') as socket_factory:
+            client=socket_factory.return_value.__enter__.return_value
+            client.recv.return_value=b'{"ok":false,"error":"invalid field"}\n'
+            self.assertEqual(request('privacy_status'),{'ok':False,'error':'invalid field'})

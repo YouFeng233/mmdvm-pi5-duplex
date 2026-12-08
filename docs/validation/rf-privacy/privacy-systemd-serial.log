@@ -1,0 +1,2002 @@
+Formatting '/results/test-overlay.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=17179869184 backing_file=/image/dmr-pi5-dev.img backing_fmt=raw lazy_refcounts=off refcount_bits=16
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-pcie has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-rng200 has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-thermal has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-genet-v5 has been disabled!
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+[    0.000000] Linux version 6.18.65+rpt-rpi-v8 (serge@raspberrypi.com) (aarch64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27)
+[    0.000000] KASLR disabled due to lack of seed
+[    0.000000] Machine model: Raspberry Pi 4 Model B
+[    0.000000] earlycon: pl11 at MMIO32 0x00000000fe201000 (options '')
+[    0.000000] printk: legacy bootconsole [pl11] enabled
+[    0.000000] printk: debug: skip boot console de-registration.
+[    0.000000] efi: UEFI not found.
+[    0.000000] Reserved memory: created CMA memory pool at 0x000000002c000000, size 64 MiB
+[    0.000000] OF: reserved mem: initialized node linux,cma, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x000000002c000000..0x000000002fffffff (65536 KiB) map reusable linux,cma
+[    0.000000] NUMA: Faking a node at [mem 0x0000000000000000-0x000000007fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7fbda140-0x7fbdcebf]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000000000-0x000000003fffffff]
+[    0.000000]   DMA32    [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000000000-0x000000003bffffff]
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000000000-0x000000007fffffff]
+[    0.000000] On node 0, zone DMA32: 16384 pages in unavailable ranges
+[    0.000000] percpu: Embedded 33 pages/cpu s96280 r8192 d30696 u135168
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v3a
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: detected: ARM erratum 1742098
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: earlycon=pl011,mmio32,0xfe201000 keep_bootcon watchdog_disarm=0 console=ttyAMA1,115200 root=PARTUUID=d5cb41f0-02 rootfstype=ext4 rw rootwait systemd.unit=kernel-command-line.target systemd.wants=multi-user.target systemd.log_target=console systemd.show_status=yes systemd.mask=fstrim.timer systemd.mask=fstrim.service systemd.mask=hciuart.service systemd.mask=bluetooth.service systemd.mask=userconfig.service systemd.run=/usr/local/sbin/dmr-boot-selftest systemd.run_success_action=poweroff systemd.run_failure_action=poweroff systemd.journald.forward_to_console=1 
+[    0.000000] Unknown kernel command line parameters "watchdog_disarm=0", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] software IO TLB: area num 4.
+[    0.000000] software IO TLB: mapped [mem 0x0000000038000000-0x000000003c000000] (64MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 507904
+[    0.000000] Policy zone: DMA32
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] ftrace: allocating 47134 entries in 186 pages
+[    0.000000] ftrace: allocated 186 pages with 5 groups
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GIC: Using split EOI/Deactivate mode
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 62.50MHz (phys).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000037] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.005934] Console: colour dummy device 80x25
+[    0.007391] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.007632] pid_max: default: 32768 minimum: 301
+[    0.009534] LSM: initializing lsm=capability
+[    0.012070] VFS: Disk quotas dquot_6.6.0
+[    0.012206] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.012498] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.012603] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.040516] rcu: Hierarchical SRCU implementation.
+[    0.040610] rcu: 	Max phase no-delay instances is 1000.
+[    0.041614] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.045110] EFI services will not be available.
+[    0.046224] smp: Bringing up secondary CPUs ...
+[    0.048872] Detected PIPT I-cache on CPU1
+[    0.049628] CPU1: Booted secondary processor 0x0000000001 [0x410fd083]
+[    0.053966] Detected PIPT I-cache on CPU2
+[    0.054213] CPU2: Booted secondary processor 0x0000000002 [0x410fd083]
+[    0.055472] Detected PIPT I-cache on CPU3
+[    0.055733] CPU3: Booted secondary processor 0x0000000003 [0x410fd083]
+[    0.056151] smp: Brought up 1 node, 4 CPUs
+[    0.056514] SMP: Total of 4 processors activated.
+[    0.056593] CPU: All CPU(s) started at EL2
+[    0.056809] CPU features: detected: 32-bit EL0 Support
+[    0.056874] CPU features: detected: 32-bit EL1 Support
+[    0.056959] CPU features: detected: CRC32 instructions
+[    0.057136] CPU features: detected: PMUv3
+[    0.063280] alternatives: applying system-wide alternatives
+[    0.082390] Memory: 1805500K/2031616K available (15168K kernel code, 2450K rwdata, 5116K rodata, 2048K init, 507K bss, 155060K reserved, 65536K cma-reserved)
+[    0.100931] devtmpfs: initialized
+[    0.121653] Enabled cp15_barrier support
+[    0.121954] Enabled setend support
+[    0.124132] posixtimers hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.125027] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    0.126912] 26400 pages in range for non-PLT usage
+[    0.126962] 517920 pages in range for PLT usage
+[    0.129361] pinctrl core: initialized pinctrl subsystem
+[    0.134555] DMI not present or invalid.
+[    0.159506] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.168322] DMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations
+[    0.168812] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.169281] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.169535] audit: initializing netlink subsys (disabled)
+[    0.170912] audit: type=2000 audit(0.160:1): state=initialized audit_enabled=0 res=1
+[    0.172804] thermal_sys: Registered thermal governor 'step_wise'
+[    0.173087] cpuidle: using governor menu
+[    0.174420] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.175134] ASID allocator initialised with 65536 entries
+[    0.176609] Serial: AMBA PL011 UART driver
+[    0.185055] /soc/interrupt-controller@40041000: Fixed dependency cycle(s) with /soc/interrupt-controller@40041000
+[    0.192698] bcm2835-mbox fe00b880.mailbox: mailbox enabled
+[    0.205168] raspberrypi-firmware soc:firmware: Attached to firmware from 1970-01-05T00:12:17, variant unknown
+[    0.209229] raspberrypi-firmware soc:firmware: Firmware hash is 0000000000000000000000000000000000000000
+[    0.228132] bcm2835-dma fe007000.dma-controller: DMA legacy API manager, dmachans=0x1
+[    0.233432] iommu: Default domain type: Translated
+[    0.233514] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.235434] SCSI subsystem initialized
+[    0.236396] usbcore: registered new interface driver usbfs
+[    0.236684] usbcore: registered new interface driver hub
+[    0.236860] usbcore: registered new device driver usb
+[    0.238944] pps_core: LinuxPPS API ver. 1 registered
+[    0.239015] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.239144] PTP clock support registered
+[    0.252997] vgaarb: loaded
+[    0.255061] clocksource: Switched to clocksource arch_sys_counter
+[    1.093458] NET: Registered PF_INET protocol family
+[    1.094459] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.101206] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    1.101415] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.101535] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.101798] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    1.102216] TCP: Hash tables configured (established 16384 bind 16384)
+[    1.103598] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[    1.103897] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    1.104160] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    1.105276] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.107506] RPC: Registered named UNIX socket transport module.
+[    1.107610] RPC: Registered udp transport module.
+[    1.107664] RPC: Registered tcp transport module.
+[    1.107713] RPC: Registered tcp-with-tls transport module.
+[    1.107769] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.107938] PCI: CLS 0 bytes, default 64
+[    1.111411] Trying to unpack rootfs image as initramfs...
+[    1.115435] kvm [1]: nv: 568 coarse grained trap handlers
+[    1.116214] kvm [1]: nv: 664 fine grained trap handlers
+[    1.116864] kvm [1]: IPA Size Limit: 44 bits
+[    1.120386] kvm [1]: vgic interrupt IRQ9
+[    1.121270] kvm [1]: Hyp nVHE mode initialized successfully
+[    1.125815] Initialise system trusted keyrings
+[    1.127842] workingset: timestamp_bits=42 max_order=19 bucket_order=0
+[    1.131700] NFS: Registering the id_resolver key type
+[    1.132021] Key type id_resolver registered
+[    1.132089] Key type id_legacy registered
+[    1.132344] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    1.132476] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    1.136301] Key type asymmetric registered
+[    1.136409] Asymmetric key parser 'x509' registered
+[    1.136599] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 246)
+[    1.137253] io scheduler mq-deadline registered
+[    1.137359] io scheduler kyber registered
+[    1.137563] io scheduler bfq registered
+[    1.148478] pinctrl-bcm2835 fe200000.gpio: GPIO_OUT persistence: yes
+[    1.151055] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 0 config (0 80)
+[    1.151312] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 1 config (0 81)
+[    1.151508] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)
+[    1.151714] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 3 config (0 83)
+[    1.151942] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.152128] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.152335] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.152524] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 7 config (0 87)
+[    1.555961] Freeing initrd memory: 22444K
+[    1.576113] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)
+[    1.576429] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)
+[    1.576625] leds-gpio leds: probe with driver leds-gpio failed with error -5
+[    1.579066] ledtrig-cpu: registered to indicate activity on CPUs
+[    1.583558] bcm2708_fb soc:fb: FB found 1 display(s)
+[    1.595939] Console: switching to colour frame buffer device 100x30
+[    1.598333] bcm2708_fb soc:fb: Registered framebuffer for display 0, size 800x480
+[    1.617431] vc-mem: phys_addr:0x00000000 mem_base=0x00000000 mem_size:0x00000000(0 MiB)
+[    1.652570] brd: module loaded
+[    1.662732] loop: module loaded
+[    1.664987] Loading iSCSI transport class v2.0-870.
+[    1.671271] usbcore: registered new interface driver lan78xx
+[    1.671417] usbcore: registered new interface driver smsc95xx
+[    1.671934] dwc_otg: version 3.00a 10-AUG-2012 (platform bus)
+[    1.673735] usbcore: registered new interface driver uas
+[    1.673965] usbcore: registered new interface driver usb-storage
+[    1.675256] mousedev: PS/2 mouse device common for all mice
+[    1.684509] sdhci: Secure Digital Host Controller Interface driver
+[    1.684599] sdhci: Copyright(c) Pierre Ossman
+[    1.684826] sdhci-pltfm: SDHCI platform and OF driver helper
+[    1.685543] hid: raw HID events driver (C) Jiri Kosina
+[    1.685981] usbcore: registered new interface driver usbhid
+[    1.686058] usbhid: USB HID core driver
+[    1.695826] hw perfevents: enabled with armv8_cortex_a72 PMU driver, 7 (0,8000003f) counters available
+[    1.698779] NET: Registered PF_PACKET protocol family
+[    1.700085] Key type dns_resolver registered
+[    1.729271] registered taskstats version 1
+[    1.730691] Loading compiled-in X.509 certificates
+[    1.743437] Demotion targets for Node 0: null
+[    1.743800] Key type .fscrypt registered
+[    1.743859] Key type fscrypt-provisioning registered
+[    1.752158] uart-pl011 fe201000.serial: there is not valid maps for state default
+[    1.753056] uart-pl011 fe201000.serial: cts_event_workaround enabled
+[    1.755693] fe201000.serial: ttyAMA1 at MMIO 0xfe201000 (irq = 32, base_baud = 0) is a PL011 rev3
+[    1.757211] printk: console [ttyAMA1] enabled
+[    1.757211] printk: console [ttyAMA1] enabled
+[    1.760978] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.760978] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.761260] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.761567] bcm2835-aux-uart fe215040.serial: there is not valid maps for state default
+[    1.761824] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.761260] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.762141] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.761567] bcm2835-aux-uart fe215040.serial: there is not valid maps for state default
+[    1.761824] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.762141] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.762715] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.762749] reg-fixed-voltage regulator-cam1: setup of GPIO (default) failed: -5
+[    1.763207] reg-fixed-voltage regulator-sd-vcc: setup of GPIO (default) failed: -5
+[    1.762715] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.763318] reg-fixed-voltage regulator-cam1: error -EIO: can't get GPIO
+[    1.763448] reg-fixed-voltage regulator-sd-vcc: error -EIO: can't get GPIO
+[    1.763514] reg-fixed-voltage regulator-cam1: probe with driver reg-fixed-voltage failed with error -5
+[    1.763582] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.762749] reg-fixed-voltage regulator-cam1: setup of GPIO (default) failed: -5
+[    1.763615] gpio-regulator regulator-sd-io-1v8: setup of GPIO (default) failed: -5
+[    1.763207] reg-fixed-voltage regulator-sd-vcc: setup of GPIO (default) failed: -5
+[    1.763626] gpio-regulator regulator-sd-io-1v8: probe with driver gpio-regulator failed with error -5
+[    1.763318] reg-fixed-voltage regulator-cam1: error -EIO: can't get GPIO
+[    1.763931] reg-fixed-voltage regulator-sd-vcc: probe with driver reg-fixed-voltage failed with error -5
+[    1.763448] reg-fixed-voltage regulator-sd-vcc: error -EIO: can't get GPIO
+[    1.764540] bcm2835-aux-uart fe215040.serial: error -EINVAL: unable to register 8250 port
+[    1.763514] reg-fixed-voltage regulator-cam1: probe with driver reg-fixed-voltage failed with error -5
+[    1.763582] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.763615] gpio-regulator regulator-sd-io-1v8: setup of GPIO (default) failed: -5
+[    1.763626] gpio-regulator regulator-sd-io-1v8: probe with driver gpio-regulator failed with error -5
+[    1.763931] reg-fixed-voltage regulator-sd-vcc: probe with driver reg-fixed-voltage failed with error -5
+[    1.764540] bcm2835-aux-uart fe215040.serial: error -EINVAL: unable to register 8250 port
+[    1.765403] bcm2835-aux-uart fe215040.serial: probe with driver bcm2835-aux-uart failed with error -22
+[    1.765403] bcm2835-aux-uart fe215040.serial: probe with driver bcm2835-aux-uart failed with error -22
+[    1.767831] bcm2835-wdt bcm2835-wdt: Broadcom BCM2835 watchdog timer
+[    1.767831] bcm2835-wdt bcm2835-wdt: Broadcom BCM2835 watchdog timer
+[    1.768350] bcm2835-power bcm2835-power: ASB register ID returned 0x00000000
+[    1.768350] bcm2835-power bcm2835-power: ASB register ID returned 0x00000000
+[    1.770951] mmc-bcm2835 fe300000.mmcnr: mmc_debug:0 mmc_debug2:0
+[    1.770951] mmc-bcm2835 fe300000.mmcnr: mmc_debug:0 mmc_debug2:0
+[    1.771428] mmc-bcm2835 fe300000.mmcnr: DMA channel allocated
+[    1.771428] mmc-bcm2835 fe300000.mmcnr: DMA channel allocated
+[    1.797927] of_cfs_init
+[    1.797927] of_cfs_init
+[    1.799455] of_cfs_init: OK
+[    1.799455] of_cfs_init: OK
+[    1.801649] clk: Disabling unused clocks
+[    1.801649] clk: Disabling unused clocks
+[    1.802113] PM: genpd: Disabling unused power domains
+[    1.802113] PM: genpd: Disabling unused power domains
+[    1.812672] mmc1: host does not support reading read-only switch, assuming write-enable
+[    1.812672] mmc1: host does not support reading read-only switch, assuming write-enable
+[    1.813629] mmc1: new high speed SDHC card at address 622d
+[    1.813629] mmc1: new high speed SDHC card at address 622d
+[    1.816472] mmcblk1: mmc1:622d QEMU! 16.0 GiB
+[    1.816472] mmcblk1: mmc1:622d QEMU! 16.0 GiB
+[    1.828591]  mmcblk1: p1 p2
+[    1.828591]  mmcblk1: p1 p2
+[    1.830135] mmcblk1: mmc1:622d QEMU! 16.0 GiB
+[    1.830135] mmcblk1: mmc1:622d QEMU! 16.0 GiB
+[    1.848523] Freeing unused kernel memory: 2048K
+[    1.848523] Freeing unused kernel memory: 2048K
+[    1.850071] Run /init as init process
+[    1.850071] Run /init as init process
+Loading, please wait...
+Starting systemd-udevd version 257.13-1~deb13u1
+Begin: Loading essential drivers ... done.
+Begin: Running /scripts/init-premount ... [0;21;39mBooting Linux on physical CPU 0x0000000000 [0x410fd083][0m
+[0;21;32mLinux version 6.18.65+rpt-rpi-v8 (serge@raspberrypi.com) (aarch64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27)[0m
+[0;21;33mKASLR disabled due to lack of seed[0m
+[0;21;39mMachine model: Raspberry Pi 4 Model B[0m
+[0;21;39mearlycon: pl11 at MMIO32 0x00000000fe201000 (options '')[0m
+[0;21;39mprintk: legacy bootconsole [pl11] enabled[0m
+[0;21;39mprintk: debug: skip boot console de-registration.[0m
+[0;21;39mefi: UEFI not found.[0m
+[0;21;39mReserved memory: created CMA memory pool at 0x000000002c000000, size 64 MiB[0m
+[0;21;39mOF: reserved mem: initialized node linux,cma, compatible id shared-dma-pool[0m
+[0;21;39mOF: reserved mem: 0x000000002c000000..0x000000002fffffff (65536 KiB) map reusable linux,cma[0m
+[0;21;39mNUMA: Faking a node at [mem 0x0000000000000000-0x000000007fffffff][0m
+[0;21;39mNODE_DATA(0) allocated [mem 0x7fbda140-0x7fbdcebf][0m
+[0;21;39mZone ranges:[0m
+[0;21;39m  DMA      [mem 0x0000000000000000-0x000000003fffffff][0m
+[0;21;39m  DMA32    [mem 0x0000000040000000-0x000000007fffffff][0m
+[0;21;39m  Normal   empty[0m
+[0;21;39mMovable zone start for each node[0m
+[0;21;39mEarly memory node ranges[0m
+[0;21;39m  node   0: [mem 0x0000000000000000-0x000000003bffffff][0m
+[0;21;39m  node   0: [mem 0x0000000040000000-0x000000007fffffff][0m
+[0;21;39mInitmem setup node 0 [mem 0x0000000000000000-0x000000007fffffff][0m
+[0;21;39mOn node 0, zone DMA32: 16384 pages in unavailable ranges[0m
+done.
+Begin: Mounting root file system ... [0;21;39mpercpu: Embedded 33 pages/cpu s96280 r8192 d30696 u135168[0m
+[0;21;39mpcpu-alloc: s96280 r8192 d30696 u135168 alloc=33*4096[0m
+[0;21;39mpcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 [0m
+[0;21;39mDetected PIPT I-cache on CPU0[0m
+[0;21;39mCPU features: detected: Spectre-v2[0m
+[0;21;39mCPU features: detected: Spectre-v3a[0m
+[0;21;39mCPU features: detected: Spectre-v4[0m
+[0;21;39mCPU features: detected: Spectre-BHB[0m
+[0;21;39mCPU features: detected: ARM erratum 1742098[0m
+[0;21;39mCPU features: detected: ARM errata 1165522, 1319367, or 1530923[0m
+[0;21;39malternatives: applying boot alternatives[0m
+[0;21;32mKernel command line: earlycon=pl011,mmio32,0xfe201000 keep_bootcon watchdog_disarm=0 console=ttyAMA1,115200 root=PARTUUID=d5cb41f0-02 rootfstype=ext4 rw rootwait systemd.unit=kernel-command-line.target systemd.wants=multi-user.target systemd.log_target=console systemd.show_status=yes systemd.mask=fstrim.timer systemd.mask=fstrim.service systemd.mask=hciuart.service systemd.mask=bluetooth.service systemd.mask=userconfig.service systemd.run=/usr/local/sbin/dmr-boot-selftest systemd.run_success_action=poweroff systemd.run_failure_action=poweroff systemd.journald.forward_to_console=1 [0m
+[0;21;32mUnknown kernel command line parameters "watchdog_disarm=0", will be passed to user space.[0m
+[0;21;39mprintk: log buffer data + meta data: 131072 + 458752 = 589824 bytes[0m
+[0;21;39mDentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)[0m
+[0;21;39mInode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)[0m
+[0;21;39msoftware IO TLB: area num 4.[0m
+[0;21;39msoftware IO TLB: mapped [mem 0x0000000038000000-0x000000003c000000] (64MB)[0m
+Begin: Running /scripts/local-top ... done.
+Begin: Running /scripts/local-premount ... [0;21;39mFallback order for Node 0: 0 [0m
+[0;21;39mBuilt 1 zonelists, mobility grouping on.  Total pages: 507904[0m
+[0;21;39mPolicy zone: DMA32[0m
+[0;21;39mmem auto-init: stack:all(zero), heap alloc:off, heap free:off[0m
+[0;21;39mSLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1[0m
+[0;21;39mftrace: allocating 47134 entries in 186 pages[0m
+[0;21;39mftrace: allocated 186 pages with 5 groups[0m
+[0;21;39mrcu: Preemptible hierarchical RCU implementation.[0m
+[0;21;39mrcu: 	RCU event tracing is enabled.[0m
+[0;21;39m	Trampoline variant of Tasks RCU enabled.[0m
+[0;21;39m	Rude variant of Tasks RCU enabled.[0m
+[0;21;39m	Tracing variant of Tasks RCU enabled.[0m
+[0;21;39mrcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.[0m
+[0;21;39mRCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.[0m
+[0;21;39mRCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.[0m
+[0;21;39mRCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.[0m
+[0;21;39mNR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0[0m
+[0;21;39mRoot IRQ handler: gic_handle_irq[0m
+[0;21;39mGIC: Using split EOI/Deactivate mode[0m
+[0;21;39mrcu: srcu_init: Setting srcu_struct sizes based on contention.[0m
+[0;21;39mclocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns[0m
+[0;21;39march_timer: cp15 timer running at 62.50MHz (phys).[0m
+[0;21;39mclocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns[0m
+[0;21;39msched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns[0m
+[0;21;39mConsole: colour dummy device 80x25[0m
+[0;21;39mCalibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)[0m
+[0;21;39mpid_max: default: 32768 minimum: 301[0m
+[0;21;39mLSM: initializing lsm=capability[0m
+[0;21;32mVFS: Disk quotas dquot_6.6.0[0m
+[0;21;39mVFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)[0m
+[0;21;39mMount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)[0m
+[0;21;39mMountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)[0m
+[0;21;39mrcu: Hierarchical SRCU implementation.[0m
+[0;21;39mrcu: 	Max phase no-delay instances is 1000.[0m
+[0;21;39mTimer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level[0m
+[0;21;39mEFI services will not be available.[0m
+[0;21;39msmp: Bringing up secondary CPUs ...[0m
+[0;21;39mDetected PIPT I-cache on CPU1[0m
+[0;21;39mCPU1: Booted secondary processor 0x0000000001 [0x410fd083][0m
+[0;21;39mDetected PIPT I-cache on CPU2[0m
+[0;21;39mCPU2: Booted secondary processor 0x0000000002 [0x410fd083][0m
+[0;21;39mDetected PIPT I-cache on CPU3[0m
+[0;21;39mCPU3: Booted secondary processor 0x0000000003 [0x410fd083][0m
+[0;21;39msmp: Brought up 1 node, 4 CPUs[0m
+[0;21;39mSMP: Total of 4 processors activated.[0m
+[0;21;39mCPU: All CPU(s) started at EL2[0m
+[0;21;39mCPU features: detected: 32-bit EL0 Support[0m
+[0;21;39mCPU features: detected: 32-bit EL1 Support[0m
+[0;21;39mCPU features: detected: CRC32 instructions[0m
+[0;21;39mCPU features: detected: PMUv3[0m
+[0;21;39malternatives: applying system-wide alternatives[0m
+[0;21;39mMemory: 1805500K/2031616K available (15168K kernel code, 2450K rwdata, 5116K rodata, 2048K init, 507K bss, 155060K reserved, 65536K cma-reserved)[0m
+[0;21;39mdevtmpfs: initialized[0m
+[0;21;32mEnabled cp15_barrier support[0m
+[0;21;32mEnabled setend support[0m
+[0;21;39mposixtimers hash table entries: 2048 (order: 3, 32768 bytes, linear)[0m
+[0;21;39mfutex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).[0m
+[0;21;39m26400 pages in range for non-PLT usage[0m
+[0;21;39m517920 pages in range for PLT usage[0m
+[0;21;39mpinctrl core: initialized pinctrl subsystem[0m
+[0;21;39mDMI not present or invalid.[0m
+[0;21;39mNET: Registered PF_NETLINK/PF_ROUTE protocol family[0m
+[0;21;39mDMA: preallocated 256 KiB GFP_KERNEL pool for atomic allocations[0m
+[0;21;39mDMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations[0m
+[0;21;39mDMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations[0m
+[0;21;39maudit: initializing netlink subsys (disabled)[0m
+[0;21;32maudit: type=2000 audit(0.160:1): state=initialized audit_enabled=0 res=1[0m
+[0;21;39mthermal_sys: Registered thermal governor 'step_wise'[0m
+[0;21;39mcpuidle: using governor menu[0m
+[0;21;39mhw-breakpoint: found 6 breakpoint and 4 watchpoint registers.[0m
+[0;21;39mASID allocator initialised with 65536 entries[0m
+[0;21;39mSerial: AMBA PL011 UART driver[0m
+[0;21;39m/soc/interrupt-controller@40041000: Fixed dependency cycle(s) with /soc/interrupt-controller@40041000[0m
+[0;21;39mbcm2835-mbox fe00b880.mailbox: mailbox enabled[0m
+[0;21;39mraspberrypi-firmware soc:firmware: Attached to firmware from 1970-01-05T00:12:17, variant unknown[0m
+[0;21;39mraspberrypi-firmware soc:firmware: Firmware hash is 0000000000000000000000000000000000000000[0m
+[0;21;39mbcm2835-dma fe007000.dma-controller: DMA legacy API manager, dmachans=0x1[0m
+[0;21;39miommu: Default domain type: Translated[0m
+[0;21;39miommu: DMA domain TLB invalidation policy: strict mode[0m
+[0;21;32mSCSI subsystem initialized[0m
+[0;21;39musbcore: registered new interface driver usbfs[0m
+[0;21;39musbcore: registered new interface driver hub[0m
+[0;21;39musbcore: registered new device driver usb[0m
+[0;21;39mpps_core: LinuxPPS API ver. 1 registered[0m
+[0;21;39mpps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>[0m
+[0;21;39mPTP clock support registered[0m
+[0;21;39mvgaarb: loaded[0m
+[0;21;39mclocksource: Switched to clocksource arch_sys_counter[0m
+[0;21;39mNET: Registered PF_INET protocol family[0m
+[0;21;39mIP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)[0m
+[0;21;39mtcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)[0m
+[0;21;39mTable-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)[0m
+[0;21;39mTCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)[0m
+[0;21;39mTCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)[0m
+[0;21;39mTCP: Hash tables configured (established 16384 bind 16384)[0m
+[0;21;39mMPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)[0m
+[0;21;39mUDP hash table entries: 1024 (order: 4, 65536 bytes, linear)[0m
+[0;21;39mUDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)[0m
+[0;21;39mNET: Registered PF_UNIX/PF_LOCAL protocol family[0m
+[0;21;39mRPC: Registered named UNIX socket transport module.[0m
+[0;21;39mRPC: Registered udp transport module.[0m
+[0;21;39mRPC: Registered tcp transport module.[0m
+[0;21;39mRPC: Registered tcp-with-tls transport module.[0m
+[0;21;39mRPC: Registered tcp NFSv4.1 backchannel transport module.[0m
+[0;21;39mPCI: CLS 0 bytes, default 64[0m
+[0;21;39mTrying to unpack rootfs image as initramfs...[0m
+[0;21;39mkvm [1]: nv: 568 coarse grained trap handlers[0m
+[0;21;39mkvm [1]: nv: 664 fine grained trap handlers[0m
+[0;21;39mkvm [1]: IPA Size Limit: 44 bits[0m
+[0;21;39mkvm [1]: vgic interrupt IRQ9[0m
+[0;21;39mkvm [1]: Hyp nVHE mode initialized successfully[0m
+[0;21;32mInitialise system trusted keyrings[0m
+[0;21;39mworkingset: timestamp_bits=42 max_order=19 bucket_order=0[0m
+[0;21;32mNFS: Registering the id_resolver key type[0m
+[0;21;32mKey type id_resolver registered[0m
+[0;21;32mKey type id_legacy registered[0m
+[0;21;39mnfs4filelayout_init: NFSv4 File Layout Driver Registering...[0m
+[0;21;39mnfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...[0m
+[0;21;32mKey type asymmetric registered[0m
+[0;21;32mAsymmetric key parser 'x509' registered[0m
+[0;21;39mBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 246)[0m
+[0;21;39mio scheduler mq-deadline registered[0m
+[0;21;39mio scheduler kyber registered[0m
+[0;21;39mio scheduler bfq registered[0m
+[0;21;39mpinctrl-bcm2835 fe200000.gpio: GPIO_OUT persistence: yes[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 0 config (0 80)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 1 config (0 81)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 3 config (0 83)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 7 config (0 87)[0m
+[0;21;39mFreeing initrd memory: 22444K[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)[0m
+[0;21;31mleds-gpio leds: probe with driver leds-gpio failed with error -5[0m
+[0;21;39mledtrig-cpu: registered to indicate activity on CPUs[0m
+[0;21;39mbcm2708_fb soc:fb: FB found 1 display(s)[0m
+[0;21;39mConsole: switching to colour frame buffer device 100x30[0m
+[0;21;39mbcm2708_fb soc:fb: Registered framebuffer for display 0, size 800x480[0m
+[0;21;39mvc-mem: phys_addr:0x00000000 mem_base=0x00000000 mem_size:0x00000000(0 MiB)[0m
+[0;21;39mbrd: module loaded[0m
+done.
+[0;21;39mloop: module loaded[0m
+[0;21;39mLoading iSCSI transport class v2.0-870.[0m
+[0;21;39musbcore: registered new interface driver lan78xx[0m
+[0;21;39musbcore: registered new interface driver smsc95xx[0m
+[0;21;39mdwc_otg: version 3.00a 10-AUG-2012 (platform bus)[0m
+[0;21;39mdwc_otg: FIQ enabled[0m
+[0;21;39mdwc_otg: NAK holdoff enabled[0m
+[0;21;39mdwc_otg: FIQ split-transaction FSM enabled[0m
+[0;21;39mModule dwc_common_port init[0m
+[0;21;39musbcore: registered new interface driver uas[0m
+[0;21;39musbcore: registered new interface driver usb-storage[0m
+[0;21;39mmousedev: PS/2 mouse device common for all mice[0m
+[0;21;39msdhci: Secure Digital Host Controller Interface driver[0m
+[0;21;39msdhci: Copyright(c) Pierre Ossman[0m
+[0;21;39msdhci-pltfm: SDHCI platform and OF driver helper[0m
+[0;21;39mhid: raw HID events driver (C) Jiri Kosina[0m
+[0;21;39musbcore: registered new interface driver usbhid[0m
+[0;21;39musbhid: USB HID core driver[0m
+[0;21;39mhw perfevents: enabled with armv8_cortex_a72 PMU driver, 7 (0,8000003f) counters available[0m
+[0;21;39mNET: Registered PF_PACKET protocol family[0m
+[0;21;32mKey type dns_resolver registered[0m
+[0;21;39mregistered taskstats version 1[0m
+[0;21;32mLoading compiled-in X.509 certificates[0m
+[0;21;39mDemotion targets for Node 0: null[0m
+[0;21;32mKey type .fscrypt registered[0m
+[0;21;32mKey type fscrypt-provisioning registered[0m
+[0;21;39muart-pl011 fe201000.serial: there is not valid maps for state default[0m
+[0;21;39muart-pl011 fe201000.serial: cts_event_workaround enabled[0m
+[0;21;39mfe201000.serial: ttyAMA1 at MMIO 0xfe201000 (irq = 32, base_baud = 0) is a PL011 rev3[0m
+[0;21;39mprintk: console [ttyAMA1] enabled[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)[0m
+[0;21;39mbcm2835-aux-uart fe215040.serial: there is not valid maps for state default[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)[0m
+[0;21;31mreg-fixed-voltage regulator-cam1: setup of GPIO (default) failed: -5[0m
+[0;21;31mreg-fixed-voltage regulator-sd-vcc: setup of GPIO (default) failed: -5[0m
+[0;21;31mreg-fixed-voltage regulator-cam1: error -EIO: can't get GPIO[0m
+[0;21;31mreg-fixed-voltage regulator-sd-vcc: error -EIO: can't get GPIO[0m
+[0;21;31mreg-fixed-voltage regulator-cam1: probe with driver reg-fixed-voltage failed with error -5[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)[0m
+[0;21;31mgpio-regulator regulator-sd-io-1v8: setup of GPIO (default) failed: -5[0m
+[0;21;31mgpio-regulator regulator-sd-io-1v8: probe with driver gpio-regulator failed with error -5[0m
+[0;21;31mreg-fixed-voltage regulator-sd-vcc: probe with driver reg-fixed-voltage failed with error -5[0m
+[0;21;31mbcm2835-aux-uart fe215040.serial: error -EINVAL: unable to register 8250 port[0m
+[0;21;31mbcm2835-aux-uart fe215040.serial: probe with driver bcm2835-aux-uart failed with error -22[0m
+[0;21;39mbcm2835-wdt bcm2835-wdt: Broadcom BCM2835 watchdog timer[0m
+[0;21;31mbcm2835-power bcm2835-power: ASB register ID returned 0x00000000[0m
+[0;21;39mmmc-bcm2835 fe300000.mmcnr: mmc_debug:0 mmc_debug2:0[0m
+[0;21;39mmmc-bcm2835 fe300000.mmcnr: DMA channel allocated[0m
+[0;21;39mof_cfs_init[0m
+[0;21;39mof_cfs_init: OK[0m
+[0;21;39mclk: Disabling unused clocks[0m
+[0;21;39mPM: genpd: Disabling unused power domains[0m
+[0;21;33mmmc1: host does not support reading read-only switch, assuming write-enable[0m
+[0;21;39mmmc1: new high speed SDHC card at address 622d[0m
+[0;21;39mmmcblk1: mmc1:622d QEMU! 16.0 GiB[0m
+[0;21;39m mmcblk1: p1 p2[0m
+[0;21;39mmmcblk1: mmc1:622d QEMU! 16.0 GiB[0m
+[0;21;39mFreeing unused kernel memory: 2048K[0m
+[0;21;39mRun /init as init process[0m
+[0;21;39m  with arguments:[0m
+[0;21;39m    /init[0m
+[0;21;39m  with environment:[0m
+[0;21;39m    HOME=/[0m
+[0;21;39m    TERM=linux[0m
+[0;21;39m    watchdog_disarm=0[0m
+Begin: Will now check root file system ... fsck from util-linux 2.41.5
+[/sbin/fsck.ext4 (1) -- /dev/mmcblk1p2] fsck.ext4 -a -C0 /dev/mmcblk1p2 
+rootfs: clean, 141020/740416 files, 1243022/3012608 blocks
+done.
+[    4.642739] EXT4-fs (mmcblk1p2): mounted filesystem 16f07346-faac-43da-a45d-201af9df53fc r/w with ordered data mode. Quota mode: none.
+[    4.642739] EXT4-fs (mmcblk1p2): mounted filesystem 16f07346-faac-43da-a45d-201af9df53fc r/w with ordered data mode. Quota mode: none.
+done.
+[0;21;39mEXT4-fs (mmcblk1p2): mounted filesystem 16f07346-faac-43da-a45d-201af9df53fc r/w with ordered data mode. Quota mode: none.[0m
+Begin: Running /scripts/local-bottom ... done.
+Begin: Running /scripts/init-bottom ... done.
+System time advanced to timestamp on /var/lib/systemd/timesync/clock: Tue 2026-12-08 09:45:59 AWST
+[    7.979472] NET: Registered PF_INET6 protocol family
+[    7.979472] NET: Registered PF_INET6 protocol family
+[0;21;39mNET: Registered PF_INET6 protocol family[0m
+[    7.987183] Segment Routing with IPv6
+[    7.987183] Segment Routing with IPv6
+[    7.987474] In-situ OAM (IOAM) with IPv6
+[    7.987474] In-situ OAM (IOAM) with IPv6
+[0;21;39mSegment Routing with IPv6[0m
+[0;21;39mIn-situ OAM (IOAM) with IPv6[0m
+[!p]104[?7hsystemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+Detected architecture arm64.
+
+[0;1;39mWelcome to [0m[1mDebian GNU/Linux 13 (trixie)[0m[0;1;39m![0m
+
+Hostname set to <dmr-pi5>.
+Initializing machine ID from random generator.
+bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+[   10.932095] zram_generator::config[196]: zram0: system has too much memory (1856MB), limit is 0MB, ignoring.
+[   10.932095] zram_generator::config[196]: zram0: system has too much memory (1856MB), limit is 0MB, ignoring.
+[0;21;32mzram_generator::config[196]: zram0: system has too much memory (1856MB), limit is 0MB, ignoring.[0m
+[   12.359461] random: crng init done
+[   12.359461] random: crng init done
+[0;21;32mrandom: crng init done[0m
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-rpi\x2dsetup\…ice[0m - Slice /system/rpi-setup-loop.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-serial\x2dget…slice[0m - Slice /system/serial-getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-systemd\x2dfs…slice[0m - Slice /system/systemd-fsck.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-systemd\x2dzr…[0m- Slice /system/systemd-zram-setup.
+[[0;32m  OK  [0m] Created slice [0;1;39muser.slice[0m - User and Session Slice.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-wall.…[0md Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Set up automount [0;1;39mproc-sys-fs-binfm…[0mormats File System Automount Point.
+         Expecting device [0;1;39mdev-disk-by\x2dpa…[0mdev/disk/by-partuuid/d5cb41f0-01...
+         Expecting device [0;1;39mdev-ttyAMA1.device[0m - /dev/ttyAMA1...
+         Expecting device [0;1;39mdev-zram0.device[0m - /dev/zram0...
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-creds.socket[0m - Credential Encryption/Decryption.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-initctl.socke…[0m- initctl Compatibility Named Pipe.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-…socket[0m - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Sockets.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+         Mounting [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System...
+         Mounting [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock...
+         Mounting [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System...
+         Mounting [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System...
+         Starting [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout...
+         Starting [0;1;39mkmod-static-nodes.service[0m…eate List of Static Device Nodes...
+         Starting [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs...
+         Starting [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm...
+         Starting [0;1;39mmodprobe@efi_pstore.servi…[0m - Load Kernel Module efi_pstore...
+         Starting [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+         Starting [0;1;39msystemd-remount-fs.servic…[0munt Root and Kernel File Systems...
+         Starting [0;1;39msystemd-udev-load-credent…[0mLoad udev Rules from Credentials...
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[   18.463835] fuse: init (API version 7.45)
+[   18.463835] fuse: init (API version 7.45)
+[0;21;39mfuse: init (API version 7.45)[0m
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System.
+[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+modprobe@configfs.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs.
+modprobe@drm.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm.
+[   18.723846] zram: Added device: zram0
+[   18.723846] zram: Added device: zram0
+[0;21;39mzram: Added device: zram0[0m
+modprobe@efi_pstore.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@efi_pstore.service[0m - Load Kernel Module efi_pstore.
+modprobe@fuse.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse.
+[   18.800324] i2c_dev: i2c /dev entries driver
+[   18.800324] i2c_dev: i2c /dev entries driver
+[0;21;39mi2c_dev: i2c /dev entries driver[0m
+         Mounting [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System...
+         Mounting [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System...
+[   19.013722] EXT4-fs (mmcblk1p2): re-mounted 16f07346-faac-43da-a45d-201af9df53fc.
+[   19.013722] EXT4-fs (mmcblk1p2): re-mounted 16f07346-faac-43da-a45d-201af9df53fc.
+[0;21;39mEXT4-fs (mmcblk1p2): re-mounted 16f07346-faac-43da-a45d-201af9df53fc.[0m
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0m Device Nodes in /dev gracefully...
+[[0;32m  OK  [0m] Finished [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-remount-fs.servic…[0mmount Root and Kernel File Systems.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-load-credent…[0m- Load udev Rules from Credentials.
+         Starting [0;1;39mrpi-resize-swap-file.serv…[0mr-swap-service - resize swapfile...
+         Starting [0;1;39msystemd-growfs-root.service[0m - Grow Root File System...
+         Starting [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed...
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+[[0;32m  OK  [0m] Mounted [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+[   19.371186] systemd-modules-load[283]: Inserted module 'zram'
+[   19.374023] systemd-modules-load[283]: Inserted module 'i2c_dev'
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mic Device Nodes in /dev gracefully.
+[   19.755565] EXT4-fs (mmcblk1p2): resizing filesystem from 3012608 to 3012608 blocks
+[   19.755565] EXT4-fs (mmcblk1p2): resizing filesystem from 3012608 to 3012608 blocks
+[0;21;39mEXT4-fs (mmcblk1p2): resizing filesystem from 3012608 to 3012608 blocks[0m
+         Starting [0;1;39msystemd-journal-flush.ser…[0msh Journal to Persistent Storage...
+[   20.061221] systemd-sysctl[301]: Couldn't write '1' to 'kernel/unprivileged_userns_clone', ignoring: No such file or directory
+[   20.110800] systemd-growfs[298]: Successfully resized "/" to 11.4G bytes.
+         Starting [0;1;39msystemd-timesyncd.service[0m - Network Time Synchronization...
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0meate Static Device Nodes in /dev...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-growfs-root.service[0m - Grow Root File System.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-flush.ser…[0mlush Journal to Persistent Storage.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+         Starting [0;1;39msystemd-udevd.service[0m - R…ager for Device Events and Files...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-timesyncd.service[0m - Network Time Synchronization.
+[[0;32m  OK  [0m] Reached target [0;1;39mtime-set.target[0m - System Time Set.
+[   20.847817] systemd-udevd[332]: Using default interface naming scheme 'v257'.
+[   21.063278] systemd-udevd[332]: /usr/lib/udev/rules.d/90-alsa-restore.rules:18 GOTO="alsa_restore_std" has no matching label, ignoring.
+[   21.065005] systemd-udevd[332]: /usr/lib/udev/rules.d/90-alsa-restore.rules:18 The line has no effect any more, dropping.
+[   21.066328] systemd-udevd[332]: /usr/lib/udev/rules.d/90-alsa-restore.rules:22 GOTO="alsa_restore_std" has no matching label, ignoring.
+[   21.066636] systemd-udevd[332]: /usr/lib/udev/rules.d/90-alsa-restore.rules:22 The line has no effect any more, dropping.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+         Starting [0;1;39mplymouth-start.service[0m - Show Plymouth Boot Screen...
+[[0;32m  OK  [0m] Found device [0;1;39mdev-zram0.device[0m - /dev/zram0.
+[   21.699298] rpi-resize-swap-file[364]: Setting up swapspace version 1, size = 1.8 GiB (1946152960 bytes)
+[   21.701718] rpi-resize-swap-file[364]: LABEL=origin:rpi-swap, UUID=00000000-0000-0000-0000-000000000000
+rpi-resize-swap-file.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mrpi-resize-swap-file.serv…[0mvar-swap-service - resize swapfile.
+rpi-resize-swap-file.service: Consumed 1.901s CPU time, 7.5M memory peak.
+[[0;32m  OK  [0m] Started [0;1;39mplymouth-start.service[0m - Show Plymouth Boot Screen.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-plymo…[0mquests to Plymouth Directory Watch.
+         Starting [0;1;39mrpi-setup-loop@var-swap.s…[0moop - set up file on loop device...
+[[0;32m  OK  [0m] Finished [0;1;39mrpi-setup-loop@var-swap.s…[0m-loop - set up file on loop device.
+         Starting [0;1;39msystemd-zram-setup@zram0.…vice[0m - Create swap on /dev/zram0...
+[   22.814835] systemd-makefs[384]: /dev/zram0 successfully formatted as swap (label "zram0", uuid 8f274839-6156-42c8-bce5-1ad9324f0046)
+[[0;32m  OK  [0m] Found device [0;1;39mdev-disk-by\x2dpartuu…[0m /dev/disk/by-partuuid/d5cb41f0-01.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-zram-setup@zram0.service[0m - Create swap on /dev/zram0.
+         Activating swap [0;1;39mdev-zram0.swap[0m - r… managed swap device (zram+file)...
+         Starting [0;1;39msystemd-fsck@dev-disk-by\…[0mdev/disk/by-partuuid/d5cb41f0-01...
+[[0;32m  OK  [0m] Found device [0;1;39mdev-ttyAMA1.device[0m - /dev/ttyAMA1.
+[[0;32m  OK  [0m] Activated swap [0;1;39mdev-zram0.swap[0m - rp…ap managed swap device (zram+file).
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.
+         Mounting [0;1;39mtmp.mount[0m - Temporary Directory /tmp...
+[[0;32m  OK  [0m] Mounted [0;1;39mtmp.mount[0m - Temporary Directory /tmp.
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835-audio bcm2835-audio: failed to initialise VCHI instance (ret=-107)[0m
+[0;21;31mbcm2835-audio bcm2835-audio: probe with driver bcm2835-audio failed with error -5[0m
+[   26.270212] systemd-fsck[400]: fsck.fat 4.2 (2021-01-31)
+[   26.270886] systemd-fsck[400]: /dev/mmcblk1p1: 442 files, 179238/1032408 clusters
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-fsck@dev-disk-by\…[0m /dev/disk/by-partuuid/d5cb41f0-01.
+         Mounting [0;1;39mboot-firmware.mount[0m - /boot/firmware...
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31m[vc_sm_connected_init]: failed to initialise VCHI instance (ret=-107)[0m
+[0;21;31mof_clk_hw_onecell_get: invalid index 11[0m
+[0;21;31mrpi-hevc-dec feb00000.codec: error -ENOENT: Failed to probe hardware[0m
+[0;21;31mrpi-hevc-dec feb00000.codec: probe with driver rpi-hevc-dec failed with error -2[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835_mmal_vchiq: Failed to initialise VCHI instance (status=-107)[0m
+[0;21;31mbcm2835-isp bcm2835-isp: probe with driver bcm2835-isp failed with error -5[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835_mmal_vchiq: Failed to initialise VCHI instance (status=-107)[0m
+[0;21;31mbcm2835-camera bcm2835-camera: probe with driver bcm2835-camera failed with error -5[0m
+[[0;32m  OK  [0m] Mounted [0;1;39mboot-firmware.mount[0m - /boot/firmware.
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835_mmal_vchiq: Failed to initialise VCHI instance (status=-107)[0m
+[0;21;31mbcm2835-codec bcm2835-codec: probe with driver bcm2835-codec failed with error -5[0m
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-sysext.socket[0m… System Extension Image Management.
+[   26.646138] systemd-timesyncd[322]: Network configuration changed, trying to establish connection.
+         Starting [0;1;39mcloud-init-main.service[0m - Cloud-init: Single Process...
+         Starting [0;1;39mconsole-setup.service[0m - Set console font and keymap...
+         Starting [0;1;39mplymouth-read-write.servi…[0mymouth To Write Out Runtime Data...
+         Starting [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats...
+         Starting [0;1;39msystemd-tmpfiles-setup.se…[0mate System Files and Directories...
+[[0;32m  OK  [0m] Finished [0;1;39mconsole-setup.service[0m - Set console font and keymap.
+Received SIGRTMIN+20 from PID 133 (plymouthd).
+[[0;32m  OK  [0m] Finished [0;1;39mplymouth-read-write.servi…[0mPlymouth To Write Out Runtime Data.
+proc-sys-fs-binfmt_misc.automount: Got automount request for /proc/sys/fs/binfmt_misc, triggered by 454 (systemd-binfmt)
+         Mounting [0;1;39mproc-sys-fs-binfmt_misc.m…[0mcutable File Formats File System...
+[   27.082061] systemd-tmpfiles[455]: /usr/lib/tmpfiles.d/legacy.conf:14: Duplicate line for path "/run/lock", ignoring.
+[   27.253087] systemd-timesyncd[322]: Network configuration changed, trying to establish connection.
+[   27.257031] systemd-timesyncd[322]: Network configuration changed, trying to establish connection.
+[   27.261781] systemd-timesyncd[322]: Network configuration changed, trying to establish connection.
+[[0;32m  OK  [0m] Mounted [0;1;39mproc-sys-fs-binfmt_misc.mo…[0mxecutable File Formats File System.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se…[0mreate System Files and Directories.
+[[0m[0;31m*     [0m] Job cloud-init-main.service/start running (12s / no limit)
+M[K[[0;1;31m*[0m[0;31m*    [0m] Job cloud-init-main.service/start running (12s / no limit)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] Job cloud-init-main.service/start running (13s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] Job cloud-init-main.service/start running (13s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] Job cloud-init-main.service/start running (14s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] Job cloud-init-main.service/start running (15s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] Job cloud-init-main.service/start running (15s / no limit)
+M[K[     [0;31m*[0m] Job cloud-init-main.service/start running (16s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] Job cloud-init-main.service/start running (16s / no limit)
+M[K[[0;32m  OK  [0m] Started [0;1;39mcloud-init-main.service[0m - Cloud-init: Single Process.
+[K         Starting [0;1;39mcloud-init-local.service[0m …-init: Local Stage (pre-network)...
+[   34.811572] cloud-init[500]: Cloud-init v. 25.2 running 'init-local' at Tue, 08 Dec 2026 01:46:27 +0000. Up 34.66 seconds.
+[   35.878099] cloud-init[500]: 2026-12-08 01:46:28,362 - cloud_config.py[WARNING]: Failed at merging in cloud config part from part-001: empty cloud config
+[   36.210677] sh[496]: Completed socket interaction for boot stage local
+[[0;32m  OK  [0m] Finished [0;1;39mcloud-init-local.service[0m …ud-init: Local Stage (pre-network).
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork-pre.target[0m - Preparation for Network.
+         Starting [0;1;39mcloud-init-network.service[0m - Cloud-init: Network Stage...
+[   36.429079] cloud-init[500]: Cloud-init v. 25.2 running 'init' at Tue, 08 Dec 2026 01:46:28 +0000. Up 36.37 seconds.
+[   36.666803] cloud-init[500]: ci-info: +++++++++++++++++++++++Net device info++++++++++++++++++++++++
+[   36.667413] cloud-init[500]: ci-info: +--------+------+-----------+-----------+-------+------------+
+[   36.667846] cloud-init[500]: ci-info: | Device |  Up  |  Address  |    Mask   | Scope | Hw-Address |
+[   36.669002] cloud-init[500]: ci-info: +--------+------+-----------+-----------+-------+------------+
+[   36.669446] cloud-init[500]: ci-info: |   lo   | True | 127.0.0.1 | 255.0.0.0 |  host |     .      |
+[   36.669822] cloud-init[500]: ci-info: |   lo   | True |  ::1/128  |     .     |  host |     .      |
+[   36.670131] cloud-init[500]: ci-info: +--------+------+-----------+-----------+-------+------------+
+[   36.670466] cloud-init[500]: ci-info: +++++++++++++++++++Route IPv6 info+++++++++++++++++++
+[   36.670820] cloud-init[500]: ci-info: +-------+-------------+---------+-----------+-------+
+[   36.671226] cloud-init[500]: ci-info: | Route | Destination | Gateway | Interface | Flags |
+[   36.671574] cloud-init[500]: ci-info: +-------+-------------+---------+-----------+-------+
+[   36.672059] cloud-init[500]: ci-info: +-------+-------------+---------+-----------+-------+
+[   36.684777] sh[512]: Completed socket interaction for boot stage network
+[[0;32m  OK  [0m] Finished [0;1;39mcloud-init-network.service[0m - Cloud-init: Network Stage.
+[[0;32m  OK  [0m] Reached target [0;1;39mcloud-config.target[0m - Cloud-config availability.
+[[0;32m  OK  [0m] Reached target [0;1;39msysinit.target[0m - System Initialization.
+[[0;32m  OK  [0m] Started [0;1;39mcups.path[0m - CUPS Scheduler.
+[[0;32m  OK  [0m] Started [0;1;39mapt-daily.timer[0m - Daily apt download activities.
+[[0;32m  OK  [0m] Started [0;1;39mapt-daily-upgrade.timer[0m - …y apt upgrade and clean activities.
+[[0;32m  OK  [0m] Started [0;1;39mdmr-ids-update.timer[0m - Ref…mes and countries every three days.
+[[0;32m  OK  [0m] Started [0;1;39mdpkg-db-backup.timer[0m - Daily dpkg database backup timer.
+[[0;32m  OK  [0m] Started [0;1;39me2scrub_all.timer[0m - Period…Metadata Check for All Filesystems.
+[[0;32m  OK  [0m] Started [0;1;39mlogrotate.timer[0m - Daily rotation of log files.
+[[0;32m  OK  [0m] Started [0;1;39mman-db.timer[0m - Daily man-db regeneration.
+[[0;32m  OK  [0m] Started [0;1;39mrpi-zram-writeback.timer[0m - zram writeback timer.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-tmpfiles-clean.tim…[0my Cleanup of Temporary Directories.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mtimers.target[0m - Timer Units.
+[[0;32m  OK  [0m] Listening on [0;1;39mavahi-daemon.socket[0m -…DNS/DNS-SD Stack Activation Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mcloud-init-hotplugd.s…t[0m - cloud-init hotplug hook socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mcups.socket[0m - CUPS Scheduler.
+[[0;32m  OK  [0m] Listening on [0;1;39mdbus.socket[0m - D-Bus System Message Bus Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msshd-unix-local.socke…[0mtemd-ssh-generator, AF_UNIX Local).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-hostnamed.socket[0m - Hostname Service Socket.
+[[0;32m  OK  [0m] Reached target [0;1;39msockets.target[0m - Socket Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mbasic.target[0m - Basic System.
+[0;1;39mSystem is tainted: unmerged-bin[0m
+         Starting [0;1;39mavahi-daemon.service[0m - Avahi mDNS/DNS-SD Stack...
+[[0;32m  OK  [0m] Started [0;1;39mcron.service[0m - Regular background program processing daemon.
+         Starting [0;1;39mdbus.service[0m - D-Bus System Message Bus...
+[[0;32m  OK  [0m] Started [0;1;39mdmr-control.service[0m - Allo…local DMR configuration controller.
+         Starting [0;1;39mdmr-fan.service[0m - Apply validated DMR Pi cooling profile...
+         Starting [0;1;39mdmr-ssh-hostkeys.service[0m …ue SSH host keys for this device...
+[   36.903130] cron[518]: (CRON) INFO (pidfile fd = 3)
+[   37.074028] cron[518]: (CRON) INFO (Running @reboot jobs)
+         Starting [0;1;39me2scrub_reap.service[0m - Re…ne ext4 Metadata Check Snapshots...
+         Starting [0;1;39mglamor-test.service[0m - Check for glamor...
+         Starting [0;1;39mkernel-command-line.servi…[0mCommand from Kernel Command Line...
+         Starting [0;1;39mrp1-test.service[0m - Check for RP1 displays for Xorg...
+[   37.382868] avahi-daemon[517]: Found user 'avahi' (UID 101) and group 'avahi' (GID 104).
+[   37.391359] avahi-daemon[517]: Successfully dropped root privileges.
+[   37.397241] avahi-daemon[517]: avahi-daemon 0.8 starting up.
+         Starting [0;1;39mrpi-eeprom-update.service[0m… for Raspberry Pi EEPROM updates...
+         Starting [0;1;39msshswitch.service[0m - Turn …or /boot/firmware/ssh is present...
+[   38.022627] avahi-daemon[517]: Successfully called chroot().
+[   38.023605] avahi-daemon[517]: Successfully dropped remaining capabilities.
+[   38.024252] avahi-daemon[517]: No service file found in /etc/avahi/services.
+[   38.039851] avahi-daemon[517]: Joining mDNS multicast group on interface lo.IPv6 with address ::1.
+[   38.046154] avahi-daemon[517]: New relevant interface lo.IPv6 for mDNS.
+[   38.046591] avahi-daemon[517]: Joining mDNS multicast group on interface lo.IPv4 with address 127.0.0.1.
+[   38.123025] avahi-daemon[517]: New relevant interface lo.IPv4 for mDNS.
+[   38.124372] avahi-daemon[517]: Network interface enumeration completed.
+[   38.125040] avahi-daemon[517]: Registering new address record for ::1 on lo.*.
+[   38.125484] avahi-daemon[517]: Registering new address record for 127.0.0.1 on lo.IPv4.
+         Starting [0;1;39msystemd-logind.service[0m - User Login Management...
+[[0;32m  OK  [0m] Started [0;1;39mdbus.service[0m - D-Bus System Message Bus.
+e2scrub_reap.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39me2scrub_reap.service[0m - Re…line ext4 Metadata Check Snapshots.
+[   38.745875] rpi-eeprom-update[530]: /usr/bin/rpi-eeprom-update: 644: arithmetic expression: expecting ')': "(0x >> 23) & 1"
+[0;1;39mrpi-eeprom-update.service: Main process exited, code=exited, status=2/INVALIDARGUMENT[0m
+[0;1;38:5:185mrpi-eeprom-update.service: Failed with result 'exit-code'.[0m
+[[0;1;31mFAILED[0m] Failed to start [0;1;39mrpi-eeprom-update.…[0mck for Raspberry Pi EEPROM updates.
+See 'systemctl status rpi-eeprom-update.service' for details.
+sshswitch.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39msshswitch.service[0m - Turn …h or /boot/firmware/ssh is present.
+[[0;32m  OK  [0m] Started [0;1;39mavahi-daemon.service[0m - Avahi mDNS/DNS-SD Stack.
+[   38.971576] avahi-daemon[517]: Server startup complete. Host name is dmr-pi5.local. Local service cookie is 3556006784.
+         Starting [0;1;39mNetworkManager.service[0m - Network Manager...
+         Starting [0;1;39mwpa_supplicant.service[0m - WPA supplicant...
+[   39.231061] python3[521]: {"profile": "cool", "state": "unavailable", "reason": "Four active fan trips are not exposed by this hardware"}
+[[0;32m  OK  [0m] Finished [0;1;39mdmr-fan.service[0m - Apply validated DMR Pi cooling profile.
+[[0;32m  OK  [0m] Finished [0;1;39mglamor-test.service[0m - Check for glamor.
+[[0;32m  OK  [0m] Finished [0;1;39mrp1-test.service[0m - Check for RP1 displays for Xorg.
+[[0;32m  OK  [0m] Started [0;1;39mwpa_supplicant.service[0m - WPA supplicant.
+[   40.609087] wpa_supplicant[580]: [0;1;39mSuccessfully initialized wpa_supplicant[0m
+[[0;32m  OK  [0m] Started [0;1;39msystemd-logind.service[0m - User Login Management.
+[   40.686415] systemd-logind[542]: New seat seat0.
+[   41.231520] ssh-keygen[522]: ssh-keygen: generating new host keys: RSA ECDSA ED25519
+dmr-ssh-hostkeys.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mdmr-ssh-hostkeys.service[0m …ique SSH host keys for this device.
+dmr-ssh-hostkeys.service: Consumed 2.528s CPU time, 2.3M memory peak.
+[   44.332600] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=waiting_for_services
+[   44.604952] NetworkManager[575]: <info>  [1796694397.0905] NetworkManager (version 1.52.1) is starting... (boot:c22eca11-89b6-4e62-8cbb-f94f0223d9a9)
+[   44.606724] NetworkManager[575]: <info>  [1796694397.0938] Read config: /etc/NetworkManager/NetworkManager.conf, /usr/lib/NetworkManager/conf.d/{no-mac-addr-change.conf,rpi-no-scan-rand-mac-address.conf}, /run/NetworkManager/conf.d/10-globally-managed-devices.conf
+[   44.822353] NetworkManager[575]: <info>  [1796694397.3107] manager[0x55a01eb7b0]: monitoring kernel firmware directory '/lib/firmware'.
+[   44.823374] NetworkManager[575]: <info>  [1796694397.3118] monitoring ifupdown state file '/run/network/ifstate'.
+[   44.865000] dbus-daemon[519]: [system] Activating via systemd: service name='org.freedesktop.hostname1' unit='dbus-org.freedesktop.hostname1.service' requested by ':1.5' (uid=0 pid=575 comm="/usr/sbin/NetworkManager --no-daemon")
+         Starting [0;1;39msystemd-hostnamed.service[0m - Hostname Service...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-hostnamed.service[0m - Hostname Service.
+[   45.243923] dbus-daemon[519]: [system] Successfully activated service 'org.freedesktop.hostname1'
+[   45.263578] NetworkManager[575]: <info>  [1796694397.7521] hostname: hostname: using hostnamed
+[   45.264780] NetworkManager[575]: <info>  [1796694397.7526] hostname: static hostname changed from (none) to "dmr-pi5"
+[   45.269800] NetworkManager[575]: <info>  [1796694397.7585] dns-mgr: init: dns=default,systemd-resolved rc-manager=symlink (auto)
+[   45.329782] NetworkManager[575]: <info>  [1796694397.8126] manager[0x55a01eb7b0]: rfkill: Wi-Fi hardware radio set disabled
+[   45.333089] NetworkManager[575]: <info>  [1796694397.8139] manager[0x55a01eb7b0]: rfkill: WWAN hardware radio set enabled
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-rfkill.socket[0m…ll Switch Status /dev/rfkill Watch.
+[   45.701701] NetworkManager[575]: <info>  [1796694398.1523] Loaded device plugin: NMBluezManager (/usr/lib/aarch64-linux-gnu/NetworkManager/1.52.1/libnm-device-plugin-bluetooth.so)
+[   45.727714] NetworkManager[575]: <info>  [1796694398.2160] Loaded device plugin: NMWifiFactory (/usr/lib/aarch64-linux-gnu/NetworkManager/1.52.1/libnm-device-plugin-wifi.so)
+[   45.770947] NetworkManager[575]: <info>  [1796694398.2593] Loaded device plugin: NMTeamFactory (/usr/lib/aarch64-linux-gnu/NetworkManager/1.52.1/libnm-device-plugin-team.so)
+[   45.781890] NetworkManager[575]: <info>  [1796694398.2705] Loaded device plugin: NMAtmManager (/usr/lib/aarch64-linux-gnu/NetworkManager/1.52.1/libnm-device-plugin-adsl.so)
+[   45.790680] NetworkManager[575]: <info>  [1796694398.2794] Loaded device plugin: NMWwanFactory (/usr/lib/aarch64-linux-gnu/NetworkManager/1.52.1/libnm-device-plugin-wwan.so)
+[   45.794186] NetworkManager[575]: <info>  [1796694398.2829] manager: rfkill: Wi-Fi enabled by radio killswitch; disabled by state file
+[   45.794674] NetworkManager[575]: <info>  [1796694398.2834] manager: rfkill: WWAN enabled by radio killswitch; enabled by state file
+[   45.795418] NetworkManager[575]: <info>  [1796694398.2838] manager: Networking is enabled by state file
+[   45.801318] dbus-daemon[519]: [system] Activating via systemd: service name='org.freedesktop.nm_dispatcher' unit='dbus-org.freedesktop.nm-dispatcher.service' requested by ':1.5' (uid=0 pid=575 comm="/usr/sbin/NetworkManager --no-daemon")
+[   45.810537] NetworkManager[575]: <info>  [1796694398.2992] settings: Loaded settings plugin: ifupdown ("/usr/lib/aarch64-linux-gnu/NetworkManager/1.52.1/libnm-settings-plugin-ifupdown.so")
+[   45.811262] NetworkManager[575]: <info>  [1796694398.3001] settings: Loaded settings plugin: keyfile (internal)
+[   45.811716] NetworkManager[575]: <info>  [1796694398.3004] ifupdown: management mode: unmanaged
+[   45.813430] NetworkManager[575]: <info>  [1796694398.3022] ifupdown: interfaces file /etc/network/interfaces doesn't exist
+         Starting [0;1;39mNetworkManager-dispatcher…[0manager Script Dispatcher Service...
+[   46.204428] dbus-daemon[519]: [system] Successfully activated service 'org.freedesktop.nm_dispatcher'
+[[0;32m  OK  [0m] Started [0;1;39mNetworkManager-dispatcher.…[0m Manager Script Dispatcher Service.
+[   47.541202] generate[639]: [0;1;38:5:185mPermissions for /lib/netplan/00-network-manager-all.yaml are too open. Netplan configuration should NOT be accessible by others.[0m
+[0;1;39mReload requested from client PID 644 ('systemctl') (unit NetworkManager.service)...[0m
+Reloading...
+Reloading finished in 3161 ms.
+[   51.174888] NetworkManager[575]: <info>  [1796694403.6621] dhcp: init: Using DHCP client 'internal'
+[   51.177839] NetworkManager[575]: <info>  [1796694403.6665] manager: (lo): new Loopback device (/org/freedesktop/NetworkManager/Devices/1)
+[   51.278400] NetworkManager[575]: <info>  [1796694403.7664] device (lo): state change: unmanaged -> unavailable (reason 'connection-assumed', managed-type: 'external')
+[   51.284765] NetworkManager[575]: <info>  [1796694403.7733] device (lo): state change: unavailable -> disconnected (reason 'connection-assumed', managed-type: 'external')
+[   51.308799] NetworkManager[575]: <info>  [1796694403.7968] device (lo): Activation: starting connection 'lo' (e888045c-cf5d-4fb9-a2bc-30fbf88940cc)
+[   51.314136] NetworkManager[575]: <info>  [1796694403.8027] failed to open /run/network/ifstate
+[[0;32m  OK  [0m] Started [0;1;39mNetworkManager.service[0m - Network Manager.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork.target[0m - Network.
+[   51.325236] NetworkManager[575]: <info>  [1796694403.8137] bus-manager: acquired D-Bus service "org.freedesktop.NetworkManager"
+         Starting [0;1;39mNetworkManager-wait-onlin…ce[0m - Network Manager Wait Online...
+[   51.499296] NetworkManager[575]: <info>  [1796694403.9872] device (lo): state change: disconnected -> prepare (reason 'none', managed-type: 'external')
+[   51.507158] NetworkManager[575]: <info>  [1796694403.9942] device (lo): state change: prepare -> config (reason 'none', managed-type: 'external')
+[   51.509882] NetworkManager[575]: <info>  [1796694403.9985] device (lo): state change: config -> ip-config (reason 'none', managed-type: 'external')
+[   51.516336] NetworkManager[575]: <info>  [1796694404.0042] modem-manager: oFono is not available
+[   51.520607] NetworkManager[575]: <info>  [1796694404.0071] device (lo): state change: ip-config -> ip-check (reason 'none', managed-type: 'external')
+         Starting [0;1;39mdmr-wifi-country.service[0m …i-Fi country and enable wireless...
+[   51.550101] NetworkManager[575]: <info>  [1796694404.0385] device (lo): state change: ip-check -> secondaries (reason 'none', managed-type: 'external')
+[   51.551735] NetworkManager[575]: <info>  [1796694404.0404] device (lo): state change: secondaries -> activated (reason 'none', managed-type: 'external')
+[   51.563950] NetworkManager[575]: <info>  [1796694404.0474] device (lo): Activation: successful, device activated.
+         Starting [0;1;39mssh.service[0m - OpenBSD Secure Shell server...
+[   51.574720] NetworkManager[575]: <info>  [1796694404.0633] manager: startup complete
+         Starting [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions.
+[[0;32m  OK  [0m] Finished [0;1;39mNetworkManager-wait-onlin…vice[0m - Network Manager Wait Online.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork-online.target[0m - Network is Online.
+         Starting [0;1;39mcloud-config.service[0m - Cloud-init: Config Stage...
+         Starting [0;1;39mmosquitto.service[0m - Mosquitto MQTT Broker...
+         Starting [0;1;39mnginx.service[0m - A high pe…erver and a reverse proxy server...
+         Starting [0;1;39mplymouth-quit-wait.servic…[0md until boot process finishes up...
+         Starting [0;1;39mplymouth-quit.service[0m - Terminate Plymouth Boot Screen...
+Received SIGRTMIN+21 from PID 133 (plymouthd).
+[   52.910502] cloud-init[500]: Cloud-init v. 25.2 running 'modules:config' at Tue, 08 Dec 2026 01:46:45 +0000. Up 52.54 seconds.
+[   52.975093] sshd[757]: Server listening on 0.0.0.0 port 22.
+[   52.981348] sshd[757]: Server listening on :: port 22.
+[   53.126517] sh[755]: Completed socket interaction for boot stage config
+[   53.529107] mosquitto[782]: 1796694405: Loading config file /etc/mosquitto/conf.d/dmr-local.conf
+[   53.969734] cloud-init[500]: Cloud-init v. 25.2 running 'modules:final' at Tue, 08 Dec 2026 01:46:46 +0000. Up 53.84 seconds.
+[   54.018718] cloud-init[500]: 2026-12-08 01:46:46,506 - modules.py[WARNING]: Could not find module named cc_netplan_nm_patch (searched ['cc_netplan_nm_patch', 'cloudinit.config.cc_netplan_nm_patch'])
+[   54.168542] cloud-init[500]: Cloud-init v. 25.2 finished at Tue, 08 Dec 2026 01:46:46 +0000. Datasource DataSourceNoCloud [seed=ds_config_seedfrom,file:///boot/firmware][dsmode=local].  Up 54.11 seconds
+[   54.217519] sh[794]: Completed socket interaction for boot stage final
+cloud-init-main.service: Deactivated successfully.
+cloud-init-main.service: Unit process 499 (sh) remains running after unit stopped.
+cloud-init-main.service: Consumed 11.065s CPU time, 56.4M memory peak.
+[   55.069623] python3[787]: INFO OLED: OLED 已关闭
+[   55.555087] dbus-daemon[519]: [system] Activating via systemd: service name='org.freedesktop.timedate1' unit='dbus-org.freedesktop.timedate1.service' requested by ':1.11' (uid=997 pid=802 comm="timedatectl show --property=Timezone --property=NT")
+[   55.560753] python3[786]: INFO DMR dashboard ready at http://127.0.0.1:8080
+[   55.730951] python3[786]: INFO "GET /api/health HTTP/1.1" 200 -
+[   56.068575] python3[786]: INFO "GET /api/privacy HTTP/1.1" 401 -
+[   56.076613] dbus-daemon[519]: [system] Successfully activated service 'org.freedesktop.timedate1'
+NetworkManager-dispatcher.service: Deactivated successfully.
+[   56.410282] python3[786]: INFO "POST /api/bootstrap HTTP/1.1" 200 -
+[   56.713719] python3[786]: INFO "POST /api/login HTTP/1.1" 200 -
+[   56.716485] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=initial_configuration
+dmr-fan.service: Deactivated successfully.
+[   57.517724] DMRGateway[863]: DMRGateway (dmr-gateway) connecting to MQTT as DMRGateway.863
+[   57.518626] DMRGateway[863]: I: 2026-12-08 01:46:50.004 This software is for use on amateur radio networks only,
+[   57.531157] DMRGateway[863]: I: 2026-12-08 01:46:50.014 it is to be used for educational purposes only. Its use on
+[   57.532863] DMRGateway[863]: I: 2026-12-08 01:46:50.014 commercial networks is strictly prohibited.
+[   57.534534] DMRGateway[863]: I: 2026-12-08 01:46:50.014 Copyright(C) 2017-2026 by Jonathan Naylor, G4KLX and others
+[   57.536966] DMRGateway[863]: I: 2026-12-08 01:46:50.014 DMRGateway-20261028 is starting
+[   57.538251] DMRGateway[863]: I: 2026-12-08 01:46:50.014 Built 21:30:38 Dec  7 2026 (GitID #dba831c)
+[   57.553805] DMRGateway[863]: MQTT: on_connect: Connection Accepted.
+[   57.555470] DMRGateway[863]: I: 2026-12-08 01:46:50.037 MMDVM Network Parameters
+[   57.556467] DMRGateway[863]: I: 2026-12-08 01:46:50.038     Rpt Address: 127.0.0.1
+[   57.560966] DMRGateway[863]: I: 2026-12-08 01:46:50.038     Rpt Port: 62032
+[   57.561793] DMRGateway[863]: I: 2026-12-08 01:46:50.038     Local Address: 127.0.0.1
+[   57.562417] DMRGateway[863]: I: 2026-12-08 01:46:50.038     Local Port: 62031
+[   57.563008] DMRGateway[863]: M: 2026-12-08 01:46:50.038 MMDVM Network, Opening
+[   57.563749] DMRGateway[863]: Opening UDP port on 62031
+[   57.564732] DMRGateway[863]: I: 2026-12-08 01:46:50.039 Rule trace: no
+[   57.565704] DMRGateway[863]: I: 2026-12-08 01:46:50.043 DMR Network 1 Parameters
+[   57.566570] DMRGateway[863]: I: 2026-12-08 01:46:50.043     Name: BrandMeister
+[   57.567197] DMRGateway[863]: I: 2026-12-08 01:46:50.043     Id: 1000999
+[   57.567586] DMRGateway[863]: I: 2026-12-08 01:46:50.043     Address: 127.0.0.1
+[   57.568274] DMRGateway[863]: I: 2026-12-08 01:46:50.043     Port: 62099
+[   57.568851] DMRGateway[863]: I: 2026-12-08 01:46:50.044     Local: random
+[   57.569280] DMRGateway[863]: I: 2026-12-08 01:46:50.044     Location Data: no
+[   57.569722] DMRGateway[863]: I: 2026-12-08 01:46:50.045 BrandMeister: configuration message: TEST1   43475500043975500001010.00000000.000000000                    DMR duplex hotspot 3                                                                                                                            20261028                                MMDVM
+[   57.570654] DMRGateway[863]: M: 2026-12-08 01:46:50.045 BrandMeister, Opening DMR Network
+[   57.571216] DMRGateway[863]: I: 2026-12-08 01:46:50.046     Pass All TG: 1
+[   57.571584] DMRGateway[863]: I: 2026-12-08 01:46:50.047     Pass All TG: 2
+[   57.572032] DMRGateway[863]: I: 2026-12-08 01:46:50.047     Pass All PC: 1
+[   57.573091] DMRGateway[863]: I: 2026-12-08 01:46:50.047     Pass All PC: 2
+[   57.573588] DMRGateway[863]: I: 2026-12-08 01:46:50.047 DMRGateway-20261028 is starting
+[   57.573976] DMRGateway[863]: I: 2026-12-08 01:46:50.047 Built 21:30:38 Dec  7 2026 (GitID #dba831c)
+[   57.624445] MMDVM-Host[870]: MMDVM-Host (dmr-host) connecting to MQTT as Host.870
+[   57.625455] MMDVM-Host[870]: I: 2026-12-08 01:46:50.110 This software is for use on amateur radio networks only,
+[   57.626154] MMDVM-Host[870]: I: 2026-12-08 01:46:50.113 it is to be used for educational purposes only. Its use on
+[   57.626646] MMDVM-Host[870]: I: 2026-12-08 01:46:50.113 commercial networks is strictly prohibited.
+[   57.627116] MMDVM-Host[870]: I: 2026-12-08 01:46:50.113 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[   57.628356] MMDVM-Host[870]: I: 2026-12-08 01:46:50.113 MMDVM-Host-20261028 is starting
+[   57.628983] MMDVM-Host[870]: I: 2026-12-08 01:46:50.113 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[   57.629791] MMDVM-Host[870]: I: 2026-12-08 01:46:50.116 General Parameters
+[   57.630421] MMDVM-Host[870]: I: 2026-12-08 01:46:50.116     Callsign: TEST1
+[   57.631103] MMDVM-Host[870]: I: 2026-12-08 01:46:50.116     Id: 1000999
+[   57.631566] MMDVM-Host[870]: I: 2026-12-08 01:46:50.116     Duplex: yes
+[   57.632001] MMDVM-Host[870]: I: 2026-12-08 01:46:50.116     Timeout: 180s
+[   57.632727] MMDVM-Host[870]: I: 2026-12-08 01:46:50.116     DMR: enabled
+[   57.633237] MMDVM-Host[870]: MQTT: on_connect: Connection Accepted.
+[   57.633631] MMDVM-Host[870]: I: 2026-12-08 01:46:50.118 Modem Parameters
+[   57.633997] MMDVM-Host[870]: I: 2026-12-08 01:46:50.118     Protocol: uart
+[   57.634396] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     UART Port: /dev/ttyAMA99
+[   57.634697] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     UART Speed: 115200
+[   57.635053] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     RX Invert: no
+[   57.635429] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     TX Invert: yes
+[   57.635880] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     PTT Invert: no
+[   57.636651] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     TX Delay: 100ms
+[   57.637056] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     RX Offset: 0Hz
+[   57.637358] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     TX Offset: 0Hz
+[   57.638183] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     RX DC Offset: 0
+[   57.638675] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     TX DC Offset: 0
+[   57.639250] MMDVM-Host[870]: MQTT: on_subscribe: 0:2
+[   57.639611] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     RF Level: 100.0%
+[   57.639988] MMDVM-Host[870]: MQTT: on_subscribe: 0:2
+[   57.640572] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     DMR Delay: 0 (0.0ms)
+[   57.641004] MMDVM-Host[870]: I: 2026-12-08 01:46:50.119     RX Level: 50.0%
+[   57.641486] MMDVM-Host[870]: I: 2026-12-08 01:46:50.120     CW Id TX Level: 50.0%
+[   57.641938] MMDVM-Host[870]: I: 2026-12-08 01:46:50.120     DMR TX Level: 50.0%
+[   57.642378] MMDVM-Host[870]: I: 2026-12-08 01:46:50.120     TX Frequency: 439755000Hz (439755000Hz)
+[   57.642952] MMDVM-Host[870]: I: 2026-12-08 01:46:50.120     RX Frequency: 434755000Hz (434755000Hz)
+[   57.643525] MMDVM-Host[870]: I: 2026-12-08 01:46:50.120     Use COS as Lockout: no
+[   57.644007] MMDVM-Host[870]: M: 2026-12-08 01:46:50.121 Opening the MMDVM
+[   57.783107] python3[868]: {"profile": "cool", "state": "unavailable", "reason": "Four active fan trips are not exposed by this hardware"}
+[   57.867379] python3[786]: INFO "POST /api/settings HTTP/1.1" 200 -
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n[   59.646860] MMDVM-Host[870]: I: 2026-12-08 01:46:52.133 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[   59.647668] MMDVM-Host[870]: I: 2026-12-08 01:46:52.134 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[   59.668487] MMDVM-Host[870]: I: 2026-12-08 01:46:52.157 Opening network connections
+[   59.669605] MMDVM-Host[870]: I: 2026-12-08 01:46:52.157 DMR Network Parameters
+[   59.670782] MMDVM-Host[870]: I: 2026-12-08 01:46:52.157     Gateway Address: 127.0.0.1
+[   59.671945] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Gateway Port: 62031
+[   59.673505] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Local Address: 127.0.0.1
+[   59.674238] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Local Port: 62032
+[   59.674704] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Jitter: 360ms
+[   59.675236] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Slot 1: enabled
+[   59.676595] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Slot 2: enabled
+[   59.677279] MMDVM-Host[870]: I: 2026-12-08 01:46:52.158     Mode Hang: 3s
+[   59.677832] MMDVM-Host[870]: M: 2026-12-08 01:46:52.159 DMR, Opening DMR Network
+[   59.678254] MMDVM-Host[870]: I: 2026-12-08 01:46:52.159 Opening UDP port on 62032
+[   59.678673] MMDVM-Host[870]: I: 2026-12-08 01:46:52.160 DMR Id Lookups
+[   59.679241] MMDVM-Host[870]: I: 2026-12-08 01:46:52.160     File: /var/lib/dmr-ids/current/users.csv
+[   59.679841] MMDVM-Host[870]: I: 2026-12-08 01:46:52.160     Reload: 1 hours
+[   59.680814] MMDVM-Host[870]: I: 2026-12-08 01:46:52.160 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[   59.681506] MMDVM-Host[870]: W: 2026-12-08 01:46:52.165 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[   59.682272] MMDVM-Host[870]: I: 2026-12-08 01:46:52.166 Starting protocol handlers
+[   59.682810] MMDVM-Host[870]: I: 2026-12-08 01:46:52.166 DMR RF Parameters
+[   59.683751] MMDVM-Host[870]: I: 2026-12-08 01:46:52.167     Id: 1000999
+[   59.684892] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Color Code: 1
+[   59.685479] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Self Only: no
+[   59.686384] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Embedded LC Only: no
+[   59.687065] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Dump Talker Alias Data: yes
+[   59.687992] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Talker Alias for network calls without one: no
+[   59.690294] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Prefixes: 0
+[   59.690764] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Source ID White List: 1
+[   59.691178] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Call Hang: 3s
+[   59.691518] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     TX Hang: 3s
+[   59.691950] MMDVM-Host[870]: I: 2026-12-08 01:46:52.168     Mode Hang: 10s
+[   59.692937] MMDVM-Host[870]: I: 2026-12-08 01:46:52.169     OVCM: off
+[   59.693510] MMDVM-Host[870]: I: 2026-12-08 01:46:52.169     Trunking: no
+[   59.694405] MMDVM-Host[870]: I: 2026-12-08 01:46:52.173     DMR Roaming Beacons Type: off
+[   59.694840] MMDVM-Host[870]: I: 2026-12-08 01:46:52.173 Started the DMR Id lookup reload thread
+
+Debian GNU/Linux 13 dmr-pi5 ttyAMA1
+
+My IP address is 127.0.1.1 ::ffff:127.0.1.1
+
+dmr-pi5 login: [   67.577436] DMRGateway[863]: D: 2026-12-08 01:47:00.064 BrandMeister, Sending authorisation
+[   67.587520] DMRGateway[863]: D: 2026-12-08 01:47:00.076 BrandMeister, Sending configuration
+[   67.598201] DMRGateway[863]: M: 2026-12-08 01:47:00.086 BrandMeister, Logged into the master successfully
+[   71.383271] MMDVM-Host[870]: M: 2026-12-08 01:47:03.870 DMR Slot 1, received network voice header from 1000002 to TG 91
+[   72.311350] MMDVM-Host[870]: M: 2026-12-08 01:47:04.799 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+systemd-hostnamed.service: Deactivated successfully.
+[   77.490610] MMDVM-Host[870]: M: 2026-12-08 01:47:09.977 DMR Slot 2, received network voice header from 1000002 to TG 46001
+[   78.461191] MMDVM-Host[870]: M: 2026-12-08 01:47:10.949 DMR Slot 2, received network end of voice transmission from 1000002 to TG 46001, 0.8 seconds, 0% packet loss, BER: 0.0%
+[   80.093836] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=enable_key_a
+[   80.349436] MMDVM-Host[870]: I: 2026-12-08 01:47:12.835 MMDVM-Host is stopping
+[   80.690993] MMDVM-Host[870]: I: 2026-12-08 01:47:13.179 Stopped the DMR Id lookup reload thread
+[   80.693139] MMDVM-Host[870]: I: 2026-12-08 01:47:13.179 Closing network connections
+[   80.693613] MMDVM-Host[870]: M: 2026-12-08 01:47:13.179 DMR, Closing DMR Network
+[   80.694012] MMDVM-Host[870]: I: 2026-12-08 01:47:13.180 Stopping protocol handlers
+[   80.694406] MMDVM-Host[870]: I: 2026-12-08 01:47:13.180 MMDVM-Host-20261028 has stopped
+[   80.694777] MMDVM-Host[870]: M: 2026-12-08 01:47:13.180 Closing the MMDVM
+[   80.695636] MMDVM-Host[870]: MQTT: on_disconnect: Success
+[   80.696001] MMDVM-Host[870]: I: 2026-12-08 01:47:13.184 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[   81.086666] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[   81.101582] MMDVM-Host[933]: MMDVM-Host (dmr-host) connecting to MQTT as Host.933
+[   81.102455] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 This software is for use on amateur radio networks only,
+[   81.102865] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 it is to be used for educational purposes only. Its use on
+[   81.103259] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 commercial networks is strictly prohibited.
+[   81.103578] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[   81.103917] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 MMDVM-Host-20261028 is starting
+[   81.104587] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[   81.105046] MMDVM-Host[933]: I: 2026-12-08 01:47:13.588 General Parameters
+[   81.105356] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     Callsign: TEST1
+[   81.105650] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     Id: 1000999
+[   81.105935] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     Duplex: yes
+[   81.106259] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     Timeout: 180s
+[   81.106552] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     DMR: enabled
+[   81.106836] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589 Modem Parameters
+[   81.107216] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     Protocol: uart
+[   81.107529] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     UART Port: /dev/ttyAMA99
+[   81.107828] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     UART Speed: 115200
+[   81.108309] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     RX Invert: no
+[   81.108680] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     TX Invert: yes
+[   81.109024] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     PTT Invert: no
+[   81.109327] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     TX Delay: 100ms
+[   81.109614] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     RX Offset: 0Hz
+[   81.109996] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     TX Offset: 0Hz
+[   81.110310] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     RX DC Offset: 0
+[   81.110603] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     TX DC Offset: 0
+[   81.110909] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     RF Level: 100.0%
+[   81.111267] MMDVM-Host[933]: MQTT: on_connect: Connection Accepted.
+[   81.111555] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     DMR Delay: 0 (0.0ms)
+[   81.111872] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     RX Level: 50.0%
+[   81.112547] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     CW Id TX Level: 50.0%
+[   81.112897] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     DMR TX Level: 50.0%
+[   81.113204] MMDVM-Host[933]: I: 2026-12-08 01:47:13.589     TX Frequency: 439755000Hz (439755000Hz)
+[   81.113554] MMDVM-Host[933]: I: 2026-12-08 01:47:13.590     RX Frequency: 434755000Hz (434755000Hz)
+[   81.113866] MMDVM-Host[933]: I: 2026-12-08 01:47:13.590     Use COS as Lockout: no
+[   81.114208] MMDVM-Host[933]: M: 2026-12-08 01:47:13.590 Opening the MMDVM
+[   83.145490] MMDVM-Host[933]: MQTT: on_subscribe: 0:2
+[   83.146283] MMDVM-Host[933]: MQTT: on_subscribe: 0:2
+[   83.146625] MMDVM-Host[933]: I: 2026-12-08 01:47:15.632 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[   83.147080] MMDVM-Host[933]: I: 2026-12-08 01:47:15.632 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[   83.164865] MMDVM-Host[933]: I: 2026-12-08 01:47:15.653 Opening network connections
+[   83.165511] MMDVM-Host[933]: I: 2026-12-08 01:47:15.653 DMR Network Parameters
+[   83.166248] MMDVM-Host[933]: I: 2026-12-08 01:47:15.653     Gateway Address: 127.0.0.1
+[   83.166691] MMDVM-Host[933]: I: 2026-12-08 01:47:15.653     Gateway Port: 62031
+[   83.167609] MMDVM-Host[933]: I: 2026-12-08 01:47:15.653     Local Address: 127.0.0.1
+[   83.168005] MMDVM-Host[933]: I: 2026-12-08 01:47:15.653     Local Port: 62032
+[   83.169357] MMDVM-Host[933]: I: 2026-12-08 01:47:15.654     Jitter: 360ms
+[   83.170056] MMDVM-Host[933]: I: 2026-12-08 01:47:15.654     Slot 1: enabled
+[   83.171662] MMDVM-Host[933]: I: 2026-12-08 01:47:15.654     Slot 2: enabled
+[   83.175142] MMDVM-Host[933]: I: 2026-12-08 01:47:15.654     Mode Hang: 3s
+[   83.175950] MMDVM-Host[933]: M: 2026-12-08 01:47:15.655 DMR, Opening DMR Network
+[   83.176391] MMDVM-Host[933]: I: 2026-12-08 01:47:15.655 Opening UDP port on 62032
+[   83.177180] MMDVM-Host[933]: I: 2026-12-08 01:47:15.655 DMR Id Lookups
+[   83.178186] MMDVM-Host[933]: I: 2026-12-08 01:47:15.655     File: /var/lib/dmr-ids/current/users.csv
+[   83.179520] MMDVM-Host[933]: I: 2026-12-08 01:47:15.655     Reload: 1 hours
+[   83.181419] MMDVM-Host[933]: I: 2026-12-08 01:47:15.655 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[   83.182056] MMDVM-Host[933]: W: 2026-12-08 01:47:15.656 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[   83.182594] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657 Starting protocol handlers
+[   83.183062] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657 DMR RF Parameters
+[   83.183482] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Id: 1000999
+[   83.183808] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Color Code: 1
+[   83.184521] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Self Only: no
+[   83.185073] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Embedded LC Only: no
+[   83.185448] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Dump Talker Alias Data: yes
+[   83.186069] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Talker Alias for network calls without one: no
+[   83.186534] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657 Started the DMR Id lookup reload thread
+[   83.187075] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Prefixes: 0
+[   83.187531] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Source ID White List: 1
+[   83.187913] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Call Hang: 3s
+[   83.188605] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     TX Hang: 3s
+[   83.188993] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Mode Hang: 10s
+[   83.189415] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     OVCM: off
+[   83.189804] MMDVM-Host[933]: I: 2026-12-08 01:47:15.657     Trunking: no
+[   83.190202] MMDVM-Host[933]: I: 2026-12-08 01:47:15.658     DMR Roaming Beacons Type: off
+[   86.948403] MMDVM-Host[933]: M: 2026-12-08 01:47:19.435 DMR Slot 1, received network voice header from 1000002 to TG 91
+[   87.888188] MMDVM-Host[933]: M: 2026-12-08 01:47:20.376 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+[   93.103109] MMDVM-Host[933]: M: 2026-12-08 01:47:25.589 DMR Slot 2, received network voice header from 1000002 to TG 46001
+[   94.063474] MMDVM-Host[933]: M: 2026-12-08 01:47:26.551 DMR Slot 2, received network end of voice transmission from 1000002 to TG 46001, 0.8 seconds, 0% packet loss, BER: 0.0%
+[   95.867692] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[   95.927768] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=change_key_id
+[   96.099424] MMDVM-Host[933]: I: 2026-12-08 01:47:28.586 MMDVM-Host is stopping
+[   96.172278] MMDVM-Host[933]: I: 2026-12-08 01:47:28.660 Stopped the DMR Id lookup reload thread
+[   96.173539] MMDVM-Host[933]: I: 2026-12-08 01:47:28.661 Closing network connections
+[   96.173897] MMDVM-Host[933]: M: 2026-12-08 01:47:28.661 DMR, Closing DMR Network
+[   96.174206] MMDVM-Host[933]: I: 2026-12-08 01:47:28.661 Stopping protocol handlers
+[   96.174563] MMDVM-Host[933]: I: 2026-12-08 01:47:28.661 MMDVM-Host-20261028 has stopped
+[   96.174878] MMDVM-Host[933]: M: 2026-12-08 01:47:28.661 Closing the MMDVM
+[   96.179949] MMDVM-Host[933]: MQTT: on_disconnect: Success
+[   96.180324] MMDVM-Host[933]: I: 2026-12-08 01:47:28.668 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[   96.554571] MMDVM-Host[989]: MMDVM-Host (dmr-host) connecting to MQTT as Host.989
+[   96.555369] MMDVM-Host[989]: I: 2026-12-08 01:47:29.041 This software is for use on amateur radio networks only,
+[   96.555957] MMDVM-Host[989]: I: 2026-12-08 01:47:29.041 it is to be used for educational purposes only. Its use on
+[   96.556696] MMDVM-Host[989]: I: 2026-12-08 01:47:29.041 commercial networks is strictly prohibited.
+[   96.557041] MMDVM-Host[989]: I: 2026-12-08 01:47:29.041 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[   96.557369] MMDVM-Host[989]: I: 2026-12-08 01:47:29.041 MMDVM-Host-20261028 is starting
+[   96.557711] MMDVM-Host[989]: I: 2026-12-08 01:47:29.041 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[   96.558180] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042 General Parameters
+[   96.558515] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     Callsign: TEST1
+[   96.558818] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     Id: 1000999
+[   96.559157] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     Duplex: yes
+[   96.559461] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     Timeout: 180s
+[   96.559757] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     DMR: enabled
+[   96.560205] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042 Modem Parameters
+[   96.560692] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     Protocol: uart
+[   96.561022] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     UART Port: /dev/ttyAMA99
+[   96.561332] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     UART Speed: 115200
+[   96.561628] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     RX Invert: no
+[   96.561945] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     TX Invert: yes
+[   96.562308] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     PTT Invert: no
+[   96.562630] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     TX Delay: 100ms
+[   96.562949] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     RX Offset: 0Hz
+[   96.563326] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     TX Offset: 0Hz
+[   96.563640] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     RX DC Offset: 0
+[   96.563936] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     TX DC Offset: 0
+[   96.564726] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     RF Level: 100.0%
+[   96.565040] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     DMR Delay: 0 (0.0ms)
+[   96.565333] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     RX Level: 50.0%
+[   96.565618] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     CW Id TX Level: 50.0%
+[   96.565919] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     DMR TX Level: 50.0%
+[   96.566247] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     TX Frequency: 439755000Hz (439755000Hz)
+[   96.566629] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     RX Frequency: 434755000Hz (434755000Hz)
+[   96.566994] MMDVM-Host[989]: I: 2026-12-08 01:47:29.042     Use COS as Lockout: no
+[   96.567308] MMDVM-Host[989]: M: 2026-12-08 01:47:29.042 Opening the MMDVM
+[   96.567703] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[   98.598267] MMDVM-Host[989]: MQTT: on_connect: Connection Accepted.
+[   98.599055] MMDVM-Host[989]: MQTT: on_subscribe: 0:2
+[   98.599463] MMDVM-Host[989]: MQTT: on_subscribe: 0:2
+[   98.599862] MMDVM-Host[989]: I: 2026-12-08 01:47:31.084 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[   98.600917] MMDVM-Host[989]: I: 2026-12-08 01:47:31.084 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[   98.616888] MMDVM-Host[989]: I: 2026-12-08 01:47:31.105 Opening network connections
+[   98.617882] MMDVM-Host[989]: I: 2026-12-08 01:47:31.105 DMR Network Parameters
+[   98.618545] MMDVM-Host[989]: I: 2026-12-08 01:47:31.105     Gateway Address: 127.0.0.1
+[   98.618993] MMDVM-Host[989]: I: 2026-12-08 01:47:31.105     Gateway Port: 62031
+[   98.619510] MMDVM-Host[989]: I: 2026-12-08 01:47:31.105     Local Address: 127.0.0.1
+[   98.620086] MMDVM-Host[989]: I: 2026-12-08 01:47:31.106     Local Port: 62032
+[   98.620770] MMDVM-Host[989]: I: 2026-12-08 01:47:31.106     Jitter: 360ms
+[   98.621779] MMDVM-Host[989]: I: 2026-12-08 01:47:31.106     Slot 1: enabled
+[   98.622133] MMDVM-Host[989]: I: 2026-12-08 01:47:31.106     Slot 2: enabled
+[   98.622691] MMDVM-Host[989]: I: 2026-12-08 01:47:31.106     Mode Hang: 3s
+[   98.623366] MMDVM-Host[989]: M: 2026-12-08 01:47:31.107 DMR, Opening DMR Network
+[   98.623908] MMDVM-Host[989]: I: 2026-12-08 01:47:31.107 Opening UDP port on 62032
+[   98.624711] MMDVM-Host[989]: I: 2026-12-08 01:47:31.107 DMR Id Lookups
+[   98.625830] MMDVM-Host[989]: I: 2026-12-08 01:47:31.107     File: /var/lib/dmr-ids/current/users.csv
+[   98.627464] MMDVM-Host[989]: I: 2026-12-08 01:47:31.107     Reload: 1 hours
+[   98.628100] MMDVM-Host[989]: I: 2026-12-08 01:47:31.107 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[   98.629107] MMDVM-Host[989]: W: 2026-12-08 01:47:31.107 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[   98.629745] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108 Starting protocol handlers
+[   98.630128] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108 DMR RF Parameters
+[   98.630580] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Id: 1000999
+[   98.631023] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Color Code: 1
+[   98.631417] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Self Only: no
+[   98.631847] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Embedded LC Only: no
+[   98.632473] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Dump Talker Alias Data: yes
+[   98.632907] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Talker Alias for network calls without one: no
+[   98.633383] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Prefixes: 0
+[   98.633793] MMDVM-Host[989]: I: 2026-12-08 01:47:31.108     Source ID White List: 1
+[   98.634173] MMDVM-Host[989]: I: 2026-12-08 01:47:31.109     Call Hang: 3s
+[   98.634514] MMDVM-Host[989]: I: 2026-12-08 01:47:31.109     TX Hang: 3s
+[   98.634838] MMDVM-Host[989]: I: 2026-12-08 01:47:31.110 Started the DMR Id lookup reload thread
+[   98.635277] MMDVM-Host[989]: I: 2026-12-08 01:47:31.110     Mode Hang: 10s
+[   98.635660] MMDVM-Host[989]: I: 2026-12-08 01:47:31.110     OVCM: off
+[   98.636017] MMDVM-Host[989]: I: 2026-12-08 01:47:31.110     Trunking: no
+[   98.636776] MMDVM-Host[989]: I: 2026-12-08 01:47:31.110     DMR Roaming Beacons Type: off
+[  102.229632] MMDVM-Host[989]: M: 2026-12-08 01:47:34.716 DMR Slot 1, received network voice header from 1000002 to TG 91
+[  103.180405] MMDVM-Host[989]: M: 2026-12-08 01:47:35.668 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  104.824070] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=rotate_key_b
+[  104.996476] MMDVM-Host[989]: I: 2026-12-08 01:47:37.483 MMDVM-Host is stopping
+[  105.623799] MMDVM-Host[989]: I: 2026-12-08 01:47:38.111 Stopped the DMR Id lookup reload thread
+[  105.625213] MMDVM-Host[989]: I: 2026-12-08 01:47:38.113 Closing network connections
+[  105.625694] MMDVM-Host[989]: M: 2026-12-08 01:47:38.113 DMR, Closing DMR Network
+[  105.626787] MMDVM-Host[989]: I: 2026-12-08 01:47:38.113 Stopping protocol handlers
+[  105.627188] MMDVM-Host[989]: I: 2026-12-08 01:47:38.113 MMDVM-Host-20261028 has stopped
+[  105.627532] MMDVM-Host[989]: M: 2026-12-08 01:47:38.114 Closing the MMDVM
+[  105.627942] MMDVM-Host[989]: I: 2026-12-08 01:47:38.115 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[  106.014747] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[  106.022095] MMDVM-Host[1024]: MMDVM-Host (dmr-host) connecting to MQTT as Host.1024
+[  106.022975] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 This software is for use on amateur radio networks only,
+[  106.023669] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 it is to be used for educational purposes only. Its use on
+[  106.025049] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 commercial networks is strictly prohibited.
+[  106.025525] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[  106.025925] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 MMDVM-Host-20261028 is starting
+[  106.026399] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[  106.027005] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 General Parameters
+[  106.027362] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     Callsign: TEST1
+[  106.027782] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     Id: 1000999
+[  106.028416] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     Duplex: yes
+[  106.028772] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     Timeout: 180s
+[  106.029098] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     DMR: enabled
+[  106.029508] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509 Modem Parameters
+[  106.029875] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     Protocol: uart
+[  106.030234] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     UART Port: /dev/ttyAMA99
+[  106.030626] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     UART Speed: 115200
+[  106.031051] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     RX Invert: no
+[  106.031375] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     TX Invert: yes
+[  106.031696] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     PTT Invert: no
+[  106.032045] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     TX Delay: 100ms
+[  106.032666] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     RX Offset: 0Hz
+[  106.032992] MMDVM-Host[1024]: MQTT: on_connect: Connection Accepted.
+[  106.033293] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.509     TX Offset: 0Hz
+[  106.033599] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     RX DC Offset: 0
+[  106.033896] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     TX DC Offset: 0
+[  106.034241] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     RF Level: 100.0%
+[  106.034561] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     DMR Delay: 0 (0.0ms)
+[  106.035002] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     RX Level: 50.0%
+[  106.035332] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     CW Id TX Level: 50.0%
+[  106.035653] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     DMR TX Level: 50.0%
+[  106.035975] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     TX Frequency: 439755000Hz (439755000Hz)
+[  106.036577] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     RX Frequency: 434755000Hz (434755000Hz)
+[  106.036937] MMDVM-Host[1024]: I: 2026-12-08 01:47:38.510     Use COS as Lockout: no
+[  106.037243] MMDVM-Host[1024]: M: 2026-12-08 01:47:38.510 Opening the MMDVM
+[  108.065699] MMDVM-Host[1024]: MQTT: on_subscribe: 0:2
+[  108.066341] MMDVM-Host[1024]: MQTT: on_subscribe: 0:2
+[  108.066753] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.552 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[  108.067066] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.552 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[  108.085050] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.573 Opening network connections
+[  108.086153] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.573 DMR Network Parameters
+[  108.086654] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.573     Gateway Address: 127.0.0.1
+[  108.087369] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Gateway Port: 62031
+[  108.088420] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Local Address: 127.0.0.1
+[  108.088939] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Local Port: 62032
+[  108.089734] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Jitter: 360ms
+[  108.090425] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Slot 1: enabled
+[  108.091000] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Slot 2: enabled
+[  108.091470] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.574     Mode Hang: 3s
+[  108.092294] MMDVM-Host[1024]: M: 2026-12-08 01:47:40.574 DMR, Opening DMR Network
+[  108.092792] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.575 Opening UDP port on 62032
+[  108.093266] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.575 DMR Id Lookups
+[  108.093645] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.575     File: /var/lib/dmr-ids/current/users.csv
+[  108.094041] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.575     Reload: 1 hours
+[  108.094540] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.575 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[  108.095013] MMDVM-Host[1024]: W: 2026-12-08 01:47:40.575 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[  108.095447] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576 Started the DMR Id lookup reload thread
+[  108.095817] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576 Starting protocol handlers
+[  108.096666] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576 DMR RF Parameters
+[  108.097058] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Id: 1000999
+[  108.097581] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Color Code: 1
+[  108.098106] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Self Only: no
+[  108.098813] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Embedded LC Only: no
+[  108.099450] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Dump Talker Alias Data: yes
+[  108.100366] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Talker Alias for network calls without one: no
+[  108.100962] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Prefixes: 0
+[  108.101453] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Source ID White List: 1
+[  108.101989] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Call Hang: 3s
+[  108.102470] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     TX Hang: 3s
+[  108.102780] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Mode Hang: 10s
+[  108.103179] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     OVCM: off
+[  108.103508] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     Trunking: no
+[  108.103814] MMDVM-Host[1024]: I: 2026-12-08 01:47:40.576     DMR Roaming Beacons Type: off
+[  111.698139] MMDVM-Host[1024]: M: 2026-12-08 01:47:44.184 DMR Slot 1, received network voice header from 1000002 to TG 91
+[  112.638337] MMDVM-Host[1024]: M: 2026-12-08 01:47:45.126 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  117.871467] MMDVM-Host[1024]: M: 2026-12-08 01:47:50.358 DMR Slot 2, received network voice header from 1000002 to TG 46001
+[  118.840811] MMDVM-Host[1024]: M: 2026-12-08 01:47:51.328 DMR Slot 2, received network end of voice transmission from 1000002 to TG 46001, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  120.730753] python3[786]: INFO "POST /api/settings HTTP/1.1" 200 -
+[  120.849079] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=disable_delete_and_inactive
+[  120.976318] MMDVM-Host[1024]: I: 2026-12-08 01:47:53.463 MMDVM-Host is stopping
+[  121.092373] MMDVM-Host[1024]: I: 2026-12-08 01:47:53.580 Stopped the DMR Id lookup reload thread
+[  121.094323] MMDVM-Host[1024]: I: 2026-12-08 01:47:53.582 Closing network connections
+[  121.094975] MMDVM-Host[1024]: M: 2026-12-08 01:47:53.582 DMR, Closing DMR Network
+[  121.095331] MMDVM-Host[1024]: I: 2026-12-08 01:47:53.582 Stopping protocol handlers
+[  121.095650] MMDVM-Host[1024]: I: 2026-12-08 01:47:53.582 MMDVM-Host-20261028 has stopped
+[  121.096038] MMDVM-Host[1024]: M: 2026-12-08 01:47:53.582 Closing the MMDVM
+[  121.096406] MMDVM-Host[1024]: I: 2026-12-08 01:47:53.584 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[  121.456263] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[  121.464049] MMDVM-Host[1077]: MMDVM-Host (dmr-host) connecting to MQTT as Host.1077
+[  121.465210] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 This software is for use on amateur radio networks only,
+[  121.465782] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 it is to be used for educational purposes only. Its use on
+[  121.466444] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 commercial networks is strictly prohibited.
+[  121.467065] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[  121.467626] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 MMDVM-Host-20261028 is starting
+[  121.468022] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[  121.468915] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 General Parameters
+[  121.469258] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     Callsign: TEST1
+[  121.469647] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     Id: 1000999
+[  121.470072] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     Duplex: yes
+[  121.470396] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     Timeout: 180s
+[  121.470783] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     DMR: enabled
+[  121.471185] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951 Modem Parameters
+[  121.471595] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     Protocol: uart
+[  121.471953] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     UART Port: /dev/ttyAMA99
+[  121.472623] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.951     UART Speed: 115200
+[  121.472989] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     RX Invert: no
+[  121.473315] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     TX Invert: yes
+[  121.473620] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     PTT Invert: no
+[  121.473944] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     TX Delay: 100ms
+[  121.474323] MMDVM-Host[1077]: MQTT: on_connect: Connection Accepted.
+[  121.474635] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     RX Offset: 0Hz
+[  121.474967] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     TX Offset: 0Hz
+[  121.475368] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     RX DC Offset: 0
+[  121.475689] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     TX DC Offset: 0
+[  121.476018] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     RF Level: 100.0%
+[  121.476837] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     DMR Delay: 0 (0.0ms)
+[  121.477178] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     RX Level: 50.0%
+[  121.477479] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     CW Id TX Level: 50.0%
+[  121.477797] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     DMR TX Level: 50.0%
+[  121.478257] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     TX Frequency: 439755000Hz (439755000Hz)
+[  121.478618] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     RX Frequency: 434755000Hz (434755000Hz)
+[  121.478968] MMDVM-Host[1077]: MQTT: on_subscribe: 0:2
+[  121.479281] MMDVM-Host[1077]: I: 2026-12-08 01:47:53.952     Use COS as Lockout: no
+[  121.479627] MMDVM-Host[1077]: M: 2026-12-08 01:47:53.953 Opening the MMDVM
+[  123.508922] MMDVM-Host[1077]: MQTT: on_subscribe: 0:2
+[  123.509806] MMDVM-Host[1077]: I: 2026-12-08 01:47:55.995 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[  123.510550] MMDVM-Host[1077]: I: 2026-12-08 01:47:55.995 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[  123.528656] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017 Opening network connections
+[  123.529426] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017 DMR Network Parameters
+[  123.530191] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Gateway Address: 127.0.0.1
+[  123.530840] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Gateway Port: 62031
+[  123.531355] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Local Address: 127.0.0.1
+[  123.531937] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Local Port: 62032
+[  123.532664] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Jitter: 360ms
+[  123.533122] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Slot 1: enabled
+[  123.533565] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Slot 2: enabled
+[  123.533986] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.017     Mode Hang: 3s
+[  123.534722] MMDVM-Host[1077]: M: 2026-12-08 01:47:56.019 DMR, Opening DMR Network
+[  123.535267] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.019 Opening UDP port on 62032
+[  123.535800] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.019 DMR Id Lookups
+[  123.536709] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.019     File: /var/lib/dmr-ids/current/users.csv
+[  123.537268] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.019     Reload: 1 hours
+[  123.537627] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.019 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[  123.538134] MMDVM-Host[1077]: W: 2026-12-08 01:47:56.019 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[  123.538695] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020 Starting protocol handlers
+[  123.539224] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020 DMR RF Parameters
+[  123.539737] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Id: 1000999
+[  123.540380] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Color Code: 1
+[  123.540853] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Self Only: no
+[  123.541176] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Embedded LC Only: no
+[  123.542131] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Dump Talker Alias Data: yes
+[  123.542810] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Talker Alias for network calls without one: no
+[  123.544943] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Prefixes: 0
+[  123.545440] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Source ID White List: 1
+[  123.545905] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Call Hang: 3s
+[  123.546360] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     TX Hang: 3s
+[  123.546781] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Mode Hang: 10s
+[  123.547183] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     OVCM: off
+[  123.547558] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     Trunking: no
+[  123.547923] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.020     DMR Roaming Beacons Type: off
+[  123.548807] MMDVM-Host[1077]: I: 2026-12-08 01:47:56.021 Started the DMR Id lookup reload thread
+[  127.106535] MMDVM-Host[1077]: M: 2026-12-08 01:47:59.592 DMR Slot 1, received network voice header from 1000002 to TG 91
+[  128.077266] MMDVM-Host[1077]: M: 2026-12-08 01:48:00.565 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  133.272627] MMDVM-Host[1077]: M: 2026-12-08 01:48:05.759 DMR Slot 2, received network voice header from 1000002 to TG 46001
+[  134.253792] MMDVM-Host[1077]: M: 2026-12-08 01:48:06.741 DMR Slot 2, received network end of voice transmission from 1000002 to TG 46001, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  136.008534] MMDVM-Host[1077]: I: 2026-12-08 01:48:08.495 MMDVM-Host is stopping
+[  136.536869] MMDVM-Host[1077]: I: 2026-12-08 01:48:09.024 Stopped the DMR Id lookup reload thread
+[  136.539099] MMDVM-Host[1077]: I: 2026-12-08 01:48:09.027 Closing network connections
+[  136.539686] MMDVM-Host[1077]: M: 2026-12-08 01:48:09.027 DMR, Closing DMR Network
+[  136.540466] MMDVM-Host[1077]: I: 2026-12-08 01:48:09.027 Stopping protocol handlers
+[  136.540940] MMDVM-Host[1077]: I: 2026-12-08 01:48:09.027 MMDVM-Host-20261028 has stopped
+[  136.541331] MMDVM-Host[1077]: M: 2026-12-08 01:48:09.027 Closing the MMDVM
+[  136.542833] MMDVM-Host[1077]: I: 2026-12-08 01:48:09.029 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[  136.921442] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[  136.941556] MMDVM-Host[1122]: MMDVM-Host (dmr-host) connecting to MQTT as Host.1122
+[  136.942686] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.427 This software is for use on amateur radio networks only,
+[  136.943506] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.428 it is to be used for educational purposes only. Its use on
+[  136.944370] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.428 commercial networks is strictly prohibited.
+[  136.945478] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.428 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[  136.946383] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.428 MMDVM-Host-20261028 is starting
+[  136.947092] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.428 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[  136.947955] MMDVM-Host[1122]: MQTT: on_connect: Connection Accepted.
+[  136.954849] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.428 General Parameters
+[  136.955905] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     Callsign: TEST1
+[  136.962590] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     Id: 1000999
+[  136.963361] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     Duplex: yes
+[  136.964836] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     Timeout: 180s
+[  136.965393] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     DMR: enabled
+[  136.965912] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429 Modem Parameters
+[  136.966420] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     Protocol: uart
+[  136.966941] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     UART Port: /dev/ttyAMA99
+[  136.968928] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     UART Speed: 115200
+[  136.969610] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     RX Invert: no
+[  136.969953] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     TX Invert: yes
+[  136.970358] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     PTT Invert: no
+[  136.970760] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.429     TX Delay: 100ms
+[  136.971145] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     RX Offset: 0Hz
+[  136.971484] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     TX Offset: 0Hz
+[  136.971960] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     RX DC Offset: 0
+[  136.972758] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     TX DC Offset: 0
+[  136.973133] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     RF Level: 100.0%
+[  136.973567] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     DMR Delay: 0 (0.0ms)
+[  136.973958] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     RX Level: 50.0%
+[  136.974266] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     CW Id TX Level: 50.0%
+[  136.974565] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     DMR TX Level: 50.0%
+[  136.974864] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     TX Frequency: 439755000Hz (439755000Hz)
+[  136.975329] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     RX Frequency: 434755000Hz (434755000Hz)
+[  136.975840] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.430     Use COS as Lockout: no
+[  136.976533] MMDVM-Host[1122]: M: 2026-12-08 01:48:09.430 Opening the MMDVM
+[  137.019749] MMDVM-Host[1122]: MQTT: on_subscribe: 0:2
+[  137.020859] MMDVM-Host[1122]: MQTT: on_subscribe: 0:2
+[  137.021277] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.508 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[  137.022109] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.508 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[  137.040864] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.529 Opening network connections
+[  137.041782] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.529 DMR Network Parameters
+[  137.042336] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.529     Gateway Address: 127.0.0.1
+[  137.043666] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.529     Gateway Port: 62031
+[  137.044624] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.529     Local Address: 127.0.0.1
+[  137.045450] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.530     Local Port: 62032
+[  137.046003] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.530     Jitter: 360ms
+[  137.058655] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.530     Slot 1: enabled
+[  137.059063] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.530     Slot 2: enabled
+[  137.059693] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.530     Mode Hang: 3s
+[  137.060328] MMDVM-Host[1122]: M: 2026-12-08 01:48:09.531 DMR, Opening DMR Network
+[  137.061038] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.531 Opening UDP port on 62032
+[  137.061360] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.531 DMR Id Lookups
+[  137.061693] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.531     File: /var/lib/dmr-ids/current/users.csv
+[  137.062407] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.531     Reload: 1 hours
+[  137.062941] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.531 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[  137.063322] MMDVM-Host[1122]: W: 2026-12-08 01:48:09.531 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[  137.063646] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532 Starting protocol handlers
+[  137.065659] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532 DMR RF Parameters
+[  137.067505] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Id: 1000999
+[  137.068669] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Color Code: 1
+[  137.069238] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Self Only: no
+[  137.070207] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Embedded LC Only: no
+[  137.070739] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Dump Talker Alias Data: yes
+mmdvm-dmr-host.service: Deactivated successfully.
+[  137.071152] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Talker Alias for network calls without one: no
+[  137.071976] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Prefixes: 0
+[  137.072665] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Source ID White List: 1
+[  137.073030] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Call Hang: 3s
+[  137.073698] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     TX Hang: 3s
+[  137.074542] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Mode Hang: 10s
+[  137.075129] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     OVCM: off
+[  137.075673] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     Trunking: no
+[  137.076581] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.532     DMR Roaming Beacons Type: off
+[  137.077043] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.533 MMDVM-Host is stopping
+[  137.077450] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.533 Started the DMR Id lookup reload thread
+[  137.078162] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.533 Stopped the DMR Id lookup reload thread
+[  137.078969] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.533 Closing network connections
+[  137.079728] MMDVM-Host[1122]: M: 2026-12-08 01:48:09.534 DMR, Closing DMR Network
+[  137.080791] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.534 Stopping protocol handlers
+[  137.081178] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.534 MMDVM-Host-20261028 has stopped
+[  137.081689] MMDVM-Host[1122]: M: 2026-12-08 01:48:09.534 Closing the MMDVM
+[  137.082184] MMDVM-Host[1122]: I: 2026-12-08 01:48:09.549 MMDVM-Host-20261028 exited on receipt of SIGTERM
+[  137.401302] python3[786]: INFO "POST /api/privacy HTTP/1.1" 200 -
+[  137.683244] MMDVM-Host[1142]: MMDVM-Host (dmr-host) connecting to MQTT as Host.1142
+[  137.684278] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 This software is for use on amateur radio networks only,
+[  137.685052] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 it is to be used for educational purposes only. Its use on
+[  137.685820] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 commercial networks is strictly prohibited.
+[  137.686496] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[  137.687192] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 MMDVM-Host-20261028 is starting
+[  137.687788] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[  137.688986] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170 General Parameters
+[  137.689626] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170     Callsign: TEST1
+[  137.690071] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170     Id: 1000999
+[  137.690447] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.170     Duplex: yes
+[  137.690809] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     Timeout: 180s
+[  137.691189] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     DMR: enabled
+[  137.691606] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171 Modem Parameters
+[  137.691945] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     Protocol: uart
+[  137.692531] MMDVM-Host[1142]: MQTT: on_connect: Connection Accepted.
+[  137.692870] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     UART Port: /dev/ttyAMA99
+[  137.693195] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     UART Speed: 115200
+[  137.693507] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     RX Invert: no
+[  137.693837] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     TX Invert: yes
+[  137.694204] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     PTT Invert: no
+[  137.694710] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     TX Delay: 100ms
+[  137.695091] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     RX Offset: 0Hz
+[  137.695485] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     TX Offset: 0Hz
+[  137.695808] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     RX DC Offset: 0
+[  137.696363] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     TX DC Offset: 0
+[  137.696747] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     RF Level: 100.0%
+[  137.697136] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     DMR Delay: 0 (0.0ms)
+[  137.697528] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     RX Level: 50.0%
+[  137.697919] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     CW Id TX Level: 50.0%
+[  137.698276] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     DMR TX Level: 50.0%
+[  137.698622] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     TX Frequency: 439755000Hz (439755000Hz)
+[  137.698987] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     RX Frequency: 434755000Hz (434755000Hz)
+[  137.699373] MMDVM-Host[1142]: MQTT: on_subscribe: 0:2
+[  137.699676] MMDVM-Host[1142]: I: 2026-12-08 01:48:10.171     Use COS as Lockout: no
+[  137.700420] MMDVM-Host[1142]: M: 2026-12-08 01:48:10.172 Opening the MMDVM
+[  139.736933] MMDVM-Host[1142]: MQTT: on_subscribe: 0:2
+[  139.737498] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.223 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[  139.737824] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.224 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[  139.756320] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245 Opening network connections
+[  139.757203] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245 DMR Network Parameters
+[  139.757795] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Gateway Address: 127.0.0.1
+[  139.758302] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Gateway Port: 62031
+[  139.758623] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Local Address: 127.0.0.1
+[  139.759180] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Local Port: 62032
+[  139.759736] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Jitter: 360ms
+[  139.760702] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Slot 1: enabled
+[  139.761399] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.245     Slot 2: enabled
+[  139.761780] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.246     Mode Hang: 3s
+[  139.762311] MMDVM-Host[1142]: M: 2026-12-08 01:48:12.246 DMR, Opening DMR Network
+[  139.762954] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.246 Opening UDP port on 62032
+[  139.763639] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.246 DMR Id Lookups
+[  139.764452] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247     File: /var/lib/dmr-ids/current/users.csv
+[  139.765091] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247     Reload: 1 hours
+[  139.765608] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[  139.766243] MMDVM-Host[1142]: W: 2026-12-08 01:48:12.247 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[  139.766989] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247 Starting protocol handlers
+[  139.767591] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247 DMR RF Parameters
+[  139.768281] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247     Id: 1000999
+[  139.768808] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247     Color Code: 1
+[  139.769208] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.247     Self Only: no
+[  139.769711] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Embedded LC Only: no
+[  139.770325] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Dump Talker Alias Data: yes
+[  139.770822] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Talker Alias for network calls without one: no
+[  139.771546] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Prefixes: 0
+[  139.771946] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Source ID White List: 1
+[  139.772708] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Call Hang: 3s
+[  139.773219] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     TX Hang: 3s
+[  139.773689] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Mode Hang: 10s
+[  139.774120] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     OVCM: off
+[  139.774464] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     Trunking: no
+[  139.774795] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.248     DMR Roaming Beacons Type: off
+[  139.775216] MMDVM-Host[1142]: I: 2026-12-08 01:48:12.249 Started the DMR Id lookup reload thread
+[  143.410700] MMDVM-Host[1142]: M: 2026-12-08 01:48:15.897 DMR Slot 1, received network voice header from 1000002 to TG 91
+[  144.366721] MMDVM-Host[1142]: M: 2026-12-08 01:48:16.855 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  146.021709] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=failed_start_rolls_back
+[  146.193802] MMDVM-Host[1142]: I: 2026-12-08 01:48:18.679 MMDVM-Host is stopping
+[  146.763648] MMDVM-Host[1142]: I: 2026-12-08 01:48:19.251 Stopped the DMR Id lookup reload thread
+[  146.765545] MMDVM-Host[1142]: I: 2026-12-08 01:48:19.253 Closing network connections
+[  146.766135] MMDVM-Host[1142]: M: 2026-12-08 01:48:19.254 DMR, Closing DMR Network
+[  146.766674] MMDVM-Host[1142]: I: 2026-12-08 01:48:19.255 Stopping protocol handlers
+[  146.767238] MMDVM-Host[1142]: I: 2026-12-08 01:48:19.255 MMDVM-Host-20261028 has stopped
+[  146.768111] MMDVM-Host[1142]: M: 2026-12-08 01:48:19.255 Closing the MMDVM
+[  146.768479] MMDVM-Host[1142]: I: 2026-12-08 01:48:19.256 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[0;1;39mmmdvm-dmr-host.service: Control process exited, code=exited, status=1/FAILURE[0m
+[0;1;38:5:185mmmdvm-dmr-host.service: Failed with result 'exit-code'.[0m
+[  147.443639] python3[786]: INFO "POST /api/privacy HTTP/1.1" 400 -
+[  147.475896] MMDVM-Host[1182]: MMDVM-Host (dmr-host) connecting to MQTT as Host.1182
+[  147.477205] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.962 This software is for use on amateur radio networks only,
+[  147.477858] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 it is to be used for educational purposes only. Its use on
+[  147.478480] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 commercial networks is strictly prohibited.
+[  147.479007] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[  147.479575] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 MMDVM-Host-20261028 is starting
+[  147.479992] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[  147.480630] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 General Parameters
+[  147.481004] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     Callsign: TEST1
+[  147.481442] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     Id: 1000999
+[  147.481750] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     Duplex: yes
+[  147.482145] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     Timeout: 180s
+[  147.482446] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     DMR: enabled
+[  147.482827] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963 Modem Parameters
+[  147.483224] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     Protocol: uart
+[  147.483523] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     UART Port: /dev/ttyAMA99
+[  147.483814] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     UART Speed: 115200
+[  147.484353] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     RX Invert: no
+[  147.484674] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     TX Invert: yes
+[  147.485020] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     PTT Invert: no
+[  147.485320] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     TX Delay: 100ms
+[  147.485635] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     RX Offset: 0Hz
+[  147.485924] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     TX Offset: 0Hz
+[  147.486207] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     RX DC Offset: 0
+[  147.486578] MMDVM-Host[1182]: MQTT: on_connect: Connection Accepted.
+[  147.486873] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     TX DC Offset: 0
+[  147.487185] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.963     RF Level: 100.0%
+[  147.487610] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     DMR Delay: 0 (0.0ms)
+[  147.487907] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     RX Level: 50.0%
+[  147.488433] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     CW Id TX Level: 50.0%
+[  147.488757] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     DMR TX Level: 50.0%
+[  147.489059] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     TX Frequency: 439755000Hz (439755000Hz)
+[  147.489399] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     RX Frequency: 434755000Hz (434755000Hz)
+[  147.489704] MMDVM-Host[1182]: I: 2026-12-08 01:48:19.964     Use COS as Lockout: no
+[  147.490018] MMDVM-Host[1182]: M: 2026-12-08 01:48:19.964 Opening the MMDVM
+[  149.519753] MMDVM-Host[1182]: MQTT: on_subscribe: 0:2
+[  149.521627] MMDVM-Host[1182]: MQTT: on_subscribe: 0:2
+[  149.521992] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.006 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[  149.522494] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.006 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[  149.538794] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027 Opening network connections
+[  149.539919] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027 DMR Network Parameters
+[  149.541466] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Gateway Address: 127.0.0.1
+[  149.542444] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Gateway Port: 62031
+[  149.543337] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Local Address: 127.0.0.1
+[  149.543966] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Local Port: 62032
+[  149.545370] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Jitter: 360ms
+[  149.545961] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Slot 1: enabled
+[  149.546582] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Slot 2: enabled
+[  149.547087] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.027     Mode Hang: 3s
+[  149.548546] MMDVM-Host[1182]: M: 2026-12-08 01:48:22.028 DMR, Opening DMR Network
+[  149.549489] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.028 Opening UDP port on 62032
+[  149.550007] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.028 DMR Id Lookups
+[  149.550470] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.028     File: /var/lib/dmr-ids/current/users.csv
+[  149.551922] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.028     Reload: 1 hours
+[  149.552868] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.028 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[  149.553722] MMDVM-Host[1182]: W: 2026-12-08 01:48:22.028 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[  149.554258] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.029 Started the DMR Id lookup reload thread
+[  149.554785] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.029 Starting protocol handlers
+[  149.555626] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030 DMR RF Parameters
+[  149.556633] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Id: 1000999
+[  149.557173] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Color Code: 1
+[  149.557789] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Self Only: no
+[  149.558397] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Embedded LC Only: no
+[  149.559001] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Dump Talker Alias Data: yes
+[  149.559623] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Talker Alias for network calls without one: no
+[  149.560552] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Prefixes: 0
+[  149.561202] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Source ID White List: 1
+[  149.561706] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     Call Hang: 3s
+[  149.562140] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.030     TX Hang: 3s
+[  149.562690] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.031     Mode Hang: 10s
+[  149.563260] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.031     OVCM: off
+[  149.563717] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.031     Trunking: no
+[  149.564730] MMDVM-Host[1182]: I: 2026-12-08 01:48:22.031     DMR Roaming Beacons Type: off
+[  153.170689] MMDVM-Host[1182]: M: 2026-12-08 01:48:25.657 DMR Slot 2, received network voice header from 1000002 to TG 46001
+[  154.125701] MMDVM-Host[1182]: M: 2026-12-08 01:48:26.613 DMR Slot 2, received network end of voice transmission from 1000002 to TG 46001, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  155.770342] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_STAGE=kill_controller_after_key_rename
+[  156.055535] MMDVM-Host[1182]: I: 2026-12-08 01:48:28.542 MMDVM-Host is stopping
+[  156.543663] MMDVM-Host[1182]: I: 2026-12-08 01:48:29.031 Stopped the DMR Id lookup reload thread
+[  156.545455] MMDVM-Host[1182]: I: 2026-12-08 01:48:29.033 Closing network connections
+[  156.546158] MMDVM-Host[1182]: M: 2026-12-08 01:48:29.034 DMR, Closing DMR Network
+[  156.546601] MMDVM-Host[1182]: I: 2026-12-08 01:48:29.034 Stopping protocol handlers
+[  156.547465] MMDVM-Host[1182]: I: 2026-12-08 01:48:29.034 MMDVM-Host-20261028 has stopped
+[  156.547851] MMDVM-Host[1182]: M: 2026-12-08 01:48:29.034 Closing the MMDVM
+[  156.548547] MMDVM-Host[1182]: I: 2026-12-08 01:48:29.035 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[  157.018026] MMDVM-Host[1217]: RF privacy configuration transaction pending; Host startup blocked
+[0;1;39mmmdvm-dmr-host.service: Main process exited, code=exited, status=1/FAILURE[0m
+[0;1;38:5:185mmmdvm-dmr-host.service: Failed with result 'exit-code'.[0m
+dmr-control.service: Sent signal SIGKILL to main process 520 (python3) on client request.
+[  157.354235] python3[786]: INFO "POST /api/privacy HTTP/1.1" 503 -
+[0;1;38:5:185mdmr-control.service: Main process exited, code=killed, status=9/KILL[0m
+[0;1;38:5:185mdmr-control.service: Failed with result 'signal'.[0m
+dmr-control.service: Consumed 6.171s CPU time, 11.5M memory peak.
+dmr-control.service: Scheduled restart job, restart counter is at 1.
+[  161.374902] MMDVM-Host[1257]: MMDVM-Host (dmr-host) connecting to MQTT as Host.1257
+[  161.375839] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 This software is for use on amateur radio networks only,
+[  161.376749] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 it is to be used for educational purposes only. Its use on
+[  161.377364] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 commercial networks is strictly prohibited.
+[  161.378038] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 Copyright(C) 2015-2026 by Jonathan Naylor, G4KLX and others
+[  161.378935] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 MMDVM-Host-20261028 is starting
+[  161.379719] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 Built 00:35:33 Dec  8 2026 (GitID #e7757d2)
+[  161.380998] MMDVM-Host[1257]: MQTT: on_connect: Connection Accepted.
+[  161.381443] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 General Parameters
+[  161.381985] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     Callsign: TEST1
+[  161.382482] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     Id: 1000999
+[  161.382967] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     Duplex: yes
+[  161.383452] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     Timeout: 180s
+[  161.383945] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     DMR: enabled
+[  161.384639] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862 Modem Parameters
+[  161.385153] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     Protocol: uart
+[  161.385608] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.862     UART Port: /dev/ttyAMA99
+[  161.386110] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     UART Speed: 115200
+[  161.386759] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     RX Invert: no
+[  161.387323] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     TX Invert: yes
+[  161.387864] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     PTT Invert: no
+[  161.388450] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     TX Delay: 100ms
+[  161.388905] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     RX Offset: 0Hz
+[  161.389302] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     TX Offset: 0Hz
+[  161.390036] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     RX DC Offset: 0
+[  161.390352] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     TX DC Offset: 0
+[  161.390843] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     RF Level: 100.0%
+[  161.391311] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     DMR Delay: 0 (0.0ms)
+[  161.391750] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     RX Level: 50.0%
+[  161.392408] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     CW Id TX Level: 50.0%
+[  161.392875] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     DMR TX Level: 50.0%
+[  161.393216] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     TX Frequency: 439755000Hz (439755000Hz)
+[  161.395755] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     RX Frequency: 434755000Hz (434755000Hz)
+[  161.397962] MMDVM-Host[1257]: MQTT: on_subscribe: 0:2
+[  161.398616] MMDVM-Host[1257]: I: 2026-12-08 01:48:33.863     Use COS as Lockout: no
+[  161.399223] MMDVM-Host[1257]: MQTT: on_subscribe: 0:2
+[  161.399708] MMDVM-Host[1257]: M: 2026-12-08 01:48:33.863 Opening the MMDVM
+[  161.528664] python3[786]: INFO "GET /api/privacy HTTP/1.1" 200 -
+[  163.419265] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.905 MMDVM protocol version: 1, description: MMDVM_HS_Dual_Hat integration-test
+[  163.420245] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.905 Modes: D-Star DMR YSF P25 NXDN POCSAG
+[  163.437993] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.926 Opening network connections
+[  163.438712] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.926 DMR Network Parameters
+[  163.439664] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.926     Gateway Address: 127.0.0.1
+[  163.441170] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.926     Gateway Port: 62031
+[  163.441868] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.926     Local Address: 127.0.0.1
+[  163.444803] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.927     Local Port: 62032
+[  163.445112] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.927     Jitter: 360ms
+[  163.445500] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.927     Slot 1: enabled
+[  163.446086] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.927     Slot 2: enabled
+[  163.446586] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.927     Mode Hang: 3s
+[  163.447070] MMDVM-Host[1257]: M: 2026-12-08 01:48:35.930 DMR, Opening DMR Network
+[  163.447816] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.930 Opening UDP port on 62032
+[  163.448748] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.930 DMR Id Lookups
+[  163.449183] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     File: /var/lib/dmr-ids/current/users.csv
+[  163.449671] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Reload: 1 hours
+[  163.450068] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931 Loading ID lookup table from /var/lib/dmr-ids/current/users.csv
+[  163.450469] MMDVM-Host[1257]: W: 2026-12-08 01:48:35.931 Cannot open ID lookup file - /var/lib/dmr-ids/current/users.csv
+[  163.450853] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931 Starting protocol handlers
+[  163.451235] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931 DMR RF Parameters
+[  163.451542] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Id: 1000999
+[  163.451837] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Color Code: 1
+[  163.452507] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Self Only: no
+[  163.453133] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Embedded LC Only: no
+[  163.453633] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Dump Talker Alias Data: yes
+[  163.454087] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Talker Alias for network calls without one: no
+[  163.454801] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Prefixes: 0
+[  163.455594] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Source ID White List: 1
+[  163.456451] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Call Hang: 3s
+[  163.457099] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     TX Hang: 3s
+[  163.457698] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.931     Mode Hang: 10s
+[  163.458227] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.932     OVCM: off
+[  163.458721] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.932     Trunking: no
+[  163.459157] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.932     DMR Roaming Beacons Type: off
+[  163.459552] MMDVM-Host[1257]: I: 2026-12-08 01:48:35.932 Started the DMR Id lookup reload thread
+[  167.047544] MMDVM-Host[1257]: M: 2026-12-08 01:48:39.534 DMR Slot 1, received network voice header from 1000002 to TG 91
+[  168.005037] MMDVM-Host[1257]: M: 2026-12-08 01:48:40.492 DMR Slot 1, received network end of voice transmission from 1000002 to TG 91, 0.8 seconds, 0% packet loss, BER: 0.0%
+[  169.977937] MMDVM-Host[1257]: I: 2026-12-08 01:48:42.464 MMDVM-Host is stopping
+[  170.447379] MMDVM-Host[1257]: I: 2026-12-08 01:48:42.934 Stopped the DMR Id lookup reload thread
+[  170.449532] MMDVM-Host[1257]: I: 2026-12-08 01:48:42.937 Closing network connections
+[  170.450502] MMDVM-Host[1257]: M: 2026-12-08 01:48:42.937 DMR, Closing DMR Network
+[  170.450842] MMDVM-Host[1257]: I: 2026-12-08 01:48:42.937 Stopping protocol handlers
+[  170.451229] MMDVM-Host[1257]: I: 2026-12-08 01:48:42.937 MMDVM-Host-20261028 has stopped
+[  170.451539] MMDVM-Host[1257]: M: 2026-12-08 01:48:42.937 Closing the MMDVM
+[  170.451952] MMDVM-Host[1257]: I: 2026-12-08 01:48:42.939 MMDVM-Host-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-host.service: Deactivated successfully.
+[  170.524594] DMRGateway[863]: I: 2026-12-08 01:48:43.009 DMRGateway is stopping
+[  170.525165] DMRGateway[863]: M: 2026-12-08 01:48:43.010 MMDVM Network, Closing
+[  170.525751] DMRGateway[863]: M: 2026-12-08 01:48:43.010 BrandMeister, Closing DMR Network
+[  170.526205] DMRGateway[863]: I: 2026-12-08 01:48:43.011 DMRGateway-20261028 exited on receipt of SIGTERM
+mmdvm-dmr-gateway.service: Deactivated successfully.
+mmdvm-dmr-gateway.service: Consumed 1.674s CPU time, 4.1M memory peak.
+[  170.638137] dmr-boot-selftest[526]: DMR_PRIVACY_SYSTEMD_RESULT={"passed":true,"checks":{"actual_arm64_systemd_and_source_hashes":true,"private_api_requires_login":true,"default_plain_actual_host":true,"real_service_user_and_private_key_owner":true,"actual_service_enable_and_cipher":true,"blank_noop_keeps_running_pid":true,"blank_key_id_change_restarts_and_works":true,"real_key_rotation_old_key_cannot_decrypt":true,"nonradio_save_preserves_key_and_running_services":true,"disable_and_explicit_delete_keep_mi_journal":true,"inactive_service_not_resumed_by_key_save":true,"readding_old_key_keeps_sequence":true,"actual_start_failure_restores_previous_key":true,"pending_transaction_blocks_real_host_service":true,"interrupted_rpc_is_service_unavailable":true,"controller_crash_auto_recovers_partial_key_and_host":true,"key_a_mi_not_reused_across_restarts_and_recovery":true,"gateway_not_restarted_by_key_operations":true,"service_logs_do_not_contain_keys":true},"details":{"manifest":{"base_image_sha256":"ca7d1d2e638b25252e0e01e182384113e7c4f06fd8be39087896b08650a38664","build":{"architecture":"aarch64","experimental_rf_privacy":true,"host_patch_sha256":"3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f","privacy_patch_sha256":"fd8bb61e934f2416e5edde41c31209a37ecd6f1a504e3b0e7d83a5c009454a1a","native_sha256":{"native/rf-privacy/BurstCipher.cpp":"ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13","native/rf-privacy/MiAllocator.cpp":"20d1c6a4c287e4d2c14b8f16633b2efce09b432931598eefdeecc09ba05ccdb3","native/rf-privacy/PrivacySignalling.cpp":"37e456fed48e627674d066cc412f2557a22a7418582afa1fd4a4269e2300645a","native/rf-privacy/QueueCipher.cpp":"899605cf7f4f84cace995ee49e1990be34e99933b6514d1c9adf7f815cbe0d51","native/rf-privacy/BurstCipher.hpp":"1e580ce65fbdad9f4bf6c8689f6478b0e9db718c942553ae82bdc23312ccb2db","native/rf-privacy/MiAllocator.hpp":"42351042a4964775eecd6ce4b6e44037af83e3823b1ea8ac298e42170aa35a20","native/rf-privacy/PrivacySignalling.hpp":"670ab5a34e22060963b185f1861335b3b974b779fd1fcea420a2acb88faefce6","native/rf-privacy/QueueCipher.hpp":"3fb29807c13c242c209e1c35fa1b52062b70bae86b835b3fd3cf8451dc3f4c6c","vendor/radiofoundry-ambe/ambeFec.c":"2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079","vendor/radiofoundry-ambe/ambeFec.h":"21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947"},"capabilities":{"schema":1,"rf_privacy_downlink":true,"experimental":true,"algorithm":"dmra-aes256","reverse_decryption":false,"privacy_transaction_guard":true},"projects":{"host":{"repository":"https://github.com/g4klx/MMDVM-Host.git","commit":"e7757d2bc825287318c8ca51f6039ba92f21fc08","binary":"MMDVM-Host","version":"MMDVM-Host version 20261028 git #e7757d2","sha256":"90b8f6a24db77569dc46657d1fdf1f4693efa0c56f1c8dc765fff33a33ef7828"},"gateway":{"repository":"https://github.com/g4klx/DMRGateway.git","commit":"dba831cc441d77b4e9743d198ce3971543b18f66","binary":"DMRGateway","version":"DMRGateway version 20261028 git #dba831c","sha256":"52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"}}},"fixture":{"binary_sha256":{"encoder":"a10faa758610fe6fef2eba5ac446d6c81aa1cb1c1975701f21737542320f30e3","inspector":"785c29fb698e8fd3517cc9390cdd9c5a7f130dde9b2bd22458ad211b7d5d8879","pty-modem-lines.so":"ea64b0173ad8c110117dce74678adff1668d870f53ee7ba69c01b39906d7aae6","privacy-transaction-pause.so":"f402eca2d3c5a40d84775ecd186624a06b523adb8894d51f2dad3014254b6a8b"},"source_sha256":{"scripts/build-privacy-systemd-fixtures.py":"978815bfa10f8863094c69d5e309353499d46cef1257f74d2a0993ff18bf4f1c","scripts/test-fixtures/dmr-frame-encoder.cpp":"dfd073cbbd4487b34f35004e743222b508e5ffd7a3efb608830910a60d3b5df8","scripts/test-fixtures/privacy-wire-inspector.cpp":"b61f9b95bb7e7127ca3bf8223ec4856c86a9ddf6500ff5af1d2905370385e3fb","scripts/test-fixtures/pty-modem-lines.c":"ab2d68b796ebdc11d4bdc4667323123a22cfb55086f6ca6f0ac0fbbf2bb5ce6b","scripts/test-fixtures/privacy-transaction-pause.c":"5c7178e5fed615d2f405bc5250c2e088f04f5df704786c2edd9e21a1be481e9a","native/rf-privacy/BurstCipher.cpp":"ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13","vendor/radiofoundry-ambe/ambeFec.c":"2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079"},"test_only":true},"application_sha256":{"dmr_dashboard/__init__.py":"db701f8c077e28bc01da415dd6dd8b716121fa7ecd4eb28dc1723a2033cdc60a","dmr_dashboard/auth.py":"37d65aa4806101487c1e71fe4f2db54d4194960b3e63dacb518bede7503d389c","dmr_dashboard/control.py":"ac5fc13d710e0779f0d2cda07b5d3aa94dbb20c77a84de83c1dd757baeca3fec","dmr_dashboard/diagnostics.py":"c3bc56e845540201d0e46fe1c8bfb81972a774897e31cd379925033b6372678c","dmr_dashboard/fan.py":"f3a8dde2a2d18492e38d2279208a2f0d2f14f96f1b373308deee1b2b41a42f2f","dmr_dashboard/identities.py":"6c4ac8199da60fb4e9085790c4de64df241b6a1d6ef7a7f69d2f09c06afc9a5a","dmr_dashboard/kiosk.py":"b82e065c46cd6b4c48bc0082b0bba38e19f1b651fdd9db4d9f9ecbd12f0b29a5","dmr_dashboard/masters.py":"8cffb7cf0650862c7b7fdf0768caf135ea892d33bb98404bd94b7cb127a25aa2","dmr_dashboard/mqtt.py":"2914272a82c040d9d200ebae2c6234764a21528359a592c006ad8afe76bd7291","dmr_dashboard/oled.py":"b9da4edb022247e5526c1f4bdd582b462d350ee1982c17642c759a70b4653d2e","dmr_dashboard/privacy.py":"6f2906d80330df961b45d5402b79c6a84354cac8883e5fb2f75c37a3bc9e2932","dmr_dashboard/remote.py":"103685b1e7d2b0b8e60abc0d951c6711c160414a13411e36afbca2ffd397b0c9","dmr_dashboard/server.py":"ff67a76913a5da0cf864b7c54ce8f15724e65512e9d6bf521204745eef8f3154","dmr_dashboard/settings.py":"d086c2c6088308ed6ba9858e1385a9efdbf8919a68b6281c30c72946fdccce7e","dmr_dashboard/state.py":"64ef517ac153084a6cdedfd4c7809cf789c82af7530610c9e0734ae3c28a2826","dmr_dashboard/update_ids.py":"269e30be781417e3cbd898782736605ed3000feffad0044aea525ad50990e942","dmr_dashboard/wifi.py":"2d41a74dafce31b46f00c0a09617e69484947202ef2d347108df26b2a899044b","dmr_dashboard/wifi_country.py":"33bcb638260962e16e18198d5d904c7a04b9eb33a623961dd87af6f5c0360e5c","dmr_dashboard/static/settings.js":"2e3185d1c7b93dee4b534f61f1e7bbfcbd53eb9469c62088d0e5819265bb582a","dmr_dashboard/static/settings.html":"4d1c24d9be378910777a58c93ec2dfcddae1a658ce0a22e64c97badda30406d7","dmr_dashboard/static/settings.css":"34c99a75b6552c7232b6d9db5e4213975b31775cd1f315f98362bcb89a8ca5b3","dmr_dashboard/static/i18n.js":"589cd832413b2cdee3431ba7cc14aa2803258736a33514c17d0c889d11bd9ffa","dmr_dashboard/static/i18n-en.json":"8efed90adca3feee6429d3a90e3e8f4f82dd8254fc1587bba686a18fc55f92bc"},"test_source_sha256":{"scripts/prepare-privacy-systemd-image.sh":"ac782f53b3e0d27e8eb7d05cec83fc36b6af5550da84b61cdbf0ae252102558c","scripts/privacy-systemd-selftest.py":"726f9315a53d34b37306ed65e3660a14f122be71561b34c37527b9f64be64820","scripts/test-rf-forwarding.py":"78bc6189cc03ab4d69f1ada1781928571dd7290196966dc4c1a2674acba77b22"},"test_only":true},"kernel":"6.18.65+rpt-rpi-v8","no_default_route":true,"initial_plain_calls":[{"slot":1,"voice_bursts":12,"pi_absent":true},{"slot":2,"voice_bursts":12,"pi_absent":true}],"enabled_calls":[{"slot":1,"key_id":1,"mi":2012090866,"voice_bursts":12,"embedded_lcs":2},{"slot":2,"key_id":1,"mi":2070248701,"voice_bursts":12,"embedded_lcs":2},{"slot":1,"key_id":255,"mi":1499218672,"voice_bursts":12,"embedded_lcs":2},{"slot":1,"key_id":1,"mi":1248568878,"voice_bursts":12,"embedded_lcs":2},{"slot":2,"key_id":1,"mi":3916765647,"voice_bursts":12,"embedded_lcs":2},{"slot":1,"key_id":1,"mi":1361518291,"voice_bursts":12,"embedded_lcs":2}],"rotated_calls":[{"slot":1,"key_id":255,"mi":865680762,"voice_bursts":12,"embedded_lcs":2},{"slot":2,"key_id":255,"mi":1899469165,"voice_bursts":12,"embedded_lcs":2}],"disabled_plain_calls":[{"slot":1,"voice_bursts":12,"pi_absent":true},{"slot":2,"voice_bursts":12,"pi_absent":true}],"guard_start_job_returncode":0,"guard_process_exit_status":1,"interrupted_http_result":[503],"key_a_calls":[{"slot":1,"key_id":1,"mi":2012090866,"voice_bursts":12,"embedded_lcs":2},{"slot":2,"key_id":1,"mi":2070248701,"voice_bursts":12,"embedded_lcs":2},{"slot":1,"key_id":255,"mi":1499218672,"voice_bursts":12,"embedded_lcs":2},{"slot":1,"key_id":1,"mi":1248568878,"voice_bursts":12,"embedded_lcs":2},{"slot":2,"key_id":1,"mi":3916765647,"voice_bursts":12,"embedded_lcs":2},{"slot":1,"key_id":1,"mi":1361518291,"voice_bursts":12,"embedded_lcs":2}],"service_invocations":{"dmr-control":"888f406c1be6454693cfc41171a41ce7","mmdvm-dmr-host":"74ea22da0d334502b4c8f564209b31b6","mmdvm-dmr-gateway":"f3820bef75ce4b01b7e40c6c378d47ac"}},"error":null,"physical_radio_accessed":false,"real_brandmeister_accessed":false,"real_power_cut_tested":false,"environment":"ARM64 QEMU raspi4b compatibility VM; real systemd, restricted controller, mmdvm service user, local PTY board and authenticated fake master; not Pi 5 hardware"}
+kernel-command-line.service: Deactivated successfully.
+kernel-command-line.service: Consumed 12.221s CPU time, 30.2M memory peak.
+system-modprobe.slice: Consumed 1.174s CPU time, 7.5M memory peak.
+apt-daily-upgrade.timer: Deactivated successfully.
+apt-daily.timer: Deactivated successfully.
+dmr-ids-update.timer: Deactivated successfully.
+dpkg-db-backup.timer: Deactivated successfully.
+e2scrub_all.timer: Deactivated successfully.
+logrotate.timer: Deactivated successfully.
+man-db.timer: Deactivated successfully.
+rpi-zram-writeback.timer: Deactivated successfully.
+systemd-tmpfiles-clean.timer: Deactivated successfully.
+cloud-init-hotplugd.socket: Deactivated successfully.
+systemd-rfkill.socket: Deactivated successfully.
+cloud-final.service: Deactivated successfully.
+[  170.853299] avahi-daemon[517]: Got SIGTERM, quitting.
+cloud-config.service: Deactivated successfully.
+[  170.854010] avahi-daemon[517]: Leaving mDNS multicast group on interface lo.IPv6 with address ::1.
+[  170.855220] avahi-daemon[517]: Leaving mDNS multicast group on interface lo.IPv4 with address 127.0.0.1.
+dmr-fan.service: Deactivated successfully.
+[  170.881394] avahi-daemon[517]: avahi-daemon 0.8 exiting.
+dmr-wifi-country.service: Deactivated successfully.
+glamor-test.service: Deactivated successfully.
+plymouth-quit.service: Deactivated successfully.
+rp1-test.service: Deactivated successfully.
+systemd-growfs-root.service: Deactivated successfully.
+[  170.953787] sshd[757]: Received signal 15; terminating.
+systemd-udev-load-credentials.service: Deactivated successfully.
+[!p]104[?7h[6n[32766;32766H[6navahi-daemon.service: Deactivated successfully.
+avahi-daemon.service: Consumed 1.023s CPU time, 2.6M memory peak.
+cron.service: Deactivated successfully.
+systemd-logind.service: Deactivated successfully.
+systemd-logind.service: Consumed 1.674s CPU time, 2.7M memory peak.
+ssh.service: Deactivated successfully.
+serial-getty@ttyAMA1.service: Deactivated successfully.
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 0 config (0 80)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 1 config (0 81)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 3 config (0 83)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 7 config (0 87)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)[0m
+[0;21;31mleds-gpio leds: probe with driver leds-gpio failed with error -5[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)[0m
+[0;21;31mreg-fixed-voltage regulator-cam1: setup of GPIO (default) failed: -5[0m
+[0;21;31mreg-fixed-voltage regulator-sd-vcc: setup of GPIO (default) failed: -5[0m
+[0;21;31mreg-fixed-voltage regulator-cam1: error -EIO: can't get GPIO[0m
+[0;21;31mreg-fixed-voltage regulator-sd-vcc: error -EIO: can't get GPIO[0m
+[0;21;31mreg-fixed-voltage regulator-cam1: probe with driver reg-fixed-voltage failed with error -5[0m
+[0;21;31mraspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)[0m
+[0;21;31mgpio-regulator regulator-sd-io-1v8: setup of GPIO (default) failed: -5[0m
+[0;21;31mgpio-regulator regulator-sd-io-1v8: probe with driver gpio-regulator failed with error -5[0m
+[0;21;31mreg-fixed-voltage regulator-sd-vcc: probe with driver reg-fixed-voltage failed with error -5[0m
+[0;21;31mbcm2835-aux-uart fe215040.serial: error -EINVAL: unable to register 8250 port[0m
+[0;21;31mbcm2835-aux-uart fe215040.serial: probe with driver bcm2835-aux-uart failed with error -22[0m
+[0;21;31mbcm2835-power bcm2835-power: ASB register ID returned 0x00000000[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835-audio bcm2835-audio: failed to initialise VCHI instance (ret=-107)[0m
+[0;21;31mbcm2835-audio bcm2835-audio: probe with driver bcm2835-audio failed with error -5[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31m[vc_sm_connected_init]: failed to initialise VCHI instance (ret=-107)[0m
+[0;21;31mof_clk_hw_onecell_get: invalid index 11[0m
+[0;21;31mrpi-hevc-dec feb00000.codec: error -ENOENT: Failed to probe hardware[0m
+[0;21;31mrpi-hevc-dec feb00000.codec: probe with driver rpi-hevc-dec failed with error -2[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835_mmal_vchiq: Failed to initialise VCHI instance (status=-107)[0m
+[0;21;31mbcm2835-isp bcm2835-isp: probe with driver bcm2835-isp failed with error -5[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835_mmal_vchiq: Failed to initialise VCHI instance (status=-107)[0m
+[0;21;31mbcm2835-camera bcm2835-camera: probe with driver bcm2835-camera failed with error -5[0m
+[0;21;31mbcm2835_vchiq fe00b840.mailbox: core: vchiq_initialise: Videocore not initialized[0m
+[0;21;31mbcm2835_mmal_vchiq: Failed to initialise VCHI instance (status=-107)[0m
+[0;21;31mbcm2835-codec bcm2835-codec: probe with driver bcm2835-codec failed with error -5[0m
+dmr-oled.service: Deactivated successfully.
+dmr-oled.service: Consumed 1.648s CPU time, 12M memory peak.
+systemd-timedated.service: Deactivated successfully.
+dmr-control.service: Deactivated successfully.
+nginx.service: Deactivated successfully.
+nginx.service: Consumed 1.017s CPU time, 7.6M memory peak.
+systemd-random-seed.service: Deactivated successfully.
+Received SIGRTMIN+20 from PID 1302 (plymouthd).
+[[0;32m  OK  [0m] Removed slice [0;1;39msystem-serial\x2dget…slice[0m - Slice /system/serial-getty.
+         Stopping [0;1;39mdmr-dashboard.service[0m - D… desktop dashboard and telemetry...
+plymouth-quit-wait.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mplymouth-quit-wait.service[0m…old until boot process finishes up.
+         Stopping [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions...
+dmr-dashboard.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mdmr-dashboard.service[0m - DMR desktop dashboard and telemetry.
+dmr-dashboard.service: Consumed 7.337s CPU time, 52.4M memory peak.
+Received SIGRTMIN+20 from PID 1302 (plymouthd).
+         Stopping [0;1;39mmosquitto.service[0m - Mosquitto MQTT Broker...
+[[0;32m  OK  [0m] Started [0;1;39mplymouth-poweroff.service[0m - Show Plymouth Power Off Screen.
+mosquitto.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mmosquitto.service[0m - Mosquitto MQTT Broker.
+mosquitto.service: Consumed 1.275s CPU time, 3.2M memory peak.
+[[0;32m  OK  [0m] Stopped target [0;1;39mnetwork-online.target[0m - Network is Online.
+NetworkManager-wait-online.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mNetworkManager-wait-online…vice[0m - Network Manager Wait Online.
+systemd-user-sessions.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions.
+[[0;32m  OK  [0m] Stopped target [0;1;39mnetwork.target[0m - Network.
+[[0;32m  OK  [0m] Stopped target [0;1;39mremote-fs.target[0m - Remote File Systems.
+         Stopping [0;1;39mNetworkManager.service[0m - Network Manager...
+         Stopping [0;1;39mwpa_supplicant.service[0m - WPA supplicant...
+[  172.039260] NetworkManager[575]: <info>  [1796694524.5264] caught SIGTERM, shutting down normally.
+wpa_supplicant.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mwpa_supplicant.service[0m - WPA supplicant.
+[  172.088591] NetworkManager[575]: <info>  [1796694524.5767] exiting (success)
+NetworkManager.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mNetworkManager.service[0m - Network Manager.
+NetworkManager.service: Consumed 7.106s CPU time, 37.5M memory peak.
+[[0;32m  OK  [0m] Stopped target [0;1;39mnetwork-pre.target[0m - Preparation for Network.
+         Stopping [0;1;39mdbus.service[0m - D-Bus System Message Bus...
+dbus.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mdbus.service[0m - D-Bus System Message Bus.
+dbus.service: Consumed 3.255s CPU time, 3.2M memory peak.
+[[0;32m  OK  [0m] Stopped target [0;1;39mbasic.target[0m - Basic System.
+systemd-ask-password-plymouth.path: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-ask-password-plymo…[0mquests to Plymouth Directory Watch.
+[[0;32m  OK  [0m] Stopped target [0;1;39mpaths.target[0m - Path Units.
+cups.path: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mcups.path[0m - CUPS Scheduler.
+systemd-ask-password-wall.path: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-ask-password-wall.…[0md Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Stopped target [0;1;39mslices.target[0m - Slice Units.
+[[0;32m  OK  [0m] Removed slice [0;1;39muser.slice[0m - User and Session Slice.
+[[0;32m  OK  [0m] Stopped target [0;1;39msockets.target[0m - Socket Units.
+avahi-daemon.socket: Deactivated successfully.
+[[0;32m  OK  [0m] Closed [0;1;39mavahi-daemon.socket[0m - Avahi…DNS/DNS-SD Stack Activation Socket.
+cups.socket: Deactivated successfully.
+[[0;32m  OK  [0m] Closed [0;1;39mcups.socket[0m - CUPS Scheduler.
+dbus.socket: Deactivated successfully.
+[[0;32m  OK  [0m] Closed [0;1;39mdbus.socket[0m - D-Bus System Message Bus Socket.
+sshd-unix-local.socket: Deactivated successfully.
+[[0;32m  OK  [0m] Closed [0;1;39msshd-unix-local.socket[0m - Op…temd-ssh-generator, AF_UNIX Local).
+systemd-hostnamed.socket: Deactivated successfully.
+[[0;32m  OK  [0m] Closed [0;1;39msystemd-hostnamed.socket[0m - Hostname Service Socket.
+[[0;32m  OK  [0m] Stopped target [0;1;39msysinit.target[0m - System Initialization.
+cloud-init-network.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mcloud-init-network.service[0m - Cloud-init: Network Stage.
+cloud-init-local.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mcloud-init-local.service[0m -…ud-init: Local Stage (pre-network).
+         Stopping [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats...
+systemd-sysctl.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+systemd-modules-load.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+         Stopping [0;1;39msystemd-timesyncd.service[0m - Network Time Synchronization...
+systemd-tmpfiles-setup.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-tmpfiles-setup.ser…[0mreate System Files and Directories.
+systemd-timesyncd.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-timesyncd.service[0m - Network Time Synchronization.
+systemd-binfmt.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+proc-sys-fs-binfmt_misc.automount: Deactivated successfully.
+[[0;32m  OK  [0m] Unset automount [0;1;39mproc-sys-fs-binfmt…[0mormats File System Automount Point.
+[[0;32m  OK  [0m] Stopped target [0;1;39mlocal-fs.target[0m - Local File Systems.
+         Unmounting [0;1;39mboot-firmware.mount[0m - /boot/firmware...
+         Unmounting [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock...
+         Unmounting [0;1;39mtmp.mount[0m - Temporary Directory /tmp...
+proc-sys-fs-binfmt_misc.mount: Deactivated successfully.
+boot-firmware.mount: Deactivated successfully.
+[[0;32m  OK  [0m] Unmounted [0;1;39mboot-firmware.mount[0m - /boot/firmware.
+run-lock.mount: Deactivated successfully.
+[[0;32m  OK  [0m] Unmounted [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock.
+tmp.mount: Deactivated successfully.
+[[0;32m  OK  [0m] Unmounted [0;1;39mtmp.mount[0m - Temporary Directory /tmp.
+[[0;32m  OK  [0m] Stopped target [0;1;39mswap.target[0m - Swaps.
+         Deactivating swap [0;1;39mdev-disk-by\x2dd…6.swap[0m - /dev/disk/by-diskseq/26...
+systemd-fsck@dev-disk-by\x2dpartuuid-d5cb41f0\x2d01.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-fsck@dev-disk-by\x…[0m /dev/disk/by-partuuid/d5cb41f0-01.
+[[0;32m  OK  [0m] Removed slice [0;1;39msystem-systemd\x2dfs…slice[0m - Slice /system/systemd-fsck.
+system-systemd\x2dfsck.slice: Consumed 2.543s CPU time, 27.2M memory peak.
+[[0;32m  OK  [0m] Stopped target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-tmpfiles-setup-dev…[0mCreate Static Device Nodes in /dev.
+systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-tmpfiles-setup-dev…[0mic Device Nodes in /dev gracefully.
+dev-disk-by\x2dlabel-zram0.swap: Deactivated successfully.
+[[0;32m  OK  [0m] Deactivated swap [0;1;39mdev-disk-by\x2dla…m0.swap[0m - /dev/disk/by-label/zram0.
+dev-disk-by\x2ddiskseq-26.swap: Deactivated successfully.
+[[0;32m  OK  [0m] Deactivated swap [0;1;39mdev-disk-by\x2ddi…-26.swap[0m - /dev/disk/by-diskseq/26.
+dev-disk-by\x2duuid-8f274839\x2d6156\x2d42c8\x2dbce5\x2d1ad9324f0046.swap: Deactivated successfully.
+[[0;32m  OK  [0m] Deactivated swap [0;1;39mdev-disk-by\x2duu…[0m274839-6156-42c8-bce5-1ad9324f0046.
+dev-zram0.swap: Deactivated successfully.
+[[0;32m  OK  [0m] Deactivated swap [0;1;39mdev-zram0.swap[0m - …ap managed swap device (zram+file).
+[[0;32m  OK  [0m] Reached target [0;1;39mumount.target[0m - Unmount All Filesystems.
+         Stopping [0;1;39msystemd-zram-setup@zram0.…vice[0m - Create swap on /dev/zram0...
+systemd-zram-setup@zram0.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-zram-setup@zram0.service[0m - Create swap on /dev/zram0.
+[[0;32m  OK  [0m] Removed slice [0;1;39msystem-systemd\x2dzr…[0m- Slice /system/systemd-zram-setup.
+         Stopping [0;1;39mrpi-setup-loop@var-swap.s…[0moop - set up file on loop device...
+rpi-setup-loop@var-swap.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39mrpi-setup-loop@var-swap.se…[0m-loop - set up file on loop device.
+[[0;32m  OK  [0m] Removed slice [0;1;39msystem-rpi\x2dsetup\…ice[0m - Slice /system/rpi-setup-loop.
+systemd-remount-fs.service: Deactivated successfully.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-remount-fs.service[0m…mount Root and Kernel File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mshutdown.target[0m - System Shutdown.
+[[0;32m  OK  [0m] Reached target [0;1;39mfinal.target[0m - Late Shutdown Services.
+systemd-poweroff.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-poweroff.service[0m - System Power Off.
+[[0;32m  OK  [0m] Reached target [0;1;39mpoweroff.target[0m - System Power Off.
+[0;1;39mShutting down.[0m
+Syncing filesystems and block devices.
+Sending SIGTERM to remaining processes...
+Sending SIGKILL to remaining processes...
+Unmounting file systems.
+Unmounting '/run/credentials/systemd-journald.service'.
+Remounting '/' read-only with options ''.
+All filesystems unmounted.
+Deactivating swaps.
+All swaps deactivated.
+Detaching loop devices.
+All loop devices detached.
+Stopping MD devices.
+All MD devices stopped.
+Detaching DM devices.
+All DM devices detached.
+All filesystems, swaps, loop devices, MD devices and DM devices detached.
+Syncing filesystems and block devices.
+Powering off.
+[  173.830299] reboot: Power down
+[  173.830299] reboot: Power down

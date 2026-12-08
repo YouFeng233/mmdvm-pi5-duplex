@@ -28,7 +28,15 @@ def request(operation, settings=None, socket_path=SOCKET_PATH):
             if not part:
                 break
             data += part
-    return json.loads(data)
+    if b"\n" not in data:
+        raise ConnectionError("配置服务响应中断")
+    try:
+        result = json.loads(data)
+    except ValueError:
+        raise ConnectionError("配置服务响应无效") from None
+    if not isinstance(result, dict):
+        raise ConnectionError("配置服务响应无效")
+    return result
 
 def write_atomic(path, content, mode=0o600):
     fd, temporary = tempfile.mkstemp(prefix="." + path.name, dir=path.parent)

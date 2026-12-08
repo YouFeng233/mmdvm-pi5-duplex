@@ -35,7 +35,7 @@
 - [真实浏览器报告](validation/rf-privacy/privacy-admin-browser.json)：Windows Chrome 操作 ARM64 临时后端，验证 15 个交互与显示检查；后端加载源码哈希与当前文件一致。测试使用合成身份、公开测试密钥和模拟服务能力，无 modem 或 BM。截图：[桌面](validation/rf-privacy/privacy-admin-en.png)、[800 像素宽](validation/rf-privacy/privacy-admin-800.png)。
 - [核心与管理员写入器报告](validation/rf-privacy/host-admin-config-arm64.json)：事务标记为普通文件或悬空符号链接时，都阻止实际 Host 读取配置或打开 modem；管理员真实写入代码生成的密钥与 INI 被实际 Host 接受，TS1/TS2 各 12 个突发解密通过。含原有故障场景共核对 468 个突发。配置写入发生在测试 Host 启动前，服务动作在此使用 dry-run；这不是 systemd 在线改密钥或实体手台通联验收。
 
-新增的出厂检查会拒绝已有密钥、策略、恢复日志和 MI 状态的镜像；目前只检查了构建脚本语法，还未构建含本功能的新镜像。真实断电、systemd 服务联调、串口 abort 失败、网络已有别名优先级及三款手台互通仍需完成。
+新增的出厂检查会拒绝已有密钥、策略、恢复日志和 MI 状态的镜像；目前只检查了构建脚本语法，还未构建含本功能的新镜像。[真实 systemd 联调](rf-privacy-systemd-test.md)现已在 ARM64 虚拟机通过；真实断电、串口 abort 失败、网络已有别名优先级及三款手台互通仍需完成。
 
 ## 复现
 
@@ -47,3 +47,5 @@ docker run --rm --network none --platform linux/arm64 \
 ```
 
 浏览器测试使用 `scripts/test-fixtures/privacy-ui-server.py` 的一次性后端，以 `DMR_PRIVACY_UI_FIXTURE=1` 明确启用，只映射到宿主回环地址。随后运行 `scripts/test-privacy-browser.py --browser /absolute/chrome --output /absolute/results/privacy-admin-browser.json`。后端只使用临时目录、合成账户和模拟服务；测试结束后关闭容器。此夹具不属于生产部署。
+
+后续真实服务测试补上了此前受控 runner 的边界：实际 `mmdvm` 用户、私有文件权限、停启／轮换、启动失败回滚、控制器进程崩溃恢复与 HTTP 503 均通过；这仍不是 Pi 5 实体板卡或物理断电证明。

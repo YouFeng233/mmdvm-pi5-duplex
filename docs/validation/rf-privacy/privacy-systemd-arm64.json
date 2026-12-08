@@ -1,0 +1,270 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_arm64_systemd_and_source_hashes": true,
+    "private_api_requires_login": true,
+    "default_plain_actual_host": true,
+    "real_service_user_and_private_key_owner": true,
+    "actual_service_enable_and_cipher": true,
+    "blank_noop_keeps_running_pid": true,
+    "blank_key_id_change_restarts_and_works": true,
+    "real_key_rotation_old_key_cannot_decrypt": true,
+    "nonradio_save_preserves_key_and_running_services": true,
+    "disable_and_explicit_delete_keep_mi_journal": true,
+    "inactive_service_not_resumed_by_key_save": true,
+    "readding_old_key_keeps_sequence": true,
+    "actual_start_failure_restores_previous_key": true,
+    "pending_transaction_blocks_real_host_service": true,
+    "interrupted_rpc_is_service_unavailable": true,
+    "controller_crash_auto_recovers_partial_key_and_host": true,
+    "key_a_mi_not_reused_across_restarts_and_recovery": true,
+    "gateway_not_restarted_by_key_operations": true,
+    "service_logs_do_not_contain_keys": true
+  },
+  "details": {
+    "manifest": {
+      "base_image_sha256": "ca7d1d2e638b25252e0e01e182384113e7c4f06fd8be39087896b08650a38664",
+      "build": {
+        "architecture": "aarch64",
+        "experimental_rf_privacy": true,
+        "host_patch_sha256": "3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f",
+        "privacy_patch_sha256": "fd8bb61e934f2416e5edde41c31209a37ecd6f1a504e3b0e7d83a5c009454a1a",
+        "native_sha256": {
+          "native/rf-privacy/BurstCipher.cpp": "ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13",
+          "native/rf-privacy/MiAllocator.cpp": "20d1c6a4c287e4d2c14b8f16633b2efce09b432931598eefdeecc09ba05ccdb3",
+          "native/rf-privacy/PrivacySignalling.cpp": "37e456fed48e627674d066cc412f2557a22a7418582afa1fd4a4269e2300645a",
+          "native/rf-privacy/QueueCipher.cpp": "899605cf7f4f84cace995ee49e1990be34e99933b6514d1c9adf7f815cbe0d51",
+          "native/rf-privacy/BurstCipher.hpp": "1e580ce65fbdad9f4bf6c8689f6478b0e9db718c942553ae82bdc23312ccb2db",
+          "native/rf-privacy/MiAllocator.hpp": "42351042a4964775eecd6ce4b6e44037af83e3823b1ea8ac298e42170aa35a20",
+          "native/rf-privacy/PrivacySignalling.hpp": "670ab5a34e22060963b185f1861335b3b974b779fd1fcea420a2acb88faefce6",
+          "native/rf-privacy/QueueCipher.hpp": "3fb29807c13c242c209e1c35fa1b52062b70bae86b835b3fd3cf8451dc3f4c6c",
+          "vendor/radiofoundry-ambe/ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079",
+          "vendor/radiofoundry-ambe/ambeFec.h": "21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947"
+        },
+        "capabilities": {
+          "schema": 1,
+          "rf_privacy_downlink": true,
+          "experimental": true,
+          "algorithm": "dmra-aes256",
+          "reverse_decryption": false,
+          "privacy_transaction_guard": true
+        },
+        "projects": {
+          "host": {
+            "repository": "https://github.com/g4klx/MMDVM-Host.git",
+            "commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+            "binary": "MMDVM-Host",
+            "version": "MMDVM-Host version 20261028 git #e7757d2",
+            "sha256": "90b8f6a24db77569dc46657d1fdf1f4693efa0c56f1c8dc765fff33a33ef7828"
+          },
+          "gateway": {
+            "repository": "https://github.com/g4klx/DMRGateway.git",
+            "commit": "dba831cc441d77b4e9743d198ce3971543b18f66",
+            "binary": "DMRGateway",
+            "version": "DMRGateway version 20261028 git #dba831c",
+            "sha256": "52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"
+          }
+        }
+      },
+      "fixture": {
+        "binary_sha256": {
+          "encoder": "a10faa758610fe6fef2eba5ac446d6c81aa1cb1c1975701f21737542320f30e3",
+          "inspector": "785c29fb698e8fd3517cc9390cdd9c5a7f130dde9b2bd22458ad211b7d5d8879",
+          "pty-modem-lines.so": "ea64b0173ad8c110117dce74678adff1668d870f53ee7ba69c01b39906d7aae6",
+          "privacy-transaction-pause.so": "f402eca2d3c5a40d84775ecd186624a06b523adb8894d51f2dad3014254b6a8b"
+        },
+        "source_sha256": {
+          "scripts/build-privacy-systemd-fixtures.py": "978815bfa10f8863094c69d5e309353499d46cef1257f74d2a0993ff18bf4f1c",
+          "scripts/test-fixtures/dmr-frame-encoder.cpp": "dfd073cbbd4487b34f35004e743222b508e5ffd7a3efb608830910a60d3b5df8",
+          "scripts/test-fixtures/privacy-wire-inspector.cpp": "b61f9b95bb7e7127ca3bf8223ec4856c86a9ddf6500ff5af1d2905370385e3fb",
+          "scripts/test-fixtures/pty-modem-lines.c": "ab2d68b796ebdc11d4bdc4667323123a22cfb55086f6ca6f0ac0fbbf2bb5ce6b",
+          "scripts/test-fixtures/privacy-transaction-pause.c": "5c7178e5fed615d2f405bc5250c2e088f04f5df704786c2edd9e21a1be481e9a",
+          "native/rf-privacy/BurstCipher.cpp": "ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13",
+          "vendor/radiofoundry-ambe/ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079"
+        },
+        "test_only": true
+      },
+      "application_sha256": {
+        "dmr_dashboard/__init__.py": "db701f8c077e28bc01da415dd6dd8b716121fa7ecd4eb28dc1723a2033cdc60a",
+        "dmr_dashboard/auth.py": "37d65aa4806101487c1e71fe4f2db54d4194960b3e63dacb518bede7503d389c",
+        "dmr_dashboard/control.py": "ac5fc13d710e0779f0d2cda07b5d3aa94dbb20c77a84de83c1dd757baeca3fec",
+        "dmr_dashboard/diagnostics.py": "c3bc56e845540201d0e46fe1c8bfb81972a774897e31cd379925033b6372678c",
+        "dmr_dashboard/fan.py": "f3a8dde2a2d18492e38d2279208a2f0d2f14f96f1b373308deee1b2b41a42f2f",
+        "dmr_dashboard/identities.py": "6c4ac8199da60fb4e9085790c4de64df241b6a1d6ef7a7f69d2f09c06afc9a5a",
+        "dmr_dashboard/kiosk.py": "b82e065c46cd6b4c48bc0082b0bba38e19f1b651fdd9db4d9f9ecbd12f0b29a5",
+        "dmr_dashboard/masters.py": "8cffb7cf0650862c7b7fdf0768caf135ea892d33bb98404bd94b7cb127a25aa2",
+        "dmr_dashboard/mqtt.py": "2914272a82c040d9d200ebae2c6234764a21528359a592c006ad8afe76bd7291",
+        "dmr_dashboard/oled.py": "b9da4edb022247e5526c1f4bdd582b462d350ee1982c17642c759a70b4653d2e",
+        "dmr_dashboard/privacy.py": "6f2906d80330df961b45d5402b79c6a84354cac8883e5fb2f75c37a3bc9e2932",
+        "dmr_dashboard/remote.py": "103685b1e7d2b0b8e60abc0d951c6711c160414a13411e36afbca2ffd397b0c9",
+        "dmr_dashboard/server.py": "ff67a76913a5da0cf864b7c54ce8f15724e65512e9d6bf521204745eef8f3154",
+        "dmr_dashboard/settings.py": "d086c2c6088308ed6ba9858e1385a9efdbf8919a68b6281c30c72946fdccce7e",
+        "dmr_dashboard/state.py": "64ef517ac153084a6cdedfd4c7809cf789c82af7530610c9e0734ae3c28a2826",
+        "dmr_dashboard/update_ids.py": "269e30be781417e3cbd898782736605ed3000feffad0044aea525ad50990e942",
+        "dmr_dashboard/wifi.py": "2d41a74dafce31b46f00c0a09617e69484947202ef2d347108df26b2a899044b",
+        "dmr_dashboard/wifi_country.py": "33bcb638260962e16e18198d5d904c7a04b9eb33a623961dd87af6f5c0360e5c",
+        "dmr_dashboard/static/settings.js": "2e3185d1c7b93dee4b534f61f1e7bbfcbd53eb9469c62088d0e5819265bb582a",
+        "dmr_dashboard/static/settings.html": "4d1c24d9be378910777a58c93ec2dfcddae1a658ce0a22e64c97badda30406d7",
+        "dmr_dashboard/static/settings.css": "34c99a75b6552c7232b6d9db5e4213975b31775cd1f315f98362bcb89a8ca5b3",
+        "dmr_dashboard/static/i18n.js": "589cd832413b2cdee3431ba7cc14aa2803258736a33514c17d0c889d11bd9ffa",
+        "dmr_dashboard/static/i18n-en.json": "8efed90adca3feee6429d3a90e3e8f4f82dd8254fc1587bba686a18fc55f92bc"
+      },
+      "test_source_sha256": {
+        "scripts/prepare-privacy-systemd-image.sh": "ac782f53b3e0d27e8eb7d05cec83fc36b6af5550da84b61cdbf0ae252102558c",
+        "scripts/privacy-systemd-selftest.py": "726f9315a53d34b37306ed65e3660a14f122be71561b34c37527b9f64be64820",
+        "scripts/test-rf-forwarding.py": "78bc6189cc03ab4d69f1ada1781928571dd7290196966dc4c1a2674acba77b22"
+      },
+      "test_only": true
+    },
+    "kernel": "6.18.65+rpt-rpi-v8",
+    "no_default_route": true,
+    "initial_plain_calls": [
+      {
+        "slot": 1,
+        "voice_bursts": 12,
+        "pi_absent": true
+      },
+      {
+        "slot": 2,
+        "voice_bursts": 12,
+        "pi_absent": true
+      }
+    ],
+    "enabled_calls": [
+      {
+        "slot": 1,
+        "key_id": 1,
+        "mi": 2012090866,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 2,
+        "key_id": 1,
+        "mi": 2070248701,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 1,
+        "key_id": 255,
+        "mi": 1499218672,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 1,
+        "key_id": 1,
+        "mi": 1248568878,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 2,
+        "key_id": 1,
+        "mi": 3916765647,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 1,
+        "key_id": 1,
+        "mi": 1361518291,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      }
+    ],
+    "rotated_calls": [
+      {
+        "slot": 1,
+        "key_id": 255,
+        "mi": 865680762,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 2,
+        "key_id": 255,
+        "mi": 1899469165,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      }
+    ],
+    "disabled_plain_calls": [
+      {
+        "slot": 1,
+        "voice_bursts": 12,
+        "pi_absent": true
+      },
+      {
+        "slot": 2,
+        "voice_bursts": 12,
+        "pi_absent": true
+      }
+    ],
+    "guard_start_job_returncode": 0,
+    "guard_process_exit_status": 1,
+    "interrupted_http_result": [
+      503
+    ],
+    "key_a_calls": [
+      {
+        "slot": 1,
+        "key_id": 1,
+        "mi": 2012090866,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 2,
+        "key_id": 1,
+        "mi": 2070248701,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 1,
+        "key_id": 255,
+        "mi": 1499218672,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 1,
+        "key_id": 1,
+        "mi": 1248568878,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 2,
+        "key_id": 1,
+        "mi": 3916765647,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      },
+      {
+        "slot": 1,
+        "key_id": 1,
+        "mi": 1361518291,
+        "voice_bursts": 12,
+        "embedded_lcs": 2
+      }
+    ],
+    "service_invocations": {
+      "dmr-control": "888f406c1be6454693cfc41171a41ce7",
+      "mmdvm-dmr-host": "74ea22da0d334502b4c8f564209b31b6",
+      "mmdvm-dmr-gateway": "f3820bef75ce4b01b7e40c6c378d47ac"
+    }
+  },
+  "error": null,
+  "physical_radio_accessed": false,
+  "real_brandmeister_accessed": false,
+  "real_power_cut_tested": false,
+  "environment": "ARM64 QEMU raspi4b compatibility VM; real systemd, restricted controller, mmdvm service user, local PTY board and authenticated fake master; not Pi 5 hardware",
+  "collected_utc": "2026-12-08T01:52:10.752389+00:00",
+  "serial_sha256": "05ce6ddee09bba61608ade0d1d04ea0990e7eab7c6839a5b63f8d84776597804",
+  "collector_source_sha256": "8cf135757a3e4f7e4fb5d59851e9037282ed0e0d99abbb09099ec7d80f8c10da",
+  "qemu_exit_code": 0,
+  "shutdown_verified": true
+}

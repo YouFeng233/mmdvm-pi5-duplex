@@ -19,8 +19,9 @@ void Log(unsigned int,const char*,...) {}
 static Burst parse(const std::string& text){assert(text.size()==66);Burst b{};for(unsigned i=0;i<33;++i){unsigned n;assert(std::sscanf(text.c_str()+2*i,"%2x",&n)==1);b[i]=n;}return b;}
 static void hex(const unsigned char* data,unsigned n){for(unsigned i=0;i<n;++i)std::printf("%02x",data[i]);}
 static bool sync(const Burst& b,bool voice){const unsigned char a[6]={0x75,0x5f,0xd7,0xdf,0x75,0xf7},d[6]={0xdf,0xf5,0x7d,0x75,0xdf,0x5d};const auto* p=voice?a:d;for(unsigned i=0;i<48;++i)if(((b[(108+i)/8]>>(7-(108+i)%8))&1)!=((p[i/8]>>(7-i%8))&1))return false;return true;}
-int main(){
- std::string line;CDMREmbeddedData collector;Key key{};for(unsigned i=0;i<32;++i)key[i]=i;
+int main(int argc,char** argv){
+ assert(argc==1 || (argc==2 && std::string(argv[1])=="--alternate-test-key"));
+ std::string line;CDMREmbeddedData collector;Key key{};for(unsigned i=0;i<32;++i)key[i]=i;if(argc==2)key.fill(0xff);
  while(std::getline(std::cin,line)){
   std::istringstream fields(line);char mode;fields>>mode;Position position{};unsigned index=0;std::string raw;
   if(mode=='D'){fields>>position.mi>>position.superframe>>index;position.burst=index;}fields>>raw;auto b=parse(raw);
