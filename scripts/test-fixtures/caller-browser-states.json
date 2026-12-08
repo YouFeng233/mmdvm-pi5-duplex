@@ -1,0 +1,436 @@
+{
+  "both-active": {
+    "now": 1796755720.153691,
+    "demo": false,
+    "broker": true,
+    "slots": {
+      "1": {
+        "slot": 1,
+        "started": 1796755719.586,
+        "ended": null,
+        "status": "active",
+        "dmr_id": 1000001,
+        "callsign": "TEST1",
+        "name": "Example One",
+        "country": "Australia",
+        "city": "Perth",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.5676910877227783,
+        "ber": null,
+        "loss": null,
+        "rssi": null
+      },
+      "2": {
+        "slot": 2,
+        "started": 1796755719.88,
+        "ended": null,
+        "status": "active",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "rf",
+        "target": 46001,
+        "group": true,
+        "duration": 0.27369093894958496,
+        "ber": null,
+        "loss": null,
+        "rssi": null
+      }
+    },
+    "history": [],
+    "networks": {
+      "BrandMeister": {
+        "state": "connected",
+        "reason": "network",
+        "received": 1796755718.5992656
+      }
+    },
+    "modem": {
+      "open": true,
+      "protocol": 1,
+      "description": "MMDVM_HS_Dual_Hat integration-test",
+      "connection": "uart",
+      "port": "/dev/pts/0",
+      "speed": 115200,
+      "received": 1796755710.575732
+    },
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    },
+    "system": {
+      "temperature": 46,
+      "ip_addresses": [
+        "192.0.2.1"
+      ],
+      "timezone": "UTC"
+    },
+    "last_received": 1796755719.8837612
+  },
+  "both-last": {
+    "now": 1796755720.4232657,
+    "demo": false,
+    "broker": true,
+    "slots": {
+      "1": {
+        "slot": 1,
+        "started": 1796755719.586,
+        "ended": 1796755720.198,
+        "status": "end",
+        "dmr_id": 1000001,
+        "callsign": "TEST1",
+        "name": "Example One",
+        "country": "Australia",
+        "city": "Perth",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      "2": {
+        "slot": 2,
+        "started": 1796755719.88,
+        "ended": 1796755720.307,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "rf",
+        "target": 46001,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      }
+    },
+    "history": [
+      {
+        "slot": 2,
+        "started": 1796755719.88,
+        "ended": 1796755720.307,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "rf",
+        "target": 46001,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 1,
+        "started": 1796755719.586,
+        "ended": 1796755720.198,
+        "status": "end",
+        "dmr_id": 1000001,
+        "callsign": "TEST1",
+        "name": "Example One",
+        "country": "Australia",
+        "city": "Perth",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      }
+    ],
+    "networks": {
+      "BrandMeister": {
+        "state": "connected",
+        "reason": "network",
+        "received": 1796755718.5992656
+      }
+    },
+    "modem": {
+      "open": true,
+      "protocol": 1,
+      "description": "MMDVM_HS_Dual_Hat integration-test",
+      "connection": "uart",
+      "port": "/dev/pts/0",
+      "speed": 115200,
+      "received": 1796755710.575732
+    },
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    },
+    "system": {
+      "temperature": 46,
+      "ip_addresses": [
+        "192.0.2.1"
+      ],
+      "timezone": "UTC"
+    },
+    "last_received": 1796755720.393915
+  },
+  "network-last-slot2": {
+    "now": 1796755738.4170053,
+    "demo": false,
+    "broker": true,
+    "slots": {
+      "1": {
+        "slot": 1,
+        "started": 1796755729.29,
+        "ended": 1796755729.491,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "network",
+        "target": 91,
+        "group": true,
+        "duration": 0.17999640107154846,
+        "ber": 0.0,
+        "loss": 0.0,
+        "rssi": null
+      },
+      "2": {
+        "slot": 2,
+        "started": 1796755735.628,
+        "ended": 1796755735.829,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "network",
+        "target": 91,
+        "group": true,
+        "duration": 0.17999640107154846,
+        "ber": 0.0,
+        "loss": 0.0,
+        "rssi": null
+      }
+    },
+    "history": [
+      {
+        "slot": 2,
+        "started": 1796755735.628,
+        "ended": 1796755735.829,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "network",
+        "target": 91,
+        "group": true,
+        "duration": 0.17999640107154846,
+        "ber": 0.0,
+        "loss": 0.0,
+        "rssi": null
+      },
+      {
+        "slot": 1,
+        "started": 1796755729.29,
+        "ended": 1796755729.491,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "network",
+        "target": 91,
+        "group": true,
+        "duration": 0.17999640107154846,
+        "ber": 0.0,
+        "loss": 0.0,
+        "rssi": null
+      },
+      {
+        "slot": 2,
+        "started": 1796755724.901,
+        "ended": 1796755725.146,
+        "status": "end",
+        "dmr_id": 1000999,
+        "callsign": "1000999",
+        "name": "",
+        "country": "",
+        "city": "",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 2,
+        "started": 1796755724.012,
+        "ended": 1796755724.257,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 2,
+        "started": 1796755723.122,
+        "ended": 1796755723.368,
+        "status": "end",
+        "dmr_id": 1000001,
+        "callsign": "TEST1",
+        "name": "Example One",
+        "country": "Australia",
+        "city": "Perth",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 1,
+        "started": 1796755722.235,
+        "ended": 1796755722.481,
+        "status": "end",
+        "dmr_id": 1000999,
+        "callsign": "1000999",
+        "name": "",
+        "country": "",
+        "city": "",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 1,
+        "started": 1796755721.35,
+        "ended": 1796755721.596,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 1,
+        "started": 1796755720.466,
+        "ended": 1796755720.712,
+        "status": "end",
+        "dmr_id": 1000001,
+        "callsign": "TEST1",
+        "name": "Example One",
+        "country": "Australia",
+        "city": "Perth",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 2,
+        "started": 1796755719.88,
+        "ended": 1796755720.307,
+        "status": "end",
+        "dmr_id": 1000002,
+        "callsign": "TEST2",
+        "name": "Example Two",
+        "country": "China",
+        "city": "Shanghai",
+        "source": "rf",
+        "target": 46001,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      },
+      {
+        "slot": 1,
+        "started": 1796755719.586,
+        "ended": 1796755720.198,
+        "status": "end",
+        "dmr_id": 1000001,
+        "callsign": "TEST1",
+        "name": "Example One",
+        "country": "Australia",
+        "city": "Perth",
+        "source": "rf",
+        "target": 91,
+        "group": true,
+        "duration": 0.05999879911541939,
+        "ber": 0.0,
+        "loss": null,
+        "rssi": null
+      }
+    ],
+    "networks": {
+      "BrandMeister": {
+        "state": "connected",
+        "reason": "network",
+        "received": 1796755718.5992656
+      }
+    },
+    "modem": {
+      "open": true,
+      "protocol": 1,
+      "description": "MMDVM_HS_Dual_Hat integration-test",
+      "connection": "uart",
+      "port": "/dev/pts/0",
+      "speed": 115200,
+      "received": 1796755710.575732
+    },
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    },
+    "system": {
+      "temperature": 46,
+      "ip_addresses": [
+        "192.0.2.1"
+      ],
+      "timezone": "UTC"
+    },
+    "last_received": 1796755735.9138553
+  }
+}

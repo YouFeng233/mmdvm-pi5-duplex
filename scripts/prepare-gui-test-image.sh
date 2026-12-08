@@ -53,6 +53,16 @@ install -m 644 /project/scripts/application-update-reboot-selftest.py "$root/usr
 install -m 644 /project/scripts/application-update-selftest.py "$root/usr/local/lib/dmr-application-update-selftest.py"
 install -m 755 /project/scripts/gui-boot-selftest.py "$root/usr/local/sbin/dmr-boot-selftest"
 if [ "${DMR_TEST_UPDATE_REBOOT:-0}" = 1 ]; then touch "$root/etc/dmr-reboot-selftest-image"; fi
+case "${DMR_TEST_CALLER_BROWSER:-0}" in
+ 0) ;;
+ 1)
+ [ "${DMR_TEST_APP_OVERLAY:-0}" = 0 ] || { echo 'Caller browser acceptance requires unchanged release application' >&2; exit 1; }
+ install -m 644 /project/scripts/test-fixtures/caller-browser-selftest.py "$root/usr/local/lib/dmr-caller-browser-selftest.py"
+ install -m 644 /project/scripts/test-fixtures/caller-browser-states.json "$root/usr/local/lib/dmr-caller-browser-states.json"
+ touch "$root/etc/dmr-caller-browser-selftest-image"
+ ;;
+ *) echo 'DMR_TEST_CALLER_BROWSER must be 0 or 1' >&2; exit 1;;
+esac
 printf 'DISPOSABLE QEMU GUI TEST COPY\n' > "$root/etc/dmr-ui-selftest-image"
 cat > "$root/usr/local/bin/chromium" <<'WRAPPER'
 #!/bin/sh

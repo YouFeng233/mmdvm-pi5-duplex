@@ -338,6 +338,12 @@ try:
     checks['kiosk_restarts_browser']=bool(page)
     checks['device_default_language_survives_guest_restart']=client.evaluate('document.documentElement.lang === "en"')
     checks['guest_session_not_retained_after_crash']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return !(await r.json()).authenticated})()'),120))
+    if Path('/etc/dmr-caller-browser-selftest-image').is_file():
+        stage('testing_active_caller_browser_rendering')
+        import importlib.util
+        fixture_spec=importlib.util.spec_from_file_location('caller_browser_selftest','/usr/local/lib/dmr-caller-browser-selftest.py')
+        fixture_module=importlib.util.module_from_spec(fixture_spec);fixture_spec.loader.exec_module(fixture_module)
+        fixture_module.run(client,checks,details,screenshot,wait_for)
     stage('testing_private_update_snapshot')
     import hashlib,sqlite3,tarfile,tempfile
     from dmr_dashboard.config_snapshot import create_snapshot
