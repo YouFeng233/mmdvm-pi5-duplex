@@ -16,3 +16,48 @@ class DiagnosticsTests(unittest.TestCase):
         with patch('dmr_dashboard.diagnostics.subprocess.run',return_value=subprocess.CompletedProcess([],0,'InvocationID='+invocation+'\nActiveState=activating\n','')):
             result=modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
         self.assertFalse(result['open'])
+
+    def status_for(self, journal):
+        def command(args, **kwargs):
+            if args[0] == 'systemctl':
+                return subprocess.CompletedProcess(args, 0, 'InvocationID='+'a'*32+'\nActiveState=active\n', '')
+            self.assertIn('_SYSTEMD_INVOCATION_ID='+'a'*32, args)
+            pattern = next(arg for arg in args if arg.startswith('--grep='))
+            for line in journal.splitlines():
+                self.assertTrue(any(marker in line for marker in pattern[7:].split('|')), line)
+            return subprocess.CompletedProcess(args, 0, journal, '')
+        with patch('dmr_dashboard.diagnostics.subprocess.run', side_effect=command):
+            return modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
+
+    def test_later_link_failures_override_success_in_same_invocation(self):
+        failures = {
+            'Opening the MMDVM':'initializing',
+            'Closing the MMDVM':'closed',
+            'No reply from the modem for some time, resetting it':'no_reply',
+            'Error when reading from the modem':'read',
+            'Unable to read the firmware version after six attempts':'firmware',
+            'Received a NAK to the SET_FREQ command from the modem':'freq',
+            'Received a NAK to the SET_CONFIG command from the modem':'config',
+        }
+        for message, problem in failures.items():
+            with self.subTest(message=message):
+                result = self.status_for('Starting protocol handlers\n'+message)
+                self.assertFalse(result['open'])
+                self.assertEqual(result['problem'], problem)
+
+    def test_only_completed_recovery_restores_readiness(self):
+        reset = 'Starting protocol handlers\nNo reply from the modem for some time, resetting it\nClosing the MMDVM\nOpening the MMDVM\nMMDVM protocol version: 1, description: TEST legacy dual\n'
+        self.assertFalse(self.status_for(reset)['open'])
+        recovered = reset+'The modem is answering again\n'
+        result = self.status_for(recovered)
+        self.assertTrue(result['open'])
+        self.assertNotIn('problem', result)
+        self.assertFalse(self.status_for(recovered+'Error when reading from the modem')['open'])
+
+    def test_missing_evidence_and_command_failure_do_not_prove_readiness(self):
+        self.assertFalse(self.status_for('')['open'])
+        self.assertFalse(self.status_for('MMDVM protocol version: 1, description: TEST')['open'])
+        with patch('dmr_dashboard.diagnostics.subprocess.run', side_effect=subprocess.TimeoutExpired('journalctl',2)):
+            result=modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
+        self.assertFalse(result['open'])
+        self.assertEqual(result['problem'],'diagnostics_unavailable')
