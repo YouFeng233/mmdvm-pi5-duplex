@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "active_public_key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+  "development_version": "0.1.0-preview.13-dev",
+  "identity": {
+    "private_identity_outside_repository": true,
+    "protection": "Windows DPAPI CurrentUser",
+    "private_key_uploaded": false,
+    "first_unpublished_identity_retired_after_default_logging_issue": true,
+    "active_identity_generated_with_docker_log_driver": "none",
+    "container_network": "none",
+    "container_swap_enabled": false,
+    "container_core_dump_enabled": false,
+    "first_sequence_consumed": 1,
+    "next_sequence": 2
+  },
+  "windows_native_tests": {
+    "tests": 4,
+    "passed": 4,
+    "seconds": 4.476,
+    "temporary_keys_only": true,
+    "coverage": [
+      "DPAPI roundtrip and tamper rejection",
+      "Private identity inside repository refused",
+      "Actual offline Ed25519 bundle/index signing and verification",
+      "Duplicate initialization and sequence reuse refused",
+      "Failed signing consumes sequence; index renewal keeps bundle unchanged",
+      "Cross-process identity read and exclusive operation lock",
+      "No plaintext or base64 private key in output artifacts"
+    ]
+  },
+  "arm64_regression": {
+    "tests": 205,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 31.391,
+    "test_process_exit": 0,
+    "source_archive_sha256": "07c87fe449b16b430f92b1a7f5a644b0719449a50237d854b0afd56460e8d783",
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false,
+    "test_root_removed_on_exit": true,
+    "cpu_affinity": "2,3"
+  },
+  "formal_candidate_arm64_verification": {
+    "schema": 1,
+    "architecture": "aarch64",
+    "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+    "version": "0.1.0-preview.13-dev",
+    "sequence": 1,
+    "archive_sha256": "1872b4f98e251f2f57de472d312986638e99221beb6602253b0e5b9a0f5d9535",
+    "files": 297,
+    "bundle_signature_verified": true,
+    "index_signature_verified": true,
+    "source_archive_sha256": "14b53cfb11b60f1a95b98a0f9f6ae2ec98756528250c0074e21ffeeb9a3078ab",
+    "configuration_unchanged": true,
+    "services_restarted": false,
+    "installed": false,
+    "temporary_root_removed_on_exit": true,
+    "private_key_transferred": false
+  },
+  "local_candidate": {
+    "files": 297,
+    "bytes": 1253204,
+    "archive_sha256": "1872b4f98e251f2f57de472d312986638e99221beb6602253b0e5b9a0f5d9535",
+    "application_payload_matches_current_worktree_bytes": true,
+    "public_index_or_release_uploaded": false
+  },
+  "public_factory_profile_sha256": {
+    "release-ed25519.der": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+    "bootstrap.json": "69963d88fc423b82a9ba0ba80c3f6e8a838fa1e224246b5f76a1c026a9f0569b",
+    "channel.json": "486df47a7109ed667db63b7acfbd9ee4347eadce7192b6ee9d7c861c048e285e"
+  },
+  "code_lf_sha256": {
+    "scripts/windows-release-signing.py": "ed213d986390d07d7f3173ac10243290d1a0092e84cc8d6d21a22afed9ca163f",
+    "tests/test_windows_release_signing.py": "1db754ffa389acf32976b9c07901634a642056d0c2947d9a9be891238095bed2",
+    "scripts/application-update-selftest.py": "f434e1cc3e6abd1e856c0924e0fe6dee05f44c07384ebfb1a217188409607584",
+    "dashboard/tests/test_factory_trust.py": "e35163ec1916038af37f47b7a58c1e421a7b78758a51aa22a8499af1d0e7c3fb",
+    "dashboard/dmr_dashboard/__init__.py": "04d83ef9806c024301ec087d2a138057643d60047469dd360b40d271518944ac"
+  },
+  "limits": [
+    "Public channel URL is reserved; no downloadable release/index or new image published yet",
+    "Signed-index mode and production factory profile still need full VM/systemd integration",
+    "Formal candidate only signature-verified on Pi5; not staged or installed on production",
+    "No independent cryptographic implementation cross-check",
+    "DPAPI usually requires original Windows account/computer; portable encrypted backup/recovery not implemented",
+    "Local sequence reservation does not survive restoration of an older private identity backup as a global anti-rollback guarantee",
+    "No physical TF power-loss, actual RF uplink/interoperability or monitor test added"
+  ],
+  "cleanup": {
+    "new_named_docker_volumes": 0,
+    "temporary_signing_containers_removed": true,
+    "previous_kept_volume_count": 8
+  }
+}

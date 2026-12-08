@@ -60,6 +60,23 @@ def unit_done(unit,stage):
     record=json.loads(result.read_text())
     return (values,record) if record.get('staged_id')==stage else None
 
+def verify_factory_trust(root=Path('/')):
+    from dmr_dashboard import update_bundle as bundle
+    from dmr_dashboard.update_admin import runtime_ready
+    require('factory_update_runtime_valid',runtime_ready(root))
+    metadata=bundle._json(bundle._read_regular(root/'usr/lib/dmr-updater/runtime.json',16384,trusted=True))
+    identity=metadata.get('release_trust',{'configured':False})
+    trust=root/'etc/dmr-updates'
+    if identity.get('configured') is True:
+        key,key_id,floor=bundle._load_trust(root)
+        require('factory_release_identity_matches',key_id==identity.get('key_id') and floor==identity.get('minimum_sequence'))
+        expected=identity.get('files_sha256',{})
+        require('factory_release_public_files_match',set(expected)=={'release-ed25519.der','bootstrap.json','channel.json'} and all(hashlib.sha256(bundle._read_regular(trust/name,16384,trusted=True)).hexdigest()==digest for name,digest in expected.items()))
+        return {'configured':True,'key_id':key_id,'minimum_sequence':floor,'test_replacement_planned':True}
+    require('no_unexpected_signing_bootstrap',not any((trust/name).exists() for name in ('release-ed25519.der','bootstrap.json','channel.json')))
+    return {'configured':False,'test_replacement_planned':True}
+
+
 def main():
     require('disposable_image_guard',Path('/etc/dmr-ui-selftest-image').is_file() and os.geteuid()==0 and Path('/etc/dmr-headless-image').is_file())
     require('no_external_network',not Path('/sys/class/net/eth0').exists())
@@ -79,7 +96,9 @@ def main():
     good=baseline+'-vm-good';bad=baseline+'-vm-bad';interrupted=baseline+'-vm-interrupted'
     original_users=users();original_settings=settings();old_session=login(account)
     trust=Path('/etc/dmr-updates');trust.mkdir(mode=0o700,exist_ok=True)
-    require('no_existing_signing_bootstrap',not (trust/'bootstrap.json').exists())
+    # Factory authority is validated first; only this guarded disposable VM
+    # then replaces public trust with temporary test material for failure cases.
+    details['factory_release_trust']=verify_factory_trust()
     with tempfile.TemporaryDirectory(prefix='dmr-update-vm-') as directory:
         work=Path(directory);key=work/'test.pem';public=work/'test.der'
         run(['/usr/bin/openssl','genpkey','-algorithm','ED25519','-out',str(key)]);key.chmod(0o600)

@@ -107,3 +107,12 @@ class FactoryTrustTests(unittest.TestCase):
     def test_factory_context_flag_is_required_even_with_valid_public_inputs(self):
         with patch.dict(os.environ,{'DMR_IMAGE_BUILD':'0'}),self.assertRaises(ValueError):self.install()
         self.assertFalse((self.image/'usr').exists())
+
+    def test_vm_helper_validates_factory_profile_before_test_replacement(self):
+        self.install()
+        spec=importlib.util.spec_from_file_location('factory_vm_helper',self.project/'scripts/application-update-selftest.py')
+        helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
+        result=helper.verify_factory_trust(self.image);self.assertTrue(result['configured'])
+        self.assertEqual(result['key_id'],update_bundle._load_trust(self.image)[1])
+        path=self.image/'etc/dmr-updates/bootstrap.json';value=json.loads(path.read_text());value['minimum_sequence']+=1;path.write_text(json.dumps(value))
+        with self.assertRaises(RuntimeError):helper.verify_factory_trust(self.image)

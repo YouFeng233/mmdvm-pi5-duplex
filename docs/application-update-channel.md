@@ -70,3 +70,6 @@ python3 scripts/build-update-index.py --bundle application.zip --signing-key /se
 从头构建的`prepare-image.sh`已补入独立更新器安装脚本，供后续rootfs/features步骤使用。源码中的`deploy`按现有流程进入安装源，因此发布私钥必须始终存放在仓库和镜像源之外，不能只靠文件名检查防泄漏。
 
 [204项ARM64隔离回归](validation/factory-update-trust-arm64.json)全部通过，无跳过。验证使用临时公钥和临时工厂根目录，实际更新消费者能读取预置结果；没有生成或部署正式签名私钥，没有完整重建/发布新镜像，现机与Preview12附件未变化。本轮临时容器已删除，没有创建Docker volume。
+
+
+后续已建立[发布身份与公开工厂配置](release-signing.md)，源码进入Preview13-dev。只提交公钥及bootstrap/渠道，私钥保持本机加密存储。当前身份的序号1候选通过Pi5验签，首次公开索引、应用附件和完整镜像仍未发布；此前“尚未生成正式材料”的段落为当轮状态。
