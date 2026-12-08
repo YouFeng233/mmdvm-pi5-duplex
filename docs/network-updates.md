@@ -4,7 +4,7 @@
 
 首次从Preview12或更早镜像使用该升级器，需要重新烧录Preview13；现场9-dev未自动升级。应用包只更新网页、控制、OLED等Python与静态资源，**不包含原生Host/Gateway、内核或系统包**。这些内容仍随完整镜像交付；在线系统包维护任务和A/B整镜像切换尚未实现。
 
-下文保留早期研究的候选路线和设备预检记录，不能据其中“尚未实现”的历史状态判断Preview13应用更新器不可用。`dmr-update-plan`是早期只读规划工具，仍固定输出 `application_update.implemented=false`；它不检测Preview13独立运行时，不应作为应用更新就绪状态的依据。应使用 `/settings/updates` 查询实际状态。
+下文保留早期研究的候选路线和设备预检记录，不能据其中“尚未实现”的历史状态判断Preview13应用更新器不可用。已发布Preview13内附的旧 `dmr-update-plan` 仍固定输出 `application_update.implemented=false`，不能据此判断新版更新器缺失。main源码已修正为复用文件校验器：未安装返回false；完整运行时返回true；损坏、不可读或缺少校验器返回null，并分别报告公开信任和渠道。预检不查询systemd或证明可安装，`service_readiness_checked=false`、`can_install=null`；实际可操作状态仍以 `/settings/updates` 为准。[7项ARM64专项与成品公开文件补测](validation/update-plan-v2/README.md)通过。修正未热部署，也未改写已发布附件，将随下一次完整镜像交付；当前应用更新包不安装这份独立规划脚本。
 
 ## 三种升级分别处理（研究路线）
 

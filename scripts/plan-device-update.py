@@ -6,6 +6,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 PRESERVE = (
@@ -13,6 +14,46 @@ PRESERVE = (
     '/etc/NetworkManager/system-connections', '/etc/cloudflared',
     '/var/lib/tailscale', '/var/lib/mmdvm-dmr/privacy',
 )
+
+
+def application_update_plan(root):
+    """Read installed runtime/trust only; never imply systemd or install readiness."""
+    result = {'implemented': False, 'runtime_ready': False, 'trust_ready': False,
+              'channel_ready': False, 'service_readiness_checked': False,
+              'can_install': None, 'status_page': '/settings/updates',
+              'status': 'runtime_not_installed', 'requires': 'factory_image_with_independent_updater'}
+    marker = root/'usr/lib/dmr-updater/runtime.json'
+    if not marker.exists() and not marker.is_symlink():
+        return result
+    # Import our installed/source verifier, never Python from the inspected root.
+    source = Path(__file__).resolve().parents[1]/'dashboard'
+    if source.is_dir():
+        sys.path.insert(0, str(source))
+    elif Path('/opt/dmr-dashboard/dmr_dashboard/update_admin.py').is_file():
+        sys.path.insert(0, '/opt/dmr-dashboard')
+    try:
+        from dmr_dashboard.update_admin import runtime_ready
+        from dmr_dashboard.update_bundle import _load_trust
+        from dmr_dashboard.update_channel import load_channel
+    except ImportError:
+        result.update(implemented=None, status='verifier_unavailable', requires='check_web_update_status')
+        return result
+    if not runtime_ready(root):
+        result.update(implemented=None, status='runtime_invalid_or_unreadable', requires='repair_independent_updater_from_trusted_image')
+        return result
+    result.update(implemented=True, runtime_ready=True, status='runtime_verified',
+                  requires='check_web_update_status')
+    try:
+        _load_trust(root)
+        result['trust_ready'] = True
+    except (OSError, ValueError):
+        pass
+    try:
+        load_channel(root)
+        result['channel_ready'] = True
+    except (OSError, ValueError):
+        pass
+    return result
 
 
 def plan(root=Path('/'), architecture=None, simulate_packages=False):
@@ -42,7 +83,7 @@ def plan(root=Path('/'), architecture=None, simulate_packages=False):
         'preserve_paths': list(PRESERVE),
         'nonrollback_state': ['/var/lib/mmdvm-dmr/privacy'],
         'blockers': blockers,
-        'application_update': {'implemented': False, 'requires': 'signed_bundle_or_signed_apt_repository'},
+        'application_update': application_update_plan(root),
         'system_update': {'applied': False, 'kernel_reboot': 'separate_maintenance_action'},
         'image_update': {'online_replacement_implemented': False, 'requires': 'dedicated_ab_boot_root_and_persistent_data_layout'},
     }

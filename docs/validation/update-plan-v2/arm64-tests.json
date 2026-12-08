@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "environment": "ARM64 mmdvm-dmr-caller-test:dev container, network none, read-only source mount",
+  "container_image_id": "sha256:4cd6a76168a504e435c2b8e8207d9b4fa8dc87b45cb66a92bb6a38e8bd10b0a4",
+  "command": "python3 -B -m unittest discover -s /project/tests -p test_update_plan.py -v",
+  "tests": 7,
+  "skipped": 0,
+  "failed": 0,
+  "test_names": [
+    "factory_upgrader_refuses_without_build_context_before_commands",
+    "missing_trust_does_not_hide_valid_runtime",
+    "no_changes_or_secret_contents_in_plan",
+    "pending_transaction_and_wrong_architecture_block_updates",
+    "tampered_or_linked_runtime_is_not_reported_ready",
+    "unrecognized_image_and_fixture_apt_are_refused",
+    "verified_runtime_is_reported_without_commands_or_service_readiness_claim"
+  ],
+  "source_sha256": {
+    "scripts/plan-device-update.py": "d4c52bb8b6bd723bcbe36f969950cef7b15a820ff48e3892237a1b8cbf866a0f",
+    "tests/test_update_plan.py": "566df09676374befcd44fc3ba29ecc29b967ca05db4959da7052725c5b5ed47e"
+  },
+  "physical_pi_changed": false,
+  "published_image_modified": false,
+  "docker_volumes_created": false
+}

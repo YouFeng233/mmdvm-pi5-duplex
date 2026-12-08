@@ -1,4 +1,6 @@
 import importlib.util
+import hashlib
+import shutil
 import json
 import os
 from pathlib import Path
@@ -33,6 +35,50 @@ class UpdatePlanTests(unittest.TestCase):
             self.assertNotIn('private-test-only',json.dumps(report))
             self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()})
             self.assertIn('/var/lib/mmdvm-dmr/privacy',report['nonrollback_state'])
+
+    def runtime(self, root):
+        from dmr_dashboard.update_admin import RUNTIME
+        files={}
+        for name in RUNTIME:
+            p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_bytes(b'# synthetic runtime file, never executed\n');p.chmod(0o755 if name=='usr/local/sbin/dmr-app-update' else 0o644)
+            files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
+        marker=root/'usr/lib/dmr-updater/runtime.json'
+        marker.write_text(json.dumps({'schema':1,'application_self_update':False,'files_sha256':files}));marker.chmod(0o644)
+        trust=root/'etc/dmr-updates';trust.mkdir()
+        for p in (PROJECT/'deploy/update-trust').iterdir():
+            shutil.copyfile(p,trust/p.name);(trust/p.name).chmod(0o644)
+        return marker
+
+    def test_verified_runtime_is_reported_without_commands_or_service_readiness_claim(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);self.fixture(root);self.runtime(root)
+            before={str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            with patch.object(update.subprocess,'run',side_effect=AssertionError('Unexpected subprocess')):
+                report=update.plan(root,architecture='aarch64')['application_update']
+            self.assertTrue(report['implemented']);self.assertTrue(report['runtime_ready'])
+            self.assertTrue(report['trust_ready']);self.assertTrue(report['channel_ready'])
+            self.assertFalse(report['service_readiness_checked']);self.assertIsNone(report['can_install'])
+            self.assertEqual(report['status_page'],'/settings/updates')
+            self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()})
+            self.assertNotIn('index_url',json.dumps(report))
+
+    def test_tampered_or_linked_runtime_is_not_reported_ready(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);self.fixture(root);marker=self.runtime(root)
+            p=root/'usr/lib/dmr-updater/entry.py';p.write_bytes(b'tampered')
+            with patch.object(update.subprocess,'run',side_effect=AssertionError('Unexpected subprocess')):
+                report=update.plan(root)['application_update']
+            self.assertFalse(report['runtime_ready']);self.assertIsNone(report['implemented'])
+            marker.unlink();marker.symlink_to(root/'etc/dmr-image.json')
+            self.assertFalse(update.plan(root)['application_update']['runtime_ready'])
+
+    def test_missing_trust_does_not_hide_valid_runtime(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);self.fixture(root);self.runtime(root)
+            (root/'etc/dmr-updates/bootstrap.json').unlink()
+            report=update.plan(root)['application_update']
+            self.assertTrue(report['implemented']);self.assertFalse(report['trust_ready']);self.assertFalse(report['channel_ready'])
 
     def test_unrecognized_image_and_fixture_apt_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:

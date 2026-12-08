@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "architecture": "aarch64",
+  "fixture": "Only 15 public files extracted read-only/no-journal-replay from published Preview13; source precheck, not installed into physical Pi or immutable image",
+  "public_file_count": 15,
+  "file_contents_unchanged": true,
+  "system_commands_invoked": false,
+  "network_used": false,
+  "image_revision": "v0.1.0-preview.13-dev",
+  "application_version": "0.1.0-preview.13-dev",
+  "application_update": {
+    "implemented": true,
+    "runtime_ready": true,
+    "trust_ready": true,
+    "channel_ready": true,
+    "service_readiness_checked": false,
+    "can_install": null,
+    "status_page": "/settings/updates",
+    "status": "runtime_verified",
+    "requires": "check_web_update_status"
+  },
+  "script_sha256": "d4c52bb8b6bd723bcbe36f969950cef7b15a820ff48e3892237a1b8cbf866a0f"
+}
