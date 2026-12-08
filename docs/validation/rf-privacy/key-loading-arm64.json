@@ -1,0 +1,147 @@
+{
+  "passed": true,
+  "fix_validated": true,
+  "checked_utc": "2026-12-08T03:04:17.553832+00:00",
+  "architecture": "aarch64",
+  "baseline_key_reader_sha256": "899605cf7f4f84cace995ee49e1990be34e99933b6514d1c9adf7f815cbe0d51",
+  "baseline_matches_published_native_source": true,
+  "current_key_reader_sha256": "416a4b301ce567b611780be18a54eac84fbd5ce88fc6c034bb4ee5686461ff78",
+  "source_sha256": {
+    "scripts/test-privacy-key-loading.py": "0718c66c0af1d76c124ab93b919df5108d83186d5725303144dd237cd7f88eb0",
+    "scripts/test-fixtures/privacy-key-loader.cpp": "8ed59a86beb7ce57748218c67c07c95aa926d2e3ddc10a1dec77c3bd313e0977",
+    "native/rf-privacy/QueueCipher.hpp": "3fb29807c13c242c209e1c35fa1b52062b70bae86b835b3fd3cf8451dc3f4c6c"
+  },
+  "checks": {
+    "published_regular_key_valid": true,
+    "published_regular_key_ms": 23.823,
+    "published_disabled_fifo_skipped": true,
+    "published_disabled_fifo_ms": 21.836,
+    "published_enabled_fifo_timeout_seconds": 2.004,
+    "published_fifo_block_reproduced": true,
+    "fixed_cases": [
+      {
+        "case": "regular-valid-id255",
+        "required": true,
+        "available": true,
+        "elapsed_ms": 23.543
+      },
+      {
+        "case": "fifo-no-writer",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.613
+      },
+      {
+        "case": "fifo-writer-present",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 28.403
+      },
+      {
+        "case": "disabled-fifo-not-read",
+        "required": false,
+        "available": false,
+        "elapsed_ms": 24.16
+      },
+      {
+        "case": "directory",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.528
+      },
+      {
+        "case": "missing",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 24.051
+      },
+      {
+        "case": "relative-path",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.742
+      },
+      {
+        "case": "symlink-to-valid-key",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.415
+      },
+      {
+        "case": "dangling-symlink",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.05
+      },
+      {
+        "case": "symlink-to-fifo",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.184
+      },
+      {
+        "case": "hard-linked-original",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.768
+      },
+      {
+        "case": "hard-linked-alias",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 22.927
+      },
+      {
+        "case": "empty",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.319
+      },
+      {
+        "case": "short",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 22.731
+      },
+      {
+        "case": "long",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 23.044
+      },
+      {
+        "case": "wrong-magic",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 21.97
+      },
+      {
+        "case": "world-readable",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 21.936
+      },
+      {
+        "case": "no-permissions",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 22.17
+      },
+      {
+        "case": "wrong-owner",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 21.871
+      },
+      {
+        "case": "unix-socket",
+        "required": true,
+        "available": false,
+        "elapsed_ms": 22.955
+      }
+    ],
+    "reconfigure_valid_invalid_valid_and_disable": true,
+    "reconfigure_elapsed_ms": 23.073
+  },
+  "scope": "Actual QueueCipher configure/available API with pinned Host headers; unused voice sections discarded by linker. No Host service, UART, real network or RF. Public test key only."
+}

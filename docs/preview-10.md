@@ -33,3 +33,5 @@ BI7JTA 实体板卡发送、白名单实际手台上行、各品牌加密互通�
 [GitHub重组作业记录](validation/preview-10/github-assembly-run.json)确认冻结工作流执行成功，基础/差分、重建原始摘要、压缩摘要及完整流检查全部通过；[最新现机只读观测](validation/preview-10/live-readonly-state.json)确认BM连接、板卡打开、45.75–46.3°C及OLED微移相位跨周期变化，检查期间收发进程未重启。
 
 发布后对相同核心补充[中止命令整帧EIO故障专项](rf-privacy-abort-failure-test.md)：四组全部通过，144个密文突发解密、480个RF明文上行突发核对。仅增加测试与证据，发布镜像和现机均未改动。
+
+后续源码修复了手工把加密密钥路径指向无写入端FIFO时的阻塞，见[问题、20项加载器检查及612突发完整回归](rf-privacy-key-loading.md)。修复核心尚未重新打包发布，当前下载附件及现机不变；正常Web写入的正规密钥文件不受该错误路径影响。

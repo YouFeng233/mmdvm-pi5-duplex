@@ -55,7 +55,8 @@ with tempfile.TemporaryDirectory() as temp:
     if kind=='Host' and mode is not None:
      key=target/'RFPrivacy.key';state=shared if shared is not None else target/'privacy'
      if status!='missing':
-      key.write_bytes((b'BADKEY00' if status=='format' else b'DMRAES1\n')+b'\x01'+bytes(range(32)))
+      if status=='fifo':os.mkfifo(key,0o600)
+      else:key.write_bytes((b'BADKEY00' if status=='format' else b'DMRAES1\n')+b'\x01'+bytes(range(32)))
       key.chmod(0o644 if status=='permissions' else 0o600)
       if status=='symlink':
        actual=target/'actual-key';key.rename(actual);key.symlink_to(actual)
@@ -208,10 +209,12 @@ with tempfile.TemporaryDirectory() as temp:
     r.ready();frames,voice,target=r.send_network();item=check_cipher(frames,voice,1,rf.BLOCKED,target);assert item['pi_mi'] not in mis;results['restart_new_mi']=True;results['restart_call']=item
    finally:r.close()
    failures=[]
-   for status in ('missing','permissions','format','symlink','state-permissions'):
+   for status in ('missing','permissions','format','symlink','state-permissions','fifo'):
     r=Radio('invalid-'+status,a.binaries,1,status)
     try:
-     r.ready();frames,_,_=r.send_network();no_voice(frames);failures.append(status);print(status+' refused without RF voice',flush=True)
+     r.ready();frames,_,_=r.send_network();no_voice(frames)
+     assert 'RF privacy call rejected: key, LC or durable reservation' in (r.root/'Host.log').read_text(errors='replace'), 'Host must process and explicitly reject the call, rather than merely stall'
+     failures.append(status);print(status+' refused without RF voice',flush=True)
     finally:r.close()
    results['invalid_required_config_no_rf_voice']=failures
    # Stop/restore the virtual board's buffers, exercising both queue layers.

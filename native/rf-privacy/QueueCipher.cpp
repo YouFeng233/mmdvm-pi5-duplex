@@ -15,7 +15,8 @@ namespace {
 constexpr unsigned char KeyMagic[8]={'D','M','R','A','E','S','1','\n'};
 bool loadKey(const std::string& path,Key& key,std::uint8_t& id) noexcept {
     if(path.empty() || path[0]!='/')return false;
-    const int fd=::open(path.c_str(),O_RDONLY|O_CLOEXEC|O_NOFOLLOW);if(fd<0)return false;
+    // A misconfigured FIFO must not wait for a writer before the type check.
+    const int fd=::open(path.c_str(),O_RDONLY|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);if(fd<0)return false;
     struct stat st{};std::array<unsigned char,41> bytes{};bool ok=false;
     if(::fstat(fd,&st)==0 && S_ISREG(st.st_mode) && st.st_uid==::geteuid() &&
        (st.st_mode&0777)==0600 && st.st_nlink==1 && st.st_size==41) {

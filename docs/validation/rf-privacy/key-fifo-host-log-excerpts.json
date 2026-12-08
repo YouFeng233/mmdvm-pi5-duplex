@@ -1,0 +1,8 @@
+{
+  "scope": "Private PTY test Host; full local log hash and selected lines proving initialization and active call rejection",
+  "sha256": "0c69d7f01cf183cf0475d5baf02b263d16bef0a3f68793078aed9dea4b963702",
+  "lines": [
+    "I: 2026-12-08 03:10:41.416 Starting protocol handlers",
+    "W: 2026-12-08 03:10:53.489 DMR Slot 1 RF privacy call rejected: key, LC or durable reservation"
+  ]
+}
