@@ -36,14 +36,18 @@ class SystemdServices:
         if values.get('LoadState') != 'loaded':raise WorkerError('Maintenance service is unavailable')
         if unit != TIMER and values.get('KillMode') != 'control-group':raise WorkerError('Service stop must kill its entire cgroup')
         state = values.get('ActiveState')
-        if state not in ('active','inactive'):raise WorkerError('Service is not in a stable state')
-        if state == 'inactive' and unit != TIMER:
-            if values.get('SubState') != 'dead' or values.get('MainPID') != '0' or values.get('ControlPID') != '0':
+        if state not in ('active','inactive','failed'):raise WorkerError('Service is not in a stable state')
+        if state != 'active' and unit != TIMER:
+            stopped_substate='failed' if state=='failed' else 'dead'
+            if values.get('SubState') != stopped_substate or values.get('MainPID') != '0' or values.get('ControlPID') != '0':
                 raise WorkerError('Stopped service still has a process')
         return state == 'active'
     def stop(self, units):
         self._change('stop', units)
     def start(self, units):
+        # A broken candidate can exhaust systemd's restart allowance. Clear only
+        # the fixed managed units before starting the restored/candidate code.
+        self._change('reset-failed', units)
         self._change('start', units)
     def _change(self, verb, units):
         if not units:return

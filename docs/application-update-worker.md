@@ -61,6 +61,9 @@ Docker恢复后，从只读Preview12基线复制可丢弃测试镜像，冻结�
 
 测试找到并修正实际systemd空`Job=`的解析、控制器写request记录的沙箱路径，并给维护单元配置PrivateTmp以支持验签临时文件。测试包构造也排除了已安装程序的内部事务标记；保留此安全拒绝，未放宽载荷路径规则。工厂审计新增拒绝VM专用测试助手，测试磁盘、私有快照和临时签名私钥不发布。
 
-新流程仍只针对应用兼容更新。RF服务在VM内被明确停止，无物理UART/无线设备，不证明正在通话时的业务连续性。开机恢复服务的空任务启动已实际通过，带未完成任务的断电/重启恢复另需验证；进程直接退出的测试不能代替真实掉电。正式签名信任、网络发布渠道、系统包/内核升级和数据库迁移继续推进。
+新流程仍只针对应用兼容更新。RF服务在VM内被明确停止，无物理UART/无线设备，不证明正在通话时的业务连续性。该轮只验证开机恢复服务的空任务启动；带未完成任务的同盘重启见后续验证，物理断电仍待验收。进程直接退出的测试不能代替真实掉电。正式签名信任、网络发布渠道、系统包/内核升级和数据库迁移继续推进。
 
 [完整验证记录](validation/application-update-systemd/verification.json) · [800×480屏幕](validation/application-update-systemd/caller-800x480.png) · [首次账户向导](validation/application-update-systemd/first-visit-account-guide.png)。
+
+
+后续[同盘开机恢复验证](validation/application-update-reboot/README.md)：同步写入模型下125项通过，175项ARM64隔离回归通过；普通writeback模式曾失败，实体TF卡断电仍未验收。现机与Preview12附件未更新。

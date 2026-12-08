@@ -132,6 +132,20 @@ def main():
         require('native_services_remain_stopped',states==['inactive','inactive'])
         session=login(account);code,headers,status=api('/api/updates',credentials=session)
         require('final_authenticated_recovery_status',code==200 and status.get('last_result',{}).get('recovered') is True)
+        if Path('/etc/dmr-reboot-selftest-image').is_file():
+            from dmr_dashboard.app_transaction import _atomic_json
+            reboot_root=Path('/var/lib/dmr-update-reboot-selftest');reboot_root.mkdir(mode=0o700)
+            boot_stage=stage(baseline+'-vm-boot-interrupted',4)
+            expected={'schema':1,'version':good,'sequence':1,'staged_id':boot_stage,
+                      'users_sha256':hashlib.sha256(json.dumps(users()).encode()).hexdigest(),
+                      'settings_sha256':{name:digest.hex() for name,digest in settings().items()}}
+            _atomic_json(reboot_root/'expected.json',expected)
+            boot_child=child.replace(interrupted_stage,boot_stage)
+            loss=subprocess.run(['/usr/bin/python3','-I','-B','-c',boot_child],capture_output=True,text=True,timeout=180)
+            require('reboot_checkpoint_worker_exit',loss.returncode==73)
+            require('reboot_checkpoint_journals_pending',Path('/var/lib/dmr-updates/job.json').is_file() and Path('/var/lib/dmr-updates/pending.json').is_file())
+            os.sync()
+
     details.update(real_systemd=True,real_http=True,test_signing_keys_only=True,physical_power_cut=False,native_services_deliberately_stopped=True)
 
 if __name__=='__main__':

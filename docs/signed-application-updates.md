@@ -73,3 +73,6 @@ VERSION与源码版本相同，SEQUENCE由正式发布流程统一分配，不�
 
 
 后续验收已通过173项ARM64隔离回归，以及112项完整虚拟机检查（含26项真实HTTP/systemd更新、回退和进程中断恢复检查）。使用临时测试签名密钥，不构成正式发布。旧浏览器会话在服务重启后失效，账户和密码保留，更新页提示重新登录查看结果。[真实服务验证](validation/application-update-systemd/verification.json)。
+
+
+后续[同盘开机恢复验证](validation/application-update-reboot/README.md)：同步写入模型下125项通过，175项ARM64隔离回归通过；普通writeback模式曾失败，实体TF卡断电仍未验收。现机与Preview12附件未更新。

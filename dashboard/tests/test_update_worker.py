@@ -178,6 +178,22 @@ class UpdateWorkerTests(unittest.TestCase):
         with self.assertRaises(WorkerError):UpdateWorker(self.root)
 
 class SystemdServiceValidationTests(unittest.TestCase):
+    def test_failed_service_without_processes_is_quiescent(self):
+        def failed(args,**kwargs):
+            return subprocess.CompletedProcess(args,0,'LoadState=loaded\nActiveState=failed\nSubState=failed\nMainPID=0\nControlPID=0\nKillMode=control-group\n')
+        self.assertTrue(SystemdServices(failed).quiescent())
+        def still_running(args,**kwargs):
+            result=failed(args,**kwargs);result.stdout=result.stdout.replace('MainPID=0','MainPID=12');return result
+        with self.assertRaises(WorkerError):SystemdServices(still_running).state(APPS[0])
+
+    def test_start_clears_restart_limit_for_only_allowlisted_units(self):
+        calls=[]
+        def run(args,**kwargs):calls.append(args);return subprocess.CompletedProcess(args,0,'')
+        services=SystemdServices(run);services.start((APPS[0],))
+        self.assertEqual(calls,[['/usr/bin/systemctl','reset-failed',APPS[0]],['/usr/bin/systemctl','start',APPS[0]]])
+        with self.assertRaises(WorkerError):services.start(('untrusted.service',))
+        self.assertEqual(len(calls),2)
+
     def test_fixed_units_and_cgroup_quiescence_are_required(self):
         calls=[]
         def run(args,**kwargs):

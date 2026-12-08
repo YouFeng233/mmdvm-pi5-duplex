@@ -5,6 +5,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
+if Path('/var/lib/dmr-update-reboot-selftest/expected.json').is_file():
+    resumed=subprocess.run(['/usr/bin/python3','-B','/usr/local/lib/dmr-application-update-reboot-selftest.py'])
+    raise SystemExit(resumed.returncode)
+
 checks={}; details={}; desktop=None; client=None; fake_uart=None
 
 def stage(name):print('DMR_GUI_STAGE='+name,flush=True)
@@ -374,6 +378,13 @@ finally:
     result={'environment':'ARM64 QEMU raspi4b, headless Wayland/pixman with test-only Chromium disable-gpu, actual labwc-pi XDG autostart and Chromium; not Pi 5 display validation','fixture':('Production headless preset account and SSH policy used without account substitution. Isolated loopback SSH and Nginx, no external network or RF devices.' if Path('/etc/dmr-headless-image').exists() else 'Official wizard substituted in disposable test copy; no external network or RF devices.'),'checks':checks,'details':details,'passed':bool(checks) and all(checks.values()),'test_driver_navigated':False,'shutdown_verified':False}
     print('DMR_GUI_SELFTEST='+json.dumps(result),flush=True)
     Path('/run/dmr-gui-selftest.json').write_text(json.dumps(result))
+    if result['passed'] and Path('/var/lib/dmr-update-reboot-selftest/expected.json').is_file():
+        from dmr_dashboard.app_transaction import _atomic_json
+        _atomic_json(Path('/var/lib/dmr-update-reboot-selftest/first-boot.json'),result)
+        os.sync()
+        print('DMR_UPDATE_REBOOT_READY=1',flush=True)
+        while True:time.sleep(1)  # Host forcibly terminates this disposable VM.
+
     if not result['passed'] and Path('/run/dmr-ui-desktop.log').exists():
         for line in Path('/run/dmr-ui-desktop.log').read_text(errors='replace').splitlines()[-60:]:print('DMR_GUI_LOG='+line,flush=True)
 raise SystemExit(0 if result['passed'] else 1)
