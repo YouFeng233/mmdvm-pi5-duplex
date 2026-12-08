@@ -105,6 +105,16 @@ docker run --rm --platform linux/arm64 --network none \
 
 将 `/privacy-output` 的核心产物放入专用候选项目的 `build/arm64`，再按上面的显式实验镜像流程安装。实际生产内容以 `image_build_source_commit` 为准；Release 源码提交同时包含后续的验证记录、冷启动测试和发布工作流，发布前须逐文件确认应用与原生源码仍匹配已测试镜像。不要将测试镜像、测试账户、调试 drop-in 或密钥目录当成出厂输入。
 
+## Preview13：签名应用与镜像内容一致
+
+公开镜像 revision 构建现在必须额外只读挂载 `/application-release/application.zip`。签名包使用镜像已安装的公开信任密钥验证，其序号必须恰好等于 bootstrap 的最低序号；构建脚本不会从包内导入密钥，也不会降低最低序号。
+
+`install-factory-application.py` 仅接受显式离线根目录、`DMR_IMAGE_BUILD=1`、root 身份以及 `identity_seed=false` 的无配置工厂镜像；拒绝 `/`、管理员数据库、射频设置、更新历史、待恢复事务及备份。它先核对完整源文件集合与签名内容。明确列出的 UTF-8 文本类型仅允许 CRLF/LF 差异，其他内容逐字节比较；真正安装时始终使用签名包原始字节，整体替换应用目录以移除旧模块，并从这些字节重新冻结独立更新器。
+
+应用测试前安装一次，测试后再只读核对签名内容、文件集合、出厂记录与独立更新器。结果写入 `application-release-verification.json` 及镜像 manifest 的 `application_release`；它描述出厂基线，后续应用更新以更新器事务状态为准。离线构建失败必须丢弃新候选，不能把这个构建工具用于已配置设备。个人开发镜像的 finalize 路径不代表完成此公开镜像验证。
+
+[ARM64 回归记录](validation/factory-application-arm64.json)覆盖这一步的临时签名夹具及整个应用测试集；不替代实际新镜像的冷启动验收。
+
 ## 内核提取工具环境
 
 `extract-qemu-kernel.sh` 需要 `fdtput`。在现有镜像操作容器基础上运行 `docker build -f containers/Dockerfile.kernel-extract -t mmdvm-image-tools:kernel-extract .`，使用该工具镜像只读挂载候选与项目、单独挂载可写 `/kernel` 后执行提取脚本。设备树工具只进入构建工具容器，不为模拟器修改生产设备树；测试DTB仍位于独立目录。

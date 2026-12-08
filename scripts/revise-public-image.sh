@@ -4,6 +4,7 @@ set -eu
 base=/image/dmr-pi5-dev.img
 image=/output/dmr-pi5-dev.img
 [ -f "$base" ] && [ ! -b "$base" ]
+[ -f /application-release/application.zip ] && [ ! -L /application-release/application.zip ] || { echo 'Readonly signed application release input required' >&2; exit 1; }
 # Experimental cores require an explicit build choice and complete corresponding source.
 privacy_args=''
 source_args=''
@@ -65,7 +66,7 @@ cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
 install -d -m 755 "$root/opt/dmr-install/scripts" "$root/opt/dmr-install/patches" "$root/opt/dmr-install/arm64"
-cp /project/scripts/install-core.py /project/scripts/install-appliance-features.sh /project/scripts/install-oled-runtime.sh /project/scripts/install-update-runtime.py "$root/opt/dmr-install/scripts/"
+cp /project/scripts/install-core.py /project/scripts/install-appliance-features.sh /project/scripts/install-oled-runtime.sh /project/scripts/install-update-runtime.py /project/scripts/install-factory-application.py "$root/opt/dmr-install/scripts/"
 cp /project/patches/host-dmr-only.patch "$root/opt/dmr-install/patches/"
 cp /project/upstream.lock.json "$root/opt/dmr-install/"
 install -d -m 755 "$root/opt/dmr-install/vendor"
@@ -101,7 +102,9 @@ for unit in rpcbind.service rpcbind.socket nfs-client.target nfs-blkmap.service;
  if [ -e "$root/usr/lib/systemd/system/$unit" ]; then chroot "$root" systemctl disable "$unit"; fi
 done
 chroot "$root" systemctl mask rpcbind.service rpcbind.socket
+PYTHONPATH=/project/dashboard DMR_IMAGE_BUILD=1 python3 -B /project/scripts/install-factory-application.py --root "$root" --source /project/dashboard/dmr_dashboard --deploy "$root/opt/dmr-install/deploy" --archive /application-release/application.zip > /output/application-release-verification.json
 chroot "$root" /usr/bin/env PYTHONPATH=/opt/dmr-dashboard /opt/dmr-oled-venv/bin/python3 -B -m unittest discover -s /opt/dmr-install/dashboard/tests -v > /output/rootfs-tests.log 2>&1
+PYTHONPATH=/project/dashboard DMR_IMAGE_BUILD=1 python3 -B /project/scripts/install-factory-application.py --root "$root" --source /project/dashboard/dmr_dashboard --deploy "$root/opt/dmr-install/deploy" --archive /application-release/application.zip --verify-only > /output/application-release-verification.json
 ROOT="$root" python3 - <<'PY'
 from pathlib import Path
 import os,json,hashlib,datetime,re
@@ -147,6 +150,7 @@ m['notes']=[n for n in m.get('notes',[]) if 'wizard' not in n.lower() and 'admin
 if (r/'run/dmr-upgrade/upgrade-verification.json').exists():
  m['system_upgrade']=json.loads((r/'run/dmr-upgrade/upgrade-verification.json').read_text())
 m['revision']='v'+re.search(r'__version__ = "([^"]+)"',(r/'opt/dmr-dashboard/dmr_dashboard/__init__.py').read_text()).group(1)
+m['application_release']=json.loads(Path('/output/application-release-verification.json').read_text())
 m['finalized_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
 clock=r/'var/lib/systemd/timesync/clock';assert clock.is_file();clock.touch()
 m['clock_floor_utc']=datetime.datetime.fromtimestamp(clock.stat().st_mtime,datetime.timezone.utc).isoformat()

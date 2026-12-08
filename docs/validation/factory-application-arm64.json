@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "scope": "Offline factory signed-application installer and complete ARM64 application regression; not a fresh image boot acceptance",
+  "regression": {
+    "tests": 211,
+    "seconds": 31.702,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "test_process_exit": 0,
+    "source_archive_sha256": "869a84dc9d557122df358dc90df82d38c2dd48cdacd4939e9839ac1c43738b55",
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false,
+    "test_root_removed_on_exit": true,
+    "cpu_affinity": "2,3"
+  },
+  "temporary_signing_keys_only": true,
+  "formal_private_key_transferred": false,
+  "source_sha256": {
+    "scripts/install-factory-application.py": "012a1aea0d1d12983daa484f1bf6290bc287e5a16226fc8f11745323f1a029cc",
+    "scripts/revise-public-image.sh": "5c9ee03c24347662374c1afdbf136f789f215ae8bd9c508071692b477fe9a6ef",
+    "scripts/prepare-image.sh": "1e2a74cd83f7119568161c66ac1c15c4bdacf46e4f703329e5d53974fb655f76",
+    "dashboard/tests/test_factory_application.py": "3c1755b461f6b7b9c7a98e08a9532789268d5a7e7cfafbd73babd44eeecda0a8"
+  },
+  "coverage": [
+    "Signed original bytes installed after text-only CRLF/LF source equivalence; old module removed",
+    "Frozen updater copied from signed application and actual runtime consumer accepts integrity",
+    "Invalid signature, wrong baseline sequence, substantive source changes, extra files and links refused before switch",
+    "Binary newline differences refused",
+    "Configured devices, pending transactions, private snapshots and root slash refused",
+    "Read-only verification detects application, record and frozen-runtime tampering",
+    "Interrupted previous factory build refused"
+  ]
+}
