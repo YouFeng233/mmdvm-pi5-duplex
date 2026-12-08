@@ -1,0 +1,20 @@
+{
+  "phase": "verified_archived_and_cleaned",
+  "vm_id": "9fd5ea459141a761f3b07b65a062524298937b64be82d8ab66705ae200abc2e8",
+  "application_overlay": false,
+  "signed_index_test": true,
+  "channel_test": true,
+  "source_commit": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "kernel_profile_reused_from_same_immutable_candidate": true,
+  "prior_basic_checks": 114,
+  "prior_vm_and_two_test_volumes_cleaned": true,
+  "checks": 167,
+  "passed": true,
+  "vm_exit": 0,
+  "oom_killed": false,
+  "serial_sha256": "38629f65edf43f669accbbcdbcaba740292bcffc78a9cdf7ffc4c9defce4e690",
+  "test_containers_removed": 2,
+  "test_volumes_removed": 2,
+  "scope": "Fresh Preview13 image, unchanged application and runtime; temporary TLS/signing keys inside an isolated VM; no RF, physical displays or physical power cut",
+  "serial_log_not_published": true
+}

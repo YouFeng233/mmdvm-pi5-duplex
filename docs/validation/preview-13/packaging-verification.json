@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "0.1.0-preview.13-dev",
+  "source_commit": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "filename": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.13-dev.img.xz",
+  "compressed_bytes": 1664987188,
+  "compressed_sha256": "0853ca3cbbc7b1feb803c4149ff8fd36e71b3710ea01522cbe72ca9e24ccab1a",
+  "raw_bytes": 12884901888,
+  "raw_sha256": "28268461c55428ec18f00c7a271dde53c59c845f057d09b566f8808a5b23ba16",
+  "xz_integrity_checked": true,
+  "decompressed_sha256_matches_raw": true,
+  "compression_threads": 2,
+  "verification_threads": 1,
+  "scope": "Local XZ integrity and complete raw-image roundtrip verification"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "base_release": "v0.1.0-preview.12-dev",
+  "base_raw_sha256": "940c585cf7162efc6b222f33836cfb7162a86b4ed92eb58bd373d1191f94d098",
+  "target_release": "v0.1.0-preview.13-dev",
+  "target_raw_sha256": "28268461c55428ec18f00c7a271dde53c59c845f057d09b566f8808a5b23ba16",
+  "delta_bytes": 17628152,
+  "delta_sha256": "6a4d375073440880c62eb6e42becc69b9ebad84e7b088f7d1d20715749795058",
+  "restored_exact_tested_raw": true,
+  "purpose": "Temporary draft-only GitHub image assembly transport; not a device updater"
+}

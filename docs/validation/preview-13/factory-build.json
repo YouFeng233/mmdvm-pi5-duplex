@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Actual Preview13 factory image build and ARM64 chroot acceptance; cold boot and public release pending",
+  "scope": "Actual Preview13 factory image build and ARM64 chroot acceptance; separate cold-boot record covers the complete desktop and signed-index update chain",
   "source_commit": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
   "revision": "v0.1.0-preview.13-dev",
   "factory_build_exit": 0,
