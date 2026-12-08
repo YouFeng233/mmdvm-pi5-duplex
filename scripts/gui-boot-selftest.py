@@ -132,7 +132,16 @@ try:
     stage('waiting_for_dashboard')
     checks['dashboard_http']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state')))
     image_revision=json.loads(Path('/etc/dmr-image.json').read_text())['revision'].removeprefix('v')
-    checks['dashboard_matches_image_revision']=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state').get('system',{}).get('dashboard_version')==image_revision,60))
+    overlay_path=Path('/etc/dmr-ui-overlay.json')
+    expected_revision=image_revision;revision_check='dashboard_matches_image_revision'
+    if overlay_path.exists():
+        overlay=json.loads(overlay_path.read_text())
+        assert type(overlay.get('schema')) is int and overlay['schema']==1 and set(overlay)=={'schema','dashboard_version','source_sha256','base_revision'},'Invalid source overlay metadata'
+        assert overlay['base_revision'].removeprefix('v')==image_revision,'Source overlay baseline mismatch'
+        assert hashlib.sha256(Path('/opt/dmr-dashboard/dmr_dashboard/__init__.py').read_bytes()).hexdigest()==overlay['source_sha256'],'Source overlay identity mismatch'
+        expected_revision=overlay['dashboard_version'];revision_check='dashboard_matches_overlay_source_revision'
+    details['application_revision_scope']={'base_image_revision':image_revision,'expected_dashboard_version':expected_revision,'source_overlay':overlay_path.exists(),'release_image_code_preserved':not overlay_path.exists()}
+    checks[revision_check]=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state').get('system',{}).get('dashboard_version')==expected_revision,60))
     headless=Path('/etc/dmr-headless-image').exists()
     admin=pwd.getpwuid(1000)
     if headless:

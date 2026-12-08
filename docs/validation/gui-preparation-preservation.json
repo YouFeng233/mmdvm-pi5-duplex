@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "environment": "Tiny synthetic ext4 filesystem; actual preparation shell script and loop mounts, not a boot test",
+  "checks": {
+    "default_preserves_program_bytes_owners_and_modes": true,
+    "default_does_not_declare_source_overlay": true,
+    "default_still_installs_test_driver": true,
+    "explicit_overlay_installs_selected_source": true,
+    "overlay_records_source_hash_and_unchanged_base_revision": true,
+    "overlay_freezes_updater_and_installs_public_profile": true
+  },
+  "passed": true,
+  "driver_sha256": "d872e0c58d26ac0490ab30c0c2578a047aafc0bf691bfa32bd51dc4fe62bacf3",
+  "fixture_sha256": "cb1d62049c4be5fb32f856c416c0ab0af6a7c1c584f00fa409a46d0a09ef67b9",
+  "limits": [
+    "Actual file operations on a synthetic ext4 loop image; no OS boot or Pi5 display check",
+    "The real signed-index VM uses explicit source overlay on Preview12; full Preview13 image acceptance remains separate"
+  ]
+}

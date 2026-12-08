@@ -9,3 +9,5 @@
 清单和私有原始日志保存在本地工作区，不能直接上传全部VM内容、账户数据库、测试私钥或设备日志。公开仓库仅提交经过筛选的验证摘要。Docker内部回收空间不代表Windows的Docker VHDX文件已经缩小；本次未重置Docker、关闭其他WSL工作负载或执行虚拟磁盘压缩。
 
 本轮150项检查通过后，又立即清理2个测试volume和2个停止容器；本次合计清理26个volume、35个停止容器，保留8个明确列出的volume。
+
+源码联调显式设置`DMR_TEST_APP_OVERLAY=1`，通过`/etc/dmr-ui-overlay.json`分别记录基线与源码版本。未设置时，GUI准备脚本保留镜像原程序、更新器、服务单元、kiosk及权限，成品验收据原镜像revision检查；测试适配文件和覆盖层标记均不得进入发布镜像。六项实际ext4文件系统检查见[准备过程保留验证](validation/gui-preparation-preservation.json)，该检查本身不启动操作系统。
