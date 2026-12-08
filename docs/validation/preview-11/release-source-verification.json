@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "release_source_commit": "3678ddd5633c8cc9c6d2d8a7a1c69e3837ead5c0fee453767989aa96c5a6b075",
+  "image_build_source_commit": "ceee542299e9401f2e7139e799f0eff7ac4ab4a36dc62bb9557bd851cc0add13",
+  "application_files_matched": 286,
+  "native_files_matched": 10,
+  "patches_matched": 2,
+  "runtime_inputs_unchanged_since_image_build_changes_only_docs_workflow_test_and_kernel_tools": true
+}

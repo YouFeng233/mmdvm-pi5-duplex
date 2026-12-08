@@ -1,0 +1,32 @@
+{
+  "version": "v0.1.0-preview.11-dev",
+  "source_commit": "3678ddd5633c8cc9c6d2d8a7a1c69e3837ead5c0fee453767989aa96c5a6b075",
+  "image_build_source_commit": "ceee542299e9401f2e7139e799f0eff7ac4ab4a36dc62bb9557bd851cc0add13",
+  "fixture_source_commit": "ceee542299e9401f2e7139e799f0eff7ac4ab4a36dc62bb9557bd851cc0add13",
+  "architecture": "arm64",
+  "created_utc": "2026-12-08T03:38:36.888088+00:00",
+  "image_filename": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.11-dev.img.xz",
+  "image_bytes": 1646923104,
+  "image_sha256": "6d276c622a38ede7d6643f73ab8b9fd10608e91bb9e23684d22a9c389dc58245",
+  "raw_image_bytes": 12884901888,
+  "raw_image_sha256": "7c8fcbc6e7cfb9f6f49959f205c730a9bc9bf504c8584289f6aa84dbac01a0fc",
+  "application_tests": 77,
+  "factory_checks": 30,
+  "gui_cold_boot_checks": 80,
+  "gui_shutdown_verified": true,
+  "installed_packages": 1665,
+  "remaining_upgrades": 0,
+  "experimental_rf_privacy": true,
+  "privacy_default_enabled": false,
+  "native_key_loader_checks": 20,
+  "host_wire_voice_bursts_verified": 612,
+  "privacy_capabilities": {
+    "schema": 1,
+    "rf_privacy_downlink": true,
+    "experimental": true,
+    "algorithm": "dmra-aes256",
+    "reverse_decryption": false,
+    "privacy_transaction_guard": true
+  },
+  "hardware_scope": "Complete image has not been reflashed on Pi5. BI7JTA RF TX, whitelist handheld uplink, encrypted handset interoperability, physical power-loss recovery and physical 7-inch output remain pending. Existing Pi5 unchanged."
+}

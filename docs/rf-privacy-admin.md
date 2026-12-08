@@ -49,3 +49,5 @@ docker run --rm --network none --platform linux/arm64 \
 浏览器测试使用 `scripts/test-fixtures/privacy-ui-server.py` 的一次性后端，以 `DMR_PRIVACY_UI_FIXTURE=1` 明确启用，只映射到宿主回环地址。随后运行 `scripts/test-privacy-browser.py --browser /absolute/chrome --output /absolute/results/privacy-admin-browser.json`。后端只使用临时目录、合成账户和模拟服务；测试结束后关闭容器。此夹具不属于生产部署。
 
 后续真实服务测试补上了此前受控 runner 的边界：实际 `mmdvm` 用户、私有文件权限、停启／轮换、启动失败回滚、控制器进程崩溃恢复与 HTTP 503 均通过；这仍不是 Pi 5 实体板卡或物理断电证明。
+
+[Preview 11 development](preview-11.md)继续默认关闭，并修复异常FIFO密钥路径阻塞；新核心20项加载检查与612突发串口回归通过。此前19项真实systemd记录保留旧核心/源码范围，不当作本修复核心重跑的记录。实机及手台互通仍待验证。

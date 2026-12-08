@@ -111,4 +111,4 @@ docker run --rm --network none --platform linux/arm64 \
 
 ## 异常密钥路径及时拒绝
 
-后续[管道阻塞修复](../../docs/rf-privacy-key-loading.md)为打开密钥增加O_NONBLOCK，仍只接受合规正规文件。20个原生输入检查和612突发的完整Host回归通过，FIFO配置下确认Host实际处理并拒绝来话。该独立修复核心为878498f8…，尚未安装现机或重新打包发布；不要把其结果当成原Preview10核心已经包含此修复。
+后续[管道阻塞修复](../../docs/rf-privacy-key-loading.md)为打开密钥增加O_NONBLOCK，仍只接受合规正规文件。20个原生输入检查和612突发的完整Host回归通过，FIFO配置下确认Host实际处理并拒绝来话。该修复核心为878498f8…，已收录默认关闭的Preview11开发镜像并发布，现机尚未安装；不要把其结果当成原Preview10核心已经包含此修复。
