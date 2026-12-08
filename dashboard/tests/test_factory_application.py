@@ -46,6 +46,7 @@ class FactoryApplicationTests(unittest.TestCase):
     def seed(self,**kw):return self.installer.seed(self.image,self.app,self.deploy,self.archive,**kw)
     def test_exact_signed_bytes_replace_tree_after_text_newline_equivalence(self):
         signed=(self.app/'server.py').read_bytes();(self.app/'server.py').write_bytes(signed.replace(b'\r\n',b'\n'))
+        self.app.chmod(0o777);(self.app/'server.py').chmod(0o666)
         result=self.seed();self.assertTrue(result['exact_signed_bytes']);self.assertEqual(result['sequence'],17)
         self.assertEqual((self.target/'server.py').read_bytes(),signed);self.assertFalse((self.target/'obsolete.py').exists())
         self.assertTrue(update_admin.runtime_ready(self.image));self.assertEqual(self.seed(verify_only=True),result)
@@ -96,6 +97,8 @@ class FactoryApplicationTests(unittest.TestCase):
     def test_old_tree_symlink_or_incomplete_previous_build_refused(self):
         bad=self.target/'bad.py';bad.symlink_to(self.app/'server.py')
         with self.assertRaises(ValueError):self.seed()
-        bad.unlink();(self.target.parent/'.factory-previous-interrupted').mkdir()
+        bad.unlink();self.target.chmod(0o777)
+        with self.assertRaises(ValueError):self.seed()
+        self.target.chmod(0o755);(self.target.parent/'.factory-previous-interrupted').mkdir()
         with self.assertRaises(ValueError):self.seed()
         self.assertTrue((self.target/'obsolete.py').exists())

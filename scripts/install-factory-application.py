@@ -25,14 +25,14 @@ TEXT={'.py','.js','.css','.html','.json','.svg','.txt','.md'}
 RECORD='usr/lib/dmr-updater/factory-application.json'
 
 
-def tree(directory):
+def tree(directory,*,trusted=True):
     """Bounded regular application tree; generated Python caches are ignored."""
     result={}
     def walk(path):
         info=path.lstat()
         if stat.S_ISLNK(info.st_mode):raise ValueError('Application links refused')
         if stat.S_ISDIR(info.st_mode):
-            if info.st_uid!=os.geteuid() or info.st_mode&0o022:raise ValueError('Unsafe application directory')
+            if trusted and (info.st_uid!=os.geteuid() or info.st_mode&0o022):raise ValueError('Unsafe application directory')
             for child in sorted(path.iterdir()):
                 if child.name=='__pycache__':
                     if child.is_symlink() or not child.is_dir():raise ValueError('Invalid cache directory')
@@ -41,8 +41,8 @@ def tree(directory):
         else:
             name='dmr_dashboard/'+path.relative_to(directory).as_posix();bundles._path(name)
             if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:raise ValueError('Application must contain regular unlinked files')
-            if info.st_uid!=os.geteuid() or info.st_mode&0o022:raise ValueError('Unsafe application file')
-            result[name]=bundles._read_regular(path,bundles.MAX_FILE,trusted=True)
+            if trusted and (info.st_uid!=os.geteuid() or info.st_mode&0o022):raise ValueError('Unsafe application file')
+            result[name]=bundles._read_regular(path,bundles.MAX_FILE,trusted=trusted)
             if len(result)>bundles.MAX_FILES or sum(map(len,result.values()))>bundles.MAX_TOTAL:raise ValueError('Application tree exceeds limits')
     walk(directory)
     return result
@@ -81,7 +81,9 @@ def seed(root,source,deploy,archive,*,verify_only=False):
         raise ValueError('Factory baseline sequence must equal installed bootstrap minimum')
     with zipfile.ZipFile(io.BytesIO(verified._archive)) as package:
         payload={name:package.read('payload/'+name) for name in verified.manifest['files']}
-    actual_source=tree(Path(source))
+    # Windows bind mounts can report mode 0777. These external source bytes are
+    # comparison input only; every installed byte comes from the signed archive.
+    actual_source=tree(Path(source),trusted=False)
     if set(actual_source)!=set(payload) or any(normalized(name,data)!=normalized(name,payload[name]) for name,data in actual_source.items()):
         raise ValueError('Source differs substantively from signed application')
     target=runtime.safe(root,'opt/dmr-dashboard/dmr_dashboard')
