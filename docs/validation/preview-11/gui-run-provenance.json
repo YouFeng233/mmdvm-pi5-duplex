@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T03:29:38.227643+00:00",
+  "candidate_source_commit": "ceee542299e9401f2e7139e799f0eff7ac4ab4a36dc62bb9557bd851cc0add13",
+  "candidate_raw_sha256": "7c8fcbc6e7cfb9f6f49959f205c730a9bc9bf504c8584289f6aa84dbac01a0fc",
+  "fixture_source_commit": "ceee542299e9401f2e7139e799f0eff7ac4ab4a36dc62bb9557bd851cc0add13",
+  "qemu_container": "dmr-preview11-gui-vm-v1",
+  "qemu_image_id": "sha256:ddc4f07045c36adb834db6fb6a04af89aac89e07d7d5067438fb82fd8966b5d1",
+  "kernel_extraction_image_id": "sha256:918b7b1b5af54be723a5e8a2a7550f8cb585f6ac7fb73aaf8e8f617708cb91ff",
+  "kernel_tool_dockerfile_sha256": "eeba44f7ffeca0f8e13c950340a9ed0b41411620a7bcf84817ffd19fbddef559",
+  "network": "none",
+  "production_candidate_modified_by_gui_test": false,
+  "fixture_sha256": {
+    "scripts/gui-boot-selftest.py": "8c440f355036e5d3d0c3a6d1eedbb803bd379ca31d5e4922d1dcc5407dfda214",
+    "scripts/prepare-gui-test-image.sh": "edfc4ca50ee639a0a056371f9e71da02085a0eb2f30323401fae5ef69da3fcdf",
+    "scripts/qemu-boot-test.sh": "a5d61ae1a0f70296e1572fefa5b415cec56268df8c11538601634b7d1535bd2c"
+  },
+  "collector_sha256": "369ecd0742516cf3013e132d084ca2932290a228f2c56d000d85aec682c44b2e",
+  "serial_sha256": "934a67f6bdb3b784091ac354ef900dc5626b1b785c7aa6416f6060078d19b4c8",
+  "result_sha256": "6b7bed8ff8873b04ca96deb6e86499e73385ad551140e72f24bb944bba3d911a",
+  "checks": 80,
+  "shutdown_verified": true,
+  "qemu_exit_code": 0,
+  "limitations": [
+    "QEMU raspi4b compatibility model using candidate v8 kernel; not Pi5 hardware",
+    "Software-rendered Wayland/Chromium; no physical display or touch test",
+    "No real RF or BrandMeister; encryption interoperability and physical power-loss remain pending"
+  ]
+}
