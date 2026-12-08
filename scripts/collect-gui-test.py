@@ -29,7 +29,7 @@ for name, parts in chunks.items():
     expected = result["details"][name]
     assert len(data) == expected["bytes"] and hashlib.sha256(data).hexdigest() == expected["sha256"], name
     (args.output / (args.prefix + "-" + name + ".png")).write_bytes(data)
-(args.output / "gui-cold-boot-verification.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+(args.output / "gui-cold-boot-verification.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 print(json.dumps({"passed":result["passed"],"checks":len(result["checks"]),"failed":[k for k,v in result["checks"].items() if not v],"shutdown_verified":result["shutdown_verified"],"pngs":list(chunks)}, ensure_ascii=False))
 if not result["passed"] or not result["shutdown_verified"]:
     raise SystemExit(1)
