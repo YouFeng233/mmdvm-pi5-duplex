@@ -104,3 +104,7 @@ docker run --rm --platform linux/arm64 --network none \
 ```
 
 将 `/privacy-output` 的核心产物放入专用候选项目的 `build/arm64`，再按上面的显式实验镜像流程安装。实际生产内容以 `image_build_source_commit` 为准；Release 源码提交同时包含后续的验证记录、冷启动测试和发布工作流，发布前须逐文件确认应用与原生源码仍匹配已测试镜像。不要将测试镜像、测试账户、调试 drop-in 或密钥目录当成出厂输入。
+
+## 内核提取工具环境
+
+`extract-qemu-kernel.sh` 需要 `fdtput`。在现有镜像操作容器基础上运行 `docker build -f containers/Dockerfile.kernel-extract -t mmdvm-image-tools:kernel-extract .`，使用该工具镜像只读挂载候选与项目、单独挂载可写 `/kernel` 后执行提取脚本。设备树工具只进入构建工具容器，不为模拟器修改生产设备树；测试DTB仍位于独立目录。

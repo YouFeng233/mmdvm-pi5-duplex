@@ -1,0 +1,2 @@
+FROM mmdvm-image-tools:publish
+RUN apt-get update && apt-get install -y --no-install-recommends device-tree-compiler && rm -rf /var/lib/apt/lists/*
