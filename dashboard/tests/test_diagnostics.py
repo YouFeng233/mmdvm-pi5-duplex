@@ -9,7 +9,7 @@ class DiagnosticsTests(unittest.TestCase):
         def command(args,**kwargs):
             if args[0]=='systemctl':return subprocess.CompletedProcess(args,0,'InvocationID='+invocation+'\nActiveState=active\n','')
             self.assertIn('_SYSTEMD_INVOCATION_ID='+invocation,args)
-            return subprocess.CompletedProcess(args,0,'MMDVM protocol version: 1, description: TEST legacy dual\nStarting protocol handlers\n','')
+            return subprocess.CompletedProcess(args,0,'Starting protocol handlers\nMMDVM protocol version: 1, description: TEST legacy dual\n','')
         with patch('dmr_dashboard.diagnostics.subprocess.run',side_effect=command):
             result=modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
         self.assertTrue(result['open']);self.assertEqual(result['protocol'],1)
@@ -22,10 +22,11 @@ class DiagnosticsTests(unittest.TestCase):
             if args[0] == 'systemctl':
                 return subprocess.CompletedProcess(args, 0, 'InvocationID='+'a'*32+'\nActiveState=active\n', '')
             self.assertIn('_SYSTEMD_INVOCATION_ID='+'a'*32, args)
+            self.assertIn('--reverse', args)
             pattern = next(arg for arg in args if arg.startswith('--grep='))
             for line in journal.splitlines():
                 self.assertTrue(any(marker in line for marker in pattern[7:].split('|')), line)
-            return subprocess.CompletedProcess(args, 0, journal, '')
+            return subprocess.CompletedProcess(args, 0, '\n'.join(reversed(journal.splitlines())), '')
         with patch('dmr_dashboard.diagnostics.subprocess.run', side_effect=command):
             return modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
 
