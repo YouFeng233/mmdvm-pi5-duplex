@@ -1,6 +1,6 @@
 # Preview14 应用更新
 
-状态：[Preview14应用预览已公开发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-dev)，七个附件已匿名完整下载核对。正式公钥安装验收112项及更新后214项应用回归通过，后者无跳过，正常关机。本次将公共preview签名索引切换到序号2。不是可用Rufus刷写的TF镜像。
+状态：[Preview14应用预览已公开发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-dev)，七个附件已匿名完整下载核对。正式公钥安装验收112项及更新后214项应用回归通过，后者无跳过，正常关机。公共preview签名索引已切换到序号2。不是可用Rufus刷写的TF镜像。
 
 修复：当前Host调用没有可用连接日志或诊断查询失败时，通信状态显示未知，不再误报板卡断线并提前清理活动Caller。明确故障、Host停止、MQTT断开与超时仍按原规则处理中断。中英文主页与管理页同步提示。[原因和现场热修复](validation/diagnostics-evidence-unknown/README.md)。
 
@@ -14,4 +14,4 @@
 
 [正式安装检查](validation/preview-14/gui-cold-boot-verification.json)、[来源记录](validation/preview-14/formal-install-provenance.json)、[无跳过的214项应用回归](validation/preview-14/installed-application-tests.log)、[源码与载荷对应](validation/preview-14/application-source-verification.json)。三个截图仅为安装前Preview13的空闲/首次引导页面，已视觉检查；不是新版本的实体屏幕或通联验收。
 
-[七个公开附件核验](validation/preview-14/public-release-verification.json)通过；记录中的索引未激活状态是附件核验当时的发布顺序，索引随后单独切换。实机公共索引下载/暂存验收正在进行，不安装到现机。
+[七个公开附件核验](validation/preview-14/public-release-verification.json)通过；记录中的索引未激活状态是附件核验当时的发布顺序，索引随后单独切换。[实机临时根目录下载/暂存](validation/preview-14/public-index-pi-verification.json)已通过：实际Preview13客户端取得公共签名索引及ZIP，297个暂存载荷摘要匹配；实际默认CA与正式签名校验成功。临时根目录已删除，未安装到现机，服务、配置、生产程序均未改变。

@@ -12,9 +12,9 @@
 
 系统账户 `pi-star / raspberry`，已启用SSH，无需显示器创建系统账户；首次浏览器访问单独创建Web管理员。`/settings`独立管理，`/setup`包含手动Wi-Fi地区、BM服务器/密码、频率、板卡检测、OLED、风扇、联系人与国旗。电脑用`/dashboard`，开机屏用`/screen`。保留较粗字体、经典灰色界面、七种OLED配置及尺寸、默认30秒1像素微移、默认关闭的RF ID白名单与简体中文/English。
 
-211项实际镜像内应用测试、30项出厂及167项完整桌面/签名索引更新链检查全部通过。压缩1,664,987,188字节、原始12GiB，本地完整解压及GitHub独立重组摘要一致。[验证记录](docs/validation/preview-13/factory-build.json)。稳定源刷新升级8个包，1,665包无剩余升级/held；Pi5内核仍为6.18.65+rpt-rpi-2712。 29项公开附件大小及服务端摘要、28个小附件匿名完整下载与镜像头尾核对通过；[公开核验](docs/validation/preview-13/public-release-verification.json)。[Pi5临时公网索引检查](docs/validation/preview-13/public-index-pi-verification.json)通过，现机程序、设置及服务未变化。
+Preview13完整镜像的211项镜像内应用、30项出厂及167项完整桌面/签名索引检查全部通过。压缩1,664,987,188字节、原始12GiB，本地完整解压及GitHub独立重组摘要一致。[验证记录](docs/validation/preview-13/factory-build.json)。稳定源刷新升级8个包，1,665包无剩余升级/held；Pi5内核仍为6.18.65+rpt-rpi-2712。 29项公开附件大小及服务端摘要、28个小附件匿名完整下载与镜像头尾核对通过；[公开核验](docs/validation/preview-13/public-release-verification.json)。[Pi5临时公网索引检查](docs/validation/preview-13/public-index-pi-verification.json)通过，现机程序、设置及服务未变化。 Preview14应用另通过112项正式公钥整机安装流程、更新后214项应用回归（无跳过）及[公共索引/载荷暂存实机检查](docs/validation/preview-14/public-index-pi-verification.json)，后者仅使用临时根目录。
 
-现机基于此前9-dev，已热更新双工板运行中断连检测和故障后活动Caller清理；Host/Gateway保持原核心。见[通信检测](docs/validation/modem-runtime-hotfix-live.json)与[Caller状态](docs/validation/caller-state-hotfix-live.json)。上述两项修复已进入[公开Preview12镜像](docs/preview-12.md)，现机未替换原生核心或重刷完整镜像。完整新镜像重刷、BI7JTA发送、实际白名单上行、加密手台互通、部分写入/持续串口故障、物理断电、其他OLED及实体七英寸/触摸仍待现场验证。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务。
+现机基于此前9-dev，已热更新双工板运行中断连检测和故障后活动Caller清理；Host/Gateway保持原核心。 后续已热修[缺少诊断证据时的误断线](docs/validation/diagnostics-evidence-unknown/README.md)，当前应报告通信状态未知；BM连接本身不证明射频正常，真实双向语音仍待确认。见[通信检测](docs/validation/modem-runtime-hotfix-live.json)与[Caller状态](docs/validation/caller-state-hotfix-live.json)。上述两项修复已进入[公开Preview12镜像](docs/preview-12.md)，现机未替换原生核心或重刷完整镜像。完整新镜像重刷、BI7JTA发送、实际白名单上行、加密手台互通、部分写入/持续串口故障、物理断电、其他OLED及实体七英寸/触摸仍待现场验证。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 

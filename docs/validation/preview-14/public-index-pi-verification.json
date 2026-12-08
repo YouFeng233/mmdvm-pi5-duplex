@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "scope": "Real Pi5 ARM64 Preview13 consumer, public HTTPS Preview14 signed index and ZIP fetch/staging with temporary factory trust; no production installation",
+  "architecture": "aarch64",
+  "client_version": "0.1.0-preview.13-dev",
+  "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+  "version": "0.1.0-preview.14-dev",
+  "sequence": 2,
+  "no_update": false,
+  "staged_only": true,
+  "staged_payload_files_verified": 297,
+  "application_zip_download_requests": 1,
+  "actual_default_ca_and_index_signature": true,
+  "installed": false,
+  "private_key_transferred": false,
+  "source_archive_sha256": "b37787591152ad42e38e7f305853f2b4fe7a58ce42cbd478a4eeb7e20ef648e9",
+  "services_restarted": false,
+  "configuration_unchanged": true,
+  "production_programs_unchanged": true,
+  "temporary_root_removed_on_exit": true,
+  "checked_utc": "2026-12-08T19:46:45.946160+00:00"
+}
