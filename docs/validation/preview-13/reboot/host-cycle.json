@@ -1,0 +1,22 @@
+{
+  "phase": "verified",
+  "first_container_id": "b1eabac9f4a5fc1c2193ca4eaae57e33e5215fd7337a963c9f999461a4605e8c",
+  "source_commit": "9c86e7ef68ed3df6d30b3728d16d5200faa045318acd78855a4e71953e453fcd",
+  "factory_image_build_source": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "application_overlay": false,
+  "signed_index_test": true,
+  "channel_test": true,
+  "reboot_checkpoint_test": true,
+  "cache_mode": "directsync",
+  "physical_power_cut": false,
+  "checkpoint_verified": true,
+  "first_boot_checks": 169,
+  "first_exit": 137,
+  "first_oom_killed": false,
+  "second_container_id": "76846fde4291f72bfd2a54bff5e675576265b57dec3731cae9c926a6ae127a0e",
+  "second_exit": 0,
+  "second_oom_killed": false,
+  "checks": 180,
+  "passed": true,
+  "normal_second_shutdown": true
+}

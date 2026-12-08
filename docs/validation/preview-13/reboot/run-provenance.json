@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "passed": true,
+  "checks": 180,
+  "cache_mode": "directsync",
+  "source_commit": "9c86e7ef68ed3df6d30b3728d16d5200faa045318acd78855a4e71953e453fcd",
+  "factory_image_build_source": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "factory_raw_sha256": "28268461c55428ec18f00c7a271dde53c59c845f057d09b566f8808a5b23ba16",
+  "application_overlay": false,
+  "first_exit": 137,
+  "first_oom_killed": false,
+  "second_exit": 0,
+  "second_normal_shutdown": true,
+  "physical_power_cut": false,
+  "real_pi_changed": false,
+  "screenshots_visually_reviewed": true,
+  "local_logs": {
+    "serial-first.log": {
+      "bytes": 304599,
+      "sha256": "8889edd987119a91848e7cf0e47f31094749a8343cebca0939da90d96be5c80c"
+    },
+    "serial-resume.log": {
+      "bytes": 114333,
+      "sha256": "dd340640769696b3b0e85a06bf7348a4c7afc86b64b723c381ace68e3a847698"
+    },
+    "serial-combined.log": {
+      "bytes": 418933,
+      "sha256": "342604d95075adf5b0708fe8b76700311d50789a3e65adb04f23fd7e88c3c1cc"
+    }
+  },
+  "scope": "Whole disposable ARM64 QEMU VM forcibly stopped after a pending uncommitted update, then resumed with the same qcow2. Independent early recovery restored prior committed application before dependent services; synthetic account credentials, settings and sequence retained. No physical TF power-loss or RF continuity claim."
+}
