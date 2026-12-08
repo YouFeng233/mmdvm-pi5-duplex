@@ -29,7 +29,7 @@ Preview12 及更早镜像未包含本版完整独立更新运行时和出厂信�
 
 ![800×480 屏幕页面](validation/preview-13/preview13-caller-800x480.png)
 
-这是无 RF 的空闲界面截图，不代表通联字段或实体屏幕验收。字段链路可参考[前版合成 Caller/白名单验证](validation/preview-12/caller-pipeline-arm64.json)。本版保留先前实验加密核心能力，出厂关闭、没有预设密钥；手台加密互通与加密上行解密未验证，后者尚未实现。完整新镜像仍需实际重刷后的 BI7JTA 双向语音/白名单、OLED 实屏和七英寸 HDMI/DSI/触摸检查；模拟器不证明物理断电恢复。当前现场 Pi 没有被刷写或替换原生核心。
+这是无 RF 的空闲界面截图，不代表通联字段或实体屏幕验收。本版成品的[合成 Caller/白名单链路](validation/preview-13/caller-pipeline-arm64.json)已通过12组上行与4组下行，覆盖真实MQTT、资料库、公共HTTP状态、国旗资源与OLED软件渲染；[执行来源](validation/preview-13/caller-pipeline-provenance.json)确认297个应用文件和两个核心摘要均匹配成品。不是活动Caller浏览器DOM或实体I²C验证。本版保留先前实验加密核心能力，出厂关闭、没有预设密钥；手台加密互通与加密上行解密未验证，后者尚未实现。完整新镜像仍需实际重刷后的 BI7JTA 双向语音/白名单、OLED 实屏和七英寸 HDMI/DSI/触摸检查；模拟器不证明物理断电恢复。当前现场 Pi 没有被刷写或替换原生核心。
 
 记录：[工厂构建](validation/preview-13/factory-build.json)、[镜像内测试](validation/preview-13/rootfs-tests.log)、[冷启动](validation/preview-13/gui-cold-boot-verification.json)、[测试来源](validation/preview-13/gui-run-provenance.json)、[压缩](validation/preview-13/packaging-verification.json)、[精确传输](validation/preview-13/transport-verification.json)。
 

@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T18:48:59.084252+00:00",
+  "image_build_source_commit": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "test_source_commit": "49b2cc7",
+  "published_binary_hashes_match": true,
+  "published_application_files_match": 297,
+  "extraction_readonly": true,
+  "ext4_journal_replayed": false,
+  "container": "dmr-preview13-caller-pipeline-v1",
+  "container_image_id": "sha256:4cd6a76168a504e435c2b8e8207d9b4fa8dc87b45cb66a92bb6a38e8bd10b0a4",
+  "network": "none",
+  "exit_code": 0,
+  "rf_uplink_cases": 12,
+  "network_downlink_cases": 4,
+  "test_source_sha256": {
+    "scripts\\test-rf-forwarding.py": "988ff33f1cc1b09eb924f1224b6d7094b565a9e7d932dbfb307ee729968ac620",
+    "scripts\\test-caller-pipeline.py": "f2583696f9e695f047d18d6fcc73b9188061e6e1fcfadcda9d8822e0c2a163ec",
+    "scripts\\test-fixtures\\dmr-frame-encoder.cpp": "dfd073cbbd4487b34f35004e743222b508e5ffd7a3efb608830910a60d3b5df8",
+    "scripts\\test-fixtures\\pty-modem-lines.c": "ab2d68b796ebdc11d4bdc4667323123a22cfb55086f6ca6f0ac0fbbf2bb5ce6b"
+  },
+  "report_sha256": "6d972a011dae6f696a70e3e90d6e12f655c0b57bb2a8a8b68086929c7943aa3e",
+  "physical_rf_or_i2c_test": false,
+  "real_brandmeister_contacted": false,
+  "published_image_modified": false,
+  "live_pi_changed": false,
+  "oled_software_frames_visually_reviewed": [
+    "both-active",
+    "slot2-still-active",
+    "both-last"
+  ],
+  "browser_active_caller_dom_test": false,
+  "extra_image_volumes_created": false
+}
