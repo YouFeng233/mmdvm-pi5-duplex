@@ -31,3 +31,5 @@ BI7JTA 实体板卡发送、白名单实际手台上行、各品牌加密互通�
 [打包校验](validation/preview-10/packaging-verification.json)确认压缩镜像为 1,640,739,632 字节；完整解压后的 SHA-256 与已封存候选一致，导出到本机输出目录后再次核对压缩文件摘要。文件名为 `MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.10-dev.img.xz`，本地输出目录为项目根目录下的 `outputs/preview-10-dev-candidate`，附带可移植的 `SHA256SUMS`。新的 GitHub 开发预览已发布，下载 `.img.xz` 镜像和 `SHA256SUMS`；见[公开附件核验](validation/preview-10/public-release-verification.json)与[匿名下载核验](validation/preview-10/public-anonymous-verification.json)。
 
 [GitHub重组作业记录](validation/preview-10/github-assembly-run.json)确认冻结工作流执行成功，基础/差分、重建原始摘要、压缩摘要及完整流检查全部通过；[最新现机只读观测](validation/preview-10/live-readonly-state.json)确认BM连接、板卡打开、45.75–46.3°C及OLED微移相位跨周期变化，检查期间收发进程未重启。
+
+发布后对相同核心补充[中止命令整帧EIO故障专项](rf-privacy-abort-failure-test.md)：四组全部通过，144个密文突发解密、480个RF明文上行突发核对。仅增加测试与证据，发布镜像和现机均未改动。

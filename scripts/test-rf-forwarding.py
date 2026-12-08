@@ -23,7 +23,7 @@ def free_port():
         return s.getsockname()[1]
 
 class Scenario:
-    def __init__(self, root, binaries, encoder, shim, enabled, config_transform=None):
+    def __init__(self, root, binaries, encoder, shim, enabled, config_transform=None, process_environment=None):
         self.root, self.encoder, self.enabled = root, encoder, enabled
         root.mkdir()
         self.master, self.slave = pty.openpty()
@@ -57,7 +57,7 @@ class Scenario:
             log = (root/(name+'.log')).open('wb'); self.logs.append(log)
             self.processes.append(subprocess.Popen([str(binaries/binary), str(path)],
                 stdout=log, stderr=subprocess.STDOUT,
-                env={**os.environ, 'LD_PRELOAD':str(shim)}))
+                env={**os.environ, **(process_environment or {}), 'LD_PRELOAD':str(shim)}))
 
     def packet(self, command, payload=b''):
         os.write(self.master, bytes([0xe0, len(payload)+3, command])+payload)

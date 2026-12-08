@@ -1,0 +1,41 @@
+{
+  "scope": "Synthetic test Host logs; selected error lines and full local log hashes",
+  "logs": [
+    {
+      "file": "abort-failure-network-1-Host.log",
+      "sha256": "0cfec452ad8c3610c7c39d09bff60d8ce43c33102557059408565d1805f5a7f3",
+      "fault_lines": [
+        "E: 2026-12-08 02:52:12.758 Error returned from write(), errno=5",
+        "W: 2026-12-08 02:52:12.758 DMR Slot 1 RF privacy queue overflow; call suppressed",
+        "W: 2026-12-08 02:52:12.758 DMR Slot 1 RF privacy modem abort failed; call remains suppressed"
+      ]
+    },
+    {
+      "file": "abort-failure-network-2-Host.log",
+      "sha256": "012a7d77e6c79704379073405c9ab3314fda4ca0580add4fa399631308126c07",
+      "fault_lines": [
+        "E: 2026-12-08 02:52:50.882 Error returned from write(), errno=5",
+        "W: 2026-12-08 02:52:50.882 DMR Slot 2 RF privacy queue overflow; call suppressed",
+        "W: 2026-12-08 02:52:50.882 DMR Slot 2 RF privacy modem abort failed; call remains suppressed"
+      ]
+    },
+    {
+      "file": "abort-failure-rf-repeat-1-Host.log",
+      "sha256": "63abb632c88f904ba06593d63f1817b4dd12ed30b200c656545ea66a5052b1c4",
+      "fault_lines": [
+        "E: 2026-12-08 02:53:29.582 Error returned from write(), errno=5",
+        "W: 2026-12-08 02:53:29.582 DMR Slot 1 RF privacy queue overflow; call suppressed",
+        "W: 2026-12-08 02:53:29.582 DMR Slot 1 RF privacy modem abort failed; call remains suppressed"
+      ]
+    },
+    {
+      "file": "abort-failure-rf-repeat-2-Host.log",
+      "sha256": "9b5d331a96c84176c3624bec805a1aa8933073f7ee4d5e6ff28b1e6fa23fa4f0",
+      "fault_lines": [
+        "E: 2026-12-08 02:54:07.760 Error returned from write(), errno=5",
+        "W: 2026-12-08 02:54:07.760 DMR Slot 2 RF privacy queue overflow; call suppressed",
+        "W: 2026-12-08 02:54:07.760 DMR Slot 2 RF privacy modem abort failed; call remains suppressed"
+      ]
+    }
+  ]
+}
