@@ -1,6 +1,6 @@
 # 实验性隐私信令适配器
 
-`PrivacySignalling.hpp/.cpp` 把离线加密组件接到固定 Host 的编码器上：生成隐私语音 LC、PI header、嵌入 LC 与 Burst F 算法/Key ID。现由独立的[实验 Host 队列](QUEUE.md)调用，**尚未接入管理配置或已发布镜像，也未安装到实际树莓派。**
+`PrivacySignalling.hpp/.cpp` 把离线加密组件接到固定 Host 的编码器上：生成隐私语音 LC、PI header、嵌入 LC 与 Burst F 算法/Key ID。现由独立的[实验 Host 队列](QUEUE.md)调用，**管理员配置已在隔离环境接入，尚未进入已发布镜像，也未安装到实际树莓派。**
 
 ## 实现
 
@@ -46,4 +46,4 @@ docker run --rm --network none --platform linux/arm64 \
 
 ## 剩余工作
 
-上述报告是三个组件与编码器的独立验证；实验 Host 最终串口队列的验证范围单独记录在 [QUEUE.md](QUEUE.md)。网络已有辅助 LC 的优先级调度、管理员密钥、重载与停止处理，以及实体存储断电和真实手台互通仍待完成。当前不向实机安装或发射，也不宣称 Motorola、Hytera、AnyTone 已经互通。
+上述报告是三个组件与编码器的独立验证；实验 Host 最终串口队列的验证范围单独记录在 [QUEUE.md](QUEUE.md)。网络已有辅助 LC 的优先级调度、管理员真实服务联调、重载与停止处理，以及实体存储断电和真实手台互通仍待完成。当前不向实机安装或发射，也不宣称 Motorola、Hytera、AnyTone 已经互通。

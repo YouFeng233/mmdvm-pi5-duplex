@@ -19,7 +19,7 @@ def request(operation, settings=None, socket_path=SOCKET_PATH):
     if settings is not None:
         payload["settings"] = settings
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(80 if operation=="wifi_apply" else 40)
+        client.settimeout(150 if operation=="privacy_apply" else 80 if operation=="wifi_apply" else 40)
         client.connect(str(socket_path))
         client.sendall(json.dumps(payload).encode() + b"\n")
         data = b""
@@ -49,6 +49,15 @@ class Controller:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.dry_run = dry_run
+        self._privacy_manager = None
+        if os.path.lexists(self.root / '.RFPrivacy.pending'):
+            self.privacy.recover()
+    @property
+    def privacy(self):
+        if self._privacy_manager is None:
+            from .privacy import PrivacyManager
+            self._privacy_manager = PrivacyManager(self.root, self.dry_run)
+        return self._privacy_manager
     def load(self):
         path = self.root / "settings.json"
         return {**DEFAULTS, **(json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {})}
@@ -56,6 +65,8 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation in ("privacy_status", "privacy_apply"):
+            return self.privacy.status() if operation == "privacy_status" else self.privacy.apply(message.get("settings"))
         if operation == "public_preferences":
             language = self.load().get("ui_language", "zh-CN")
             return {"ok": True, "ui_language": language if language in ("zh-CN", "en") else "zh-CN"}
@@ -109,6 +120,8 @@ class Controller:
         previous = self.load()
         settings = validate(message.get("settings"), previous)
         files = render(settings)
+        if (self.root / 'Privacy.json').exists() or os.path.lexists(self.root / '.RFPrivacy.pending'):
+            files['Host.ini'] = self.privacy.decorate_host(files['Host.ini'])
         files["OLED.json"] = json.dumps(oled_config(settings), ensure_ascii=False, indent=2) + "\n"
         files["Fan.json"] = json.dumps({"profile":settings["fan_profile"]})+"\n"
         files["settings.json"] = json.dumps(settings, ensure_ascii=False, indent=2) + "\n"

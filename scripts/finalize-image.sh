@@ -114,6 +114,7 @@ Path('/output/image-manifest.json').write_text(json.dumps(m,indent=2)+'\n')
 checks={'no_auth_db':not (r/'var/lib/dmr-dashboard/auth.sqlite').exists(),
 'no_configured_marker':not (r/'etc/mmdvm-dmr/configured').exists(),
 'no_saved_dmr_settings':not (r/'etc/mmdvm-dmr/settings.json').exists(),
+'no_rf_privacy_material':all(not os.path.lexists(r/'etc/mmdvm-dmr'/name) for name in ('RFPrivacy.key','Privacy.json','.RFPrivacy.pending')) and not os.path.lexists(r/'var/lib/mmdvm-dmr/privacy'),
 'identity_seed':(r/'var/lib/dmr-ids/current/identities.sqlite').is_file(),
 'headless_account_ready':(r/'etc/dmr-headless-image').exists() and any(line.startswith('pi-star:x:1000:') for line in (r/'etc/passwd').read_text().splitlines()),
 'ssh_enabled':(r/'etc/systemd/system/multi-user.target.wants/ssh.service').is_symlink(),

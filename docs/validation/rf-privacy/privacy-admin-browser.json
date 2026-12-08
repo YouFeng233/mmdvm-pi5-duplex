@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "platform": "Windows",
+  "browser": "Chrome/158.0.8127.90",
+  "checks": {
+    "authenticated_form_loaded": true,
+    "backend_loaded_current_sources": true,
+    "default_off_and_no_key": true,
+    "enable_saved_and_input_cleared": true,
+    "api_responses_never_return_test_key": true,
+    "blank_keeps_key_and_noop_status_correct": true,
+    "key_id_change_with_blank_key": true,
+    "normal_radio_form_keeps_encryption": true,
+    "english_static_and_dynamic_text": true,
+    "desktop_layout_no_horizontal_overflow": true,
+    "section_heading_clears_sticky_status": true,
+    "800px_admin_layout_no_horizontal_overflow": true,
+    "disable_preserves_saved_key": true,
+    "explicit_delete_removes_key": true,
+    "logout_clears_unsaved_key": true
+  },
+  "fixture": "ARM64 Docker backend, simulated service/capability runner, synthetic identity/key, local loopback proxy; no modem or BrandMeister",
+  "source_sha256": {
+    "scripts/test-privacy-browser.py": "3f3b8a7235a806906fd212c3e1dc2744f85f92f4c165efa93adf5fc8c6014a48",
+    "scripts/test-fixtures/devtools.py": "5926df7f0f71f19357e246ac84f13866bf41455d876dc420f6b5d40d889e2572",
+    "scripts/test-fixtures/privacy-ui-server.py": "a5e63e4222330693989638eaa7a7963745cc75423d3b16c73ea033dc1f30f164",
+    "dashboard/dmr_dashboard/privacy.py": "6f2906d80330df961b45d5402b79c6a84354cac8883e5fb2f75c37a3bc9e2932",
+    "dashboard/dmr_dashboard/control.py": "e231b718b3081926bf3d4909e06b03a2993464ea57c8169b3ecd060ecadf247f",
+    "dashboard/dmr_dashboard/server.py": "ff67a76913a5da0cf864b7c54ce8f15724e65512e9d6bf521204745eef8f3154",
+    "dashboard/dmr_dashboard/static/settings.js": "2e3185d1c7b93dee4b534f61f1e7bbfcbd53eb9469c62088d0e5819265bb582a",
+    "dashboard/dmr_dashboard/static/settings.html": "4d1c24d9be378910777a58c93ec2dfcddae1a658ce0a22e64c97badda30406d7",
+    "dashboard/dmr_dashboard/static/settings.css": "34c99a75b6552c7232b6d9db5e4213975b31775cd1f315f98362bcb89a8ca5b3",
+    "dashboard/dmr_dashboard/static/i18n.js": "589cd832413b2cdee3431ba7cc14aa2803258736a33514c17d0c889d11bd9ffa",
+    "dashboard/tests/test_privacy.py": "0d84f3babcd347919bc6ad3a423ea115df861036012ce1bc93263162f7b86f2e"
+  }
+}

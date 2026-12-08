@@ -8,6 +8,9 @@ set -eu
 [ ! -e /var/lib/dmr-dashboard/auth.sqlite ]
 [ ! -e /etc/mmdvm-dmr/Host.ini ]
 [ ! -e /etc/mmdvm-dmr/Gateway.ini ]
+for private in RFPrivacy.key Privacy.json .RFPrivacy.pending; do
+ [ ! -e "/etc/mmdvm-dmr/$private" ] && [ ! -L "/etc/mmdvm-dmr/$private" ]
+done
 mountpoint -q /boot/firmware
 missing=''
 for package in python3-venv python3-smbus2 python3-cbor2 python3-luma.oled fonts-dejavu-core iputils-ping i2c-tools iw wireless-regdb; do

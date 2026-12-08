@@ -6,10 +6,10 @@ let setupStep=0,appliedCountry="",wifiJoined=false,deviceConfigured=false;
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v};
 async function session(){
- try{const r=await fetch("/api/session");const info=await r.json();setup=info.setup_required;csrf=info.csrf||"";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;
+ try{const r=await fetch("/api/session");const info=await r.json();setup=info.setup_required;csrf=info.csrf||"";if(!info.authenticated)$("#privacy-key").value="";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;
  text("#login-submit",setup?t("创建 Web 管理员"):t("登录"));text("#auth-note",setup?t("首次使用：创建 Web 管理员，密码至少 12 个字符。系统 SSH 账号保持不变。"):t("修改配置需要管理员验证，主页无需登录。"));
  if(setupRoute&&!info.authenticated)showSetupStep(0);
- if(info.authenticated){await loadSettings();await diagnostics();await Promise.all([loadWifi(),loadContacts()]);}}
+ if(info.authenticated){await loadSettings();await diagnostics();await Promise.all([loadWifi(),loadContacts(),loadPrivacy()]);}}
  catch{text("#auth-error",t("无法读取登录状态"))}
 }
 $("#login-form").addEventListener("submit",async event=>{event.preventDefault();text("#auth-error","");try{const body={username:$("#username").value,password:$("#password").value};if(setup)await api("/api/bootstrap",body);await api("/api/login",body);$("#password").value="";await session();}catch(error){text("#auth-error",error.message)}});
@@ -102,6 +102,7 @@ function showSetupStep(step){
  $("#setup-network-options").hidden=step!==1;
  $("#settings-form").hidden=step!==2;
  $("#contacts-section").hidden=step!==2;
+ $("#privacy-section").hidden=true;
  $("#wifi-section").hidden=step!==1||$("#setup-network-mode").value!=="wifi";
  $("#setup-navigation").hidden=step!==1&&step!==2;
  $("#setup-back").hidden=step!==2;$("#setup-next").hidden=step!==1;
@@ -141,4 +142,25 @@ $("#whitelist-add-local").addEventListener("click",()=>{
  const form=$("#settings-form"),id=form.elements.dmr_id.value.trim(),field=form.elements.rf_whitelist_ids;
  if(!/^\d+$/.test(id)||Number(id)<1||Number(id)>16777215){text("#settings-error",t("请先填写有效的本机 DMR ID"));return;}
  const ids=field.value.trim().split(/[\s,;，；]+/).filter(Boolean);if(!ids.includes(id))ids.push(id);field.value=ids.join("\n");
+});
+
+function privacyState(data){
+ $("#privacy-enabled").checked=data.enabled===true;$("#privacy-key-id").value=data.key_id??1;
+ $("#privacy-key").value="";$("#privacy-delete").checked=false;
+ $("#privacy-fields").disabled=!(data.capable||data.enabled||data.key_present);
+ $("#privacy-key").disabled=!data.capable;$("#privacy-key-id").disabled=!data.capable;
+ $("#privacy-enabled").disabled=!data.capable&&!data.enabled;
+ const status=data.recovery_required?t("加密配置等待恢复"):!data.capable?t("当前核心不支持受保护的射频加密配置"):data.enabled?t("射频加密已开启（实验）"):t("射频加密已关闭");
+ text("#privacy-status",status+" · "+(data.key_valid?t("密钥已保存，留空保留"):data.key_present?t("已保存密钥无效；请替换或明确删除"):t("尚未保存射频密钥")));
+}
+async function loadPrivacy(){
+ try{const r=await fetch("/api/privacy");const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||"无法读取加密状态");privacyState(data);}
+ catch(error){$("#privacy-fields").disabled=true;text("#privacy-status",t(error.message));}
+}
+$("#privacy-delete").addEventListener("change",event=>{if(event.target.checked){$("#privacy-enabled").checked=false;$("#privacy-key").value="";}});
+$("#privacy-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("#save-privacy");button.disabled=true;text("#privacy-status",t("正在保存加密配置…"));
+ try{const data=await api("/api/privacy",{enabled:$("#privacy-enabled").checked,key_id:Number($("#privacy-key-id").value),key_hex:$("#privacy-key").value.trim(),delete_key:$("#privacy-delete").checked});privacyState(data);text("#privacy-status",t(data.unchanged?"加密配置没有变化。":data.host_restarted?"加密设置已保存，Host 已重新启动。":"加密设置已保存；Host 保持原先的停止状态。"));}
+ catch(error){if(error.message===t("已恢复先前加密配置，请刷新后重新保存"))await loadPrivacy();text("#privacy-status",t(error.message));}
+ finally{button.disabled=false;}
 });

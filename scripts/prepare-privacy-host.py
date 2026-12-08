@@ -101,7 +101,14 @@ replace('DMRControl.h','\tvoid enable(bool enabled);','\tvoid configurePrivacy(b
 replace('DMRControl.cpp','void CDMRControl::enable(bool enabled)','void CDMRControl::configurePrivacy(bool enabled,const std::string& file,const std::string& directory)\n{\n    m_slot1.configurePrivacy(enabled,file,directory);m_slot2.configurePrivacy(enabled,file,directory);\n}\n\nvoid CDMRControl::enable(bool enabled)')
 needle='\t\tm_dmr = new CDMRControl(id, colorCode, callHang, selfOnly, embeddedLCOnly, dumpTAData, talkerAlias, prefixes, blackList, whiteList, slot1TGWhiteList, slot2TGWhiteList, m_timeout, m_modem, m_dmrNetwork, m_duplex, m_dmrLookup, rssi, jitter, ovcm, protect);'
 replace('MMDVM-Host.cpp',needle,needle+'\n        m_dmr->configurePrivacy(m_conf.getDMRPrivacyEnabled(),m_conf.getDMRPrivacyKeyFile(),m_conf.getDMRPrivacyStateDirectory());')
-replace('MMDVM-Host.cpp','\t\t\t} else if (arg.substr(0,1) == "-") {','\t\t\t} else if (arg == "--capabilities") {\n                ::puts("{\\"schema\\":1,\\"rf_privacy_downlink\\":true,\\"experimental\\":true,\\"algorithm\\":\\"dmra-aes256\\",\\"reverse_decryption\\":false}");\n                return 0;\n\t\t\t} else if (arg.substr(0,1) == "-") {')
+replace('MMDVM-Host.cpp','\t\t\t} else if (arg.substr(0,1) == "-") {','\t\t\t} else if (arg == "--capabilities") {\n                ::puts("{\\"schema\\":1,\\"rf_privacy_downlink\\":true,\\"experimental\\":true,\\"algorithm\\":\\"dmra-aes256\\",\\"reverse_decryption\\":false,\\"privacy_transaction_guard\\":true}");\n                return 0;\n\t\t\t} else if (arg.substr(0,1) == "-") {')
+replace('MMDVM-Host.cpp','#include <cstdio>','#include <cstdio>\n#include <cerrno>\n#include <sys/stat.h>')
+replace('MMDVM-Host.cpp','\t\thost = new CMMDVMHost(std::string(iniFile));','''        struct stat transaction{};
+        if(::lstat("/etc/mmdvm-dmr/.RFPrivacy.pending",&transaction)==0 || errno!=ENOENT) {
+            ::fprintf(stderr,"RF privacy configuration transaction pending; Host startup blocked\\n");
+            return 1;
+        }
+\t\thost = new CMMDVMHost(std::string(iniFile));''')
 patch=''.join(''.join(difflib.unified_diff(old[name].splitlines(True),new[name].splitlines(True),fromfile='a/'+name,tofile='b/'+name)) for name in files)
 a.patch_output.write_text(patch)
 for name in files:(a.source/name).write_text(new[name])

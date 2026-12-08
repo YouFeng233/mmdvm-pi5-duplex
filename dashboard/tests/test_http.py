@@ -141,5 +141,29 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/bootstrap", account, {"Host": "attacker.invalid"})[0], 403)
         self.assertTrue(self.auth.needs_setup())
 
+    def test_privacy_requires_login_csrf_and_never_returns_key(self):
+        from dmr_dashboard.privacy import PrivacyManager
+        from test_privacy import Service, KEY
+        self.assertEqual(self.request('GET','/api/privacy')[0],401)
+        self.assertEqual(self.request('POST','/api/privacy',{})[0],401)
+        account={'username':'admin','password':'A-long-test-password'}
+        self.request('POST','/api/bootstrap',account)
+        _,headers,body=self.request('POST','/api/login',account)
+        credentials={'Cookie':headers['Set-Cookie'].split(';')[0],'X-DMR-CSRF':json.loads(body)['csrf']}
+        self.controller._privacy_manager=PrivacyManager(self.controller.root,dry_run=True,runner=Service())
+        self.assertEqual(self.request('POST','/api/settings',{'callsign':'TEST1','dmr_id':1000001},credentials)[0],200)
+        payload={'enabled':True,'key_id':1,'key_hex':KEY}
+        self.assertEqual(self.request('POST','/api/privacy',payload,{'Cookie':credentials['Cookie']})[0],403)
+        self.assertEqual(self.request('POST','/api/privacy',payload,{**credentials,'Origin':'https://evil.invalid'})[0],403)
+        code,_,body=self.request('POST','/api/privacy',payload,credentials)
+        self.assertEqual(code,200,body);self.assertNotIn(KEY.encode(),body)
+        for path in ('/api/privacy','/api/settings','/api/state','/settings','/settings.js'):
+            code,_,body=self.request('GET',path,headers=credentials)
+            self.assertEqual(code,200);self.assertNotIn(KEY.encode(),body)
+        code,_,body=self.request('POST','/api/privacy',{**payload,'unknown':KEY},credentials)
+        self.assertEqual(code,400);self.assertNotIn(KEY.encode(),body)
+        self.assertEqual(self.request('POST','/api/privacy',{'enabled':False,'key_id':1,'key_hex':'','delete_key':True},credentials)[0],200)
+        self.assertFalse((self.controller.root/'RFPrivacy.key').exists())
+
 if __name__ == "__main__":
     unittest.main()

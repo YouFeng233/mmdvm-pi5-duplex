@@ -193,11 +193,11 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     "setup_required": auth.needs_setup(),
                     "lan_setup_enabled": bool(allow_lan_admin),
                     "csrf": session["csrf"] if session else ""})
-            if path in ("/api/wifi", "/api/contacts"):
+            if path in ("/api/wifi", "/api/contacts", "/api/privacy"):
                 if auth is None or not auth.session(self.cookie_token()):
                     return self.json_response({"error":"请先登录"},401)
                 try:
-                    result=controller("wifi_status" if path=="/api/wifi" else "ids_status") if controller else {"ok":False,"error":"配置服务未启动"}
+                    result=controller({"/api/wifi":"wifi_status","/api/contacts":"ids_status","/api/privacy":"privacy_status"}[path]) if controller else {"ok":False,"error":"配置服务未启动"}
                     return self.json_response(result,200 if result.get("ok") else 503)
                 except (OSError,ValueError):return self.json_response({"error":"本机服务不可用"},503)
             if path == "/api/masters":
@@ -268,7 +268,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     return self.json_response({"error": "请先登录"}, 401)
                 if not hmac.compare_digest(self.headers.get("X-DMR-CSRF", ""), session["csrf"]):
                     return self.json_response({"error": "验证已过期，请重新打开设置"}, 403)
-                operations={"/api/wifi/enable":"wifi_enable","/api/wifi/scan":"wifi_scan","/api/wifi":"wifi_apply","/api/contacts/update":"ids_update"}
+                operations={"/api/privacy":"privacy_apply","/api/wifi/enable":"wifi_enable","/api/wifi/scan":"wifi_scan","/api/wifi":"wifi_apply","/api/contacts/update":"ids_update"}
                 if path in operations:
                     try:
                         result=controller(operations[path],data) if controller else {"ok":False,"error":"配置服务未启动"}

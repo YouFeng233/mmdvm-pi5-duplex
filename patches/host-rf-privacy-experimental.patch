@@ -279,17 +279,38 @@
  	m_slot1.enable(enabled);
 --- a/MMDVM-Host.cpp
 +++ b/MMDVM-Host.cpp
-@@ -87,6 +87,9 @@
+@@ -36,6 +36,8 @@
+ #include "GitVersion.h"
+ 
+ #include <cstdio>
++#include <cerrno>
++#include <sys/stat.h>
+ #include <vector>
+ 
+ #include <cstdlib>
+@@ -87,6 +89,9 @@
  			if ((arg == "-v") || (arg == "--version")) {
  				::fprintf(stdout, "MMDVM-Host version %s git #%.7s\n", VERSION, gitversion);
  				return 0;
 +			} else if (arg == "--capabilities") {
-+                ::puts("{\"schema\":1,\"rf_privacy_downlink\":true,\"experimental\":true,\"algorithm\":\"dmra-aes256\",\"reverse_decryption\":false}");
++                ::puts("{\"schema\":1,\"rf_privacy_downlink\":true,\"experimental\":true,\"algorithm\":\"dmra-aes256\",\"reverse_decryption\":false,\"privacy_transaction_guard\":true}");
 +                return 0;
  			} else if (arg.substr(0,1) == "-") {
  				::fprintf(stderr, "Usage: MMDVM-Host [-v|--version] [filename]\n");
  				return 1;
-@@ -726,6 +729,7 @@
+@@ -108,6 +113,11 @@
+ 		m_signal = 0;
+ 		m_killed = false;
+ 
++        struct stat transaction{};
++        if(::lstat("/etc/mmdvm-dmr/.RFPrivacy.pending",&transaction)==0 || errno!=ENOENT) {
++            ::fprintf(stderr,"RF privacy configuration transaction pending; Host startup blocked\n");
++            return 1;
++        }
+ 		host = new CMMDVMHost(std::string(iniFile));
+ 		ret = host->run();
+ 
+@@ -726,6 +736,7 @@
  		}
  
  		m_dmr = new CDMRControl(id, colorCode, callHang, selfOnly, embeddedLCOnly, dumpTAData, talkerAlias, prefixes, blackList, whiteList, slot1TGWhiteList, slot2TGWhiteList, m_timeout, m_modem, m_dmrNetwork, m_duplex, m_dmrLookup, rssi, jitter, ovcm, protect);

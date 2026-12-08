@@ -36,10 +36,18 @@ with tempfile.TemporaryDirectory() as temp:
   rows=[json.loads(x) for x in result.stdout.splitlines()];assert len(rows)==len(lines);return rows
  def raw_frames(board,slot):return [f[4:37] for f in board if f[2]==(0x18 if slot==1 else 0x1a)]
  class Radio(rf.Scenario):
-  def __init__(self,name,binaries,mode=None,status='missing',shared=None,timeout=None,alias=None):
+  def __init__(self,name,binaries,mode=None,status='missing',shared=None,timeout=None,alias=None,admin=False):
    self.key_status=status;self.mode_setting=mode;self.shared=shared;self.stream=0;self.spaces=[100,100]
    target=root/name
    def config(kind,text):
+    if kind=='Host' and admin:
+     from dmr_dashboard.privacy import PrivacyManager
+     (target/'Host.ini').write_text(text);(target/'configured').touch()
+     Path('/var/lib/mmdvm-dmr').mkdir(parents=True,exist_ok=True)
+     manager=PrivacyManager(target,dry_run=True,binary=a.binaries/'MMDVM-Host')
+     result=manager.apply({'enabled':True,'key_id':1,'key_hex':bytes(range(32)).hex()})
+     assert result['enabled'] and result['key_valid'] and result['capable']
+     return (target/'Host.ini').read_text()
     if kind=='Host' and timeout is not None:text=text.replace('Timeout=180','Timeout='+str(timeout))
     if kind=='Host' and alias is not None:
      text=text.replace('[DMR]\n','[DMR]\nTalkerAlias=1\n')
@@ -137,6 +145,19 @@ with tempfile.TemporaryDirectory() as temp:
  results={}
  try:
   time.sleep(.3);assert broker.poll() is None
+  guard=Path('/etc/mmdvm-dmr/.RFPrivacy.pending');guard.parent.mkdir(parents=True,exist_ok=True)
+  assert not os.path.lexists(guard)
+  try:
+   for kind in ('regular','dangling-symlink'):
+    if kind=='regular':guard.write_text('incomplete test transaction')
+    else:guard.symlink_to(guard.parent/'missing-transaction')
+    blocked=subprocess.run([str(a.binaries/'MMDVM-Host'),str(root/'not-read.ini')],capture_output=True,text=True,timeout=5)
+    assert blocked.returncode!=0 and 'transaction pending' in blocked.stderr and 'Opening the MMDVM' not in blocked.stdout+blocked.stderr
+    assert json.loads(subprocess.check_output([str(a.binaries/'MMDVM-Host'),'--capabilities'],text=True))['privacy_transaction_guard'] is True
+    guard.unlink()
+   results['pending_private_transaction_blocks_startup_before_config_and_modem']=True
+  finally:guard.unlink(missing_ok=True)
+
   baselines=[]
   for name,binaries,mode in [('baseline',a.baseline_binaries,None),('default-off',a.binaries,None),('explicit-off',a.binaries,0)]:
    r=Radio(name,binaries,mode)
@@ -280,13 +301,22 @@ with tempfile.TemporaryDirectory() as temp:
    results['generated_talker_alias_on_encrypted_wire']=aliases
    print('generated alias scheduling completed',flush=True)
   finally:r.close()
+  # The administrator's actual writer produces the key/config consumed by Host.
+  r=Radio('administrator-config',a.binaries,1,'good',admin=True)
+  try:
+   r.ready();calls=[]
+   for slot in (1,2):
+    frames,voice,target=r.send_network(slot);calls.append(check_cipher(frames,voice,slot,rf.BLOCKED,target))
+   results['administrator_written_key_and_configuration_consumed_by_host']=calls
+   print('administrator configuration -> actual Host completed',flush=True)
+  finally:r.close()
   # Strict enable parsing fails before attempting any modem or MQTT access.
   ini=root/'invalid-enable.ini';ini.write_text('[General]\nCallsign=TEST1\n[DMR]\nEnable=1\nPrivacyEnable=2\n')
   bad=subprocess.run([str(a.binaries/'MMDVM-Host'),str(ini)],capture_output=True,text=True,timeout=5)
   assert bad.returncode!=0 and 'Opening the MMDVM' not in bad.stdout+bad.stderr
   results['invalid_enable_rejected']=True
  finally:broker.terminate();broker.wait(timeout=5)
- report=dict(passed=True,checked_utc=datetime.now(timezone.utc).isoformat(),architecture=platform.machine(),build=build,test_sources_sha256={str(path.relative_to(P)):sha(path) for path in (Path(__file__),P/'scripts/test-rf-forwarding.py',P/'scripts/test-fixtures/dmr-frame-encoder.cpp',P/'scripts/test-fixtures/privacy-wire-inspector.cpp',P/'scripts/test-fixtures/pty-modem-lines.c')},checks=results,
+ report=dict(passed=True,checked_utc=datetime.now(timezone.utc).isoformat(),architecture=platform.machine(),build=build,test_sources_sha256={str(path.relative_to(P)):sha(path) for path in (Path(__file__),P/'scripts/test-rf-forwarding.py',P/'scripts/test-fixtures/dmr-frame-encoder.cpp',P/'scripts/test-fixtures/privacy-wire-inspector.cpp',P/'scripts/test-fixtures/pty-modem-lines.c',P/'dashboard/dmr_dashboard/privacy.py')},checks=results,
   actual_host_queue_integration=True,radio_accessed=False,real_brandmeister_accessed=False,admin_ui_integrated=False,handheld_interoperability_verified=False,
   scope='Actual ARM64 experimental Host/Gateway, private PTY modem and authenticated fake master, inspecting and decrypting final serial bursts. No real RF, hardware or administrator UI claim.')
  a.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))

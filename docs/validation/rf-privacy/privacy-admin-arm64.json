@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T01:05:55.645051+00:00",
+  "architecture": "aarch64",
+  "tests_run": 75,
+  "skipped": [
+    {
+      "test": "test_real_drivers_render_all_models_and_rotations (test_oled.OLEDTests.test_real_drivers_render_all_models_and_rotations)",
+      "reason": "Linux image package python3-luma.oled required"
+    },
+    {
+      "test": "test_native_networkmanager_accepts_profile_without_touching_network (test_wifi.WifiTests.test_native_networkmanager_accepts_profile_without_touching_network)",
+      "reason": "NetworkManager offline parser is a Linux runtime check"
+    }
+  ],
+  "source_sha256": {
+    "scripts/test-privacy-admin.py": "e4c2f113cb3f05ac23ef8da628573851eaed0ce3a67f959a0cfcabcb89ab382e",
+    "dashboard/dmr_dashboard/__init__.py": "db701f8c077e28bc01da415dd6dd8b716121fa7ecd4eb28dc1723a2033cdc60a",
+    "dashboard/dmr_dashboard/auth.py": "37d65aa4806101487c1e71fe4f2db54d4194960b3e63dacb518bede7503d389c",
+    "dashboard/dmr_dashboard/control.py": "e231b718b3081926bf3d4909e06b03a2993464ea57c8169b3ecd060ecadf247f",
+    "dashboard/dmr_dashboard/diagnostics.py": "c3bc56e845540201d0e46fe1c8bfb81972a774897e31cd379925033b6372678c",
+    "dashboard/dmr_dashboard/fan.py": "f3a8dde2a2d18492e38d2279208a2f0d2f14f96f1b373308deee1b2b41a42f2f",
+    "dashboard/dmr_dashboard/identities.py": "6c4ac8199da60fb4e9085790c4de64df241b6a1d6ef7a7f69d2f09c06afc9a5a",
+    "dashboard/dmr_dashboard/kiosk.py": "b82e065c46cd6b4c48bc0082b0bba38e19f1b651fdd9db4d9f9ecbd12f0b29a5",
+    "dashboard/dmr_dashboard/masters.py": "8cffb7cf0650862c7b7fdf0768caf135ea892d33bb98404bd94b7cb127a25aa2",
+    "dashboard/dmr_dashboard/mqtt.py": "2914272a82c040d9d200ebae2c6234764a21528359a592c006ad8afe76bd7291",
+    "dashboard/dmr_dashboard/oled.py": "b9da4edb022247e5526c1f4bdd582b462d350ee1982c17642c759a70b4653d2e",
+    "dashboard/dmr_dashboard/privacy.py": "6f2906d80330df961b45d5402b79c6a84354cac8883e5fb2f75c37a3bc9e2932",
+    "dashboard/dmr_dashboard/remote.py": "103685b1e7d2b0b8e60abc0d951c6711c160414a13411e36afbca2ffd397b0c9",
+    "dashboard/dmr_dashboard/server.py": "ff67a76913a5da0cf864b7c54ce8f15724e65512e9d6bf521204745eef8f3154",
+    "dashboard/dmr_dashboard/settings.py": "d086c2c6088308ed6ba9858e1385a9efdbf8919a68b6281c30c72946fdccce7e",
+    "dashboard/dmr_dashboard/state.py": "64ef517ac153084a6cdedfd4c7809cf789c82af7530610c9e0734ae3c28a2826",
+    "dashboard/dmr_dashboard/update_ids.py": "269e30be781417e3cbd898782736605ed3000feffad0044aea525ad50990e942",
+    "dashboard/dmr_dashboard/wifi.py": "2d41a74dafce31b46f00c0a09617e69484947202ef2d347108df26b2a899044b",
+    "dashboard/dmr_dashboard/wifi_country.py": "33bcb638260962e16e18198d5d904c7a04b9eb33a623961dd87af6f5c0360e5c",
+    "dashboard/tests/test_auth.py": "b06379699a6e05c0fcfd0ec7ffa4595d3a376715bfad35acb4d6277cd73bbaf1",
+    "dashboard/tests/test_diagnostics.py": "e75ad0b211a2dc368827fb05c4448ddadef17bf8952bb9b99507fdb36413cc91",
+    "dashboard/tests/test_fan.py": "a8f34d1a8bc890832d964fb04eca8b6a1f2bac21ff049a05b2be57dc88d1d6d1",
+    "dashboard/tests/test_http.py": "0b62305a424cd7a0ed3ccd52d47488c5d341f6020f29c109f0739d1139ca8084",
+    "dashboard/tests/test_identities.py": "6179cfcdaef6e4bcf66afe32b0932e52bb9112738f91e77995d8bbbf42f539c7",
+    "dashboard/tests/test_kiosk.py": "6b5b4a992faf4f7c0b905db35d7ce97db12369b3d26687754b9ab76910eb9afc",
+    "dashboard/tests/test_lan.py": "3dec3ec4f64ab60a0716b3e1c0bde8b6ca74cd5acc43b587c3364ecb7635ec2f",
+    "dashboard/tests/test_masters.py": "47ac0516507d5f9984142c344ae83fc8a57c85e959f71b2e312244573b2a9ce2",
+    "dashboard/tests/test_oled.py": "635a73f6389906fddcfb26e9adf63dc62c6d6e3f9aa20088a30571a85401ecff",
+    "dashboard/tests/test_origins.py": "1e2903d4bb620d05395bcb3efc0b9854d921bc07b782c598231ea9b466f7219c",
+    "dashboard/tests/test_privacy.py": "0d84f3babcd347919bc6ad3a423ea115df861036012ce1bc93263162f7b86f2e",
+    "dashboard/tests/test_remote.py": "d04d741fe7faccc4c1110370d9c534206726ce9eb166059482e6a10968323a3a",
+    "dashboard/tests/test_settings.py": "6fc87b81afaa0f8518527659fd9ddc0398b38ea85a7088b66674ac16d42b3e04",
+    "dashboard/tests/test_state.py": "7afd261c30a5f22286b97591ef951b61aad1e08dfe2cefa769d6b3600fea480f",
+    "dashboard/tests/test_update.py": "4cc4087ed3755fed5eeb6edbb4044d638f6975aef14ba0a10d7c4f308e6cd2ba",
+    "dashboard/tests/test_wifi.py": "4ce0cb03917469d4c51c2d7507186dcae52bcddc76b014f8d4087c5c4d32550e",
+    "dashboard/dmr_dashboard/static/settings.js": "2e3185d1c7b93dee4b534f61f1e7bbfcbd53eb9469c62088d0e5819265bb582a",
+    "dashboard/dmr_dashboard/static/settings.html": "4d1c24d9be378910777a58c93ec2dfcddae1a658ce0a22e64c97badda30406d7",
+    "dashboard/dmr_dashboard/static/settings.css": "34c99a75b6552c7232b6d9db5e4213975b31775cd1f315f98362bcb89a8ca5b3",
+    "dashboard/dmr_dashboard/static/i18n.js": "589cd832413b2cdee3431ba7cc14aa2803258736a33514c17d0c889d11bd9ffa",
+    "dashboard/dmr_dashboard/static/i18n-en.json": "8efed90adca3feee6429d3a90e3e8f4f82dd8254fc1587bba686a18fc55f92bc"
+  },
+  "service_operations_simulated": true,
+  "physical_radio_accessed": false,
+  "real_power_cut_tested": false,
+  "scope": "Full application tests, including private key transactions, fixed-file recovery, HTTP authentication/CSRF and redaction. System service actions use a controlled runner; not a live service or hardware acceptance."
+}
