@@ -93,12 +93,12 @@ with tempfile.TemporaryDirectory() as temp:
     for slot in targets:packet(slot,ordinal+1,0x10 if n==0 else n,voices[slot])
    for slot,target in targets.items():packet(slot,20,0x22,self.frame('lc',rf.BLOCKED,target,2))
    self.pump(1.2);return self.board[before:],voices,targets
-  def send_rf(self,slot=1,private=False,source=rf.ALLOWED):
+  def send_rf(self,slot=1,private=False,source=rf.ALLOWED,bursts=12,interval=.065):
    self.pump(3.5);self.wake(rf.ALLOWED);before=len(self.board);up=len(self.uplink);target=91 if slot==1 else 46001;cmd=0x18 if slot==1 else 0x1a
    header=self.frame('private-lc' if private else 'lc',source,target);voice=self.frame('voice',source,target);end=self.frame('private-lc' if private else 'lc',source,target,2)
    self.packet(cmd,b'\x41'+header);self.pump(.07)
-   for ordinal in range(12):
-    n=ordinal%6;self.packet(cmd,bytes([0x20 if n==0 else n])+voice);self.pump(.065)
+   for ordinal in range(bursts):
+    n=ordinal%6;self.packet(cmd,bytes([0x20 if n==0 else n])+voice);self.pump(interval)
    self.packet(cmd,b'\x42'+end);self.pump(.1);self.packet(cmd+1);self.pump(1.1)
    return self.board[before:],voice,target,self.uplink[up:]
   def close(self):
@@ -193,24 +193,58 @@ with tempfile.TemporaryDirectory() as temp:
   # Stop/restore the virtual board's buffers, exercising both queue layers.
   r=Radio('congestion',a.binaries,1,'good')
   try:
-   r.ready();congestion=[];watchdogs=[]
+   r.ready();congestion=[];watchdogs=[];rf_congestion=[]
    for slot in (1,2):
+    frames,voice,target=r.send_network(slot);previous=check_cipher(frames,voice,slot,rf.BLOCKED,target)
+    def reserved():
+     files=list((r.root/'privacy').glob('*.state'));assert len(files)==1
+     data=files[0].read_bytes();assert len(data)==52 and data[:8]==b'DMRMI01\n'
+     return int.from_bytes(data[12:20],'big')
+    used=reserved();abort_before=sum(f==bytes([0xe0,4,0x1e,slot]) for f in r.commands)
     r.set_space(slot,0);before=len(r.board)
     r.send_network(slot,bursts=240,interval=.01,terminate=False,after=2)
     log=(r.root/'Host.log').read_text(errors='replace')
     assert 'Slot '+str(slot)+' RF privacy queue overflow; call suppressed' in log
     assert not raw_frames(r.board[before:],slot),'Virtual board received data despite reporting no space'
     r.set_space(slot,100);r.pump(1)
-    prefix=check_cipher(r.board[before:],r.frame('voice',rf.BLOCKED,91 if slot==1 else 46001),slot,rf.BLOCKED,91 if slot==1 else 46001,1,0)
+    no_voice(r.board[before:])
+    assert reserved()==used+502,'Aborted call reservation was reclaimed'
+    abort_delta=sum(f==bytes([0xe0,4,0x1e,slot]) for f in r.commands)-abort_before
+    assert abort_delta>=2,'Missing overflow modem abort (in addition to call-start abort)'
     quiet=len(r.board);r.pump(.7);assert len(r.board)==quiet
     frames,voice,target=r.send_network(slot);recovered=check_cipher(frames,voice,slot,rf.BLOCKED,target)
-    assert recovered['pi_mi']!=prefix['pi_mi'];congestion.append(dict(slot=slot,overflow_logged=True,queued_prefix=prefix,recovery=recovered,no_plaintext_fallback=True))
+    assert recovered['pi_mi']!=previous['pi_mi'] and reserved()==used+1004
+    congestion.append(dict(slot=slot,overflow_logged=True,modem_abort_commands=abort_delta,buffered_voice_after_restore=0,aborted_reservation_consumed=True,previous=previous,recovery=recovered,no_plaintext_fallback=True))
     frames,voice,target=r.send_network(slot,terminate=False,after=2)
     interrupted=check_cipher(frames,voice,slot,rf.BLOCKED,target)
     assert 'Slot '+str(slot)+', network watchdog has expired' in (r.root/'Host.log').read_text(errors='replace')
     assert any(row['kind']=='lc' and row['type']==2 for row in inspect(['I '+f.hex() for f in raw_frames(frames,slot)]))
     frames,voice,target=r.send_network(slot);recovered=check_cipher(frames,voice,slot,rf.BLOCKED,target)
     assert recovered['pi_mi']!=interrupted['pi_mi'];watchdogs.append(dict(slot=slot,interrupted=interrupted,recovery=recovered,private_terminator=True))
+   for slot in (1,2):
+    frames,voice,target,up=r.send_rf(slot);assert len(up)==14
+    previous=check_cipher(frames,voice,slot,rf.ALLOWED,target);used=reserved()
+    abort_before=sum(f==bytes([0xe0,4,0x1e,slot]) for f in r.commands)
+    overflow_message='Slot '+str(slot)+' RF privacy queue overflow; call suppressed'
+    overflow_before=(r.root/'Host.log').read_text(errors='replace').count(overflow_message)
+    r.set_space(slot,0);before=len(r.board)
+    _,voice,target,up=r.send_rf(slot,bursts=240,interval=.01)
+    assert len(up)==242,'RF uplink should continue even when local repeat is suppressed'
+    assert (r.root/'Host.log').read_text(errors='replace').count(overflow_message)==overflow_before+1
+    assert not raw_frames(r.board[before:],slot)
+    r.set_space(slot,100);r.pump(1);no_voice(r.board[before:])
+    assert reserved()==used+502
+    abort_delta=sum(f==bytes([0xe0,4,0x1e,slot]) for f in r.commands)-abort_before;assert abort_delta>=2
+    plain_parameters=inspect(['P '+voice.hex()])[0]['parameters']
+    headers=[f for f in up if f[15]&0x3f==0x21];assert len(headers)==1
+    assert not(bytes.fromhex(inspect(['I '+headers[0][20:53].hex()])[0]['lc'])[2]&0x40)
+    voice_packets=[f for f in up if not(f[15]&0x20)];assert len(voice_packets)==240
+    assert all(row['parameters']==plain_parameters for row in inspect(['P '+f[20:53].hex() for f in voice_packets]))
+    frames,voice,target,up=r.send_rf(slot);assert len(up)==14
+    recovered=check_cipher(frames,voice,slot,rf.ALLOWED,target)
+    assert reserved()==used+1004 and recovered['pi_mi']!=previous['pi_mi']
+    rf_congestion.append(dict(slot=slot,overflow_logged=True,modem_abort_commands=abort_delta,buffered_voice_after_restore=0,aborted_reservation_consumed=True,plaintext_uplink_bursts_preserved=240,previous=previous,recovery=recovered))
+   results['rf_repeat_congestion_and_recovery']=rf_congestion
    results['congestion_and_recovery']=congestion;results['network_watchdog_and_recovery']=watchdogs
    print('congestion, watchdog and recovery completed',flush=True)
   finally:r.close()

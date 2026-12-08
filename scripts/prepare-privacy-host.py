@@ -68,11 +68,15 @@ void CDMRSlot::writePrivacyQueue(const unsigned char* data,bool network)
     const auto* aux=(selected && selected->getRawData(auxiliary.data()))?&auxiliary:nullptr;
     dmr::privacy::HostFrame input{};::memcpy(input.data(),data,input.size());
     const auto converted=cipher.filter(input,call,aux);
-    if(converted.error)LogWarning("DMR Slot %u RF privacy call rejected: %s",m_slotNo,converted.error);
     const unsigned char len=DMR_FRAME_LENGTH_BYTES+2U;
-    if(m_queue.freeSpace()<converted.count*(len+1U)) {
+    if(converted.error || m_queue.freeSpace()<converted.count*(len+1U)) {
         cipher.abort();m_queue.clear();
-        LogWarning("DMR Slot %u RF privacy queue overflow; call suppressed",m_slotNo);return;
+        // Also discard frames already passed to CModem and ask hardware to abort.
+        const bool stopped=m_modem->writeDMRAbort(m_slotNo);
+        if(converted.error)LogWarning("DMR Slot %u RF privacy call rejected: %s",m_slotNo,converted.error);
+        else LogWarning("DMR Slot %u RF privacy queue overflow; call suppressed",m_slotNo);
+        if(!stopped)LogWarning("DMR Slot %u RF privacy modem abort failed; call remains suppressed",m_slotNo);
+        return;
     }
     for(unsigned i=0;i<converted.count;++i) {
         m_queue.addData(&len,1U);m_queue.addData(converted.frames[i].data(),len);

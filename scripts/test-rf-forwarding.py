@@ -33,6 +33,7 @@ class Scenario:
         self.mode, self.tx, self.configured = 0, False, False
         self.authenticated, self.registered, self.peer = False, False, None
         self.uplink, self.board, self.checks, self.downlink = [], [], [], []
+        self.commands = []
         hp, gp = free_port(), free_port()
         while gp == hp:
             gp = free_port()
@@ -78,6 +79,7 @@ class Scenario:
                     if len(self.pending) < size: break
                     frame, self.pending = self.pending[:size], self.pending[size:]
                     cmd, body = frame[2], frame[3:]
+                    self.commands.append(frame)
                     if cmd == 0:
                         self.packet(0, b'\x01MMDVM_HS_Dual_Hat integration-test')
                     elif cmd == 1: self.status()

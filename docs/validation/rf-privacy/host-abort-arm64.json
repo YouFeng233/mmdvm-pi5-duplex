@@ -1,0 +1,382 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T00:24:19.107623+00:00",
+  "architecture": "aarch64",
+  "build": {
+    "architecture": "aarch64",
+    "experimental_rf_privacy": true,
+    "host_patch_sha256": "3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f",
+    "privacy_patch_sha256": "c42fba2b138f055a5c07e239c8fcc3e3a034945794a444a6880fa9148d1dc6fe",
+    "native_sha256": {
+      "native/rf-privacy/BurstCipher.cpp": "ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13",
+      "native/rf-privacy/MiAllocator.cpp": "20d1c6a4c287e4d2c14b8f16633b2efce09b432931598eefdeecc09ba05ccdb3",
+      "native/rf-privacy/PrivacySignalling.cpp": "37e456fed48e627674d066cc412f2557a22a7418582afa1fd4a4269e2300645a",
+      "native/rf-privacy/QueueCipher.cpp": "899605cf7f4f84cace995ee49e1990be34e99933b6514d1c9adf7f815cbe0d51",
+      "native/rf-privacy/BurstCipher.hpp": "1e580ce65fbdad9f4bf6c8689f6478b0e9db718c942553ae82bdc23312ccb2db",
+      "native/rf-privacy/MiAllocator.hpp": "42351042a4964775eecd6ce4b6e44037af83e3823b1ea8ac298e42170aa35a20",
+      "native/rf-privacy/PrivacySignalling.hpp": "670ab5a34e22060963b185f1861335b3b974b779fd1fcea420a2acb88faefce6",
+      "native/rf-privacy/QueueCipher.hpp": "3fb29807c13c242c209e1c35fa1b52062b70bae86b835b3fd3cf8451dc3f4c6c",
+      "vendor/radiofoundry-ambe/ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079",
+      "vendor/radiofoundry-ambe/ambeFec.h": "21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947"
+    },
+    "capabilities": {
+      "schema": 1,
+      "rf_privacy_downlink": true,
+      "experimental": true,
+      "algorithm": "dmra-aes256",
+      "reverse_decryption": false
+    },
+    "projects": {
+      "host": {
+        "repository": "https://github.com/g4klx/MMDVM-Host.git",
+        "commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+        "binary": "MMDVM-Host",
+        "version": "MMDVM-Host version 20261028 git #e7757d2",
+        "sha256": "45b403a24555df51d37a712e8bb37241452beec8da9b91caef11eeb91b1dfa30"
+      },
+      "gateway": {
+        "repository": "https://github.com/g4klx/DMRGateway.git",
+        "commit": "dba831cc441d77b4e9743d198ce3971543b18f66",
+        "binary": "DMRGateway",
+        "version": "DMRGateway version 20261028 git #dba831c",
+        "sha256": "52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"
+      }
+    }
+  },
+  "test_sources_sha256": {
+    "scripts/test-privacy-host.py": "64a0526695966ac802bae17a389cf5a4f892fdbbd33dafbb316a0f7703f30053",
+    "scripts/test-rf-forwarding.py": "78bc6189cc03ab4d69f1ada1781928571dd7290196966dc4c1a2674acba77b22",
+    "scripts/test-fixtures/dmr-frame-encoder.cpp": "dfd073cbbd4487b34f35004e743222b508e5ffd7a3efb608830910a60d3b5df8",
+    "scripts/test-fixtures/privacy-wire-inspector.cpp": "52828236856dfb0f49751cd5c8d5848952162156de6d3a6b7a8c7e30a617f197",
+    "scripts/test-fixtures/pty-modem-lines.c": "ab2d68b796ebdc11d4bdc4667323123a22cfb55086f6ca6f0ac0fbbf2bb5ce6b"
+  },
+  "checks": {
+    "disabled_wire_comparison": [
+      {
+        "case": "baseline",
+        "serial_frames": 276,
+        "sha256": "c97b92bd1389cd4d4f82bc1a374b86512d05ca7f70c4dd4e2762832704a11161"
+      },
+      {
+        "case": "default-off",
+        "serial_frames": 276,
+        "sha256": "c97b92bd1389cd4d4f82bc1a374b86512d05ca7f70c4dd4e2762832704a11161"
+      },
+      {
+        "case": "explicit-off",
+        "serial_frames": 276,
+        "sha256": "c97b92bd1389cd4d4f82bc1a374b86512d05ca7f70c4dd4e2762832704a11161"
+      }
+    ],
+    "default_and_explicit_off_wire_identical": true,
+    "simultaneous_dual_slot_calls": [
+      {
+        "slot": 1,
+        "pi_mi": 836932833,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      },
+      {
+        "slot": 2,
+        "pi_mi": 3021052388,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      }
+    ],
+    "encrypted_calls": [
+      {
+        "slot": 1,
+        "pi_mi": 125828308,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      },
+      {
+        "slot": 1,
+        "pi_mi": 1770134768,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      },
+      {
+        "slot": 2,
+        "pi_mi": 3730213165,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      },
+      {
+        "slot": 2,
+        "pi_mi": 1384580827,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      },
+      {
+        "slot": 1,
+        "pi_mi": 1530757830,
+        "voice_bursts_decrypted": 18,
+        "embedded_lcs_checked": 3,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      },
+      {
+        "slot": 2,
+        "pi_mi": 3873887822,
+        "voice_bursts_decrypted": 12,
+        "embedded_lcs_checked": 2,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true
+      }
+    ],
+    "encrypted_rf_uplink_rejected": true,
+    "already_private_network_input_rejected": true,
+    "plaintext_rf_uplink_parameters_preserved": true,
+    "whitelist_still_rejects_unlisted": true,
+    "restart_new_mi": true,
+    "restart_call": {
+      "slot": 1,
+      "pi_mi": 1809472594,
+      "voice_bursts_decrypted": 12,
+      "embedded_lcs_checked": 2,
+      "all_voice_lcs_private": true,
+      "pi_before_voice": true
+    },
+    "invalid_required_config_no_rf_voice": [
+      "missing",
+      "permissions",
+      "format",
+      "symlink",
+      "state-permissions"
+    ],
+    "rf_repeat_congestion_and_recovery": [
+      {
+        "slot": 1,
+        "overflow_logged": true,
+        "modem_abort_commands": 2,
+        "buffered_voice_after_restore": 0,
+        "aborted_reservation_consumed": true,
+        "plaintext_uplink_bursts_preserved": 240,
+        "previous": {
+          "slot": 1,
+          "pi_mi": 3621602107,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 1,
+          "pi_mi": 2336152605,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        }
+      },
+      {
+        "slot": 2,
+        "overflow_logged": true,
+        "modem_abort_commands": 2,
+        "buffered_voice_after_restore": 0,
+        "aborted_reservation_consumed": true,
+        "plaintext_uplink_bursts_preserved": 240,
+        "previous": {
+          "slot": 2,
+          "pi_mi": 1544713504,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 2,
+          "pi_mi": 786030457,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        }
+      }
+    ],
+    "congestion_and_recovery": [
+      {
+        "slot": 1,
+        "overflow_logged": true,
+        "modem_abort_commands": 2,
+        "buffered_voice_after_restore": 0,
+        "aborted_reservation_consumed": true,
+        "previous": {
+          "slot": 1,
+          "pi_mi": 1616956656,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 1,
+          "pi_mi": 121965338,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "no_plaintext_fallback": true
+      },
+      {
+        "slot": 2,
+        "overflow_logged": true,
+        "modem_abort_commands": 2,
+        "buffered_voice_after_restore": 0,
+        "aborted_reservation_consumed": true,
+        "previous": {
+          "slot": 2,
+          "pi_mi": 3568236654,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 2,
+          "pi_mi": 1041066498,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "no_plaintext_fallback": true
+      }
+    ],
+    "network_watchdog_and_recovery": [
+      {
+        "slot": 1,
+        "interrupted": {
+          "slot": 1,
+          "pi_mi": 1296258453,
+          "voice_bursts_decrypted": 30,
+          "embedded_lcs_checked": 5,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 1,
+          "pi_mi": 2235478157,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "private_terminator": true
+      },
+      {
+        "slot": 2,
+        "interrupted": {
+          "slot": 2,
+          "pi_mi": 1076116346,
+          "voice_bursts_decrypted": 30,
+          "embedded_lcs_checked": 5,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 2,
+          "pi_mi": 1965863952,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "private_terminator": true
+      }
+    ],
+    "network_timeout_and_recovery": [
+      {
+        "slot": 1,
+        "truncated": {
+          "slot": 1,
+          "pi_mi": 686951481,
+          "voice_bursts_decrypted": 15,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 1,
+          "pi_mi": 2887817053,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        }
+      },
+      {
+        "slot": 2,
+        "truncated": {
+          "slot": 2,
+          "pi_mi": 3530763670,
+          "voice_bursts_decrypted": 15,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        },
+        "recovery": {
+          "slot": 2,
+          "pi_mi": 2130484261,
+          "voice_bursts_decrypted": 12,
+          "embedded_lcs_checked": 2,
+          "all_voice_lcs_private": true,
+          "pi_before_voice": true
+        }
+      }
+    ],
+    "generated_talker_alias_on_encrypted_wire": [
+      {
+        "slot": 1,
+        "pi_mi": 1267462015,
+        "voice_bursts_decrypted": 48,
+        "embedded_lcs_checked": 8,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true,
+        "alias": "TEST2 ABCDEFGHIJKLMNOPQRSTUVWXY",
+        "alias_lc_types": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "slot": 2,
+        "pi_mi": 4277797385,
+        "voice_bursts_decrypted": 48,
+        "embedded_lcs_checked": 8,
+        "all_voice_lcs_private": true,
+        "pi_before_voice": true,
+        "alias": "TEST2 ABCDEFGHIJKLMNOPQRSTUVWXY",
+        "alias_lc_types": [
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "invalid_enable_rejected": true
+  },
+  "actual_host_queue_integration": true,
+  "radio_accessed": false,
+  "real_brandmeister_accessed": false,
+  "admin_ui_integrated": false,
+  "handheld_interoperability_verified": false,
+  "scope": "Actual ARM64 experimental Host/Gateway, private PTY modem and authenticated fake master, inspecting and decrypting final serial bursts. No real RF, hardware or administrator UI claim."
+}
