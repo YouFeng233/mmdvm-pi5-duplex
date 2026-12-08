@@ -68,8 +68,8 @@ class RemoteConfig:
                 pass
             raise
         return {'origins':values,'dry_run':self.dry_run}
-    def cloudflare(self,token,url):
-        url=origin(url)
+    def cloudflare(self,token,url=None):
+        url=origin(url) if url is not None else None
         if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9_+/=.-]{20,8192}',token):
             raise ValueError('Tunnel token 格式错误')
         group=None
@@ -92,19 +92,24 @@ class RemoteConfig:
             write_atomic(path,(token+'\n').encode(),0o640)
             if group is not None:
                 os.chown(path,0,group)
-            result=self.set_origins(add=[url])
+            result=self.set_origins(add=[url]) if url is not None else {
+                "origins":self.origins(),"dry_run":self.dry_run}
             self.run(['systemctl','enable','--now','dmr-cloudflared.service'])
             self.run(['systemctl','restart','dmr-cloudflared.service'])
         except (OSError,subprocess.SubprocessError):
-            for target,old,mode in ((path,old_token,0o640),(environment,old_environment,0o644)):
+            restore=[(path,old_token,0o640)]
+            if url is not None:restore.append((environment,old_environment,0o644))
+            for target,old,mode in restore:
                 if old is None:
                     target.unlink(missing_ok=True)
                 else:
                     write_atomic(target,old,mode)
             if group is not None and old_token is not None:
                 os.chown(path,0,group)
-            for command in (['systemctl','restart','dmr-dashboard.service'],
-                            ['systemctl','restart' if old_token is not None else 'stop','dmr-cloudflared.service']):
+            commands=[]
+            if url is not None:commands.append(['systemctl','restart','dmr-dashboard.service'])
+            commands.append(['systemctl','restart' if old_token is not None else 'stop','dmr-cloudflared.service'])
+            for command in commands:
                 try:
                     self.run(command)
                 except (OSError,subprocess.SubprocessError):
@@ -136,7 +141,7 @@ def main():
     commands=parser.add_subparsers(dest='command',required=True)
     origins=commands.add_parser('origins');origins.add_argument('--add',action='append',default=[]);origins.add_argument('--remove',action='append',default=[])
     commands.add_parser('tailscale-login');commands.add_parser('tailscale-serve')
-    cloudflare=commands.add_parser('cloudflare');cloudflare.add_argument('--origin',required=True)
+    cloudflare=commands.add_parser('cloudflare');cloudflare.add_argument('--origin',help='DMR HTTPS origin; omit for a homelab-only connector')
     commands.add_parser('desktop-login');commands.add_parser('status')
     args=parser.parse_args()
     if not args.dry_run and (args.root!=Path('/') or getattr(os,'geteuid',lambda:-1)()!=0):

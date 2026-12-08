@@ -62,3 +62,30 @@ class RemoteTests(unittest.TestCase):
                     config.cloudflare('B'*80,'https://new.example.net')
             self.assertEqual(environment.read_bytes(),before)
             self.assertEqual((Path(directory)/'etc/cloudflared/token').read_text().strip(),'A'*80)
+
+    def test_homelab_connector_keeps_dashboard_and_tailscale_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config=RemoteConfig(Path(directory),dry_run=True)
+            config.set_origins(add=['https://pi.example.ts.net'])
+            environment=Path(directory)/'etc/dmr-dashboard/environment'
+            before=environment.read_bytes();config.commands.clear()
+            result=config.cloudflare('A'*80)
+            self.assertEqual(environment.read_bytes(),before)
+            self.assertEqual(result['origins'],['https://pi.example.ts.net'])
+            self.assertEqual(config.commands,[['systemctl','enable','--now','dmr-cloudflared.service'],['systemctl','restart','dmr-cloudflared.service']])
+            self.assertNotIn('A'*80,json.dumps(result)+json.dumps(config.commands))
+
+    def test_homelab_connector_failure_restores_token_without_dashboard_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config=RemoteConfig(Path(directory),dry_run=True)
+            config.cloudflare('A'*80)
+            calls=[]
+            def fail(args,**kwargs):
+                calls.append(args)
+                if args==['systemctl','restart','dmr-cloudflared.service']:
+                    raise subprocess.CalledProcessError(1,args)
+            with patch.object(config,'run',side_effect=fail):
+                with self.assertRaises(subprocess.CalledProcessError):config.cloudflare('B'*80)
+            self.assertEqual((Path(directory)/'etc/cloudflared/token').read_text().strip(),'A'*80)
+            self.assertFalse((Path(directory)/'etc/dmr-dashboard/environment').exists())
+            self.assertFalse(any('dmr-dashboard.service' in command for command in calls))

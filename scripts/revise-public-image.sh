@@ -80,7 +80,7 @@ fi
 chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
 if [ "${DMR_UPGRADE_PACKAGES:-0}" = 1 ]; then
  install -m 755 /project/scripts/upgrade-rootfs.sh "$root/run/dmr-upgrade-rootfs"
- chroot "$root" /bin/sh /run/dmr-upgrade-rootfs
+ chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /run/dmr-upgrade-rootfs
  cp -a "$root/run/dmr-upgrade" /output/upgrade
 fi
 rm "$root/usr/sbin/policy-rc.d" "$root/etc/resolv.conf"

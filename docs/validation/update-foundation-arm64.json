@@ -1,0 +1,44 @@
+{
+  "scope": "Network update foundation and homelab-only connector; no automatic installer or cloud account validation",
+  "arm64_update_plan_tests": {
+    "ran": 4,
+    "passed": 4
+  },
+  "arm64_remote_tests": {
+    "ran": 6,
+    "passed": 6,
+    "service_actions": "dry-run/controlled failure, not a real Cloudflare connection"
+  },
+  "arm64_dashboard_regression": {
+    "ran": 85,
+    "passed": 83,
+    "environment_skips": 2,
+    "seconds": 22.725
+  },
+  "factory_upgrade_boundary": {
+    "requires_explicit_build_context": true,
+    "configured_device_refused_before_package_commands": true,
+    "dangling_pending_refused_before_package_commands": true,
+    "clean_build_reaches_architecture_check": true,
+    "shell_syntax_checked": true
+  },
+  "live_deployment": {
+    "remote_tests_passed": 6,
+    "read_only_planner_installed": true,
+    "homelab_only_connector_module_installed": true,
+    "business_configuration_unchanged": true,
+    "services_restarted": false,
+    "cloudflare_account_bound": false,
+    "updates_applied": false
+  },
+  "source_sha256": {
+    "scripts/plan-device-update.py": "daf4ce3c68df7889a32a26af432f26b1817223546c4b2a85fd9a378d3c0eebaf",
+    "scripts/upgrade-rootfs.sh": "8a16c72db8143089d857d9ffbd9c3d59983cd3c8babc6b10d79b71a3ebcfead8",
+    "scripts/revise-public-image.sh": "96684b018e29549def210ece5a70aef9942324a7b0e836252f9199b06910992a",
+    "dashboard/dmr_dashboard/remote.py": "0e65cc5ade9262446fd0102be05074b10f9a0158150b8050da23a13f0df79128",
+    "tests/test_update_plan.py": "d905a38f26a51ef7ae1bce78c87cdbdbce5e1b07bed583d72e85c0cf355c33c8",
+    "dashboard/tests/test_remote.py": "f3210b87493b64e7d77b4044bb30ff372bb3cdefa4e0774370dc693c973ad737"
+  },
+  "personal_radio_data_included": false,
+  "published_preview12_modified": false
+}

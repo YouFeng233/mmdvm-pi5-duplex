@@ -1,6 +1,10 @@
 #!/bin/sh
 # Execute only inside the copied ARM64 image, with its boot partition mounted.
 set -eu
+[ "${DMR_IMAGE_BUILD:-0}" = 1 ] || { echo 'Offline factory-image build context required; not a live updater' >&2; exit 1; }
+for private in /etc/mmdvm-dmr/settings.json /etc/mmdvm-dmr/configured /var/lib/dmr-dashboard/auth.sqlite /etc/cloudflared/token /etc/mmdvm-dmr/RFPrivacy.key /etc/mmdvm-dmr/.RFPrivacy.pending; do
+ [ ! -e "$private" ] && [ ! -L "$private" ] || { echo 'Configured device refused by factory-image upgrader' >&2; exit 1; }
+done
 [ "$(dpkg --print-architecture)" = arm64 ]
 [ -f /etc/dmr-headless-image ]
 mountpoint -q /boot/firmware

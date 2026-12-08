@@ -32,6 +32,8 @@
 - [屏幕方案](docs/display-options.md)
 - [源码新增：屏幕大字页与普通面板](docs/display-views.md)
 - [远程管理设置](docs/remote-access.md)
+- [保留配置的网络升级研究与预检](docs/network-updates.md)
+- [homelab备用Cloudflare Tunnel](docs/homelab-cloudflare-backup.md)
 
 ## 目标硬件
 

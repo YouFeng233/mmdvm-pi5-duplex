@@ -71,3 +71,4 @@ ARM64 自动测试覆盖双来源共存、HTTPS 来源校验、token 不出现�
 - Tailscale Serve：https://tailscale.com/docs/reference/tailscale-cli/serve
 - Cloudflare token-file：https://developers.cloudflare.com/tunnel/reference/run-parameters/
 - Raspberry Pi Connect：https://www.raspberrypi.com/documentation/services/connect.html
+新增[homelab备用Tunnel方案](homelab-cloudflare-backup.md)说明仅connector模式、同Tunnel副本与独立备用域名的区别；[网络升级设计](network-updates.md)明确远程身份与业务配置的保留范围。新增源码能力是否已安装到现机须以部署记录为准，已发布Preview12不自动更新。
