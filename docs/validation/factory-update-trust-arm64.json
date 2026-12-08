@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "environment": "Physical Pi5 ARM64 temporary factory roots, generated test public keys and synthetic configuration only; production trust not provisioned",
+  "regression": {
+    "tests": 204,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 30.901,
+    "test_process_exit": 0,
+    "source_archive_sha256": "7dacb6fc2b550694fbe71606c6280f81103178236cb518c25a7b52da36b6c5b3",
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false,
+    "test_root_removed_on_exit": true,
+    "cpu_affinity": "2,3"
+  },
+  "coverage": [
+    "Factory public key/bootstrap/index channel consumed by actual runtime_ready, _load_trust and load_channel",
+    "Strict umask still produces 0755 trust directory and 0644 public files",
+    "Absent source does not create a default update authority",
+    "Same key/channel factory rebuild can only retain or increase minimum sequence",
+    "Existing key/channel cannot be silently changed; source cannot silently disappear",
+    "Private PEM, extra files, duplicate fields, invalid ID/floor and non-public HTTPS URL rejected before runtime writes",
+    "Business settings/auth/tunnel/Tailscale credentials and updater history/snapshots prevent factory provisioning",
+    "Linked sources/destinations and writable existing trust rejected",
+    "Offline factory flag required",
+    "Factory shell syntax includes fresh-image preparation entry"
+  ],
+  "code_lf_sha256": {
+    "scripts/install-update-runtime.py": "84bd0c171f223667b5eab95d800595bfa80e75e01a0bdb0328e2f932d05ab0c8",
+    "scripts/prepare-image.sh": "4081ccab8a55419ebf81a2f7e04bd635fabb23a02bc27e362b6efc38924e7647",
+    "scripts/finalize-image.sh": "54f70133e3711b0d3d85a42f54a2349f1fd9f598bfb4e8f85b2a1cff731d3acd",
+    "scripts/revise-public-image.sh": "13d7b5e431239cdc65fc6ea805a24a95d23778ddc6c5d22d7c45a1cbc06f3428",
+    "dashboard/tests/test_factory_trust.py": "b9d45493865d64eaacad091fb99d2c44e04b73bee3e197bd71cabad082369278",
+    "dashboard/tests/test_update_worker.py": "d7847bae212ae4a7b5de6c396e479e7ed8cc9e328f30a8b596393fd6bdf611e9"
+  },
+  "build_fixes": [
+    "Fresh prepare-image entry now stages install-update-runtime.py before install-rootfs invokes appliance features",
+    "Reused factory-image paths reject stale source trust if current project source omits it"
+  ],
+  "limits": [
+    "No actual production release key/configuration created or committed",
+    "No new full factory image build or publication in this step",
+    "Signed-index mode still needs actual systemd/VM integration; earlier 150 checks used direct bundle channels",
+    "No production Pi5 update or physical power loss/RF continuity test",
+    "Key rotation, kernel/system-package updates, migrations and device staging cleanup remain incomplete"
+  ],
+  "cleanup": {
+    "new_named_docker_volumes": 0,
+    "temporary_linux_container_removed": true,
+    "temporary_arm64_test_root_removed_on_exit": true
+  }
+}

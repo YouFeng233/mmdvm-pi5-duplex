@@ -29,6 +29,10 @@ mount --rbind /dev "$root/dev"; mount --make-rslave "$root/dev"
 mount -t proc proc "$root/proc"
 mount -t sysfs sysfs "$root/sys"
 mount -t tmpfs tmpfs "$root/run"
+# A reused clean image must not supply stale release authority absent from this source.
+if [ -e "$root/opt/dmr-install/deploy/update-trust" ] || [ -L "$root/opt/dmr-install/deploy/update-trust" ]; then
+ [ -d /project/deploy/update-trust ] && [ ! -L /project/deploy/update-trust ] || { echo 'Current source must explicitly provide existing release trust' >&2; exit 1; }
+fi
 cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"

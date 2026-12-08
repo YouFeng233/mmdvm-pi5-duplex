@@ -226,7 +226,7 @@ class FrozenRuntimeTests(unittest.TestCase):
             self.assertFalse(metadata['application_self_update'])
             self.assertEqual((root/'var/lib/dmr-updates').stat().st_mode&0o777,0o700)
             self.assertEqual((root/'usr/local/sbin/dmr-app-update').stat().st_mode&0o777,0o755)
-            (root/'etc').mkdir();(root/'etc/dmr-headless-image').touch()
+            (root/'etc').mkdir(exist_ok=True);(root/'etc/dmr-headless-image').touch()
             frozen=root/'usr/lib/dmr-updater'
             # Isolated Python ignores PYTHONPATH and user packages. Only the
             # frozen package is added; no replaceable control/remote modules exist.
@@ -252,7 +252,7 @@ class FrozenRuntimeTests(unittest.TestCase):
             with self.assertRaises(ValueError):installer.install(Path(directory),project/'dashboard/dmr_dashboard',project/'deploy')
     def test_factory_shell_scripts_parse(self):
         project=Path(__file__).resolve().parents[2]
-        for name in ('finalize-image.sh','revise-public-image.sh','install-appliance-features.sh','prepare-gui-test-image.sh'):
+        for name in ('prepare-image.sh','finalize-image.sh','revise-public-image.sh','install-appliance-features.sh','prepare-gui-test-image.sh'):
             result=subprocess.run(['/bin/sh','-n',str(project/'scripts'/name)],capture_output=True,text=True,timeout=5)
             self.assertEqual(result.returncode,0,result.stderr)
 

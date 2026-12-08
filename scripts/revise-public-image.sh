@@ -57,6 +57,10 @@ cp /etc/resolv.conf "$root/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
 chmod 755 "$root/usr/sbin/policy-rc.d"
 
+# A reused clean image must not supply stale release authority absent from this source.
+if [ -e "$root/opt/dmr-install/deploy/update-trust" ] || [ -L "$root/opt/dmr-install/deploy/update-trust" ]; then
+ [ -d /project/deploy/update-trust ] && [ ! -L /project/deploy/update-trust ] || { echo 'Current source must explicitly provide existing release trust' >&2; exit 1; }
+fi
 cp -a /project/deploy/. "$root/opt/dmr-install/deploy/"
 cp -a /project/dashboard/. "$root/opt/dmr-install/dashboard/"
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"

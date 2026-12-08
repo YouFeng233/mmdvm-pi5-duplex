@@ -55,3 +55,18 @@ python3 scripts/build-update-index.py --bundle application.zip --signing-key /se
 先发布并核对不可变包，再发布新的索引；私钥不进入仓库、镜像或网页。有效期届满前需续签索引，当前没有自动续签发布任务。正式密钥管理与出厂bootstrap仍待接入。
 
 [197项ARM64隔离回归](validation/release-index-arm64.json)全部通过，包含11项新增签名索引检查及真实HTTPS索引→ZIP链路、摘要/版本/序号不一致拒绝。此前150项完整VM验收使用固定包地址模式，不能直接当作本索引模式的真实systemd验收。现机和已发布Preview12保持原样；本轮未创建Docker volume。
+
+
+## 工厂公钥与渠道预置（后续源码）
+
+`scripts/install-update-runtime.py`可从当前构建源码的`deploy/update-trust/`读取且只读取三份公开输入：`release-ed25519.der`、`bootstrap.json`和`channel.json`。公钥须为44字节Ed25519 SPKI DER，bootstrap绑定产品、公钥摘要和最低序号；正式工厂渠道只接受签名索引`index_url`，须为不含凭据、query或fragment的公开HTTPS地址。输入中的私钥PEM、额外文件、链接、重复JSON字段或不一致身份均拒绝。
+
+该目录目前尚未创建正式材料。没有公开输入时不生成默认密钥，不自动信任测试包；`runtime.json`会记录`release_trust.configured=false`。正式配置存在时，输入必须全部校验通过后才开始安装，公钥目录以同目录临时目录同步后切入，文件0644、目录0755；metadata只记录公钥ID、最低序号、渠道和公开文件摘要，不记录URL或私钥。
+
+工具只用于离线、未配置镜像，须`DMR_IMAGE_BUILD=1`；直接目标为`/`时还要求ARM64和root。已有业务配置、Web账户、Tunnel/Tailscale身份、更新请求/结果/事务/下载/暂存记录或私有快照时拒绝。root管理员手工绕过不在此约束内，不能把环境变量本身视为强认证。
+
+复用干净工厂基线可保持同一公钥与相同渠道，仅提高最低序号，不能下降、静默换公钥或渠道。最低序号由发布流程明确提供，不能从版本字符串猜测。既有信任存在而当前源码没有公开输入时拒绝构建；finalize/revise入口也拒绝沿用旧镜像中当前源码未提供的信任目录。密钥轮换与配置设备的信任迁移另需流程，不能运行工厂工具替代。
+
+从头构建的`prepare-image.sh`已补入独立更新器安装脚本，供后续rootfs/features步骤使用。源码中的`deploy`按现有流程进入安装源，因此发布私钥必须始终存放在仓库和镜像源之外，不能只靠文件名检查防泄漏。
+
+[204项ARM64隔离回归](validation/factory-update-trust-arm64.json)全部通过，无跳过。验证使用临时公钥和临时工厂根目录，实际更新消费者能读取预置结果；没有生成或部署正式签名私钥，没有完整重建/发布新镜像，现机与Preview12附件未变化。本轮临时容器已删除，没有创建Docker volume。
