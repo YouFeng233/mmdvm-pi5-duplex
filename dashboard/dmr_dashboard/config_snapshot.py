@@ -124,7 +124,7 @@ def create_snapshot(root=Path('/')):
         if not capabilities.get('ok') or capabilities.get('configuration_lock_schema') != 1 or getattr(RemoteConfig, 'configuration_lock_schema', None) != 1:
             raise ValueError('Install the coordinated maintenance components before snapshotting')
     lock = root / 'run/lock/dmr-config.lock'
-    # Same order as the existing dmr-remote shell wrapper: remote, then config.
+    # Snapshot shares the remote -> configuration suffix of the write lock order.
     with configuration_lock(root / 'run/lock/dmr-remote.lock'), configuration_lock(lock):
         pending = root / 'etc/mmdvm-dmr/.RFPrivacy.pending'
         if os.path.lexists(pending):

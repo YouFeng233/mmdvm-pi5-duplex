@@ -1,5 +1,4 @@
 #!/bin/sh
-exec 9>/run/lock/dmr-remote.lock
-flock -n 9 || { echo '已有远程配置操作正在执行，请稍后再试。' >&2; exit 1; }
+# Locking lives in Python: update -> remote -> configuration, including nesting.
 export PYTHONPATH=/opt/dmr-dashboard
 exec /usr/bin/python3 -m dmr_dashboard.remote "$@"

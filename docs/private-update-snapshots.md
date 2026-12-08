@@ -10,7 +10,7 @@ BM/射频/OLED/白名单/风扇/地区配置、面板来源、Web账户和通话
 
 ## 一致性与互斥
 
-新增共用配置锁。生产Controller的请求、远程来源/Cloudflare/Tailscale Serve配置及快照使用同一维护锁；同一进程允许嵌套，跨进程互斥。快照先取得现有dmr-remote锁，再取得配置锁，兼容旧包装器的锁顺序。读写锁超时即拒绝操作，不绕开锁强行备份。controller的systemd沙箱须同时允许写`/run/lock`。
+新增共用配置锁。生产Controller的请求、远程来源/Cloudflare/Tailscale Serve配置及快照使用同一维护锁；同一进程允许嵌套，跨进程互斥。快照先取得dmr-remote锁，再取得配置锁。新版写操作完整顺序为更新锁、远程配置锁、配置锁；包装脚本不再预持远程配置锁，避免与更新器互相等待。读写锁超时即拒绝操作，不绕开锁强行备份。controller的systemd沙箱须同时允许写`/run/lock`。
 
 SQLite通过只读源连接与backup API生成独立数据库，并做quick_check，包含仍在WAL中的已提交内容；不直接打包WAL/SHM，也不要求停止Caller网页。每个数据库有自身一致性边界，不宣称所有系统进程在同一个瞬间被冻结。普通配置复制后再次核对内容和源集合；直接由外部root/NetworkManager等程序并发修改时，可能拒绝本次快照而不是保存混合结果。
 

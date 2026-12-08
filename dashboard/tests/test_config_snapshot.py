@@ -161,7 +161,7 @@ class ConfigSnapshotTests(unittest.TestCase):
         lock=self.root/'run/lock/dmr-config.lock'
         with patch('dmr_dashboard.maintenance.CONFIG_LOCK',lock):
             controller=Controller(self.config)
-            self.assertEqual(controller.execute({'operation':'maintenance_capabilities'}),{'ok':True,'configuration_lock_schema':1})
+            self.assertEqual(controller.execute({'operation':'maintenance_capabilities'}),{'ok':True,'configuration_lock_schema':1,'update_write_guard_schema':1})
             remote=RemoteConfig(self.root)
             with patch.object(remote,'run',side_effect=lambda args,**kw:json.dumps({'Self':{'DNSName':'test.example.ts.net'}}) if 'status' in args else ''):
                 result=remote.tailscale_serve()

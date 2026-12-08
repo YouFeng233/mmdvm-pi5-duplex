@@ -27,6 +27,11 @@ def origin(value):
 
 class RemoteConfig:
     configuration_lock_schema = 1
+    update_write_guard_schema = 1
+    @property
+    def maintenance_root(self):
+        return self.root
+
     def __init__(self,root=Path('/'),dry_run=False):
         self.root=Path(root)
         self.dry_run=dry_run

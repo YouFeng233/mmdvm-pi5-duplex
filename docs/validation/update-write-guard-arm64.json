@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "environment": "physical Pi 5 ARM64; temporary fixtures; synthetic data",
+  "tests": {
+    "total": 131,
+    "write_guard_specific": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 20.498
+  },
+  "source_archive_sha256": "8bdfde6a444311f66c0b6d866a4f98b43ca5b6b8622456a31a3a03a4aac98592",
+  "staged_git_files_sha256": {
+    "dashboard/dmr_dashboard/maintenance.py": "0f46aeb93c7e483ed6f731940f9338e8775248b772de0a22a63ad30b34f2db6f",
+    "dashboard/dmr_dashboard/control.py": "fce683450931b2688e7f1b67ced52ddd0312e03ebcdb51b1d0fa528ba1626e61",
+    "dashboard/dmr_dashboard/remote.py": "afb85381b6d05be005d7926efc2f227a299f1f8d3fefb7fa5098ed0afc833c73",
+    "dashboard/tests/test_update_write_guard.py": "ee3589c2734b1ab7f5fe45b3a7d8b48df8573517d2231877891514e0006d8415",
+    "dashboard/tests/test_config_snapshot.py": "68c8c8d64bef1b58e187a3e8760cd385cf99ad4b95cdcb5867baae7d21b268fb",
+    "deploy/dmr-remote": "5b6b5fd9222cc474f407e176dab5b20529f5a03c55a5baa9789ed77a2d40b24d"
+  },
+  "corrected_run": {
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false
+  },
+  "initial_run_incident": {
+    "missing_test_command_mock": true,
+    "dashboard_restarted": true,
+    "mock_corrected": true,
+    "five_services_active_after_check": true,
+    "http_health_ready": true
+  },
+  "limits": [
+    "Only managed controller/remote write entrypoints are guarded",
+    "No independent maintenance worker or boot recovery wired yet",
+    "Account/session SQLite and external tools need coordinator handling",
+    "Changes not deployed; published image unchanged"
+  ],
+  "line_endings": "Staged Git text uses LF; executed archive records fixture bytes."
+}

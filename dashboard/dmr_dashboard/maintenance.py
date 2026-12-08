@@ -57,11 +57,33 @@ def configuration_lock(path=None, timeout=10):
         _threads.release()
 
 
+
+@contextmanager
+def configuration_write(root):
+    """Exclude the updater for the whole write, and reject interrupted updates.
+
+    All writers take update -> remote -> configuration locks in that order.
+    The update lock is deliberately short-waiting so web requests fail promptly.
+    Readers do not need it, allowing a health probe during maintenance.
+    """
+    root = Path(root)
+    with configuration_lock(root / 'run/lock/dmr-updates.lock', timeout=0.2):
+        with configuration_lock(root / 'run/lock/dmr-remote.lock'), configuration_lock(root / 'run/lock/dmr-config.lock'):
+            if os.path.lexists(root / 'var/lib/dmr-updates/pending.json'):
+                raise OSError('Application update requires recovery; configuration changes are unavailable')
+            yield
+
+
 def serialized_configuration(method):
     @wraps(method)
     def guarded(self, *args, **kwargs):
         if self.dry_run:
             return method(self, *args, **kwargs)
-        with configuration_lock():
+        root = self.maintenance_root
+        message = args[0] if args else kwargs.get('message')
+        read_only = (isinstance(message, dict) and
+                     message.get('operation') in getattr(self, 'configuration_read_operations', ()))
+        scope = configuration_lock(root / 'run/lock/dmr-config.lock') if read_only else configuration_write(root)
+        with scope:
             return method(self, *args, **kwargs)
     return guarded

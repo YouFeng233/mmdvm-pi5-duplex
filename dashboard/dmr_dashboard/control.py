@@ -11,7 +11,7 @@ import socket
 import subprocess
 import tempfile
 from .settings import DEFAULTS, public_settings, render, validate, oled_config
-from .maintenance import serialized_configuration
+from .maintenance import serialized_configuration, configuration_write
 
 SOCKET_PATH = "/run/dmr-control/control.sock"
 
@@ -53,6 +53,12 @@ def write_atomic(path, content, mode=0o600):
             os.unlink(temporary)
 
 class Controller:
+    configuration_read_operations = frozenset(('maintenance_capabilities', 'privacy_status',
+        'public_preferences', 'wifi_status', 'ids_status', 'diagnostics', 'get'))
+    @property
+    def maintenance_root(self):
+        return self.root.parent.parent
+
     def __init__(self, root=Path("/etc/mmdvm-dmr"), dry_run=False, status_path=Path("/run/dmr-oled/status.json")):
         self.status_path = Path(status_path)
         self.root = Path(root)
@@ -60,7 +66,11 @@ class Controller:
         self.dry_run = dry_run
         self._privacy_manager = None
         if os.path.lexists(self.root / '.RFPrivacy.pending'):
-            self.privacy.recover()
+            if self.dry_run:
+                self.privacy.recover()
+            else:
+                with configuration_write(self.maintenance_root):
+                    self.privacy.recover()
     @property
     def privacy(self):
         if self._privacy_manager is None:
@@ -76,7 +86,7 @@ class Controller:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
         if operation == "maintenance_capabilities":
-            return {"ok": True, "configuration_lock_schema": 1}
+            return {"ok": True, "configuration_lock_schema": 1, "update_write_guard_schema": 1}
         if operation in ("privacy_status", "privacy_apply"):
             return self.privacy.status() if operation == "privacy_status" else self.privacy.apply(message.get("settings"))
         if operation == "public_preferences":
