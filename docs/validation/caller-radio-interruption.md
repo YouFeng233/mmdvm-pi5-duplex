@@ -11,4 +11,8 @@ Validation:
 - Linux ARM64 full dashboard regression in mmdvm-dmr-caller-test:dev, project mounted read-only and network disabled: 83 tests in 22.295 seconds, 81 passed, 2 environment-dependent skips.
 - git diff --check passes.
 
-This change is committed for subsequent delivery; it has not been deployed to the physical Pi or added to the immutable published Preview 11 image. No physical modem disconnect or Host failure was induced. The previous modem-journal hotfix remains installed on the Pi.
+This change was subsequently deployed to the physical Pi during an idle interval. The first deployment check detected an active call and exited without changing files or restarting services. After waiting 15 seconds, the second check found the device idle and deployed the exact committed state module, with the previous source retained for rollback. All 10 state tests, including actual OLED rendering through Pillow, passed on the Pi before deployment.
+
+Only dmr-dashboard.service was restarted. Host, Gateway, configuration controller and OLED invocation IDs remained unchanged. The API recovered modem readiness and BrandMeister connected state; previous visible history was preserved and the OLED continued sending data. Exact hashes and results are in [live evidence](caller-state-hotfix-live.json).
+
+No physical modem disconnect or Host failure was induced; fault handling is covered by isolated state tests, not a live fault injection. The previous modem-journal hotfix remains installed. The immutable published Preview 11 image has not been changed.

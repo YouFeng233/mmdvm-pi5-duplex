@@ -1,0 +1,21 @@
+{
+  "checked_utc": "2026-12-08T04:09:26.221842+00:00",
+  "deferred": false,
+  "source_sha256": "fc1156a75542bb153344b5cf8b853b220f51cd62ca182908820c0bb27ad6b4e5",
+  "previous_sha256": "64ef517ac153084a6cdedfd4c7809cf789c82af7530610c9e0734ae3c28a2826",
+  "focused_tests": 10,
+  "focused_tests_passed": true,
+  "idle_before_update": true,
+  "changed_files": [
+    "/opt/dmr-dashboard/dmr_dashboard/state.py"
+  ],
+  "restarted_units": [
+    "dmr-dashboard.service"
+  ],
+  "radio_control_oled_invocations_unchanged": true,
+  "modem_open": true,
+  "brandmeister": "connected",
+  "previous_history_preserved": true,
+  "oled_state": "sending",
+  "physical_fault_injected": false
+}
