@@ -1,0 +1,35 @@
+{
+  "scope": "Experimental signed application bundle generation, HTTPS download, verification and staging; not installation",
+  "targeted_tests": 16,
+  "complete_arm64_regression": {
+    "tests": 112,
+    "passed": 112,
+    "skipped": 0,
+    "seconds": 19.391,
+    "environment": "Physical Pi5, temporary source/fixture tree, low-priority test process on CPUs 2,3"
+  },
+  "source_archive_sha256": "f7c058b73802d41d6f58098d36f5f092abfa1da90376e10678696d0303088aaf",
+  "producer_cli_exercised": true,
+  "consumer_verification_after_cli": true,
+  "producer_and_consumer_backend": "OpenSSL Ed25519; same verifier implementation invoked separately after CLI",
+  "complete_current_runtime_files_signed": 289,
+  "tls_test": "Real loopback HTTPS server; temporary CA used only in test process context, no system trust changes",
+  "download_faults_verified": [
+    "HTTP redirect refused before plaintext request",
+    "oversized response refused",
+    "truncated download refused",
+    "partial downloads removed"
+  ],
+  "production_trust_changed": false,
+  "production_programs_replaced": false,
+  "business_configuration_unchanged": true,
+  "production_services_restarted": false,
+  "test_keys_only": true,
+  "test_data_removed": true,
+  "application_installed": false,
+  "source_sha256": {
+    "dashboard/dmr_dashboard/update_bundle.py": "0f1e15d0a350be3b8878b38e5da2bcf572590d3c008aeb2cb50a3eed5c7bbe9b",
+    "dashboard/tests/test_update_bundle.py": "33570bbde9b96cb57e6a0839a4d40b880795b70c8f950b3f54726ee090e0a10e",
+    "scripts/build-update-bundle.py": "25b1273a8a3166d3271c9efae925a63603e5b720856d7e719b2999092fb2eae0"
+  }
+}
