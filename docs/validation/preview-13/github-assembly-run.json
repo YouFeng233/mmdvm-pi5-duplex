@@ -1,0 +1,60 @@
+{
+  "conclusion": "success",
+  "databaseId": 48117897994,
+  "headSha": "caa35e2bd2de9da0c38558d17e88d75bec3640c36fbb76f376184190560d87c5",
+  "jobs": [
+    {
+      "completedAt": "2026-12-08T17:36:56Z",
+      "conclusion": "success",
+      "databaseId": 147660200243,
+      "name": "assemble",
+      "startedAt": "2026-12-08T17:24:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-08T17:24:34Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-08T17:24:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T17:27:51Z",
+          "conclusion": "success",
+          "name": "Download the verified public base and delta",
+          "number": 2,
+          "startedAt": "2026-12-08T17:24:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T17:35:17Z",
+          "conclusion": "success",
+          "name": "Restore and compress the exact tested image without a second raw copy",
+          "number": 3,
+          "startedAt": "2026-12-08T17:27:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T17:36:53Z",
+          "conclusion": "success",
+          "name": "Upload the verified image to the existing draft",
+          "number": 4,
+          "startedAt": "2026-12-08T17:35:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T17:36:53Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 5,
+          "startedAt": "2026-12-08T17:36:53Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48117897994/job/147660200243"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48117897994"
+}

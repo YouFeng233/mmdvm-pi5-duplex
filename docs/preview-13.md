@@ -1,6 +1,6 @@
 # Preview 13 development
 
-状态：本地成品验证完成，正在准备 GitHub 预览版附件。下载地址在公开发布后生效：[Preview 13](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.13-dev)。
+状态：开发预览版已公开发布：[Preview 13](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.13-dev)。
 
 本版增加独立应用更新器、签名发布索引和管理页 `/settings/updates`。镜像应用与正式签名包的 297 个文件逐字节一致，出厂预置公开信任密钥和最低序号。下载验证 HTTPS、签名、版本序号与摘要；更新前保留私有配置与 Web 管理员，健康检查失败可恢复原程序。更新时短暂重启网页、控制与 OLED 服务，会清除登录会话，需要重新登录；管理员账户和保存的设置保留。
 
@@ -32,3 +32,5 @@ Preview12 及更早镜像未包含本版完整独立更新运行时和出厂信�
 这是无 RF 的空闲界面截图，不代表通联字段或实体屏幕验收。字段链路可参考[前版合成 Caller/白名单验证](validation/preview-12/caller-pipeline-arm64.json)。本版保留先前实验加密核心能力，出厂关闭、没有预设密钥；手台加密互通与加密上行解密未验证，后者尚未实现。完整新镜像仍需实际重刷后的 BI7JTA 双向语音/白名单、OLED 实屏和七英寸 HDMI/DSI/触摸检查；模拟器不证明物理断电恢复。当前现场 Pi 没有被刷写或替换原生核心。
 
 记录：[工厂构建](validation/preview-13/factory-build.json)、[镜像内测试](validation/preview-13/rootfs-tests.log)、[冷启动](validation/preview-13/gui-cold-boot-verification.json)、[测试来源](validation/preview-13/gui-run-provenance.json)、[压缩](validation/preview-13/packaging-verification.json)、[精确传输](validation/preview-13/transport-verification.json)。
+
+[GitHub 独立组装任务](https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48117897994)成功；重组原始摘要及压缩摘要与本地已测试镜像完全相同。签名更新索引已启用，公开附件下载核对另行记录。
