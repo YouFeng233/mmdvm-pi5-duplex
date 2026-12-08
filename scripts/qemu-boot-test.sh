@@ -8,7 +8,10 @@ if [ -e /results/test-overlay.qcow2 ]; then
 else
  qemu-img create -f qcow2 -F raw -b "$base" /results/test-overlay.qcow2 16G
 fi
-cache_mode=${DMR_QEMU_CACHE:-writeback}
+# The SD frontend in our QEMU build writes without an explicit backend flush.
+# Prefer completed-write durability: writeback can lose qcow2 mappings on SIGKILL
+# even after the guest has fsynced. This still is not a physical TF power-cut test.
+cache_mode=${DMR_QEMU_CACHE:-directsync}
 case "$cache_mode" in writeback|writethrough|directsync) ;; *) echo 'Unsupported test cache mode' >&2; exit 1;; esac
 printf 'DMR_QEMU_STORAGE_CACHE=%s\n' "$cache_mode"
 

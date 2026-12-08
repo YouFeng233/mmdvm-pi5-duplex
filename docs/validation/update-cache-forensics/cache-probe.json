@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "expected_outcomes_observed": true,
+  "scope": "Synthetic qcow2 block cache experiment, no guest OS or updater and no physical storage claims",
+  "qemu_io_version": "qemu-io version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "virtual_disk_bytes": 17179869184,
+  "write_offset": 6442450944,
+  "write_bytes": 65536,
+  "cases": [
+    {
+      "name": "writeback-no-flush",
+      "cache_mode": "writeback",
+      "explicit_flush_before_kill": false,
+      "write_and_read_acknowledged_before_kill": true,
+      "process_exit": -9,
+      "pattern_retained_after_sigkill": false,
+      "independent_read_exit": 1,
+      "mapping": [
+        {
+          "start": 6442450944,
+          "length": 65536,
+          "depth": 0,
+          "present": false,
+          "zero": true,
+          "data": false,
+          "compressed": false
+        }
+      ],
+      "physical_file_bytes": 393216
+    },
+    {
+      "name": "writeback-with-flush",
+      "cache_mode": "writeback",
+      "explicit_flush_before_kill": true,
+      "write_and_read_acknowledged_before_kill": true,
+      "process_exit": -9,
+      "pattern_retained_after_sigkill": true,
+      "independent_read_exit": 0,
+      "mapping": [
+        {
+          "start": 6442450944,
+          "length": 65536,
+          "depth": 0,
+          "present": true,
+          "zero": false,
+          "data": true,
+          "compressed": false,
+          "offset": 327680
+        }
+      ],
+      "physical_file_bytes": 393216
+    },
+    {
+      "name": "directsync-no-flush",
+      "cache_mode": "directsync",
+      "explicit_flush_before_kill": false,
+      "write_and_read_acknowledged_before_kill": true,
+      "process_exit": -9,
+      "pattern_retained_after_sigkill": true,
+      "independent_read_exit": 0,
+      "mapping": [
+        {
+          "start": 6442450944,
+          "length": 65536,
+          "depth": 0,
+          "present": true,
+          "zero": false,
+          "data": true,
+          "compressed": false,
+          "offset": 327680
+        }
+      ],
+      "physical_file_bytes": 393216
+    }
+  ]
+}

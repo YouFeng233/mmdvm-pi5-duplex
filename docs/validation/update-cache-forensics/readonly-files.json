@@ -1,0 +1,303 @@
+{
+  "schema": 1,
+  "method": "Read-only Python QCOW2 and ext4 parsing, no mount or journal replay",
+  "overlay_sha256": "d21f11c2b968beaf621814eb97ae72ad43bfd5c6052e87b9636acf8c54e1438a",
+  "overlay_unchanged": true,
+  "root_partition_offset": 545259520,
+  "base_root_partition_offset": 545259520,
+  "files": [
+    {
+      "path": "/usr/lib/dmr-updater/dmr_dashboard/__init__.py",
+      "bytes": 74,
+      "null_bytes": 0,
+      "sha256": "ee80f71744a173fc05ab3beba1a2d746e03e5d7d84167a8e4ecdcf7450b2a260",
+      "dataruns": [
+        [
+          1164338,
+          1
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 74,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/dmr_dashboard/maintenance.py",
+      "bytes": 3433,
+      "null_bytes": 0,
+      "sha256": "f6839274b3d9d044bd7f214addc8934302089992717ff25d2af82d83cd5e3ab4",
+      "dataruns": [
+        [
+          1164321,
+          1
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 3433,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/dmr_dashboard/update_bundle.py",
+      "bytes": 19336,
+      "null_bytes": 0,
+      "sha256": "b1b0c9383cc3ab879bb0e74645f7fed12da07d8a797280dfa487956b3bed7eb2",
+      "dataruns": [
+        [
+          1164322,
+          5
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 19336,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/dmr_dashboard/app_transaction.py",
+      "bytes": 13501,
+      "null_bytes": 0,
+      "sha256": "429bec9b0de082603119427f9313eaa3a996441567d18615dfb2f8a622f56fd9",
+      "dataruns": [
+        [
+          1164327,
+          4
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 13501,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/dmr_dashboard/config_snapshot.py",
+      "bytes": 10610,
+      "null_bytes": 0,
+      "sha256": "716e64713eeec8c8d399015cc7d0badd5e98c1c43c9988551696db787eb36a0b",
+      "dataruns": [
+        [
+          1164331,
+          3
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 10610,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/dmr_dashboard/update_worker.py",
+      "bytes": 13285,
+      "null_bytes": 0,
+      "sha256": "940971eaaacb984541f7dcd474c59249a15f6a4d1b6d2a1fbcab258126cf2931",
+      "dataruns": [
+        [
+          1164334,
+          4
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 13285,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/entry.py",
+      "bytes": 185,
+      "null_bytes": 0,
+      "sha256": "6771828545b2b667ae9800885ae7f949b023de026da068a7ceb1d4c93388395a",
+      "dataruns": [
+        [
+          1164339,
+          1
+        ]
+      ],
+      "valid_python": true,
+      "base_bytes": 185,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/usr/lib/dmr-updater/runtime.json",
+      "bytes": 996,
+      "null_bytes": 0,
+      "sha256": "5c70fd808e3f2d18d2430660c31dd1f7b2d0cfbebc19ed3b0ab121df743803b6",
+      "dataruns": [
+        [
+          1164341,
+          1
+        ]
+      ],
+      "valid_json": true,
+      "base_bytes": 996,
+      "base_null_bytes": 0,
+      "same_as_base": true
+    },
+    {
+      "path": "/opt/dmr-dashboard/dmr_dashboard/__init__.py",
+      "bytes": 57,
+      "null_bytes": 57,
+      "sha256": "65a16cb7861335d5ace3c60718b5052e44660726da4cd13bb745381b235a1785",
+      "dataruns": [
+        [
+          1348237,
+          1
+        ]
+      ],
+      "valid_python": false,
+      "base_bytes": 66,
+      "base_null_bytes": 0,
+      "same_as_base": false
+    },
+    {
+      "path": "/opt/dmr-dashboard/dmr_dashboard/fan.py",
+      "bytes": 1629,
+      "null_bytes": 1629,
+      "sha256": "3b84e1c35a8a0dc0a6aa9cead8d87b98a32768773e3cf60e90b05e54d1300a8d",
+      "dataruns": [
+        [
+          1348252,
+          1
+        ]
+      ],
+      "valid_python": false,
+      "base_bytes": 1629,
+      "base_null_bytes": 0,
+      "same_as_base": false
+    },
+    {
+      "path": "/opt/dmr-dashboard/dmr_dashboard/server.py",
+      "bytes": 22392,
+      "null_bytes": 22392,
+      "sha256": "197b085c8bad132b121d3ab8b1a2b55d4a04d013ac5e09307ee81abe3e8e704d",
+      "dataruns": [
+        [
+          1348271,
+          6
+        ]
+      ],
+      "valid_python": false,
+      "base_bytes": 22392,
+      "base_null_bytes": 0,
+      "same_as_base": false
+    },
+    {
+      "path": "/opt/dmr-dashboard/dmr_dashboard/control.py",
+      "bytes": 13731,
+      "null_bytes": 13731,
+      "sha256": "6bbe01ccaf8fef73ccc1d4175c1850a28bba55eab84a003089a9dfcf6c6bfca4",
+      "dataruns": [
+        [
+          1348247,
+          4
+        ]
+      ],
+      "valid_python": false,
+      "base_bytes": 13731,
+      "base_null_bytes": 0,
+      "same_as_base": false
+    },
+    {
+      "path": "/var/lib/dmr-updates/pending.json",
+      "bytes": 39302,
+      "null_bytes": 39302,
+      "sha256": "fd27d999503a7312879928ef117f5c733756d447a7962080aca79c166362b9c8",
+      "dataruns": [
+        [
+          1348395,
+          10
+        ]
+      ],
+      "valid_json": false,
+      "base_missing": true
+    },
+    {
+      "path": "/var/lib/dmr-updates/job.json",
+      "bytes": 409,
+      "null_bytes": 409,
+      "sha256": "9323eb9e4e6ee98e9844baaad2d73ca87f7dbe7f2967f95d493af47dcbd6fa09",
+      "dataruns": [
+        [
+          1348394,
+          1
+        ]
+      ],
+      "valid_json": false,
+      "base_missing": true
+    },
+    {
+      "path": "/var/lib/dmr-updates/state.json",
+      "bytes": 37,
+      "null_bytes": 0,
+      "sha256": "d2fbc9ca2231f573e6f98029acd1c3704194722c589ea5dccd997f3cd8584453",
+      "dataruns": [
+        [
+          1242411,
+          1
+        ]
+      ],
+      "valid_json": true,
+      "base_missing": true
+    },
+    {
+      "path": "/var/lib/dmr-updates/last-result.json",
+      "bytes": 240,
+      "null_bytes": 240,
+      "sha256": "2dfba633817046c7f559ed4b93076048435f7e1a90f14eb8035c04b9ebae2537",
+      "dataruns": [
+        [
+          1346812,
+          1
+        ]
+      ],
+      "valid_json": false,
+      "base_missing": true
+    },
+    {
+      "path": "/var/lib/dmr-update-reboot-selftest/expected.json",
+      "bytes": 717,
+      "null_bytes": 717,
+      "sha256": "f4f3c00a8386c586b850de86d730be4a6dab72c78e163cfda9bc84d27dfddf0a",
+      "dataruns": [
+        [
+          1362687,
+          1
+        ]
+      ],
+      "valid_json": false,
+      "base_missing": true
+    },
+    {
+      "path": "/var/lib/dmr-update-reboot-selftest/first-boot.json",
+      "bytes": 8352,
+      "null_bytes": 8352,
+      "sha256": "a764c326dc00c3f30887e6b3196474e1898a4e66f3a288dd7a14ea42d7ef6081",
+      "dataruns": [
+        [
+          1346956,
+          3
+        ]
+      ],
+      "valid_json": false,
+      "base_missing": true
+    }
+  ],
+  "directory_names": {
+    "/opt/dmr-dashboard": [
+      "dmr_dashboard",
+      ".failed-8f751774c2e245c987284a18a7b77977",
+      ".previous-c5ee35b245a84048a55544f977083fca",
+      ".failed-cfd695c2fdcb4cf4b92c47ec88421c1c",
+      ".previous-f196f1a5c6fb46cab63c286f72f38500"
+    ],
+    "/var/lib/dmr-updates": [
+      "staging",
+      "request.json",
+      "job.json",
+      "pending.json",
+      "state.json",
+      "last-result.json"
+    ]
+  }
+}

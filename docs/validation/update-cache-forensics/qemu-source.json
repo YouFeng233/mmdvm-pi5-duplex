@@ -1,0 +1,7 @@
+{
+  "qemu_version": "10.0.13",
+  "source_file": "hw/sd/sd.c",
+  "source_sha256": "c2aebfdddb969df03a1417a0545c61eccda4f17029fb5eb996e1aa4d17fe2888",
+  "sd_blk_write_uses_zero_flags": true,
+  "explicit_blk_flush_occurrences": 0
+}

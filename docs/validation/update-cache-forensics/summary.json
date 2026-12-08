@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "scope": "Observed post-resume persisted state of a disposable synthetic QEMU test, not physical Pi data",
+  "frozen_updater_files_identical_to_prepared_base": 8,
+  "all_zero_selected_files": 9,
+  "physical_expected_json_and_logical_file_same_cluster_suboffset": true,
+  "overlay_sha256_unchanged": "d21f11c2b968beaf621814eb97ae72ad43bfd5c6052e87b9636acf8c54e1438a",
+  "physical_sd_power_loss_verified": false,
+  "fresh_preview13_image_or_live_pi_modified": false,
+  "source_sha256": {
+    "scripts/qemu-boot-test.sh": "90f7dc0506d147befe2bbbf116a9d6c549c95dfd87b77a55dbbddc13e98e0b9f",
+    "scripts/test-fixtures/qcow-cache-probe.py": "1e9f085f3e3faf830699e1139e5f499b4b8ba125499d00c695cce6599e2f318d"
+  },
+  "reader_dependencies": {
+    "dissect.hypervisor": "3.21",
+    "dissect.extfs": "3.15",
+    "dissect.util": "3.24",
+    "dissect.cstruct": "4.7"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "method": "Independent qemu-img map and qemu-io read plus bounded physical overlay scan; original volumes read-only",
+  "files": [
+    {
+      "path": "/opt/dmr-dashboard/dmr_dashboard/__init__.py",
+      "virtual_data_offset": 6067638272,
+      "qemu_mapping": [
+        {
+          "start": 6067638272,
+          "length": 4096,
+          "depth": 1,
+          "present": true,
+          "zero": true,
+          "data": false,
+          "compressed": false,
+          "offset": 6067638272
+        }
+      ],
+      "independent_qemu_read_null_bytes": 4096,
+      "independent_qemu_read_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "path": "/var/lib/dmr-updates/pending.json",
+      "virtual_data_offset": 6068285440,
+      "qemu_mapping": [
+        {
+          "start": 6068285440,
+          "length": 4096,
+          "depth": 1,
+          "present": true,
+          "zero": true,
+          "data": false,
+          "compressed": false,
+          "offset": 6068285440
+        }
+      ],
+      "independent_qemu_read_null_bytes": 4096,
+      "independent_qemu_read_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    },
+    {
+      "path": "/var/lib/dmr-updates/state.json",
+      "virtual_data_offset": 5634174976,
+      "qemu_mapping": [
+        {
+          "start": 5634174976,
+          "length": 4096,
+          "depth": 0,
+          "present": true,
+          "zero": false,
+          "data": true,
+          "compressed": false,
+          "offset": 48214016
+        }
+      ],
+      "independent_qemu_read_null_bytes": 4059,
+      "independent_qemu_read_sha256": "c5cfb6b566468afc5a1ade5043c4a68a492a4dc9cda7c3d6456a12b54c2dc09b"
+    },
+    {
+      "path": "/var/lib/dmr-update-reboot-selftest/expected.json",
+      "virtual_data_offset": 6126825472,
+      "qemu_mapping": [
+        {
+          "start": 6126825472,
+          "length": 4096,
+          "depth": 1,
+          "present": true,
+          "zero": true,
+          "data": false,
+          "compressed": false,
+          "offset": 6126825472
+        }
+      ],
+      "independent_qemu_read_null_bytes": 4096,
+      "independent_qemu_read_sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7"
+    }
+  ],
+  "expected_json_physical_candidates": [
+    {
+      "physical_overlay_offset": 113766400,
+      "valid_json": true,
+      "keys": [
+        "schema",
+        "sequence",
+        "settings_sha256",
+        "staged_id",
+        "users_sha256",
+        "version"
+      ],
+      "bytes": 717,
+      "payload_sha256": "cf33ad40be6c903ec11a2da67871912fd7e342a298271d8dbc24ea37893ee50b",
+      "same_length_as_expected_file": true
+    }
+  ],
+  "overlay_sha256": "d21f11c2b968beaf621814eb97ae72ad43bfd5c6052e87b9636acf8c54e1438a"
+}
