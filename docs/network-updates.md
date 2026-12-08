@@ -2,9 +2,9 @@
 
 当前状态：[Preview13](preview-13.md)已公开提供签名应用包、固定公钥的签名发布索引、独立更新运行时和 `/settings/updates`。应用更新保留 Web 管理员与业务配置；健康失败恢复旧应用。成品副本已完成167项完整桌面/索引链检查、180项整机中断后同盘重启检查，实际Pi在临时目录核验公共索引通过且未安装。详细范围与证据以Preview13说明为准；虚拟机强停不代替实体TF卡断电验收。
 
-首次从Preview12或更早镜像使用该升级器，需要重新烧录Preview13；现场9-dev未自动升级。应用包只更新网页、控制、OLED等Python与静态资源，**不包含原生Host/Gateway、内核或系统包**。这些内容仍随完整镜像交付；在线系统包维护任务和A/B整镜像切换尚未实现。
+首次从Preview12或更早镜像使用该升级器，需要重新烧录带升级器的完整镜像（当前推荐Preview14完整镜像）；现场9-dev未自动升级。应用包只更新网页、控制、OLED等Python与静态资源，**不包含原生Host/Gateway、内核或系统包**。这些内容仍随完整镜像交付；在线系统包维护任务和A/B整镜像切换尚未实现。
 
-下文保留早期研究的候选路线和设备预检记录，不能据其中“尚未实现”的历史状态判断Preview13应用更新器不可用。只读复查已发布Preview13确认，它没有安装独立 `dmr-update-plan` 入口，只有安装源码中的规划脚本；现机9-dev则有此前单独热部署的旧命令，仍固定输出 `application_update.implemented=false`。此前文档把两者混写，现已纠正，不能据此判断Preview13的网页更新器缺失。main源码已修正为复用文件校验器：未安装返回false；完整运行时返回true；损坏、不可读或缺少校验器返回null，并分别报告公开信任和渠道。预检不查询systemd或证明可安装，`service_readiness_checked=false`、`can_install=null`；实际可操作状态仍以 `/settings/updates` 为准。[7项ARM64专项与成品公开文件补测](validation/update-plan-v2/README.md)通过。修正未热部署，也未改写已发布附件，将随下一次完整镜像交付；当前应用更新包不安装这份独立规划脚本。
+下文保留早期研究的候选路线和设备预检记录，不能据其中“尚未实现”的历史状态判断Preview13应用更新器不可用。只读复查已发布Preview13确认，它没有安装独立 `dmr-update-plan` 入口，只有安装源码中的规划脚本；现机9-dev则有此前单独热部署的旧命令，仍固定输出 `application_update.implemented=false`。此前文档把两者混写，现已纠正，不能据此判断Preview13的网页更新器缺失。main源码已修正为复用文件校验器：未安装返回false；完整运行时返回true；损坏、不可读或缺少校验器返回null，并分别报告公开信任和渠道。预检不查询systemd或证明可安装，`service_readiness_checked=false`、`can_install=null`；实际可操作状态仍以 `/settings/updates` 为准。[7项ARM64专项与成品公开文件补测](validation/update-plan-v2/README.md)通过。修正未热部署，也未改写已发布附件，已随[Preview14完整镜像](preview-14-image.md)交付并实际执行核验；Preview14应用ZIP不安装这份独立规划脚本。
 
 ## 三种升级分别处理（研究路线）
 
@@ -37,7 +37,7 @@ APT信任链以签名仓库元数据为基础，第三方源使用独立Signed-B
 
 ## 当前可用的预检
 
-源码工具：`python3 -B scripts/plan-device-update.py`；现机已安装独立命令`sudo dmr-update-plan`。`--simulate-packages`仅使用现有APT缓存模拟，不刷新软件源、不下载、不安装、不启停服务。输出版本、空间、配置目录存在性、待恢复事务及包变更名称，不返回配置正文或凭据。它明确报告自动应用安装及整镜像切换尚未实现。
+源码工具：`python3 -B scripts/plan-device-update.py`；现机已安装独立命令`sudo dmr-update-plan`。`--simulate-packages`仅使用现有APT缓存模拟，不刷新软件源、不下载、不安装、不启停服务。输出版本、空间、配置目录存在性、待恢复事务及包变更名称，不返回配置正文或凭据。现场9-dev旧命令的自动应用安装字段仍为false；Preview14完整镜像的修正版按实际文件验证运行时/信任/渠道，但不查询服务或判断可安装。整镜像在线切换尚未实现。
 
 `upgrade-rootfs.sh`是出厂镜像脚本，会清理SSH主机身份和machine-id，禁止用作现机升级命令。已增加DMR_IMAGE_BUILD显式门禁和已配置设备/待恢复事务拒绝；构建调用同时传递门禁环境。这个环境变量只是构建范围标志，不是让用户绕过门禁的升级开关。
 

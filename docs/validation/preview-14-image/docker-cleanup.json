@@ -1,0 +1,24 @@
+{
+  "checked_utc": "2026-12-08T20:48:36.407051+00:00",
+  "removed_volumes": [
+    "dmr-preview13-candidate-v5",
+    "dmr-preview14-image-package-v1"
+  ],
+  "removed_containers": [
+    "dmr-preview14-image-delta-v1"
+  ],
+  "no_container_references_before_removal": true,
+  "old_base_recoverable_from_public_release": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.13-dev",
+  "base_public_raw_sha256": "28268461c55428ec18f00c7a271dde53c59c845f057d09b566f8808a5b23ba16",
+  "new_full_delta_decode_verified": true,
+  "retained_volumes": [
+    "dmr-preview14-image-candidate-v1"
+  ],
+  "package_volume_needed_for_public_range_verification": false,
+  "public_release_verified_before_package_cleanup": true,
+  "finished_utc": "2026-12-08T21:01:16.444914+00:00",
+  "docker_containers_remaining": [],
+  "docker_volumes_remaining": [
+    "dmr-preview14-image-candidate-v1"
+  ]
+}
