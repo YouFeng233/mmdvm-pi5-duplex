@@ -1,6 +1,6 @@
 # Pi 5 首次实机验收
 
-适用于新发布的 DMR 桌面镜像。建议使用 32 GB 或更大 TF 卡；整卡写入覆盖目标卡内容，可按自己的安装计划选择覆盖或测试卡。此前 Preview 6 加 SSH 热更新已验证 Pi 5 启动 / 扩容、双工板初始化、BM 连接及风扇。完整 Preview 11 development 重刷、双向语音、PoE供电、OLED/七英寸屏仍需现场检查；具体步骤见[Preview 11验收范围](preview-11-acceptance.md)。
+适用于新发布的 DMR 桌面镜像。建议使用 32 GB 或更大 TF 卡；整卡写入覆盖目标卡内容，可按自己的安装计划选择覆盖或测试卡。此前 Preview 6 加 SSH 热更新已验证 Pi 5 启动 / 扩容、双工板初始化、BM 连接及风扇。完整 Preview 12 development 重刷、双向语音、PoE供电、OLED/七英寸屏仍需现场检查；具体步骤见[Preview 12验收范围](preview-12-acceptance.md)。
 
 1. 在 Raspberry Pi Imager 选择自定义 `.img.xz`，确认目标为测试卡后写入。Preview 5 起跳过 Imager 账户自定义，接网线启动即可；系统账户为 `pi-star / raspberry`，无需显示器或系统账户向导。旧版仍以对应版本说明为准。
 2. 在路由器查找 `dmr-pi5` 的 IP，打开 `http://设备IP/` 创建独立 Web 管理员；可通过 `ssh pi-star@设备IP` 维护。有屏幕时确认浏览器自动打开 `/screen`。先不要填旧映像中的固定射频参数；使用自己的呼号、DMR ID、频率、色码和 BrandMeister Hotspot Security 密码。

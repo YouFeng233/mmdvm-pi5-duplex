@@ -2,22 +2,24 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**已发布 [Preview 11 development 完整可刷镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.11-dev)。** Raspberry Pi OS 64位桌面、DMR双工专用，建议32GB或更大TF卡。[本版说明](docs/preview-11.md)、[现场验收](docs/preview-11-acceptance.md)。旧Preview10和Preview9保持原样。
+**已发布 [Preview 12 development 完整可刷镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.12-dev)。** Raspberry Pi OS 64位桌面、DMR双工专用，建议32GB或更大TF卡。[本版说明](docs/preview-12.md)、[现场验收](docs/preview-12-acceptance.md)。旧Preview11、Preview10和Preview9保持原样。
 
-本版修复手工把实验加密密钥路径指向无写入端FIFO时的阻塞。20项原生加载检查与612个最终语音突发的完整ARM64 Host/Gateway回归通过，关闭加密时276个串口帧与原核心逐字节相同。[修复及证据](docs/rf-privacy-key-loading.md)。
+本版纳入已在现机热更新的双工板运行中断连/恢复检测，以及故障后活动Caller清理；网页与OLED保留历史并结束活动显示。原生核心沿用Preview11的异常FIFO密钥加载修复。20项原生加载检查与612个最终语音突发的完整ARM64 Host/Gateway回归通过，关闭加密时276个串口帧与原核心逐字节相同。[修复及证据](docs/rf-privacy-key-loading.md)。
 
 实验射频AES-256默认关闭、无预置密钥，支持下行及本地重复加密、密钥事务恢复；不提供加密手台上行的反向解密。Motorola XiR E8268i、Hytera G36、AnyTone AT-D878UVII Plus的实际互通仍待现场验证。[配置范围](docs/rf-privacy-admin.md)。
 
 系统账户 `pi-star / raspberry`，已启用SSH，无需显示器创建系统账户；首次浏览器访问单独创建Web管理员。`/settings`独立管理，`/setup`包含手动Wi-Fi地区、BM服务器/密码、频率、板卡检测、OLED、风扇、联系人与国旗。电脑用`/dashboard`，开机屏用`/screen`。保留较粗字体、经典灰色界面、七种OLED配置及尺寸、默认30秒1像素微移、默认关闭的RF ID白名单与简体中文/English。
 
-77项镜像内应用、30项出厂、80项完整桌面冷启动检查全部通过；23项公开附件核验通过。压缩1,646,923,104字节、原始12GiB，本地完整解压和GitHub重组摘要一致。[发布核验](docs/validation/preview-11/public-release-verification.json)。配置软件源刷新后1,665包无待升级/held，Pi5内核6.18.65+rpt-rpi-2712，精确版本见packages.tsv。
+83项镜像内应用、30项出厂、80项完整桌面冷启动检查全部通过；23项公开附件核验通过。压缩1,650,890,856字节、原始12GiB，本地完整解压和GitHub重组摘要一致。[发布核验](docs/validation/preview-12/public-release-verification.json)。配置软件源刷新后1,665包无待升级/held，Pi5内核6.18.65+rpt-rpi-2712，精确版本见packages.tsv。
 
-现机基于此前9-dev，已热更新双工板运行中断连检测和故障后活动Caller清理；Host/Gateway保持原核心。见[通信检测](docs/validation/modem-runtime-hotfix-live.json)与[Caller状态](docs/validation/caller-state-hotfix-live.json)。上述两项修复尚未进入已发布的Preview11；[Preview12候选](docs/preview-12.md)正在准备，尚未发布。完整新镜像重刷、BI7JTA发送、实际白名单上行、加密手台互通、部分写入/持续串口故障、物理断电、其他OLED及实体七英寸/触摸仍待现场验证。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务。
+现机基于此前9-dev，已热更新双工板运行中断连检测和故障后活动Caller清理；Host/Gateway保持原核心。见[通信检测](docs/validation/modem-runtime-hotfix-live.json)与[Caller状态](docs/validation/caller-state-hotfix-live.json)。上述两项修复已进入[公开Preview12镜像](docs/preview-12.md)，现机未替换原生核心或重刷完整镜像。完整新镜像重刷、BI7JTA发送、实际白名单上行、加密手台互通、部分写入/持续串口故障、物理断电、其他OLED及实体七英寸/触摸仍待现场验证。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
 - [完整实机验收与只读报告](docs/first-hardware-test.md)
 - [新增桌面运行与模拟关机验证](docs/runtime-validation.md)
+- [Preview 12 开发预览与验证](docs/preview-12.md)
+- [Preview 12 现场验收](docs/preview-12-acceptance.md)
 - [Preview 11 开发预览与验证](docs/preview-11.md)
 - [Preview 11 现场验收](docs/preview-11-acceptance.md)
 - [Preview 10 开发预览与验证](docs/preview-10.md)
