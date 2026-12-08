@@ -24,3 +24,5 @@
 系统SSH账户`pi-star / raspberry`，首次Web访问创建独立管理员；电脑`/dashboard`，屏幕`/screen`，管理`/settings`。完整镜像未刷入现机，现机仅有此前应用热更新。按[现场验收](preview-12-acceptance.md)核对真实板卡、手台及屏幕。
 
 [GitHub独立重组任务](https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/47985897796)已成功结束，重组原始摘要与压缩摘要均与本地候选相同，XZ完整性通过；实际任务结果见[记录](validation/preview-12/github-assembly-run.json)。
+
+发布后新增[本版完整Caller/白名单链路](validation/preview-12/caller-pipeline-arm64.json)：12组上行、4组下行、真实MQTT/资料库/HTTP/OLED软件渲染通过；[执行记录](validation/preview-12/caller-pipeline-provenance.json)确认核心及应用摘要与发布镜像一致。该补充记录没有改动已发布镜像，也不替代实物收发和屏幕验收。
