@@ -43,7 +43,7 @@ function render(state){
   }row.children[1].title=call.callsign+" · DMR ID "+call.dmr_id;countryFlag(row.children[2],call.country);tbody.append(row);
  }
  $("#empty").hidden=history.length>0;
- text("#modem",t("双工板 · ")+(state.broker&&state.services?.host==="active"&&state.modem?.open?t("通信正常 · ")+state.modem.description:state.modem?.problem?t("初始化失败 · ")+state.modem.problem:t("等待初始化")));
+ text("#modem",t("双工板 · ")+(state.broker&&state.services?.host==="active"&&state.modem?.open?t("通信正常 · ")+state.modem.description:["connection_evidence_unavailable","diagnostics_unavailable"].includes(state.modem?.problem)?t("通信状态未知 · 诊断记录不可用"):state.modem?.problem?t("初始化失败 · ")+state.modem.problem:t("等待初始化")));
  const sys=state.system||{};
  text("#system",[sys.architecture,sys.kernel,sys.timezone,sys.ntp_synchronized===true?t("NTP 已同步"):sys.ntp_synchronized===false?t("NTP 未同步"):t("校时状态未知"),sys.temperature===null||sys.temperature===undefined?null:sys.temperature.toFixed(0)+"°C", sys.fan_rpm===undefined?null:t("风扇 ")+sys.fan_rpm+" RPM", "DMR Desk "+(sys.dashboard_version||"")].filter(Boolean).join(" · "));
  text("#admin-version",t("面板版本：")+(sys.dashboard_version||t("未知")));

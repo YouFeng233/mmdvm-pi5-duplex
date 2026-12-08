@@ -17,6 +17,10 @@ Preview12 及更早镜像未包含本版完整独立更新运行时和出厂信�
 
 构建源码为 `b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3`。应用签名包版本 `0.1.0-preview.13-dev`、序号 `1`；公钥 ID 为 `e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab`。应用包摘要为 `1872b4f98e251f2f57de472d312986638e99221beb6602253b0e5b9a0f5d9535`。私钥不在镜像、源码或发布附件里。文本源码允许 Git/Windows 的 CRLF/LF 差异，安装内容始终取签名包原始字节，见[重建说明](rebuild-image.md#preview13签名应用与镜像内容一致)。
 
+## 已知问题与后续修复
+
+长期运行时若当前Host调用找不到连接日志，旧诊断会误报通信未打开，并可能把活动Caller提前标为中断。[诊断未知态修复](validation/diagnostics-evidence-unknown/README.md)已进入main并热修复现场9-dev；已发布Preview13附件尚未包含，需后续新应用包或镜像交付。没有日志证据应报告未知，不能据BM已连接或服务运行就认定射频正常。
+
 ## 烧录和首次使用
 
 下载 `MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.13-dev.img.xz`，核对 SHA256。用 Rufus 选择 TF 卡和镜像；若无法直接选择 XZ，先解压成 `.img` 再写入。12GiB 镜像可写入 32GB TF 卡；刷写会覆盖卡内内容。

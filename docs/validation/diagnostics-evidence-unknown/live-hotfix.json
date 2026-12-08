@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T19:20:21.104471+00:00",
+  "changed_files": [
+    "dmr_dashboard/diagnostics.py",
+    "dmr_dashboard/static/app.js",
+    "dmr_dashboard/static/settings.js",
+    "dmr_dashboard/static/i18n.js"
+  ],
+  "changed_sha256": {
+    "dmr_dashboard/diagnostics.py": "0b8c037e33fbb917540bbe91b6d6eeb0b37f757a83fe8e088c13070ed7a82eb2",
+    "dmr_dashboard/static/app.js": "a0c748c58d57c7beba5386b9279fa0f08989349e644df22689c0c9ba33f362a9",
+    "dmr_dashboard/static/settings.js": "4aa82505391b6d02e8e1dd11e9ff05b3e7c6c21f3039b17909db0f5f825590b7",
+    "dmr_dashboard/static/i18n.js": "e9bdbca2dee065f73cc6945dca647e83497c73940acefd5fdd4e8c54e505eee9"
+  },
+  "focused_tests": 6,
+  "focused_tests_passed": true,
+  "restarted_units": [
+    "dmr-control.service"
+  ],
+  "host_gateway_dashboard_oled_invocations_unchanged": true,
+  "configuration_unchanged": true,
+  "modem_open": null,
+  "diagnostic_reason": "connection_evidence_unavailable",
+  "brandmeister_connected": true,
+  "caller_details_exported": false,
+  "native_core_changed": false,
+  "backup_directory": "/var/backups/dmr-diagnostics-evidence-20261208T192017Z",
+  "dashboard_version": "0.1.0-preview.9-dev"
+}

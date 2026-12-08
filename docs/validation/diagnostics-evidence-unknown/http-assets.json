@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "http_assets_match_deployed_bytes": {
+    "app.js": true,
+    "settings.js": true,
+    "i18n.js": true
+  },
+  "caller_details_exported": false
+}

@@ -29,7 +29,7 @@ async function loadMasters(){
 $("#master-select").addEventListener("change",event=>{const custom=event.target.value==="custom";$("#custom-master").hidden=!custom;$("[name=master]").value=custom?savedMaster:event.target.value;});
 async function diagnostics(){
  try{const r=await fetch("/api/state");if(!r.ok)throw Error();const s=await r.json(),m=s.modem||{},sys=s.system||{},n=s.networks?.BrandMeister||{};
- const problems={freq:t("设频被板卡拒绝"),config:t("板卡拒绝初始化参数"),no_version:t("未收到板卡版本应答"),protocol:t("不支持的板卡协议")};
+ const problems={connection_evidence_unavailable:t("诊断记录不足，通信状态未知"),diagnostics_unavailable:t("无法读取诊断，通信状态未知"),freq:t("设频被板卡拒绝"),config:t("板卡拒绝初始化参数"),no_version:t("未收到板卡版本应答"),protocol:t("不支持的板卡协议")};
  text("#diag-board",!s.broker?t("采集器未连接，不能确认"):s.services?.host!=="active"?t("Host 未运行，等待初始化"):m.open?t("通信成功 · 初始化完成"):m.problem?(problems[m.problem]||m.problem):t("等待 Host 初始化应答"));
  text("#diag-firmware",m.description||t("尚未收到固件版本"));
  text("#diag-network",n.state==="connected"&&s.broker?t("BrandMeister 已连接"):n.reason==="auth"?t("BrandMeister 认证失败"):n.reason==="closed"?t("服务器关闭连接（请核对上报配置与服务器日志）"):t("未连接 / 连接中"));

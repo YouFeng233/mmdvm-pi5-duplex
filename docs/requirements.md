@@ -67,3 +67,5 @@ Preview 9 不含射频加密；Preview 10 development 已接入默认关闭的�
 Preview13 成品只读提取的297个应用文件与两个核心摘要匹配后，[Caller/白名单链路](validation/preview-13/caller-pipeline-arm64.json)12组上行与4组下行通过；[来源记录](validation/preview-13/caller-pipeline-provenance.json)。包括未录入ID不上送且不显示活动、关闭白名单可通过、双时隙独立状态、呼号/国家查询、国旗资源及OLED软件渲染。此记录不替代真实手台、活动Caller浏览器DOM或实体屏幕测试。
 
 Preview13 [活动Caller浏览器呈现](validation/preview-13/caller-browser/README.md)补充15项实际ARM64 Chromium DOM/CSS检查，合计129项流程通过及正常关机；合成API响应验证界面，不替代前述独立MQTT链路或实体屏幕。三张中英文七英寸及电脑面板截图已视觉检查。
+
+实机补充核对发现缺少当前调用的初始化日志时会误报板卡断线；[未知诊断修复](validation/diagnostics-evidence-unknown/README.md)已进入main并热部署现场9-dev，仅重启控制服务，未更换原生核心。修复后状态为“通信状态未知”、BM仍连接；不能将这个状态视为实际射频健康证明。Preview13公开附件仍含旧行为，后续版本交付修复。

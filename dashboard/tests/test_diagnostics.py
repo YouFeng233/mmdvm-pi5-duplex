@@ -62,3 +62,24 @@ class DiagnosticsTests(unittest.TestCase):
             result=modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
         self.assertFalse(result['open'])
         self.assertEqual(result['problem'],'diagnostics_unavailable')
+
+    def test_no_retained_journal_matches_is_unknown_not_a_failed_connection(self):
+        def command(args, **kwargs):
+            if args[0]=='systemctl':return subprocess.CompletedProcess(args,0,'InvocationID='+'a'*32+'\nActiveState=active\n','')
+            self.assertFalse(kwargs['check'])
+            return subprocess.CompletedProcess(args,1,'','')
+        with patch('dmr_dashboard.diagnostics.subprocess.run',side_effect=command):
+            result=modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
+        self.assertIsNone(result['open']);self.assertEqual(result['problem'],'connection_evidence_unavailable')
+        self.assertEqual(result['port'],'/dev/ttyAMA0')
+        self.assertIsNone(self.status_for('')['open'])
+
+    def test_journal_error_and_timeout_are_unknown_not_connection_failures(self):
+        def command(args, **kwargs):
+            if args[0]=='systemctl':return subprocess.CompletedProcess(args,0,'InvocationID='+'a'*32+'\nActiveState=active\n','')
+            return subprocess.CompletedProcess(args,1,'','Synthetic journal read error')
+        with patch('dmr_dashboard.diagnostics.subprocess.run',side_effect=command):
+            result=modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})
+        self.assertIsNone(result['open']);self.assertEqual(result['problem'],'diagnostics_unavailable')
+        with patch('dmr_dashboard.diagnostics.subprocess.run',side_effect=subprocess.TimeoutExpired('journalctl',2)):
+            self.assertIsNone(modem_status({'uart_port':'/dev/ttyAMA0','uart_speed':115200})['open'])

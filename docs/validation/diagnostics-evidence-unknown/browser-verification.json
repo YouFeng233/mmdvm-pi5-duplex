@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "checks": {
+    "chinese_unknown_is_not_initialization_failure": true,
+    "unknown_diagnostics_keep_both_caller_cards_active": true,
+    "english_unknown_label": true,
+    "query_error_keeps_both_caller_cards_active": true,
+    "explicit_failure_still_interrupts_both_slots": true,
+    "explicit_failure_retains_two_history_entries": true
+  },
+  "browser": "Edg/158.0.4370.61",
+  "scope": "Windows native browser; real local HTTP state and production DOM/JS, synthetic diagnostic and Caller input; no physical radio, MQTT or real BrandMeister assertion",
+  "source_sha256": {
+    "scripts/test-diagnostics-browser.py": "bc69610506350a9dac392a8974340328200912a5e3a0c789de420b25a977a2b9",
+    "dashboard/dmr_dashboard/diagnostics.py": "0b8c037e33fbb917540bbe91b6d6eeb0b37f757a83fe8e088c13070ed7a82eb2",
+    "dashboard/dmr_dashboard/state.py": "fc1156a75542bb153344b5cf8b853b220f51cd62ca182908820c0bb27ad6b4e5",
+    "dashboard/dmr_dashboard/static/app.js": "a0c748c58d57c7beba5386b9279fa0f08989349e644df22689c0c9ba33f362a9",
+    "dashboard/dmr_dashboard/static/settings.js": "bf6ee86ad091bfc483817eba07d029f17cb58a43c0573f6528188a58b87d485f",
+    "dashboard/dmr_dashboard/static/i18n.js": "abc9a2aa59a65db7d7482ed8e68bbb9d6b0639126e8c32f4811eb47c8491baca"
+  }
+}

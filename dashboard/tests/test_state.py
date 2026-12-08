@@ -94,6 +94,18 @@ class TelemetryTests(unittest.TestCase):
                 self.assertEqual(self.state.snapshot()['slots']['1']['status'], 'active')
                 self.assertEqual(self.state.snapshot()['slots']['2']['status'], 'interrupted')
 
+    def test_unknown_diagnostics_do_not_interrupt_received_caller_events(self):
+        self.state.broker_connection(True)
+        self.state.services['host']='active'
+        self.send(1,'start');self.send(2,'start',src_id=1000002)
+        for reason in ('connection_evidence_unavailable','diagnostics_unavailable'):
+            self.state.modem={'open':None,'problem':reason}
+            snapshot=self.state.snapshot()
+            self.assertTrue(all(snapshot['slots'][str(slot)]['status']=='active' for slot in (1,2)))
+            self.assertEqual(snapshot['history'],[])
+        self.state.modem={'open':False,'problem':'no_reply'}
+        self.assertTrue(all(self.state.snapshot()['slots'][str(slot)]['status']=='interrupted' for slot in (1,2)))
+
     def test_oled_uses_last_labels_after_radio_failure(self):
         from unittest.mock import patch
         from PIL import ImageDraw

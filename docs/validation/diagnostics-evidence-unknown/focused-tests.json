@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "environment": "ARM64 Docker, network none, read-only source; containers auto-removed",
+  "diagnostics_tests": 6,
+  "caller_state_tests": 11,
+  "skipped": 0,
+  "native_browser_checks": 6,
+  "browser_scope": "Windows Edge with actual local HTTP/State/production JS and synthetic diagnostic/Caller inputs; no real MQTT or RF assertion",
+  "source_sha256": {
+    "dashboard/dmr_dashboard/diagnostics.py": "0b8c037e33fbb917540bbe91b6d6eeb0b37f757a83fe8e088c13070ed7a82eb2",
+    "dashboard/tests/test_diagnostics.py": "2071136b138f68337f3472924bdaef66a500ff112d7ae3acde692c8ed5fa7104",
+    "dashboard/tests/test_state.py": "e025a8b5c77e98045c1f00d8c4016cdd6a778c7dbcf09fa167b0795b7d019441",
+    "scripts/test-diagnostics-browser.py": "bc69610506350a9dac392a8974340328200912a5e3a0c789de420b25a977a2b9"
+  },
+  "screenshots_visually_reviewed": true,
+  "physical_disconnect_performed": false,
+  "new_docker_volumes": false
+}

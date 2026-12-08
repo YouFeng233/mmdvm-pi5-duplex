@@ -1,0 +1,38 @@
+{
+  "checked_utc": "2026-12-08T19:21:03.803639+00:00",
+  "read_only": true,
+  "architecture": "aarch64",
+  "kernel": "6.18.65+rpt-rpi-2712",
+  "dashboard_version": "0.1.0-preview.9-dev",
+  "temperature_c": 43.0,
+  "fan_rpm": 10725,
+  "ntp_synchronized": true,
+  "modem_open": null,
+  "broker_connected": true,
+  "network_states": [
+    "connected"
+  ],
+  "services": {
+    "mmdvm-dmr-host": "active",
+    "mmdvm-dmr-gateway": "active",
+    "dmr-dashboard": "active",
+    "dmr-control": "active",
+    "dmr-oled": "active",
+    "dmr-cloudflared": "inactive",
+    "tailscaled": "inactive"
+  },
+  "oled": {
+    "state": "sending",
+    "model": "sh1106_128x64",
+    "pixel_shift_enabled": true,
+    "pixel_shift_pixels": 1,
+    "pixel_shift_seconds": 30
+  },
+  "independent_update_runtime_present": false,
+  "cloudflare_token_present": false,
+  "tailscale_identity_present": false,
+  "service_invocations_unchanged": true,
+  "caller_details_exported": false,
+  "configuration_contents_exported": false,
+  "mutating_commands_executed": false
+}
