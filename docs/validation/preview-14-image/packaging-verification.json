@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T20:23:04.783404+00:00",
+  "raw_bytes": 12884901888,
+  "raw_sha256": "fc50100f36f9de0c525c64d239d438461d8d2d73ed20ad16e50f950358b922a4",
+  "compressed_bytes": 1667786856,
+  "compressed_sha256": "5ea7858a007e1b3911cc832d3d4d2404067fda5aa9e5ce5250a027fe196274eb",
+  "filename": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.14-dev.img.xz",
+  "xz_threads": 2,
+  "xz_level": 3,
+  "xz_check": "sha256",
+  "xz_test_passed": true,
+  "full_decompression_digest_matches": true,
+  "source_mount_readonly": true,
+  "factory_image_build_source": "323d30a8e14e9fd0b360c3aefadbe4b9a01352b361352af73b6eb8a071e7038a",
+  "cold_boot_acceptance_separate": true,
+  "producer_image_id": "sha256:9c49cb2beff810bcb531b1eb9985f332baa1a3a27fdd2ac7b614b3f56da17c67"
+}

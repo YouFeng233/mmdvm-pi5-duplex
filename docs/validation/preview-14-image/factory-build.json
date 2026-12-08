@@ -17,5 +17,6 @@
   },
   "read_only_planning_entry_installed_and_executed": true,
   "physical_pi_changed": false,
-  "compression_and_publication_pending": true
+  "compression_verified": true,
+  "publication_pending": true
 }

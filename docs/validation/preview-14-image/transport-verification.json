@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T20:46:06.014093+00:00",
+  "base_public_tag": "v0.1.0-preview.13-dev",
+  "base_raw_sha256": "28268461c55428ec18f00c7a271dde53c59c845f057d09b566f8808a5b23ba16",
+  "target_raw_sha256": "fc50100f36f9de0c525c64d239d438461d8d2d73ed20ad16e50f950358b922a4",
+  "target_raw_bytes": 12884901888,
+  "delta_filename": "transport-public-preview-14-image-dev.vcdiff",
+  "delta_bytes": 9695171,
+  "delta_sha256": "c63af7bebc7507ea566f7b2dd4c07a11476a8bf24368533fbddd258b0daec1dc",
+  "full_decode_verified": true,
+  "source_mounts_readonly": true,
+  "not_flashable": true
+}
