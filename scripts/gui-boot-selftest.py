@@ -142,6 +142,16 @@ try:
         expected_revision=overlay['dashboard_version'];revision_check='dashboard_matches_overlay_source_revision'
     details['application_revision_scope']={'base_image_revision':image_revision,'expected_dashboard_version':expected_revision,'source_overlay':overlay_path.exists(),'release_image_code_preserved':not overlay_path.exists()}
     checks[revision_check]=bool(wait_for(lambda:http_json('http://127.0.0.1:8080/api/state').get('system',{}).get('dashboard_version')==expected_revision,60))
+    if Path('/usr/local/sbin/dmr-update-plan').is_file():
+        stage('testing_installed_read_only_update_plan')
+        watched=('mmdvm-dmr-host','mmdvm-dmr-gateway','dmr-dashboard','dmr-control','dmr-oled')
+        def planning_invocations():return {u:subprocess.check_output(['systemctl','show',u,'--property=InvocationID','--value'],text=True).strip() for u in watched}
+        before_planning=planning_invocations()
+        planning=json.loads(subprocess.check_output(['/usr/local/sbin/dmr-update-plan'],text=True,timeout=30))
+        checks['installed_update_plan_reports_current_version']=planning['application_version']==expected_revision and planning['read_only'] and not planning['update_applied']
+        checks['installed_update_plan_verifies_runtime_and_trust']=all(planning['application_update'][name] is True for name in ('implemented','runtime_ready','trust_ready','channel_ready'))
+        checks['installed_update_plan_does_not_invent_service_readiness']=planning['application_update']['service_readiness_checked'] is False and planning['application_update']['can_install'] is None
+        checks['installed_update_plan_preserves_service_instances']=planning_invocations()==before_planning
     headless=Path('/etc/dmr-headless-image').exists()
     admin=pwd.getpwuid(1000)
     if headless:

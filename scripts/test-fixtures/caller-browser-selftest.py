@@ -61,6 +61,10 @@ def run(client,checks,details,screenshot,wait):
         ev('window.__callerFixture.slots["2"]='+json.dumps(unknown)+';true')
         wait(lambda:ev('document.querySelector("#slot2 .callsign").textContent==="1000999"'),30)
         record('unknown_id_text_without_false_flag','document.querySelector("#slot2 .dmr-id").textContent==="DMR ID 1000999" && !document.querySelector("#slot2 .country-flag") && document.querySelector("#slot2 .identity span").textContent.includes("未收录")')
+        ev('window.__callerFixture.modem={open:null,problem:"connection_evidence_unavailable"};true')
+        wait(lambda:ev('document.querySelector("#modem").textContent.includes("通信状态未知")'),30)
+        record('unknown_diagnostics_label_not_failure','!document.querySelector("#modem").textContent.includes("初始化失败")')
+        record('unknown_diagnostics_keep_caller_cards','[1,2].every(n=>document.querySelector("#slot"+n).classList.contains("active"))')
         details['caller_browser_scope']={'synthetic_api_responses_in_browser':True,'backend_modified':False,'application_source_overlaid':False,'actual_chromium_dom_and_css':True,'flags_loaded_from_production_static_resources':True,'real_rf_or_mqtt_assertion':False,'fixture_origin':'Synthetic snapshots captured from the separately verified Preview13 ARM64 caller pipeline; slot2 source changed to network to exercise both activity colours.'}
     finally:
         restore();client.call('Emulation.clearDeviceMetricsOverride');client.call('Page.navigate',{'url':'http://127.0.0.1:8080/screen?lang=en'})
