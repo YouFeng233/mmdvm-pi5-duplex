@@ -12,7 +12,7 @@
 
 77项镜像内应用、30项出厂、80项完整桌面冷启动检查全部通过；23项公开附件核验通过。压缩1,646,923,104字节、原始12GiB，本地完整解压和GitHub重组摘要一致。[发布核验](docs/validation/preview-11/public-release-verification.json)。配置软件源刷新后1,665包无待升级/held，Pi5内核6.18.65+rpt-rpi-2712，精确版本见packages.tsv。
 
-现机仍为此前9-dev热更新版本，本轮未改动。完整新镜像重刷、BI7JTA发送、实际白名单上行、加密手台互通、部分写入/持续串口故障、物理断电、其他OLED及实体七英寸/触摸仍待现场验证。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务。
+现机基于此前9-dev，已热更新双工板运行中断连检测和故障后活动Caller清理；Host/Gateway保持原核心。见[通信检测](docs/validation/modem-runtime-hotfix-live.json)与[Caller状态](docs/validation/caller-state-hotfix-live.json)。上述两项修复尚未进入已发布的Preview11；[Preview12候选](docs/preview-12.md)正在准备，尚未发布。完整新镜像重刷、BI7JTA发送、实际白名单上行、加密手台互通、部分写入/持续串口故障、物理断电、其他OLED及实体七英寸/触摸仍待现场验证。[性能短测](docs/pi5-performance-20261207.md)已完成并恢复业务。
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
