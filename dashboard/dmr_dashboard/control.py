@@ -11,6 +11,7 @@ import socket
 import subprocess
 import tempfile
 from .settings import DEFAULTS, public_settings, render, validate, oled_config
+from .maintenance import serialized_configuration
 
 SOCKET_PATH = "/run/dmr-control/control.sock"
 
@@ -69,10 +70,13 @@ class Controller:
     def load(self):
         path = self.root / "settings.json"
         return {**DEFAULTS, **(json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {})}
+    @serialized_configuration
     def execute(self, message):
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation == "maintenance_capabilities":
+            return {"ok": True, "configuration_lock_schema": 1}
         if operation in ("privacy_status", "privacy_apply"):
             return self.privacy.status() if operation == "privacy_status" else self.privacy.apply(message.get("settings"))
         if operation == "public_preferences":

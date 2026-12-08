@@ -15,6 +15,7 @@ mount "$loop" "$root"
 [ -f "$root/etc/dmr-image.json" ]
 [ ! -e "$root/usr/local/bin/chromium" ]
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
+install -m 644 /project/deploy/systemd/dmr-control.service "$root/etc/systemd/system/dmr-control.service"
 chown -R root:root "$root/opt/dmr-dashboard"
 find "$root/opt/dmr-dashboard" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" -type f -exec chmod 644 {} +

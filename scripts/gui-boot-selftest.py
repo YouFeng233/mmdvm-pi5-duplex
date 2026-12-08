@@ -325,6 +325,28 @@ try:
     checks['kiosk_restarts_browser']=bool(page)
     checks['device_default_language_survives_guest_restart']=client.evaluate('document.documentElement.lang === "en"')
     checks['guest_session_not_retained_after_crash']=bool(wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/session");return !(await r.json()).authenticated})()'),120))
+    stage('testing_private_update_snapshot')
+    import hashlib,sqlite3,tarfile,tempfile
+    from dmr_dashboard.config_snapshot import create_snapshot
+    from dmr_dashboard.control import request
+    checks['maintenance_controller_lock_capability']=request('maintenance_capabilities').get('configuration_lock_schema')==1
+    def configuration_fingerprints():
+        return {str(p):hashlib.sha256(p.read_bytes()).digest() for p in Path('/etc/mmdvm-dmr').iterdir() if p.is_file()}
+    def radio_invocations():
+        return {u:subprocess.check_output(['systemctl','show',u,'--property=InvocationID','--value'],text=True).strip() for u in ('mmdvm-dmr-host','mmdvm-dmr-gateway','dmr-dashboard','dmr-control')}
+    config_before=configuration_fingerprints();radio_before=radio_invocations()
+    snapshot=create_snapshot()
+    archive=Path('/var/backups/dmr-updates')/snapshot['snapshot_id']/'snapshot.tar.gz'
+    checks['private_update_snapshot_completed']=snapshot.get('ok') is True and snapshot.get('sqlite_databases',0)>=1
+    checks['private_update_snapshot_permissions']=archive.stat().st_mode&0o777==0o600 and archive.parent.stat().st_mode&0o777==0o700
+    with tarfile.open(archive) as source, tempfile.TemporaryDirectory() as directory:
+        restored=Path(directory)/'auth.sqlite'
+        restored.write_bytes(source.extractfile('payload/var/lib/dmr-dashboard/auth.sqlite').read())
+        database=sqlite3.connect(restored)
+        try:checks['private_snapshot_retains_web_administrator']=database.execute('SELECT COUNT(*) FROM users WHERE name=?',('ui_selftest',)).fetchone()[0]==1
+        finally:database.close()
+    checks['private_snapshot_keeps_business_configuration']=configuration_fingerprints()==config_before
+    checks['private_snapshot_does_not_restart_services']=radio_invocations()==radio_before
     details['browser_inspection']='Test-only loopback DevTools port, disable-gpu for the GPU-less QEMU model; actual updated production kiosk launcher and its private runtime profile; no sandbox-disable flags.'
 except Exception as exc:
     details['error']=type(exc).__name__+': '+str(exc)

@@ -1,0 +1,37 @@
+{
+  "scope": "Private app-upgrade snapshot and coordinated configuration locks; synthetic data only",
+  "snapshot_targeted_tests": 11,
+  "complete_arm64_regression": {
+    "tests": 96,
+    "passed": 96,
+    "skipped": 0,
+    "seconds": 17.432,
+    "execution": "Temporary source/test directory on physical Pi5; low-priority process, CPU affinity 2,3"
+  },
+  "source_archive_sha256": "8d1098181f720784783d905a2914b6d3c9f8cf4fb0b90a992e8b6cc8bb0e53c5",
+  "production_services_restarted": false,
+  "production_programs_replaced": false,
+  "business_configuration_unchanged": true,
+  "test_data_removed": true,
+  "actual_systemd_permission_probes": {
+    "explicit_read_only_lock_path_refused": true,
+    "new_unit_lock_writable": true
+  },
+  "systemd_unit_syntax_verified": true,
+  "gui_fixture_shell_and_python_syntax_verified": true,
+  "new_gui_snapshot_checks_executed": false,
+  "production_config_snapshot_created": false,
+  "restore_implemented": false,
+  "network_transfer_of_configuration": false,
+  "docker_full_cold_boot_unavailable": "Docker data disk sharing violation; no reset/deletion performed",
+  "source_sha256": {
+    "dashboard/dmr_dashboard/config_snapshot.py": "a74d68f5e5ab7120104c599a71416f2113299245b3b4bde1a8850efa35d2f6e5",
+    "dashboard/dmr_dashboard/maintenance.py": "eed25ac9bc3d1510685ff070e4904abf43c59c5d30e4539761db779d125deae3",
+    "dashboard/dmr_dashboard/control.py": "2617583f7e7ef6696f0cf76451bd2371bad77977a2db75169dc65d99a3a0fe5e",
+    "dashboard/dmr_dashboard/remote.py": "3a604d52977cd0984ef29e839c119d169d3d20e99f520de681ef78f1ba97c926",
+    "dashboard/tests/test_config_snapshot.py": "e80601792828e4e3bd9fc0f64e177d5d2cb9a03d92de148b4d8960f6c05e4a36",
+    "deploy/systemd/dmr-control.service": "63c16d6e16c29baa5ef10261fab0a24c14adc0fb1de7a6b99be10579117fcc21",
+    "scripts/gui-boot-selftest.py": "a485286c8c15b3a1133ccb1898725963ba7a6e64dc7566bb1be36ff4c1f7cceb",
+    "scripts/prepare-gui-test-image.sh": "028ade1016c8b3a4e6c74e74bd3b17b060e799e68ffd07a418f4d2c93c67f63b"
+  }
+}

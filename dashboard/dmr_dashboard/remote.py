@@ -8,6 +8,7 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 from .control import write_atomic
+from .maintenance import serialized_configuration
 
 
 def origin(value):
@@ -25,6 +26,7 @@ def origin(value):
     return 'https://'+parsed.hostname.lower()+(':'+str(port) if port not in (None,443) else '')
 
 class RemoteConfig:
+    configuration_lock_schema = 1
     def __init__(self,root=Path('/'),dry_run=False):
         self.root=Path(root)
         self.dry_run=dry_run
@@ -45,6 +47,7 @@ class RemoteConfig:
                 if line.startswith('DMR_PUBLIC_ORIGINS='):
                     values=[origin(item) for item in line.split('=',1)[1].split(',') if item]
         return sorted(set(values))
+    @serialized_configuration
     def set_origins(self,add=(),remove=()):
         additions={origin(item) for item in add}
         removals={origin(item) for item in remove}
@@ -68,6 +71,7 @@ class RemoteConfig:
                 pass
             raise
         return {'origins':values,'dry_run':self.dry_run}
+    @serialized_configuration
     def cloudflare(self,token,url=None):
         url=origin(url) if url is not None else None
         if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9_+/=.-]{20,8192}',token):
@@ -116,6 +120,7 @@ class RemoteConfig:
                     pass
             raise
         return {**result,'cloudflare_configured':True,'note':'已请求启动服务；实际连接状态请另行检查'}
+    @serialized_configuration
     def tailscale_serve(self):
         status=json.loads(self.run(['tailscale','status','--json'],capture=True))
         hostname=status.get('Self',{}).get('DNSName','').rstrip('.')
