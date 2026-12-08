@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "scope": "Actual Preview13 factory image build and ARM64 chroot acceptance; cold boot and public release pending",
+  "source_commit": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "revision": "v0.1.0-preview.13-dev",
+  "factory_build_exit": 0,
+  "factory_checks": {
+    "peripheral_services_enabled": true,
+    "pinned_oled_runtime": true,
+    "oled_runtime_service": true,
+    "oled_service_account": true,
+    "i2c_boot_enabled": true,
+    "fan_boot_profile": true,
+    "current_core_binaries": true,
+    "no_wifi_profiles": true,
+    "no_peripheral_settings": true,
+    "no_radio_ini_credentials": true,
+    "no_identity_database": true,
+    "no_auth_database": true,
+    "no_dmr_settings": true,
+    "no_rf_privacy_material": true,
+    "no_privacy_test_hooks": true,
+    "no_configured_marker": true,
+    "no_tunnel_token": true,
+    "no_test_diagnostics": true,
+    "headless_account_ready": true,
+    "os_wizard_disabled": true,
+    "kiosk_autologin_ready": true,
+    "ssh_enabled": true,
+    "ssh_unique_keys_enabled": true,
+    "lan_admin_enabled": true,
+    "no_shared_machine_id": true,
+    "no_ssh_host_keys": true,
+    "rpc_services_masked": true,
+    "remote_defaults_off": true,
+    "code_owned_by_root": true,
+    "code_not_group_or_world_writable": true
+  },
+  "signed_application": {
+    "archive_sha256": "1872b4f98e251f2f57de472d312986638e99221beb6602253b0e5b9a0f5d9535",
+    "exact_signed_bytes": true,
+    "file_count": 297,
+    "frozen_runtime_verified": true,
+    "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+    "schema": 1,
+    "sequence": 1,
+    "verified": true,
+    "version": "0.1.0-preview.13-dev"
+  },
+  "rootfs_regression": {
+    "tests": 211,
+    "seconds": 101.676,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "system_upgrade": {
+    "boot_kernel_versions": {
+      "kernel8.img": "6.18.65+rpt-rpi-v8",
+      "kernel_2712.img": "6.18.65+rpt-rpi-2712"
+    },
+    "checked_utc": "2026-12-08T16:35:14.166408+00:00",
+    "method": "apt-get update (all repositories required) and full-upgrade",
+    "remaining_upgrades": 0,
+    "held_packages": [],
+    "dpkg_audit_clean": true,
+    "dependency_check_passed": true,
+    "package_changes": [
+      {
+        "package": "agnostics",
+        "before": {
+          "version": "1.7",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.8",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "lpplug-menu",
+        "before": {
+          "version": "1.27",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.28",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "lpplug-netman",
+        "before": {
+          "version": "1.20",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.21",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "pplug-netman-schema",
+        "before": {
+          "version": "1.20",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.21",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "rp-bookshelf",
+        "before": {
+          "version": "1.10",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.11",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "wfplug-imenu",
+        "before": {
+          "version": "0.15",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "0.16",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "wfplug-menu",
+        "before": {
+          "version": "1.27",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.28",
+          "architecture": "arm64"
+        }
+      },
+      {
+        "package": "wfplug-netman",
+        "before": {
+          "version": "1.20",
+          "architecture": "arm64"
+        },
+        "after": {
+          "version": "1.21",
+          "architecture": "arm64"
+        }
+      }
+    ],
+    "changed_package_count": 8,
+    "installed_package_count": 1665,
+    "sources": {
+      "/etc/apt/sources.list": "",
+      "/etc/apt/sources.list.d/cloudflared.list": "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main\n",
+      "/etc/apt/sources.list.d/debian.sources": "Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n\nTypes: deb\nURIs: http://deb.debian.org/debian-security/\nSuites: trixie-security\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n",
+      "/etc/apt/sources.list.d/raspi.sources": "Types: deb\nURIs: http://archive.raspberrypi.com/debian/\nSuites: trixie\nComponents: main\nSigned-By: /usr/share/keyrings/raspberrypi-archive-keyring.pgp\n",
+      "/etc/apt/sources.list.d/tailscale.list": "# Tailscale packages for debian trixie\ndeb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main\n"
+    },
+    "kernel_module_directories": [
+      "6.18.65+rpt-rpi-2712",
+      "6.18.65+rpt-rpi-v8"
+    ],
+    "boot_sha256": {
+      "kernel8.img": "893b8a6de21c16d7e1031df0083a62b35804f5b9e7a0c44d60a5a8898fb1fecd",
+      "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+      "initramfs8": "71429937d24afb03802ccaaa293e7a7160e2f1b219c013e78bca1b9148e1ce8c",
+      "initramfs_2712": "afa87da7a34aaba7c91ca4a661a955be0252b9585aa74e7ab1a7eea6bb7ac81e",
+      "bcm2712-rpi-5-b.dtb": "19fdaa6f092b05b9678ef5e0368e2e6c8cc93f9592a4840f397c20acdb4836f2"
+    }
+  },
+  "filesystem_check": {
+    "e2fsck_readonly_exit": 0,
+    "physical_tf_card_used": false
+  },
+  "upstream_heads_rechecked": {
+    "host": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+    "gateway": "dba831cc441d77b4e9743d198ce3971543b18f66"
+  },
+  "privacy": {
+    "capability_preserved_from_preview12": true,
+    "enabled_at_factory": false,
+    "no_key_policy_or_journal": true,
+    "physical_radio_interoperability_not_proven": true
+  },
+  "source_and_evidence_sha256": {
+    "rootfs-tests.log": "56e069846bd8f471ccc966fda20f830625ca312d46c265957803782014a596a8",
+    "application-release-verification.json": "c17ef616fccb06fcf46c5ce520405997d3a8766c5db384857c378a3793d72383",
+    "public-factory-checks.json": "59f182defb4c26362d0aeb865b61b7e5d80183eeb5666954692e1f6c0a30564d",
+    "image-manifest.json": "08ccc2a37783c41ae144e4bc98067d5fa7afcab5d1c530d732ddab0faebd94fe",
+    "packages.tsv": "eed86dfb5ad156fae30df11d6bc7ca61da4b3b558f9e4ff8dead3c5ace4aef68"
+  }
+}
