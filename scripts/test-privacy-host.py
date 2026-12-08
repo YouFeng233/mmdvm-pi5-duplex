@@ -36,10 +36,14 @@ with tempfile.TemporaryDirectory() as temp:
   rows=[json.loads(x) for x in result.stdout.splitlines()];assert len(rows)==len(lines);return rows
  def raw_frames(board,slot):return [f[4:37] for f in board if f[2]==(0x18 if slot==1 else 0x1a)]
  class Radio(rf.Scenario):
-  def __init__(self,name,binaries,mode=None,status='missing',shared=None):
-   self.key_status=status;self.mode_setting=mode;self.shared=shared;self.stream=0
+  def __init__(self,name,binaries,mode=None,status='missing',shared=None,timeout=None,alias=None):
+   self.key_status=status;self.mode_setting=mode;self.shared=shared;self.stream=0;self.spaces=[100,100]
    target=root/name
    def config(kind,text):
+    if kind=='Host' and timeout is not None:text=text.replace('Timeout=180','Timeout='+str(timeout))
+    if kind=='Host' and alias is not None:
+     text=text.replace('[DMR]\n','[DMR]\nTalkerAlias=1\n')
+     (target/'users.csv').write_text('Radio ID,Callsign,First Name,Last Name,City,State,Country\n'+str(rf.BLOCKED)+',TEST2,'+alias+',,TestCity,TestState,United States\n')
     if kind=='Host' and mode is not None:
      key=target/'RFPrivacy.key';state=shared if shared is not None else target/'privacy'
      if status!='missing':
@@ -51,25 +55,30 @@ with tempfile.TemporaryDirectory() as temp:
      text=text.replace('[DMR]\n','[DMR]\nPrivacyEnable='+str(mode)+'\nPrivacyKeyFile='+str(key)+'\nPrivacyStateDirectory='+str(state)+'\n')
     return text
    super().__init__(target,binaries,encoder,shim,True,config_transform=config)
+  def status(self):
+   self.packet(1,bytes([2,self.mode,int(self.tx),0,*self.spaces,0]))
+  def set_space(self,slot,value):
+   self.spaces[slot-1]=value;self.status();self.pump(.25)
   def ready(self):
    end=time.monotonic()+20
    while not(self.configured and self.registered):assert time.monotonic()<end;self.pump(.1)
    self.pump(.5)
-  def send_network(self,slot=1,loss=False,duplicate=False,no_header=False,private=False):
+  def send_network(self,slot=1,loss=False,duplicate=False,no_header=False,private=False,bursts=12,interval=.065,terminate=True,after=1.2):
    self.pump(3.5);before=len(self.board);self.stream+=1;target=91 if slot==1 else 46001
    header=self.frame('private-lc' if private else 'lc',rf.BLOCKED,target);voice=self.frame('voice',rf.BLOCKED,target);end=self.frame('private-lc' if private else 'lc',rf.BLOCKED,target,2)
    def packet(seq,flags,raw):
     data=b'DMRD'+bytes([seq])+rf.BLOCKED.to_bytes(3,'big')+target.to_bytes(3,'big')+rf.STATION.to_bytes(4,'big')+bytes([flags|(0x80 if slot==2 else 0)])+struct.pack('<I',0x43210000+self.stream)+raw+b'\0\0'
-    self.sock.sendto(data,self.peer);self.pump(.065)
+    self.sock.sendto(data,self.peer);self.pump(interval)
    if not no_header:packet(0,0x21,header)
-   sequence=list(range(12))
+   sequence=list(range(bursts))
    if loss:sequence.remove(3)
    if duplicate:sequence.insert(1,0)
    for ordinal in sequence:
     n=ordinal%6
     if loss and ordinal==4:self.pump(.45)
     packet((ordinal+1)&255,0x10 if n==0 else n,voice)
-   packet(20,0x22,end);self.pump(1.2)
+   if terminate:packet((bursts+1)&255,0x22,end)
+   self.pump(after)
    return self.board[before:],voice,target
   def send_dual_network(self):
    self.pump(3.5);before=len(self.board);self.stream+=1
@@ -98,7 +107,7 @@ with tempfile.TemporaryDirectory() as temp:
     for name in ('Host','Gateway'):
      text=(self.root/(name+'.log')).read_text(errors='replace');assert bytes(range(32)).hex() not in text
     shutil.copyfile(self.root/'Host.log',a.output.parent/(self.root.name+'-Host.log'))
- def check_cipher(board,voice,slot,source,target):
+ def check_cipher(board,voice,slot,source,target,minimum_bursts=12,minimum_embedded=2):
   frames=raw_frames(board,slot);rows=inspect(['I '+f.hex() for f in frames]);pi=None;count=0;decrypt=[];embedded=0
   for frame,row in zip(frames,rows):
    if row['kind']=='lc':
@@ -117,7 +126,7 @@ with tempfile.TemporaryDirectory() as temp:
       embedded+=1
     decrypt.append(f'D {pi} {sf} {index} '+frame.hex());count+=1
    else:assert row['type']==9,row
-  assert pi is not None and count>=12 and embedded>=2
+  assert pi is not None and count>=minimum_bursts and embedded>=minimum_embedded
   expected_plain=inspect(['P '+voice.hex()])[0]['parameters']
   assert all(r['parameters']==expected_plain for r in inspect(decrypt))
   return dict(slot=slot,pi_mi=pi,voice_bursts_decrypted=count,embedded_lcs_checked=embedded,all_voice_lcs_private=True,pi_before_voice=True)
@@ -181,6 +190,62 @@ with tempfile.TemporaryDirectory() as temp:
     r.ready();frames,_,_=r.send_network();no_voice(frames);failures.append(status);print(status+' refused without RF voice',flush=True)
    finally:r.close()
   results['invalid_required_config_no_rf_voice']=failures
+  # Stop/restore the virtual board's buffers, exercising both queue layers.
+  r=Radio('congestion',a.binaries,1,'good')
+  try:
+   r.ready();congestion=[];watchdogs=[]
+   for slot in (1,2):
+    r.set_space(slot,0);before=len(r.board)
+    r.send_network(slot,bursts=240,interval=.01,terminate=False,after=2)
+    log=(r.root/'Host.log').read_text(errors='replace')
+    assert 'Slot '+str(slot)+' RF privacy queue overflow; call suppressed' in log
+    assert not raw_frames(r.board[before:],slot),'Virtual board received data despite reporting no space'
+    r.set_space(slot,100);r.pump(1)
+    prefix=check_cipher(r.board[before:],r.frame('voice',rf.BLOCKED,91 if slot==1 else 46001),slot,rf.BLOCKED,91 if slot==1 else 46001,1,0)
+    quiet=len(r.board);r.pump(.7);assert len(r.board)==quiet
+    frames,voice,target=r.send_network(slot);recovered=check_cipher(frames,voice,slot,rf.BLOCKED,target)
+    assert recovered['pi_mi']!=prefix['pi_mi'];congestion.append(dict(slot=slot,overflow_logged=True,queued_prefix=prefix,recovery=recovered,no_plaintext_fallback=True))
+    frames,voice,target=r.send_network(slot,terminate=False,after=2)
+    interrupted=check_cipher(frames,voice,slot,rf.BLOCKED,target)
+    assert 'Slot '+str(slot)+', network watchdog has expired' in (r.root/'Host.log').read_text(errors='replace')
+    assert any(row['kind']=='lc' and row['type']==2 for row in inspect(['I '+f.hex() for f in raw_frames(frames,slot)]))
+    frames,voice,target=r.send_network(slot);recovered=check_cipher(frames,voice,slot,rf.BLOCKED,target)
+    assert recovered['pi_mi']!=interrupted['pi_mi'];watchdogs.append(dict(slot=slot,interrupted=interrupted,recovery=recovered,private_terminator=True))
+   results['congestion_and_recovery']=congestion;results['network_watchdog_and_recovery']=watchdogs
+   print('congestion, watchdog and recovery completed',flush=True)
+  finally:r.close()
+  r=Radio('timeout',a.binaries,1,'good',timeout=1)
+  try:
+   r.ready();timeouts=[]
+   for slot in (1,2):
+    frames,voice,target=r.send_network(slot,bursts=48)
+    truncated=check_cipher(frames,voice,slot,rf.BLOCKED,target,1,0)
+    assert truncated['voice_bursts_decrypted']<48
+    assert 'Slot '+str(slot)+', network user has timed out' in (r.root/'Host.log').read_text(errors='replace')
+    frames,voice,target=r.send_network(slot);recovered=check_cipher(frames,voice,slot,rf.BLOCKED,target)
+    assert recovered['pi_mi']!=truncated['pi_mi'];timeouts.append(dict(slot=slot,truncated=truncated,recovery=recovered))
+   results['network_timeout_and_recovery']=timeouts
+   print('timeout and recovery completed',flush=True)
+  finally:r.close()
+  alias='ABCDEFGHIJKLMNOPQRSTUVWXY';expected_alias='TEST2 '+alias
+  r=Radio('talker-alias',a.binaries,1,'good',alias=alias)
+  try:
+   r.ready();aliases=[]
+   for slot in (1,2):
+    frames,voice,target=r.send_network(slot,bursts=48)
+    item=check_cipher(frames,voice,slot,rf.BLOCKED,target);blocks={}
+    for row in inspect(['I '+f.hex() for f in raw_frames(frames,slot)]):
+     if 'embedded_lc' not in row:continue
+     lc=bytes.fromhex(row['embedded_lc']);flco=lc[0]&0x3f
+     if 4<=flco<=7:assert lc[1]==0;blocks[flco]=lc[2:9]
+    assert set(blocks)=={4,5,6,7},blocks
+    bits=''.join(f'{byte:08b}' for flco in range(4,8) for byte in blocks[flco]);assert bits[:2]=='00'
+    length=int(bits[2:7],2);decoded=''.join(chr(int(bits[7+i*7:14+i*7],2)) for i in range(length))
+    assert decoded==expected_alias,(decoded,expected_alias)
+    aliases.append(dict(**item,alias=decoded,alias_lc_types=sorted(blocks)))
+   results['generated_talker_alias_on_encrypted_wire']=aliases
+   print('generated alias scheduling completed',flush=True)
+  finally:r.close()
   # Strict enable parsing fails before attempting any modem or MQTT access.
   ini=root/'invalid-enable.ini';ini.write_text('[General]\nCallsign=TEST1\n[DMR]\nEnable=1\nPrivacyEnable=2\n')
   bad=subprocess.run([str(a.binaries/'MMDVM-Host'),str(ini)],capture_output=True,text=True,timeout=5)

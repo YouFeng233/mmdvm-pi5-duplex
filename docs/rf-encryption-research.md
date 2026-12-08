@@ -18,7 +18,7 @@
 
 后续正式集成需要完成：
 
-- 扩展 Host 故障覆盖：完整 Talker Alias 调度、队列溢出、停止/恢复及连续长通话；现有双时隙和迟入检查不能代替这些场景。
+- 扩展 Host 故障覆盖：网络已有 Talker Alias 的优先级、RF 来源拥塞、进程强制停止/重载及连续长通话；现有检查不能代替这些场景。
 - 验证真实板卡的发送时序和手台语音；虚拟串口完整密文回读通过不能代替实体设备验收。
 - 补真实存储断电与生产密钥生命周期验证；现有预留已按通话上限接入，但不能把进程重启测试当作真实断电证明。
 - 密钥仅经认证管理员配置；私有文件权限、空白保留、显式删除、公开API与日志不泄露；开启但缺少可用密钥时拒绝该加密发射。
@@ -28,3 +28,5 @@
 用户提供型号为 Motorola XiR E8268i、Hytera G36、AnyTone AT-D878UVII Plus。AnyTone 厂商明确列出 AES256；另两台的实际算法/功能授权与三方互通均未确认。摩托罗拉型号暂按用户所述记录，不直接套用 E8628i 的资料。
 
 参考：[固定版本 AES 源码](https://github.com/RadioFoundry/RadioFoundry/blob/a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783/core/dmr/dmrAes.c)、[原生测试](https://github.com/RadioFoundry/RadioFoundry/blob/a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783/tests/host/dmrAesTest.c)、[MIT 许可证](https://github.com/RadioFoundry/RadioFoundry/blob/a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783/LICENSE)、[AnyTone 产品资料](https://www.anytone.net/video/products-detail-935380)。所在地/频段和许可条件另行核对；地区选择本身不代表发射许可。
+
+同一实验二进制的[扩展回归](validation/rf-privacy/host-wire-extended-arm64.json)已补网络下行队列实际溢出、网络看门狗、1 秒超时及各自的新通话恢复；两个时隙本地生成的 31 字符别名也已从最终密文串口帧完整回读。全部场景共核对 402 个突发。队列溢出会抑制剩余语音，但已进入 modem 缓冲区的密文前段仍可能在恢复时发出；这不是完整撤回呼叫的证明。实体停止时序和网络已有别名优先级仍待验证。
