@@ -1,0 +1,42 @@
+{
+  "architecture": "aarch64",
+  "experimental_rf_privacy": true,
+  "host_patch_sha256": "3b325145ab002eff2f5668ce75d286225dbe1ae4fc47d89c6935b27bffa3d20f",
+  "privacy_patch_sha256": "fd8bb61e934f2416e5edde41c31209a37ecd6f1a504e3b0e7d83a5c009454a1a",
+  "native_sha256": {
+    "native/rf-privacy/BurstCipher.cpp": "ba49a93e2d95845f156177e79ca25a41d3f31fdbe8261311dedf21a9a845bf13",
+    "native/rf-privacy/MiAllocator.cpp": "20d1c6a4c287e4d2c14b8f16633b2efce09b432931598eefdeecc09ba05ccdb3",
+    "native/rf-privacy/PrivacySignalling.cpp": "37e456fed48e627674d066cc412f2557a22a7418582afa1fd4a4269e2300645a",
+    "native/rf-privacy/QueueCipher.cpp": "416a4b301ce567b611780be18a54eac84fbd5ce88fc6c034bb4ee5686461ff78",
+    "native/rf-privacy/BurstCipher.hpp": "1e580ce65fbdad9f4bf6c8689f6478b0e9db718c942553ae82bdc23312ccb2db",
+    "native/rf-privacy/MiAllocator.hpp": "42351042a4964775eecd6ce4b6e44037af83e3823b1ea8ac298e42170aa35a20",
+    "native/rf-privacy/PrivacySignalling.hpp": "670ab5a34e22060963b185f1861335b3b974b779fd1fcea420a2acb88faefce6",
+    "native/rf-privacy/QueueCipher.hpp": "3fb29807c13c242c209e1c35fa1b52062b70bae86b835b3fd3cf8451dc3f4c6c",
+    "vendor/radiofoundry-ambe/ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079",
+    "vendor/radiofoundry-ambe/ambeFec.h": "21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947"
+  },
+  "capabilities": {
+    "schema": 1,
+    "rf_privacy_downlink": true,
+    "experimental": true,
+    "algorithm": "dmra-aes256",
+    "reverse_decryption": false,
+    "privacy_transaction_guard": true
+  },
+  "projects": {
+    "host": {
+      "repository": "https://github.com/g4klx/MMDVM-Host.git",
+      "commit": "e7757d2bc825287318c8ca51f6039ba92f21fc08",
+      "binary": "MMDVM-Host",
+      "version": "MMDVM-Host version 20261028 git #e7757d2",
+      "sha256": "878498f8304fe34c643d47c0fb334a15e4f12701249c83eaeffa05d8f2c8506c"
+    },
+    "gateway": {
+      "repository": "https://github.com/g4klx/DMRGateway.git",
+      "commit": "dba831cc441d77b4e9743d198ce3971543b18f66",
+      "binary": "DMRGateway",
+      "version": "DMRGateway version 20261028 git #dba831c",
+      "sha256": "52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{"changes": 0, "kernel_versions": {"kernel8.img": "6.18.65+rpt-rpi-v8", "kernel_2712.img": "6.18.65+rpt-rpi-2712"}, "remaining_upgrades": 0}
+e2fsck 1.47.2 (1-Jan-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs: 141032/740416 files (0.1% non-contiguous), 1242996/3012608 blocks
