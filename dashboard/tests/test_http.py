@@ -92,6 +92,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('GET','/updates.css')[0],200)
         self.assertEqual(self.request('GET','/api/updates')[0],401)
         self.assertEqual(self.request('POST','/api/updates/install',{})[0],401)
+        self.assertEqual(self.request('POST','/api/updates/fetch',{})[0],401)
 
     def test_updates_submission_requires_cookie_csrf_and_trusted_origin(self):
         from unittest.mock import patch
@@ -113,6 +114,19 @@ class HTTPTests(unittest.TestCase):
         with patch.object(self.controller,'execute',side_effect=execute):
             status,_,body=self.request('POST','/api/updates/install',payload,credentials)
         self.assertEqual(status,200);self.assertTrue(json.loads(body)['accepted'])
+
+    def test_download_submission_requires_login_csrf_origin_and_fixed_operation(self):
+        from unittest.mock import patch
+        account={'username':'admin','password':'A-long-test-password'}
+        self.request('POST','/api/bootstrap',account)
+        _,headers,body=self.request('POST','/api/login',account)
+        credentials={'Cookie':headers['Set-Cookie'].split(';')[0],'X-DMR-CSRF':json.loads(body)['csrf']}
+        self.assertEqual(self.request('POST','/api/updates/fetch',{}, {'Cookie':credentials['Cookie']})[0],403)
+        self.assertEqual(self.request('POST','/api/updates/fetch',{}, {**credentials,'Origin':'https://evil.invalid'})[0],403)
+        with patch.object(self.controller,'execute',return_value={'ok':True,'accepted':True}) as execute:
+            status,_,body=self.request('POST','/api/updates/fetch',{},credentials)
+        self.assertEqual(status,200);self.assertTrue(json.loads(body)['accepted'])
+        execute.assert_called_once_with({'operation':'update_fetch','settings':{}})
 
     def test_settings_is_separate_page_and_master_directory_requires_login(self):
         for path in ('/settings','/setup'):

@@ -92,12 +92,12 @@ class Controller:
                     "remote_configuration_lock_schema": RemoteConfig.configuration_lock_schema,
                     "remote_write_guard_schema": RemoteConfig.update_write_guard_schema,
                     "application_version": __version__}
-        if operation in ('update_status','update_install'):
+        if operation in ('update_status','update_install','update_fetch'):
             if self.dry_run:
                 return {'ok':True,'schema':1,'current_version':__version__,'runtime_ready':False,
-                        'trust_ready':False,'service_ready':False,'can_install':False,'state':'idle','phase':'idle','staged':[],'last_result':None} if operation=='update_status' else {'ok':False,'error':'更新组件尚未就绪，或有任务需要恢复'}
-            from .update_admin import status, queue_install
-            return status(self.maintenance_root) if operation=='update_status' else queue_install(self.maintenance_root,message.get('settings'))
+                        'trust_ready':False,'service_ready':False,'can_install':False,'channel_ready':False,'channel_name':None,'fetch_ready':False,'fetch_state':'unavailable','fetch_result':None,'can_fetch':False,'state':'idle','phase':'idle','staged':[],'last_result':None} if operation=='update_status' else {'ok':False,'error':'更新组件尚未就绪，或有任务需要恢复'}
+            from .update_admin import status, queue_install, queue_fetch
+            return status(self.maintenance_root) if operation=='update_status' else (queue_fetch if operation=='update_fetch' else queue_install)(self.maintenance_root,message.get('settings'))
         if operation in ("privacy_status", "privacy_apply"):
             return self.privacy.status() if operation == "privacy_status" else self.privacy.apply(message.get("settings"))
         if operation == "public_preferences":

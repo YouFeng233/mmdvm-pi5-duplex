@@ -8,6 +8,7 @@
 <section id="update-login" class="diagnostics" hidden><h2>请先登录管理员</h2><p>查看更新详情和安装版本需要管理员验证。</p><a class="view-switch" href="/settings?next=updates">登录后返回此页</a></section>
 <div id="update-content" hidden>
 <section class="diagnostics"><h2>设备状态</h2><dl><dt>当前应用版本</dt><dd id="current-version">—</dd><dt>维护组件</dt><dd id="runtime-state">—</dd><dt>可信发布</dt><dd id="trust-state">—</dd><dt>更新任务</dt><dd id="job-state">—</dd></dl><button id="refresh-update" type="button">刷新状态</button></section>
+<section class="diagnostics"><h2>从发布渠道获取</h2><dl><dt>发布渠道</dt><dd id="channel-name">—</dd><dt>下载状态</dt><dd id="fetch-state">—</dd></dl><p>下载后校验发布签名，完成后再选择安装。</p><button id="fetch-release" type="button" disabled>检查并下载应用更新</button></section>
 <section class="diagnostics"><h2>已暂存的版本</h2><p>安装前会重新核对签名和文件完整性。这里只列出已经下载到本机的应用包。</p>
 <form id="install-update"><label>选择版本<select id="staged-release" required disabled><option value="">暂无可安装版本</option></select></label>
 <p>安装期间网页和 OLED 可能短暂中断，此页会自动重新连接；服务重启后需要重新登录查看结果。不会自动重启树莓派。</p>

@@ -134,3 +134,28 @@ class UpdateAdminTests(unittest.TestCase):
 
     def test_fixture_root_cannot_implicitly_use_real_systemctl(self):
         with self.assertRaises(ValueError):admin.queue_install(self.root,{'staged_id':self.stage})
+
+    def channel(self):
+        path=self.root/'etc/dmr-updates/channel.json'
+        key_id=json.loads((path.parent/'bootstrap.json').read_text())['key_id']
+        path.write_text(json.dumps({'schema':1,'product':admin.bundles.PRODUCT,'name':'preview','key_id':key_id,'bundle_url':'https://updates.invalid/SYNTHETIC-PRIVATE-URL.zip'}))
+    def test_channel_queue_uses_fixed_unit_and_blocks_install_while_downloading(self):
+        self.channel();self.assertTrue(self.status()['can_fetch'])
+        self.assertTrue(admin.queue_fetch(self.root,{},runner=self.runner)['accepted'])
+        self.assertEqual(self.starts(),[['/usr/bin/systemctl','start','--no-block','dmr-app-fetch.service']])
+        result=self.status();self.assertEqual(result['fetch_state'],'downloading');self.assertFalse(result['can_install']);self.assertFalse(result['can_fetch'])
+        self.assertNotIn('PRIVATE',json.dumps(result))
+        with self.assertRaises(ValueError):self.queue()
+        with self.assertRaises(ValueError):admin.queue_fetch(self.root,{},runner=self.runner)
+    def test_fetch_rejects_url_arguments_missing_channel_and_busy_install(self):
+        with self.assertRaises(ValueError):admin.queue_fetch(self.root,{},runner=self.runner)
+        self.channel()
+        with self.assertRaises(ValueError):admin.queue_fetch(self.root,{'url':'https://arbitrary.invalid'},runner=self.runner)
+        self.queue()
+        with self.assertRaises(ValueError):admin.queue_fetch(self.root,{},runner=self.runner)
+    def test_fetch_result_is_filtered_and_does_not_prove_current_payload_integrity(self):
+        self.channel();path=self.tx.base/'fetch-result.json'
+        path.write_text(json.dumps({'schema':1,'ok':True,'staged_id':self.stage,'version':'0.1.0-test','sequence':18}))
+        self.assertTrue(self.status()['fetch_result']['ok'])
+        path.write_text(json.dumps({'schema':1,'ok':False,'url':'SYNTHETIC-PRIVATE-URL'}))
+        result=self.status();self.assertFalse(result['fetch_ready']);self.assertNotIn('PRIVATE',json.dumps(result))

@@ -277,7 +277,7 @@ class _HTTPSRedirects(HTTPRedirectHandler):
         return super().redirect_request(request,fp,code,message,headers,newurl)
 
 
-def download_and_stage(url,root=Path('/')):
+def download_and_stage(url,root=Path('/'),*,allow_current=False):
     _https_url(url)
     root=_device_root(root)
     _load_trust(root)  # No network request until local release trust is configured.
@@ -306,6 +306,13 @@ def download_and_stage(url,root=Path('/')):
             raise
         except (OSError,URLError,HTTPException,ValueError):
             raise BundleError('Update download failed') from None
+        if allow_current:
+            key,key_id,floor=_load_trust(root)
+            verified=verify_bundle(target,key,0)
+            _,current_key,current_floor=_load_trust(root)
+            if current_key!=key_id or current_floor!=floor:raise BundleError('Release trust changed during download')
+            if verified.manifest['sequence']<=floor:
+                return {'ok':True,'no_update':True,'version':verified.manifest['version'],'sequence':verified.manifest['sequence'],'downloaded':True,'https_only':True,'installed':False}
         result=stage_bundle(target,root)
     return {**result,'downloaded':True,'https_only':True}
 

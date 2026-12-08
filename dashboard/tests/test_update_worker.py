@@ -260,7 +260,7 @@ class FrozenRuntimeTests(unittest.TestCase):
         import shutil,tempfile
         if not shutil.which('systemd-analyze'):self.skipTest('systemd-analyze unavailable')
         project=Path(__file__).resolve().parents[2]
-        names=('dmr-app-recover.service','dmr-app-update@.service','dmr-app-update-recover.service',*MANAGED,*BACKGROUND)
+        names=('dmr-app-fetch.service','dmr-app-recover.service','dmr-app-update@.service','dmr-app-update-recover.service',*MANAGED,*BACKGROUND)
         with tempfile.TemporaryDirectory() as directory:
             units=[]
             for name in names:

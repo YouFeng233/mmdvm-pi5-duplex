@@ -1,0 +1,24 @@
+[Unit]
+Description=Download and verify a signed DMR application update
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service network.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -B -m dmr_dashboard.update_channel
+TimeoutStartSec=150
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dmr-updates /run/lock
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

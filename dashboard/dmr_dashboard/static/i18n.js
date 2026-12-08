@@ -5,6 +5,8 @@
  Object.assign(english,{"已就绪":"Ready","应用更新 · DMR Desk":"Application updates · DMR Desk","维护服务不可用":"Maintenance service unavailable","更新包标识无效":"Invalid staged update identifier"});
  Object.assign(english,{"未能确认更新任务状态，请刷新状态后再试":"Could not confirm the update job state. Refresh its status before trying again."});
  Object.assign(english,{"维护期间服务已重启，请重新登录查看结果。":"The service restarted during maintenance. Sign in again to view the result.","安装期间网页和 OLED 可能短暂中断，此页会自动重新连接；服务重启后需要重新登录查看结果。不会自动重启树莓派。":"The dashboard and OLED may briefly stop during installation. This page reconnects automatically; sign in again after the service restarts to view the result. The Raspberry Pi will not reboot automatically."});
+ Object.assign(english,{"从发布渠道获取": "Get updates from the release channel", "发布渠道": "Release channel", "下载状态": "Download status", "下载后校验发布签名，完成后再选择安装。": "The release signature is verified after download. Choose installation when ready.", "检查并下载应用更新": "Check and download application update", "稳定版": "Stable", "预览版": "Preview", "尚未配置发布渠道": "Release channel not configured", "正在下载并校验…": "Downloading and verifying…", "下载或校验失败，请重试": "Download or verification failed. Try again.", "已下载并通过校验": "Downloaded and verified", "尚未下载": "Not downloaded yet", "正在提交下载任务…": "Submitting download job…", "下载任务未能提交": "Could not submit download job", "下载组件尚未就绪，或有任务正在运行": "Download components are not ready, or another job is running", "未能确认下载任务状态，请刷新状态后再试": "Could not confirm download job state. Refresh before retrying."});
+ Object.assign(english,{"当前没有可安装的新版本":"No newer installable release is available"});
  const allowed = ["zh-CN", "en"];
  let saved = "";
  try { saved = localStorage.getItem("dmr.language") || ""; } catch {}

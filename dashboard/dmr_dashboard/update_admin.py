@@ -29,7 +29,7 @@ def runtime_ready(root):
 
 
 def _unit(name,runner):
-    if not (re.fullmatch(r'dmr-app-update@[0-9a-f]{32}\.service',name) or name=='dmr-app-update-recover.service'):raise ValueError('Invalid update unit')
+    if not (re.fullmatch(r'dmr-app-update@[0-9a-f]{32}\.service',name) or name in ('dmr-app-update-recover.service','dmr-app-fetch.service')):raise ValueError('Invalid update unit')
     result=runner(['/usr/bin/systemctl','show',name,'--property=LoadState,ActiveState,Result,Job'],capture_output=True,text=True,timeout=5,check=True)
     if len(result.stdout)>8192:raise ValueError('Invalid service state')
     data=dict(line.split('=',1) for line in result.stdout.splitlines() if '=' in line)
@@ -69,6 +69,7 @@ def _last(root):
 def status(root=Path('/'),*,runner=None):
     root=bundles._device_root(root)
     result={'ok':True,'schema':1,'current_version':__version__,'runtime_ready':runtime_ready(root),
+            'channel_ready':False,'channel_name':None,'fetch_ready':False,'fetch_state':'unavailable','fetch_result':None,
             'trust_ready':False,'service_ready':False,'state':'idle','phase':'idle','staged':[],'last_result':None}
     try:key,key_id,floor=bundles._load_trust(root);result['trust_ready']=True
     except (OSError,ValueError):key_id=None;floor=None
@@ -117,7 +118,31 @@ def status(root=Path('/'),*,runner=None):
                 result['staged'].append({'staged_id':path.name,'version':manifest['version'],'sequence':manifest['sequence']})
             except (OSError,ValueError):continue
         result['staged'].sort(key=lambda value:value['sequence'],reverse=True)
-    result['can_install']=result['runtime_ready'] and result['trust_ready'] and result['service_ready'] and result['state'] not in ('maintaining','recovery_required')
+    try:
+        from .update_channel import load_channel
+        channel=load_channel(root)
+        result.update(channel_ready=True,channel_name=channel['name'])
+        if result['runtime_ready'] and (root==Path('/') or runner is not None):
+            fetch=_unit('dmr-app-fetch.service',runner or subprocess.run)
+            result['fetch_ready']=True
+            result['fetch_state']='downloading' if fetch['queued'] or fetch['active'] in ('active','activating','deactivating') else 'failed' if fetch['failed'] or fetch['active']=='failed' else 'idle'
+        path=base/'fetch-result.json'
+        if os.path.lexists(path):
+            data=bundles._json(bundles._read_regular(path,4096,trusted=True))
+            if not isinstance(data,dict) or type(data.get('schema')) is not int or data['schema']!=1 or type(data.get('ok')) is not bool:raise ValueError('Invalid download result')
+            if data['ok']:
+                no_update=data.get('no_update') is True
+                expected={'schema','ok','version','sequence','no_update' if no_update else 'staged_id'}
+                if set(data)!=expected or not isinstance(data['version'],str) or not VERSION.fullmatch(data['version']) or not bundles._integer(data['sequence']):raise ValueError('Invalid download result')
+                result['fetch_result']={'ok':True,'version':data['version'],'sequence':data['sequence']}
+                if no_update:result['fetch_result']['no_update']=True
+                else:result['fetch_result']['staged_id']=_identifier(data['staged_id'])
+            elif set(data)=={'schema','ok'}:result['fetch_result']={'ok':False}
+            else:raise ValueError('Invalid download result')
+    except (OSError,ValueError,KeyError,subprocess.SubprocessError):
+        result['fetch_ready']=False
+    result['can_install']=result['runtime_ready'] and result['trust_ready'] and result['service_ready'] and result['state'] not in ('maintaining','recovery_required') and result['fetch_state']!='downloading'
+    result['can_fetch']=result['can_install'] and result['channel_ready'] and result['fetch_ready']
     return result
 
 
@@ -145,3 +170,16 @@ def _queue_locked(root,staged_id,runner):
         # its identity for status polling; never claim that nothing was installed.
         raise ValueError('未能确认更新任务状态，请刷新状态后再试') from None
     return {'ok':True,'accepted':True,'staged_id':staged_id}
+
+
+def queue_fetch(root,data,*,runner=None):
+    if not isinstance(data,dict) or data:raise ValueError('更新请求字段无效')
+    root=bundles._device_root(root)
+    if root!=Path('/') and runner is None:raise ValueError('Fixture roots require a simulated service runner')
+    with configuration_write(root):
+        if not status(root,runner=runner)['can_fetch']:raise ValueError('下载组件尚未就绪，或有任务正在运行')
+        try:
+            (runner or subprocess.run)(['/usr/bin/systemctl','start','--no-block','dmr-app-fetch.service'],check=True,capture_output=True,text=True,timeout=5)
+        except (OSError,subprocess.SubprocessError):
+            raise ValueError('未能确认下载任务状态，请刷新状态后再试') from None
+    return {'ok':True,'accepted':True}

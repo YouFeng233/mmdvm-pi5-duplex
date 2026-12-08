@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "environment": "Physical Raspberry Pi 5 ARM64 temporary roots; synthetic accounts, test-only signing/TLS keys and loopback HTTPS; no production runtime replacement",
+  "regression": {
+    "tests": 186,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 28.004,
+    "test_process_exit": 0,
+    "source_archive_sha256": "32f8e0978d31c9989b976f09099810964e7b3dda5b5b288ada6891ecd90d7bc0",
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false,
+    "test_root_removed_on_exit": true,
+    "cpu_affinity": "2,3"
+  },
+  "coverage": [
+    "Real HTTPS signed channel download and staging",
+    "Signed non-newer bundle reports no update without duplicate staging; invalid archive still rejected",
+    "Missing/invalid trust or channel fails before network",
+    "Pending/corrupt maintenance job rejects download",
+    "Writable or linked channel rejected",
+    "Channel change during request rejected",
+    "Update lock excludes installers and configuration writers while configuration readers remain usable",
+    "Fixed systemd queue and download/install mutual exclusion",
+    "HTTP login, CSRF and trusted Origin checks",
+    "New unit included in systemd-analyze dependency verification"
+  ],
+  "browser_fixture": {
+    "synthetic_only": true,
+    "english_and_chinese_observed": true,
+    "login_returns_to_update_page": true,
+    "download_disabled_during_job": true,
+    "install_disabled_during_job": true,
+    "verified_version_appears_and_install_enabled": true,
+    "fixture_stopped": true,
+    "no_newer_branch_visual_check": false
+  },
+  "source_lf_sha256": {
+    "dashboard/dmr_dashboard/control.py": "47ca559eb1fe3c3c4348fcf85b5d24f38e452dc1697fe78009acf78f64326f6a",
+    "dashboard/dmr_dashboard/server.py": "076dca36a9c5124319e99add466010f5578390db016e8e43d716e22077d0eafe",
+    "dashboard/dmr_dashboard/static/i18n.js": "d25f19f19a97e25cb485d58d4f8abd22f77bced74c079156e79a8c04900ad6d0",
+    "dashboard/dmr_dashboard/static/updates.html": "e645c9af7f33a19544539df3b9a8f1c5cfcc8fea9dfd8aabf0d31d4ceee1479a",
+    "dashboard/dmr_dashboard/static/updates.js": "4ddbe9c0ae254e7dbae4713b039166e59fb88a00406302dd1fe3d3e13a41c957",
+    "dashboard/dmr_dashboard/update_admin.py": "014dcce58077b2ae775b3380da49e691b3fcb86f0545a160babe350c821e3947",
+    "dashboard/dmr_dashboard/update_bundle.py": "01a89e535c4f9481ecb0397ca15464dbdb9b3227f69b7ee7b3520b6c7faa76b5",
+    "dashboard/tests/test_http.py": "53887bcdf487887ba8099db6b80c9d313cba809c0d1568b378ce04519d4ee505",
+    "dashboard/tests/test_update_admin.py": "5f0a5918300767159d9f75fbda5da1ada982af778d5046490fa9d262f5479292",
+    "dashboard/tests/test_update_worker.py": "8ab85f129838d80f91656e24d40c490adb18aba04e7f8c0f2f71204fc61e60d1",
+    "scripts/prepare-gui-test-image.sh": "370015a37e4834b124619e74adbd491cc72aed4cb3fd9598e7ef569908b7ba0c",
+    "dashboard/dmr_dashboard/update_channel.py": "ed7f6308485837e68b10ab3c66997fe9ea79a3a6ad35e5a1513fd6568153e930",
+    "dashboard/tests/test_update_channel.py": "a30117fbd71d929ad1ec86ac4fac01095d0760ee26c43962ab6b3b03b4fdde4b",
+    "deploy/systemd/dmr-app-fetch.service": "ffd992fdb02ea5f5579a8efc5ceb29346616460a37d9305b21d3874c9f181560"
+  },
+  "limits": [
+    "systemctl runner for submission tests is simulated; download service has not run under actual systemd sandbox yet",
+    "No formal production release key, channel or signed release bundle provisioned",
+    "No production Pi update or new image publication",
+    "Kernel/system-package and full-image updates, migrations and storage cleanup remain incomplete"
+  ]
+}

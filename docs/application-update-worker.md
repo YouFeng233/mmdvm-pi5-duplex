@@ -67,3 +67,6 @@ Docker恢复后，从只读Preview12基线复制可丢弃测试镜像，冻结�
 
 
 后续[同盘开机恢复验证](validation/application-update-reboot/README.md)：同步写入模型下125项通过，175项ARM64隔离回归通过；普通writeback模式曾失败，实体TF卡断电仍未验收。现机与Preview12附件未更新。
+
+
+后续源码已加入[发布渠道后台下载](application-update-channel.md)：管理员可请求预配HTTPS渠道，验签后暂存，下载不自动安装。186项ARM64隔离回归通过；真实下载服务沙箱及正式发布信任仍待联调，现机与发布镜像未更新。
