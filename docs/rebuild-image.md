@@ -115,6 +115,8 @@ docker run --rm --platform linux/arm64 --network none \
 
 [ARM64 回归记录](validation/factory-application-arm64.json)覆盖这一步的临时签名夹具及整个应用测试集；不替代实际新镜像的冷启动验收。
 
+工厂镜像中的 `/opt/dmr-install/scripts` 携带当前完整构建脚本目录，供镜像内同一测试集检查 shell 入口及独立更新演练源码；这些源码不会安装为测试服务或首启钩子。实际候选测试曾捕获旧的部分复制流程缺少 `prepare-image.sh` 与 `application-update-selftest.py`，构建因此拒绝发布。
+
 ## 内核提取工具环境
 
 `extract-qemu-kernel.sh` 需要 `fdtput`。在现有镜像操作容器基础上运行 `docker build -f containers/Dockerfile.kernel-extract -t mmdvm-image-tools:kernel-extract .`，使用该工具镜像只读挂载候选与项目、单独挂载可写 `/kernel` 后执行提取脚本。设备树工具只进入构建工具容器，不为模拟器修改生产设备树；测试DTB仍位于独立目录。
