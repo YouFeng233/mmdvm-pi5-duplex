@@ -65,3 +65,5 @@ Preview 9 不含射频加密；Preview 10 development 已接入默认关闭的�
 [Preview 13](preview-13.md)增加独立应用更新器与公开签名索引，211/30/167项镜像内应用、出厂与完整桌面更新链检查通过；本表首段和对应行已同步。历史版本段落保留原版本检查数。整机中断重启的缓存模式问题与受控复现见[取证记录](validation/update-cache-forensics/README.md)；后续[同盘中断重启180项检查](validation/preview-13/reboot/README.md)已通过，物理断电仍待验收。
 
 Preview13 成品只读提取的297个应用文件与两个核心摘要匹配后，[Caller/白名单链路](validation/preview-13/caller-pipeline-arm64.json)12组上行与4组下行通过；[来源记录](validation/preview-13/caller-pipeline-provenance.json)。包括未录入ID不上送且不显示活动、关闭白名单可通过、双时隙独立状态、呼号/国家查询、国旗资源及OLED软件渲染。此记录不替代真实手台、活动Caller浏览器DOM或实体屏幕测试。
+
+Preview13 [活动Caller浏览器呈现](validation/preview-13/caller-browser/README.md)补充15项实际ARM64 Chromium DOM/CSS检查，合计129项流程通过及正常关机；合成API响应验证界面，不替代前述独立MQTT链路或实体屏幕。三张中英文七英寸及电脑面板截图已视觉检查。

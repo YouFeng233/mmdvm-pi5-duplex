@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "passed": true,
+  "checks": 129,
+  "new_caller_browser_checks": 15,
+  "test_source_commit": "194a57cd202673713f15a510873dc0825271329e2a01128b8711f05d3a5f3595",
+  "factory_image_build_source": "b57cb13bf930e41410d7278708ae0b0f5d2cc4cbf036b0b9da1c2704e7ab36e3",
+  "factory_raw_sha256": "28268461c55428ec18f00c7a271dde53c59c845f057d09b566f8808a5b23ba16",
+  "container_image_id": "sha256:ddc4f07045c36adb834db6fb6a04af89aac89e07d7d5067438fb82fd8966b5d1",
+  "application_overlay": false,
+  "synthetic_api_responses_in_browser": true,
+  "new_backend_or_mqtt_pipeline_assertion": false,
+  "real_brandmeister_contacted": false,
+  "physical_rf_or_display_test": false,
+  "screenshots_visually_reviewed": true,
+  "signed_index_channel_flags_enabled": false,
+  "signed_index_evidence": "../gui-cold-boot-verification.json (separate 167-check run)",
+  "cache_mode": "directsync",
+  "normal_shutdown": true,
+  "physical_pi_changed": false,
+  "serial_log_sha256": "b4969ea89ad4acc7ae05e49547c19fdf9685b7e217b127834381b8eb5abb94b3",
+  "test_files_sha256": {
+    "scripts/gui-boot-selftest.py": "c230ac17200698c2d2f24114b41dddc5d7fc13b95ecc821c88afd6ea44ce5546",
+    "scripts/prepare-gui-test-image.sh": "b133fd705f8ce48096824e3f9dc68a5fee4ca164a8612d20abfda6ba5c90b5fd",
+    "scripts/test-fixtures/caller-browser-selftest.py": "bf11ec0e4be057453584bb5c6ed201dff636a4f28798810e8f82a48bfc5464f7",
+    "scripts/test-fixtures/caller-browser-states.json": "b17180497290daf3fbdd20148fbe96c0577258e1d31aaa660b4deeb9bcdbd3a4"
+  }
+}

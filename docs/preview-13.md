@@ -36,3 +36,5 @@ Preview12 及更早镜像未包含本版完整独立更新运行时和出厂信�
 [GitHub 独立组装任务](https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48117897994)成功；重组原始摘要及压缩摘要与本地已测试镜像完全相同。签名更新索引已启用。29个附件的大小和服务端摘要、28个小附件匿名完整下载、大镜像匿名头尾范围均核对通过，见[公开核验](validation/preview-13/public-release-verification.json)。实际Pi5在临时根目录读取公共索引并核验正式公钥成功，配置、程序和五个服务均未变化；这不是把现机升级到本版，见[临时公网索引检查](validation/preview-13/public-index-pi-verification.json)。
 
 补充：[更新中断后整机重启](validation/preview-13/reboot/README.md)180项通过，使用 `directsync` 在未提交更新检查点强停整个隔离虚拟机，再以同盘重启；保留管理员凭据、设置和版本记录。未覆盖成品应用，第二次正常关机；不是实体TF断电证明。
+
+补充：[活动Caller实际Chromium呈现](validation/preview-13/caller-browser/README.md)129项流程检查通过，其中15项新断言验证双时隙、中英文、国旗、筛选和稳定灰色卡片。使用合成API响应，未覆盖成品应用；不是新的真实RF/MQTT链路证明。
