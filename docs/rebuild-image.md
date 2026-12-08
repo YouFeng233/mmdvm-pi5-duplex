@@ -85,3 +85,22 @@ python3 scripts/prepare-source-bundle.py \
 已完成[独立 ARM64 核心安装验证](validation/rf-privacy/image-core-integration.json)：24 个对应源码文件匹配，两个已安装程序实际运行、能力报告与清单一致，14 项安装/源码包回归检查全部通过。该记录只覆盖核心交付接入，不代表完整 Preview 10 镜像已经通过测试或发布。
 
 旧 factory base 中的普通 `dmr-boot-selftest` 只在与仓库历史启动验证脚本逐字节一致时，才允许从新候选副本移除；未知内容或测试夹具标记仍直接拒绝。候选出厂检查要求该脚本、测试钩子及所有加密密钥/状态均不存在。
+
+
+实验 Host 的编译可使用仓库提供的 `containers/Dockerfile.rf-privacy-test`（在 ARM64 基础编译容器上增加 OpenSSL 开发库）：
+
+```sh
+docker build --platform linux/arm64 -f containers/Dockerfile.build -t mmdvm-dmr-builder:dev .
+docker build --platform linux/arm64 -f containers/Dockerfile.rf-privacy-test -t mmdvm-rf-privacy-test:dev .
+# 先将基础编译容器 /artifacts/dmr 提取至独立 baseline-binaries 目录。
+# /sources 为发布附件 MMDVM-DMR-upstream-source.zip 解压目录；/privacy-output 必须为独立输出目录。
+docker run --rm --platform linux/arm64 --network none \
+  --mount type=bind,src=/absolute/project,dst=/project,readonly \
+  --mount type=bind,src=/absolute/sources,dst=/sources,readonly \
+  --mount type=bind,src=/absolute/baseline-binaries,dst=/baseline,readonly \
+  --mount type=bind,src=/absolute/privacy-output,dst=/privacy-output \
+  mmdvm-rf-privacy-test:dev python3 /project/scripts/build-privacy-host.py \
+  --source-bundle /sources --gateway-binaries /baseline --output /privacy-output
+```
+
+将 `/privacy-output` 的核心产物放入专用候选项目的 `build/arm64`，再按上面的显式实验镜像流程安装。实际生产内容以 `image_build_source_commit` 为准；Release 源码提交同时包含后续的验证记录、冷启动测试和发布工作流，发布前须逐文件确认应用与原生源码仍匹配已测试镜像。不要将测试镜像、测试账户、调试 drop-in 或密钥目录当成出厂输入。
