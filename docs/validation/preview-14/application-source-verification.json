@@ -1,0 +1,17 @@
+{
+  "source_commit": "6390a79d1acd3a39e32fc1ebf7c52a26b78b62ea2784026c0b02691a91c8d279",
+  "files": 297,
+  "changed_files": [
+    "dmr_dashboard/__init__.py",
+    "dmr_dashboard/diagnostics.py",
+    "dmr_dashboard/static/app.js",
+    "dmr_dashboard/static/i18n.js",
+    "dmr_dashboard/static/settings.js"
+  ],
+  "source_matches_signed_payload_with_text_crlf_lf_normalization": true,
+  "application_only": true,
+  "native_core_or_configuration_included": false,
+  "formal_install_checks": 112,
+  "installed_application_tests": 214,
+  "application_tests_skipped": 0
+}
