@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T03:35:14.431721+00:00",
+  "file": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.11-dev.img.xz",
+  "compressed_bytes": 1646923104,
+  "compressed_sha256": "6d276c622a38ede7d6643f73ab8b9fd10608e91bb9e23684d22a9c389dc58245",
+  "raw_sha256": "7c8fcbc6e7cfb9f6f49959f205c730a9bc9bf504c8584289f6aa84dbac01a0fc",
+  "xz_full_decompression_matches_candidate": true,
+  "package_container_exit_code": 0,
+  "export_copy_digest_verified": true,
+  "release_published": false
+}

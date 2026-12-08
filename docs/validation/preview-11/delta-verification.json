@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T03:36:26.460830+00:00",
+  "base_release": "v0.1.0-preview.10-dev",
+  "base_reference_raw_sha256": "5c042595c217cbc50c653f57ad41ac7ab10be2e984b1eb21a9c8fb2102770974",
+  "target_raw_sha256": "7c8fcbc6e7cfb9f6f49959f205c730a9bc9bf504c8584289f6aa84dbac01a0fc",
+  "delta_file": "transport-public-preview-11-dev.vcdiff",
+  "delta_sha256": "d914a0e1267e212d824cbe3af6be660fb27439f94a7d91e26a151d6302da2234",
+  "delta_bytes": 7543701,
+  "full_reconstruction_sha256_matches": true,
+  "delta_container_exit_code": 0
+}
