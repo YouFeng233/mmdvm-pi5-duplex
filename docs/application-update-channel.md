@@ -28,3 +28,30 @@
 首次尝试在成功完成第一包下载后，测试观察器等待超时，整轮明确记录为失败。观察器改为检查新写入结果加实际终止状态后，第二轮完整通过；未修改生产下载逻辑来放宽测试。两个尝试的日志与截图已导出本地，测试磁盘副本按用户要求及时删除，不能宣称仍保留整盘重放能力。新测试助手、标记和测试CA已加入工厂禁止项。
 
 [真实服务验证摘要](validation/update-channel-systemd.json) · [Docker测试副本清理](docker-test-cleanup.md)。正式发布信任、设备实装、系统/内核更新与迁移仍待完成，Preview12附件未变化。
+
+
+## 带签名的版本索引（后续源码）
+
+固定包地址模式继续兼容。为持续发现新Preview且不改写旧发布附件，新增索引模式；根权限预配的channel.json把`bundle_url`替换为`index_url`，两者不能同时出现：
+
+```json
+{"schema":1,"product":"mmdvm-pi5-duplex","name":"preview","key_id":"与bootstrap和发布公钥对应的SHA256","index_url":"https://updates.example.invalid/preview.json"}
+```
+
+这仍是不可用的示例地址，正式信任和渠道尚未部署。索引外层只有base64编码的原始metadata与Ed25519签名，设备用既有发布公钥验签原始字节后才使用其中的下载URL。签名内容绑定产品、ARM64、应用种类、stable/preview渠道、公钥ID、版本、发布序号、ZIP摘要、签发与到期时间；索引最多16KiB，HTTPS不允许降级。
+
+默认索引有效期30天，最长90天，允许最多5分钟签发时钟偏差。设备时间须正确；过期或异常未来时间拒绝发现更新。发布者可以给同一不可变包重新签发索引，无需修改包或已有发布附件。索引不是完整TUF实现，也不证明全局最新：有效期内首次见到的旧签名索引仍可能高于本机安装下限。
+
+每个渠道在受保护的`/var/lib/dmr-updates/index-preview.json`或`index-stable.json`持久保存最高已见索引序号及版本/摘要身份。拒绝较旧索引和同序号换包；同一包更新索引有效期或URL允许。序号状态损坏、链接或公钥不符会拒绝继续，不自动重置。此状态独立于最高已安装序号，下载失败也不降低已见序号。密钥轮换和旧状态迁移仍待实现。
+
+有效索引不高于已安装下限时直接返回无新版本，不再次下载ZIP。需要下载时，实际ZIP仍须通过原有发布验签，其版本、序号和整体摘要还必须与索引一致，才能暂存。索引过期约束网络发现，不追溯撤销已经合法暂存的包；安装仍按包签名及已安装序号校验。
+
+发布者工具为`scripts/build-update-index.py`，从实际已签名包读取版本/序号/摘要并用同一Ed25519私钥签索引；不接受手填包摘要，不覆盖既有输出。示例：
+
+```sh
+python3 scripts/build-update-index.py --bundle application.zip --signing-key /secure/release.pem --bundle-url https://updates.example.invalid/releases/version/application.zip --channel preview --output preview-index.json --validity-days 30
+```
+
+先发布并核对不可变包，再发布新的索引；私钥不进入仓库、镜像或网页。有效期届满前需续签索引，当前没有自动续签发布任务。正式密钥管理与出厂bootstrap仍待接入。
+
+[197项ARM64隔离回归](validation/release-index-arm64.json)全部通过，包含11项新增签名索引检查及真实HTTPS索引→ZIP链路、摘要/版本/序号不一致拒绝。此前150项完整VM验收使用固定包地址模式，不能直接当作本索引模式的真实systemd验收。现机和已发布Preview12保持原样；本轮未创建Docker volume。

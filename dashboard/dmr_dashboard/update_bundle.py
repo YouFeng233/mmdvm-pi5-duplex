@@ -41,6 +41,10 @@ def _integer(value):
     return type(value) is int and 0 <= value < 2**63
 
 
+def _version(value):
+    return isinstance(value,str) and len(value)<=64 and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:[.\-][A-Za-z0-9]+)*)?',value) is not None
+
+
 def _read_regular(path, limit, trusted=False, secret=False):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
     try:
@@ -106,7 +110,7 @@ def _manifest(data,key_id,minimum_sequence):
     if value['key_id']!=key_id:
         raise BundleError('Signing key identity differs')
     version=value['version']
-    if not isinstance(version,str) or len(version)>64 or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:[.\-][A-Za-z0-9]+)*)?',version):
+    if not _version(version):
         raise BundleError('Invalid release version')
     files=value['files']
     if not isinstance(files,dict) or not REQUIRED<=set(files) or not 1<=len(files)<=MAX_FILES:
@@ -277,8 +281,9 @@ class _HTTPSRedirects(HTTPRedirectHandler):
         return super().redirect_request(request,fp,code,message,headers,newurl)
 
 
-def download_and_stage(url,root=Path('/'),*,allow_current=False):
+def download_and_stage(url,root=Path('/'),*,allow_current=False,expected=None):
     _https_url(url)
+    if expected is not None and (not isinstance(expected,dict) or set(expected)!={'version','sequence','archive_sha256'} or not _version(expected['version']) or not _integer(expected['sequence']) or expected['sequence']==0 or not isinstance(expected['archive_sha256'],str) or not re.fullmatch('[0-9a-f]{64}',expected['archive_sha256'])):raise BundleError('Invalid expected release metadata')
     root=_device_root(root)
     _load_trust(root)  # No network request until local release trust is configured.
     cache=_under(root,'var/lib/dmr-updates/downloads');cache.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -306,12 +311,13 @@ def download_and_stage(url,root=Path('/'),*,allow_current=False):
             raise
         except (OSError,URLError,HTTPException,ValueError):
             raise BundleError('Update download failed') from None
-        if allow_current:
+        if allow_current or expected is not None:
             key,key_id,floor=_load_trust(root)
             verified=verify_bundle(target,key,0)
             _,current_key,current_floor=_load_trust(root)
             if current_key!=key_id or current_floor!=floor:raise BundleError('Release trust changed during download')
-            if verified.manifest['sequence']<=floor:
+            if expected is not None and (verified.archive_sha256!=expected['archive_sha256'] or verified.manifest['version']!=expected['version'] or verified.manifest['sequence']!=expected['sequence']):raise BundleError('Downloaded bundle differs from signed index')
+            if allow_current and verified.manifest['sequence']<=floor:
                 return {'ok':True,'no_update':True,'version':verified.manifest['version'],'sequence':verified.manifest['sequence'],'downloaded':True,'https_only':True,'installed':False}
         result=stage_bundle(target,root)
     return {**result,'downloaded':True,'https_only':True}

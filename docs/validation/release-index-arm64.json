@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "environment": "Physical Pi5 ARM64, temporary roots, actual OpenSSL Ed25519 and loopback HTTPS, temporary signing and TLS keys only; systemctl submission tests use simulated runners",
+  "regression": {
+    "tests": 197,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 30.701,
+    "test_process_exit": 0,
+    "source_archive_sha256": "45a782446793eb2ba29cde4540f82f5004f552c58b8e517788e77a6b9775049a",
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false,
+    "test_root_removed_on_exit": true,
+    "cpu_affinity": "2,3"
+  },
+  "coverage": [
+    "Producer signs metadata bound to actual verified bundle identity and archive hash; refuses output overwrite",
+    "Actual signature tampering, wrong key/channel/product/architecture and malformed envelope rejected",
+    "Signed expired/future-dated/overlong index, invalid sequence, URL and version rejected",
+    "Seen index sequence cannot decrease or bind a different version/hash; same-package renewal accepted",
+    "Corrupt or linked index sequence state rejected",
+    "Untrusted index cannot become a bundle URL request",
+    "Real HTTPS index discovery then signed ZIP staging",
+    "Real HTTPS archive digest, version or sequence mismatch rejected before staging",
+    "Already installed valid index reports no newer bundle without another ZIP download",
+    "Index download size, truncation and HTTP downgrade rejected"
+  ],
+  "source_lf_sha256": {
+    "dashboard/dmr_dashboard/release_index.py": "7439b12906c817cc5912470580a4a234f1e6bbd721f333cdd33e189e11aa77e1",
+    "dashboard/dmr_dashboard/update_bundle.py": "ae5bdbcbb19487f71a61e8d1373e6acf946006dd989d08abb28aeadf1eb88aaa",
+    "dashboard/dmr_dashboard/update_channel.py": "d9ecfd82f6afde9cad62a0846bf0fc76f70127bd4661d72c2ebec0219c1a3520",
+    "dashboard/tests/test_release_index.py": "7cde4a8fd2d473b85fb3b92d5053cc6bb4dad3d07af6eb0dade1923ee6733678",
+    "scripts/build-update-index.py": "e6fd60ca3ef712734dcfb0267f4145748141559e1413209019072f272412a71b"
+  },
+  "docker": {
+    "new_named_volumes_created": 0,
+    "temporary_container_removed": true,
+    "previous_kept_volume_count": 8
+  },
+  "limits": [
+    "No formal production signing key or public index/channel provisioned",
+    "Signed-index mode has not run inside actual systemd sandbox or a newly published image yet; earlier 150 VM checks used direct bundle channel mode",
+    "No production Pi5 update, physical TF-card power-loss or active RF continuity test",
+    "Clock must be correct; index expiry limits discovery, not the validity of already staged application bundles",
+    "Signed index plus highest-seen sequence does not prove global latest availability",
+    "Key rotation, database migration, kernel/system updater and device staging cleanup remain incomplete"
+  ]
+}
