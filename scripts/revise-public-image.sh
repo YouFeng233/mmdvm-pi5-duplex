@@ -32,8 +32,13 @@ m=json.loads((r/'etc/dmr-image.json').read_text())
 assert m['identity_seed'] is False, 'Only a public factory-clean base is permitted'
 for p in ['etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf','var/lib/dmr-dashboard/auth.sqlite','etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/configured','etc/mmdvm-dmr/Host.ini','etc/mmdvm-dmr/Gateway.ini','etc/mmdvm-dmr/OLED.json','etc/mmdvm-dmr/Fan.json','etc/mmdvm-dmr/WifiCountry.json','etc/cloudflared/token']:
  assert not (r/p).exists(),p
-for p in ['etc/mmdvm-dmr/RFPrivacy.key','etc/mmdvm-dmr/Privacy.json','etc/mmdvm-dmr/.RFPrivacy.pending','var/lib/mmdvm-dmr/privacy','etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','usr/local/sbin/dmr-boot-selftest','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']:
+for p in ['etc/mmdvm-dmr/RFPrivacy.key','etc/mmdvm-dmr/Privacy.json','etc/mmdvm-dmr/.RFPrivacy.pending','var/lib/mmdvm-dmr/privacy','etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']:
  assert not os.path.lexists(r/p),p
+legacy=r/'usr/local/sbin/dmr-boot-selftest'
+if os.path.lexists(legacy):
+ assert legacy.is_file() and not legacy.is_symlink(), 'Unexpected legacy boot helper'
+ assert legacy.read_bytes()==Path('/project/scripts/boot-selftest.py').read_bytes(), 'Unknown boot helper; refusing removal'
+ legacy.unlink()
 assert not list((r/'var/lib/dmr-ids').iterdir())
 assert not list((r/'etc/NetworkManager/system-connections').glob('*.nmconnection')), 'User Wi-Fi profiles are not factory input'
 PY
