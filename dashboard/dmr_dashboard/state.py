@@ -183,7 +183,15 @@ class State:
     def snapshot(self):
         with self.lock:
             now = self.clock()
+            # MQTT can stay connected after Host exits or the modem resets.
+            # Preserve history, but do not present a known broken radio as live.
+            radio_unavailable = (
+                self.services.get("host") in ("inactive", "failed", "deactivating")
+                or self.modem.get("open") is False
+            )
             for slot in (1, 2):
+                if radio_unavailable:
+                    self._finish(slot, "interrupted", now)
                 call = self.slots[slot]
                 if call and now - call["started"] > 300:
                     self._finish(slot, "stale", now)
