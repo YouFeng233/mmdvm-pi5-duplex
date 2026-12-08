@@ -33,4 +33,4 @@ Preview12 及更早镜像未包含本版完整独立更新运行时和出厂信�
 
 记录：[工厂构建](validation/preview-13/factory-build.json)、[镜像内测试](validation/preview-13/rootfs-tests.log)、[冷启动](validation/preview-13/gui-cold-boot-verification.json)、[测试来源](validation/preview-13/gui-run-provenance.json)、[压缩](validation/preview-13/packaging-verification.json)、[精确传输](validation/preview-13/transport-verification.json)。
 
-[GitHub 独立组装任务](https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48117897994)成功；重组原始摘要及压缩摘要与本地已测试镜像完全相同。签名更新索引已启用，公开附件下载核对另行记录。
+[GitHub 独立组装任务](https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48117897994)成功；重组原始摘要及压缩摘要与本地已测试镜像完全相同。签名更新索引已启用。29个附件的大小和服务端摘要、28个小附件匿名完整下载、大镜像匿名头尾范围均核对通过，见[公开核验](validation/preview-13/public-release-verification.json)。实际Pi5在临时根目录读取公共索引并核验正式公钥成功，配置、程序和五个服务均未变化；这不是把现机升级到本版，见[临时公网索引检查](validation/preview-13/public-index-pi-verification.json)。
