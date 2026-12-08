@@ -1,0 +1,34 @@
+{
+  "checked_utc": "2026-12-08T04:38:51.472701+00:00",
+  "read_only": true,
+  "application_version": "0.1.0-preview.9-dev",
+  "kernel": "6.18.65+rpt-rpi-2712",
+  "temperature": 47.4,
+  "brandmeister": "connected",
+  "modem_open": true,
+  "active_slot_count": 1,
+  "units": {
+    "mmdvm-dmr-host": "active",
+    "mmdvm-dmr-gateway": "active",
+    "dmr-dashboard": "active",
+    "dmr-control": "active",
+    "dmr-oled": "active"
+  },
+  "drm_connector_status": {
+    "card1-HDMI-A-1": "disconnected",
+    "card1-Writeback-1": "unknown",
+    "card1-HDMI-A-2": "disconnected",
+    "card1-Writeback-2": "unknown"
+  },
+  "oled_state": "sending",
+  "oled_model": "sh1106_128x64",
+  "oled_pixel_shift_enabled": true,
+  "application_hotfix_sha256": {
+    "diagnostics.py": "7a6df514deac64934d68ef834dd8e95aebc01aa8a252cbdc2e3fb5610a20c53d",
+    "state.py": "fc1156a75542bb153344b5cf8b853b220f51cd62ca182908820c0bb27ad6b4e5"
+  },
+  "native_binary_sha256": {
+    "MMDVM-Host": "9011155c48840a667886e8b7bf981fc31e9798e78aeac33b59f45cfdf68a3573",
+    "DMRGateway": "25df28dfd141d28764c8a352d74163d236dd1ea26c84aa53346d95f6c6c45d48"
+  }
+}
