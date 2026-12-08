@@ -84,6 +84,36 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 
+    def test_updates_page_is_separate_and_details_require_admin(self):
+        status,_,page=self.request('GET','/settings/updates')
+        self.assertEqual(status,200);self.assertIn(b'/updates.js',page)
+        self.assertIn(b'/settings?next=updates',page);self.assertNotIn(b'<dialog',page)
+        self.assertEqual(self.request('GET','/updates.js')[0],200)
+        self.assertEqual(self.request('GET','/updates.css')[0],200)
+        self.assertEqual(self.request('GET','/api/updates')[0],401)
+        self.assertEqual(self.request('POST','/api/updates/install',{})[0],401)
+
+    def test_updates_submission_requires_cookie_csrf_and_trusted_origin(self):
+        from unittest.mock import patch
+        account={'username':'admin','password':'A-long-test-password'}
+        self.request('POST','/api/bootstrap',account)
+        _,headers,body=self.request('POST','/api/login',account)
+        credentials={'Cookie':headers['Set-Cookie'].split(';')[0],'X-DMR-CSRF':json.loads(body)['csrf']}
+        status,_,body=self.request('GET','/api/updates',headers=credentials)
+        self.assertEqual(status,200);self.assertFalse(json.loads(body)['can_install'])
+        payload={'staged_id':'1'*32}
+        self.assertEqual(self.request('POST','/api/updates/install',payload,{'Cookie':credentials['Cookie']})[0],403)
+        self.assertEqual(self.request('POST','/api/updates/install',payload,{**credentials,'Origin':'https://evil.invalid'})[0],403)
+        original=self.controller.execute
+        def execute(message):
+            if message.get('operation')=='update_install':
+                self.assertEqual(message['settings'],payload)
+                return {'ok':True,'accepted':True,'staged_id':'1'*32}
+            return original(message)
+        with patch.object(self.controller,'execute',side_effect=execute):
+            status,_,body=self.request('POST','/api/updates/install',payload,credentials)
+        self.assertEqual(status,200);self.assertTrue(json.loads(body)['accepted'])
+
     def test_settings_is_separate_page_and_master_directory_requires_login(self):
         for path in ('/settings','/setup'):
             status,_,body=self.request('GET',path)
@@ -144,7 +174,7 @@ class HTTPTests(unittest.TestCase):
 
     def test_public_pages_expose_only_the_default_language(self):
         self.controller.execute({"operation":"apply","settings":{"callsign":"TEST1","dmr_id":1000001,"hotspot_password":"private-language-test-secret","ui_language":"en","rf_whitelist_enabled":True,"rf_whitelist_ids":[1000001]}})
-        for path in ("/dashboard","/screen","/settings","/setup"):
+        for path in ("/dashboard","/screen","/settings","/setup","/settings/updates"):
             status,_,body=self.request("GET",path)
             self.assertEqual(status,200)
             self.assertIn(b'lang="en" data-default-language="en"',body)

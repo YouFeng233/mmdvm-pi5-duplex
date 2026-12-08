@@ -103,7 +103,7 @@ class UpdateWorker:
         self.base=bundles._under(self.root,'var/lib/dmr-updates')
         self.job=self.base/'job.json'
     def _lock(self):
-        return configuration_lock(self.root/'run/lock/dmr-updates.lock',timeout=0.2)
+        return configuration_lock(self.root/'run/lock/dmr-updates.lock',timeout=10)
     def _read(self):
         value=bundles._json(bundles._read_regular(self.job,16384,trusted=True))
         fields={'schema','id','stage_id','transaction_id','snapshot_id','sequence','version','original'}
@@ -130,6 +130,8 @@ class UpdateWorker:
         self.services.stop(off);self.services.start(on)
         if any(self.services.state(unit) is not desired[unit] for unit in units):raise WorkerError('Original service state was not restored')
     def _finish(self,result):
+        record=self._read()
+        result.update(staged_id=record['stage_id'],version=record['version'])
         _atomic_json(self.base/'last-result.json',result)
         self.job.unlink();bundles._sync_directory(self.base)
         return result
@@ -145,6 +147,7 @@ class UpdateWorker:
             if not coordinated(capabilities):raise WorkerError('Install coordinated maintenance components first')
             record={'schema':1,'id':uuid.uuid4().hex,'stage_id':stage_id,'transaction_id':None,'snapshot_id':None,
                     'sequence':release.manifest['sequence'],'version':release.manifest['version'],'original':original}
+            _atomic_json(self.base/'request.json',{'schema':1,'staged_id':stage_id})
             self._save(record)
             try:
                 self._stop()

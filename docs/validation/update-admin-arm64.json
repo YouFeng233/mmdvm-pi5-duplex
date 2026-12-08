@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "environment": "Physical Pi 5 ARM64 isolated source regression; local Windows browser synthetic fixture",
+  "tests": {
+    "total": 170,
+    "admin_boundary_specific": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 25.008,
+    "javascript_syntax_checks": [
+      "updates.js",
+      "settings.js",
+      "i18n.js"
+    ]
+  },
+  "source_archive_sha256": "d456eddda22ef2a855b38239d32bb6124336ebbe299be4fb9398fc1647cbc74b",
+  "staged_git_files_sha256": {
+    "dashboard/dmr_dashboard/control.py": "68ee7be63eed57538703abfc4d86343f79c263c332c8d09a86f4ca33bebc834f",
+    "dashboard/dmr_dashboard/server.py": "0cf494f8ae209c700049a3c54a831cf8dc2a79f8c35b1b58576393b5035cdeb3",
+    "dashboard/dmr_dashboard/static/i18n.js": "50af236da44ea2998ae575571be3318aff6f54a1780ebc40d1f84c61a8c72ef2",
+    "dashboard/dmr_dashboard/static/settings.html": "68386dde9270571e7119f9971793b9ca1baf921ff83278d9686c2ef15541cd74",
+    "dashboard/dmr_dashboard/static/settings.js": "ebb8e322e9e5e1e7d154f5086bbacb13f36f0b39b6de1ab366fa05fcde234219",
+    "dashboard/dmr_dashboard/static/updates.css": "fc048b3c299c29687456a89089b11dd66a4ca2e9f562e22acf7c1edc0f85faf4",
+    "dashboard/dmr_dashboard/static/updates.html": "dd91c711f93e33dab40d9a04f39a1f994640b7c95a694b51c804b74ef3b47787",
+    "dashboard/dmr_dashboard/static/updates.js": "e496faaef4828357dabef74dd40a214d22c23bfb431fb41c8da35141fefa8997",
+    "dashboard/dmr_dashboard/update_admin.py": "6fdc6b8fafa5ca987369454af93f153dd4160d3701ddb1d8f19d72347fbee141",
+    "dashboard/dmr_dashboard/update_worker.py": "58815720f7a47cc63651525dda61fbd9dc2642598aeeed1031ed77d9ffd274b9",
+    "dashboard/tests/test_http.py": "d52a7bf5f0a3028619fe0972bfe1d80e75ccfc80185b98755aae3507f5d4ffb6",
+    "dashboard/tests/test_update_admin.py": "7bc7db5fa364c71a1379f40204c0c18ef1dbb16aadf0633fbedbddaf2a469aa4",
+    "dashboard/tests/test_update_worker.py": "c4c418ea801b32b252f36ef68e38a60ed5b7c6e41737d9c5287b8b1a04b5664a",
+    "docs/application-update-worker.md": "54e81ab496c7150231e1edcf72b6ce8677bcdb3f10e9b568ec688ec7348c8a75",
+    "docs/signed-application-updates.md": "0df1cad8b8befb71bca2c73ab5532756af1c970044403618a0fd0052f625a017"
+  },
+  "browser_checks": {
+    "synthetic_fixture_only": true,
+    "sign_in_return_to_updates": true,
+    "chinese_layout_visually_inspected": true,
+    "english_page_and_status_checked": true,
+    "mock_submission": true,
+    "temporary_outage_prompt": true,
+    "automatic_reconnection_and_new_version": true,
+    "install_disabled_when_not_ready": true,
+    "console_errors_observed": 0,
+    "local_fixture_stopped": true
+  },
+  "production": {
+    "services_restarted": false,
+    "business_configuration_unchanged": true,
+    "programs_replaced": false,
+    "systemd_commands_used_simulated_runner": true,
+    "release_assets_modified": false
+  },
+  "limits": [
+    "No production deployment or real update executed",
+    "No full cold boot validation",
+    "No formal release trust bootstrap or download channel",
+    "Staged list is protected metadata, not a current full-archive integrity verdict; submission re-verifies the original archive",
+    "No system package, kernel, image A/B upgrade or configuration migration"
+  ],
+  "line_endings": "Staged Git text uses LF; executed source archive hash records fixture bytes."
+}

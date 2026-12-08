@@ -151,6 +151,29 @@ class UpdateWorkerTests(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr)
             self.retained();self.assertTrue((self.tx.target/'server.py').exists())
 
+    def test_worker_waits_for_submitting_controller_to_release_its_locks(self):
+        import inspect,select,sys,time
+        from dmr_dashboard.maintenance import configuration_write
+        source=Path(__file__).resolve().parents[1]
+        code="import sys;sys.path.insert(0,"+repr(str(source))+")\nfrom pathlib import Path\nfrom dmr_dashboard.update_worker import *\n"
+        code+=inspect.getsource(SimulatedServices)
+        code+="\nworker=UpdateWorker(Path("+repr(str(self.root))+"),services=SimulatedServices(),probe=lambda:"+repr(capabilities())+",health=lambda version:True)\nprint('ATTEMPT',flush=True)\n"
+        code+="assert worker.install("+repr(self.stage)+")[\"installed\"] is True\n"
+        process=None
+        try:
+            with configuration_write(self.root):
+                process=subprocess.Popen([sys.executable,'-I','-B','-c',code],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                self.assertTrue(select.select([process.stdout],[],[],5)[0])
+                self.assertEqual(process.stdout.readline().strip(),'ATTEMPT')
+                time.sleep(0.35)
+                self.assertIsNone(process.poll())
+        finally:
+            if process:
+                try:output,error=process.communicate(timeout=15)
+                except subprocess.TimeoutExpired:process.kill();output,error=process.communicate();raise
+        self.assertEqual(process.returncode,0,error);self.retained()
+        self.assertTrue((self.tx.target/'server.py').exists())
+
     def test_real_service_backend_is_unavailable_for_fixture_roots(self):
         with self.assertRaises(WorkerError):UpdateWorker(self.root)
 
