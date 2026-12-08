@@ -2,7 +2,15 @@
 set -eu
 image=/output/dmr-pi5-dev.img
 [ -f "$image" ] && [ ! -b "$image" ]
-python3 /project/scripts/verify-source-bundle.py /sources /project > /output/source-verification.json
+# Experimental cores require an explicit build choice and complete corresponding source.
+privacy_args=''
+source_args=''
+case "${DMR_EXPERIMENTAL_RF_PRIVACY:-0}" in
+ 0) ;;
+ 1) privacy_args='--privacy-project /usr/share/doc/mmdvm-dmr/source'; source_args='--experimental-rf-privacy' ;;
+ *) echo 'DMR_EXPERIMENTAL_RF_PRIVACY must be 0 or 1' >&2; exit 1 ;;
+esac
+python3 /project/scripts/verify-source-bundle.py /sources /project $source_args > /output/source-verification.json
 set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); assert b[510:]==b"\x55\xaa"; p=[struct.unpack_from("<II",b,446+i*16+8) for i in range(2)]; print(p[0][0]*512,p[0][1]*512,p[1][0]*512,p[1][1]*512)')
 root=$(mktemp -d /tmp/dmr-finalize.XXXXXX)
 bootloop=''; rootloop=''
@@ -31,7 +39,13 @@ cp -a /project/vendor/oled-wheels "$root/opt/dmr-install/vendor/"
 cp /project/patches/host-dmr-only.patch "$root/opt/dmr-install/patches/"
 cp /project/upstream.lock.json "$root/opt/dmr-install/"
 cp -a /project/build/arm64/. "$root/opt/dmr-install/arm64/"
-chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin > /output/core-build.json
+install -d -m 755 "$root/usr/share/doc/mmdvm-dmr/source"
+cp -a /sources/. "$root/usr/share/doc/mmdvm-dmr/source/"
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin $privacy_args > /output/core-build.json
+if [ "${DMR_EXPERIMENTAL_RF_PRIVACY:-0}" = 1 ]; then
+ chroot "$root" /usr/local/bin/MMDVM-Host --capabilities > /output/core-capabilities.json
+ python3 -c 'import json; a=json.load(open("/output/core-capabilities.json")); b=json.load(open("/output/core-build.json")); assert a==b["capabilities"], "Installed Host runtime capabilities differ from verified build"'
+fi
 chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
 chroot "$root" getent passwd cloudflared >/dev/null || chroot "$root" useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin cloudflared
 install -m 644 /project/deploy/systemd/*.service /project/deploy/systemd/*.timer "$root/etc/systemd/system/"

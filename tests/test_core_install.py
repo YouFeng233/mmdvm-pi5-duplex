@@ -42,3 +42,54 @@ class CoreInstallTests(unittest.TestCase):
         (self.artifacts/'DMRGateway').write_bytes(b'tampered')
         with self.assertRaises(ValueError):core.install(self.artifacts,self.lock,self.patch,destination)
         self.assertEqual((destination/'MMDVM-Host').read_bytes(),b'existing-host')
+
+    def privacy_build(self):
+        project=self.root/'source'
+        for name in (*core.PRIVACY_SOURCES, 'patches/host-rf-privacy-experimental.patch'):
+            path=project/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(name.encode())
+        self.build.update(experimental_rf_privacy=True,
+            privacy_patch_sha256=hashlib.sha256((project/'patches/host-rf-privacy-experimental.patch').read_bytes()).hexdigest(),
+            native_sha256={name:hashlib.sha256((project/name).read_bytes()).hexdigest() for name in core.PRIVACY_SOURCES},
+            capabilities=dict(core.PRIVACY_CAPABILITIES))
+        self.save();return project
+
+    def test_privacy_requires_explicit_corresponding_source(self):
+        project=self.privacy_build()
+        with self.assertRaises(ValueError):core.verify(self.artifacts,self.lock,self.patch)
+        self.assertEqual(core.verify(self.artifacts,self.lock,self.patch,project),self.build)
+        destination=self.root/'private-bin'
+        core.install(self.artifacts,self.lock,self.patch,destination,project)
+        self.assertEqual((destination/'MMDVM-Host').read_bytes(),(self.artifacts/'MMDVM-Host').read_bytes())
+
+    def test_privacy_source_or_patch_mismatch_rejected_before_install(self):
+        project=self.privacy_build();destination=self.root/'bin';destination.mkdir()
+        previous=destination/'MMDVM-Host';previous.write_bytes(b'existing-host')
+        for name in (*core.PRIVACY_SOURCES, 'patches/host-rf-privacy-experimental.patch'):
+            with self.subTest(name=name):
+                path=project/name;original=path.read_bytes();path.write_bytes(b'changed')
+                with self.assertRaises(ValueError):core.install(self.artifacts,self.lock,self.patch,destination,project)
+                self.assertEqual(previous.read_bytes(),b'existing-host');path.write_bytes(original)
+
+    def test_privacy_missing_extra_sources_and_old_capabilities_rejected(self):
+        project=self.privacy_build();original=json.loads(json.dumps(self.build))
+        variants=[{'experimental_rf_privacy':False}, {'experimental_rf_privacy':1},
+            {'native_sha256':{}}, {'native_sha256':{**original['native_sha256'],'../untrusted':'0'*64}},
+            {'capabilities':{**core.PRIVACY_CAPABILITIES,'schema':True}},
+            {'capabilities':{**core.PRIVACY_CAPABILITIES,'privacy_transaction_guard':False}}]
+        for change in variants:
+            with self.subTest(change=change):
+                self.build={**original,**change};self.save()
+                with self.assertRaises(ValueError):core.verify(self.artifacts,self.lock,self.patch,project)
+        for field in ('experimental_rf_privacy','privacy_patch_sha256','native_sha256','capabilities'):
+            self.build=dict(original);del self.build[field];self.save()
+            with self.subTest(missing=field),self.assertRaises(ValueError):core.verify(self.artifacts,self.lock,self.patch,project)
+
+    def test_baseline_cannot_satisfy_explicit_privacy_request(self):
+        with self.assertRaises(ValueError):core.verify(self.artifacts,self.lock,self.patch,self.root)
+
+    def test_extension_metadata_cannot_be_silently_ignored(self):
+        for field,value in [('experimental_rf_privacy',False),('privacy_patch_sha256','0'*64),('native_sha256',{}),('capabilities',{})]:
+            with self.subTest(field=field):
+                self.build[field]=value;self.save()
+                with self.assertRaises(ValueError):core.verify(self.artifacts,self.lock,self.patch)
+                del self.build[field]

@@ -62,3 +62,24 @@ revision 无论是否全量升级都会挂载自己的启动分区。启用 `DMR
 GUI 冷启动检查分别验证：未创建管理员时 `/screen` 保持 Caller、普通浏览器跳 `/setup`、独立设置页创建账户 / 登录 / 保存参数 / 退出、Guest 浏览器崩溃重启后清除会话。测试仅在独立副本 / overlay 上执行，不将 QEMU 参数写入发布镜像。
 
 Preview 7 的 revision 还需将对应源码包只读挂载为 `/sources`：两个固定提交 tar.gz、当前 `upstream.lock.json`、`host-dmr-only.patch`、`build-dmr.py` 与含逐文件 SHA-256 的 `source-manifest.json`。`verify-source-bundle.py` 核对它们与当前构建一致，随后放入镜像的 `/usr/share/doc/mmdvm-dmr/source`。
+
+
+## 下一版实验核心的镜像接入
+
+`revise-public-image.sh` 和 `finalize-image.sh` 增加显式构建选项 `DMR_EXPERIMENTAL_RF_PRIVACY=1`。这只选择带实验功能的核心，不会创建密钥或启用无线加密。默认构建仍要求普通核心；含实验元数据的核心不能被普通安装流程默默接受。不要用这个选项修改已发布 Preview 9 或现场系统。
+
+先从已校验的普通源码目录创建新的对应源码目录（输出目录必须不存在）：
+
+```sh
+python3 scripts/prepare-source-bundle.py \
+  --upstream-bundle /verified-baseline-sources --project . \
+  --output /new-experimental-sources --experimental-rf-privacy
+```
+
+新目录包含原上游源码、基础补丁与构建脚本，以及保持项目相对路径的实验补丁、原生 C++ 源码、AMBE FEC 源码、第三方许可证/作者/来源记录和实验构建脚本。`source-manifest.json` 明确标记实验模式；所有摘要及对应项目文件都必须匹配，重新计算被改动文件的摘要也不能绕过与当前源码的比较。
+
+把新目录只读挂载为 `/sources`，把匹配的 ARM64 构建产物放入候选项目的 `build/arm64`，再对只读 factory base 创建独立输出。镜像安装前，`install-core.py --privacy-project /usr/share/doc/mmdvm-dmr/source` 同时核对实验补丁、固定的十个原生源码文件、实验标记、事务恢复保护能力以及原有的上游锁、基础补丁、ELF 架构和二进制摘要。任何校验失败都会在替换核心之前停止。随后在 ARM64 chroot 内执行已安装核心的 `--capabilities`，确认动态库可用且输出与构建清单一致。
+
+此接入尚不是下一版镜像的发布证明；仍须完成新候选的出厂检查、系统升级证据、应用测试和完整冷启动检查。实物手台加密互通与物理断电恢复仍待现场验证。
+
+已完成[独立 ARM64 核心安装验证](validation/rf-privacy/image-core-integration.json)：24 个对应源码文件匹配，两个已安装程序实际运行、能力报告与清单一致，14 项安装/源码包回归检查全部通过。该记录只覆盖核心交付接入，不代表完整 Preview 10 镜像已经通过测试或发布。

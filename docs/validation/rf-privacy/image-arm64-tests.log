@@ -1,0 +1,19 @@
+test_baseline_cannot_satisfy_explicit_privacy_request (test_core_install.CoreInstallTests.test_baseline_cannot_satisfy_explicit_privacy_request) ... ok
+test_extension_metadata_cannot_be_silently_ignored (test_core_install.CoreInstallTests.test_extension_metadata_cannot_be_silently_ignored) ... ok
+test_privacy_missing_extra_sources_and_old_capabilities_rejected (test_core_install.CoreInstallTests.test_privacy_missing_extra_sources_and_old_capabilities_rejected) ... ok
+test_privacy_requires_explicit_corresponding_source (test_core_install.CoreInstallTests.test_privacy_requires_explicit_corresponding_source) ... ok
+test_privacy_source_or_patch_mismatch_rejected_before_install (test_core_install.CoreInstallTests.test_privacy_source_or_patch_mismatch_rejected_before_install) ... ok
+test_stale_patch_and_lock_rejected (test_core_install.CoreInstallTests.test_stale_patch_and_lock_rejected) ... ok
+test_tampered_gateway_rejected_before_host_is_replaced (test_core_install.CoreInstallTests.test_tampered_gateway_rejected_before_host_is_replaced) ... ok
+test_verified_binaries_installed_with_manifest_hash (test_core_install.CoreInstallTests.test_verified_binaries_installed_with_manifest_hash) ... ok
+test_wrong_architecture_rejected_even_with_matching_digest (test_core_install.CoreInstallTests.test_wrong_architecture_rejected_even_with_matching_digest) ... ok
+test_existing_output_and_tampered_upstream_refused (test_source_bundle.SourceBundleTests.test_existing_output_and_tampered_upstream_refused) ... ok
+test_missing_source_and_extra_manifest_path_rejected (test_source_bundle.SourceBundleTests.test_missing_source_and_extra_manifest_path_rejected) ... ok
+test_mode_mismatch_rejected_in_both_directions (test_source_bundle.SourceBundleTests.test_mode_mismatch_rejected_in_both_directions) ... ok
+test_old_bundle_and_complete_experimental_bundle (test_source_bundle.SourceBundleTests.test_old_bundle_and_complete_experimental_bundle) ... ok
+test_rehashed_tampering_still_differs_from_current_source (test_source_bundle.SourceBundleTests.test_rehashed_tampering_still_differs_from_current_source) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.432s
+
+OK

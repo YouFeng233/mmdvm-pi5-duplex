@@ -4,7 +4,15 @@ set -eu
 base=/image/dmr-pi5-dev.img
 image=/output/dmr-pi5-dev.img
 [ -f "$base" ] && [ ! -b "$base" ]
-python3 /project/scripts/verify-source-bundle.py /sources /project > /output/source-verification.json
+# Experimental cores require an explicit build choice and complete corresponding source.
+privacy_args=''
+source_args=''
+case "${DMR_EXPERIMENTAL_RF_PRIVACY:-0}" in
+ 0) ;;
+ 1) privacy_args='--privacy-project /usr/share/doc/mmdvm-dmr/source'; source_args='--experimental-rf-privacy' ;;
+ *) echo 'DMR_EXPERIMENTAL_RF_PRIVACY must be 0 or 1' >&2; exit 1 ;;
+esac
+python3 /project/scripts/verify-source-bundle.py /sources /project $source_args > /output/source-verification.json
 [ ! -e "$image" ] || { echo 'Refusing overwrite' >&2; exit 1; }
 cp --reflink=auto --sparse=always "$base" "$image"
 set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); assert b[510:]==b"\x55\xaa"; p=struct.unpack_from("<II",b,470); print(p[0]*512,p[1]*512)')
@@ -24,6 +32,8 @@ m=json.loads((r/'etc/dmr-image.json').read_text())
 assert m['identity_seed'] is False, 'Only a public factory-clean base is permitted'
 for p in ['etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf','var/lib/dmr-dashboard/auth.sqlite','etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/configured','etc/mmdvm-dmr/Host.ini','etc/mmdvm-dmr/Gateway.ini','etc/mmdvm-dmr/OLED.json','etc/mmdvm-dmr/Fan.json','etc/mmdvm-dmr/WifiCountry.json','etc/cloudflared/token']:
  assert not (r/p).exists(),p
+for p in ['etc/mmdvm-dmr/RFPrivacy.key','etc/mmdvm-dmr/Privacy.json','etc/mmdvm-dmr/.RFPrivacy.pending','var/lib/mmdvm-dmr/privacy','etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','usr/local/sbin/dmr-boot-selftest','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']:
+ assert not os.path.lexists(r/p),p
 assert not list((r/'var/lib/dmr-ids').iterdir())
 assert not list((r/'etc/NetworkManager/system-connections').glob('*.nmconnection')), 'User Wi-Fi profiles are not factory input'
 PY
@@ -57,7 +67,11 @@ cp -a /sources/. "$root/usr/share/doc/mmdvm-dmr/source/"
 chown -R root:root "$root/opt/dmr-dashboard" "$root/opt/dmr-install"
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type f -exec chmod 644 {} +
-chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin > /output/core-build.json
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin $privacy_args > /output/core-build.json
+if [ "${DMR_EXPERIMENTAL_RF_PRIVACY:-0}" = 1 ]; then
+ chroot "$root" /usr/local/bin/MMDVM-Host --capabilities > /output/core-capabilities.json
+ python3 -c 'import json; a=json.load(open("/output/core-capabilities.json")); b=json.load(open("/output/core-build.json")); assert a==b["capabilities"], "Installed Host runtime capabilities differ from verified build"'
+fi
 chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
 if [ "${DMR_UPGRADE_PACKAGES:-0}" = 1 ]; then
  install -m 755 /project/scripts/upgrade-rootfs.sh "$root/run/dmr-upgrade-rootfs"
@@ -97,6 +111,8 @@ checks={
  'no_identity_database':not list((r/'var/lib/dmr-ids').iterdir()),
  'no_auth_database':not (r/'var/lib/dmr-dashboard/auth.sqlite').exists(),
  'no_dmr_settings':not (r/'etc/mmdvm-dmr/settings.json').exists(),
+ 'no_rf_privacy_material':all(not os.path.lexists(r/p) for p in ['etc/mmdvm-dmr/RFPrivacy.key','etc/mmdvm-dmr/Privacy.json','etc/mmdvm-dmr/.RFPrivacy.pending','var/lib/mmdvm-dmr/privacy']),
+ 'no_privacy_test_hooks':all(not os.path.lexists(r/p) for p in ['etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','usr/local/sbin/dmr-boot-selftest','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']),
  'no_configured_marker':not (r/'etc/mmdvm-dmr/configured').exists(),
  'no_tunnel_token':not (r/'etc/cloudflared/token').exists(),
  'no_test_diagnostics':all(not (r/p).exists() for p in ['etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf']),
