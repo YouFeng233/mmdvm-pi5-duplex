@@ -94,7 +94,19 @@ def main():
             package=work/('release-'+str(sequence)+'.zip')
             bundle.build_bundle(source,key,package,version,sequence)
             return bundle.stage_bundle(package)['staged_id']
-        staged=stage(good,1)
+        def channel_probe(identifier,current=False):
+            if not Path('/etc/dmr-channel-selftest-image').is_file():return identifier
+            command=['/usr/bin/python3','-B','/usr/local/lib/dmr-application-channel-selftest.py',identifier]
+            if current:command.append('--current')
+            probe=subprocess.run(command,input=json.dumps(account),capture_output=True,text=True,timeout=600)
+            lines=[line[len('DMR_CHANNEL_SELFTEST='):] for line in probe.stdout.splitlines() if line.startswith('DMR_CHANNEL_SELFTEST=')]
+            if not lines:raise RuntimeError('channel_result_missing')
+            result=json.loads(lines[-1]);prefix='channel_current_' if current else 'channel_initial_'
+            checks.update({prefix+name:value for name,value in result['checks'].items()})
+            details[prefix+'integration']=result['details']
+            require(prefix+'completed',probe.returncode==0 and result['passed'])
+            return result['staged_id'] if not current else identifier
+        staged=channel_probe(stage(good,1))
         code,headers,status=api('/api/updates',credentials=old_session)
         details['initial_readiness']={'http_status':code,**{name:status.get(name) for name in ('runtime_ready','trust_ready','service_ready','can_install','state','phase')}}
         require('authenticated_status_ready',code==200 and status.get('can_install') is True and any(r['staged_id']==staged for r in status['staged']))
@@ -109,6 +121,7 @@ def main():
         require('existing_account_relogin',api('/api/updates',credentials=session)[0]==200 and users()==original_users)
         require('configuration_preserved_after_install',settings()==original_settings)
         require('sequence_committed',json.loads(Path('/var/lib/dmr-updates/state.json').read_text())['highest_sequence']==1)
+        channel_probe(staged,current=True)
         failed=stage(bad,2,broken=True)
         code,headers,response=api('/api/updates/install',{'staged_id':failed},session)
         require('unhealthy_release_submitted',code==200 and response.get('accepted') is True)
