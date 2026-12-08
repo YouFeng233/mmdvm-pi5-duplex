@@ -243,6 +243,7 @@ try:
     details['settings_result']=status
     checks['browser_settings_applied']=not status['error'] and Path('/etc/mmdvm-dmr/configured').exists()
     checks['wizard_save_opens_completion']=bool(wait_for(lambda:client.evaluate('document.documentElement.dataset.setupStep === "done" && !document.querySelector("#setup-done").hidden'),60))
+    checks['privacy_controls_hidden_in_setup']=client.evaluate('document.querySelector("#privacy-section").hidden')
     checks['timezone_applied']=subprocess.check_output(['timedatectl','show','--property=Timezone','--value'],text=True).strip()=='Asia/Shanghai'
     checks['timezone_in_settings_form']=bool(wait_for(lambda:client.evaluate('document.querySelector("#settings-form").elements.timezone.value === "Asia/Shanghai" && ["/settings","/setup"].includes(location.pathname)'),60))
     checks['private_settings_permissions']=Path('/etc/mmdvm-dmr/settings.json').stat().st_mode&0o777==0o600
@@ -252,6 +253,17 @@ try:
     checks['whitelist_default_off']=client.evaluate('!document.querySelector("[name=rf_whitelist_enabled]").checked')
     checks['oled_size_and_new_models_in_full_image']=client.evaluate('document.querySelector("[name=oled_model]").options.length === 8 && document.querySelector("[name=oled_model]").textContent.includes("英寸") && !!document.querySelector("option[value=sh1107_128x128]") && !!document.querySelector("option[value=ssd1327_128x128]") && !!document.querySelector("option[value=ssd1315_128x64]")')
     checks['oled_pixel_shift_default_on_in_full_image']=client.evaluate('document.querySelector("[name=oled_pixel_shift]").checked')
+    if json.loads(Path('/etc/dmr-image.json').read_text())['build'].get('experimental_rf_privacy') is True:
+        stage('testing_factory_privacy_defaults_in_full_image')
+        privacy=wait_for(lambda:client.evaluate('(async()=>{const r=await fetch("/api/privacy");if(!r.ok)return null;return await r.json()})()'),60)
+        checks['privacy_default_off_without_saved_key']=privacy['enabled'] is False and privacy['key_present'] is False and privacy['key_valid'] is False and privacy['recovery_required'] is False
+        checks['privacy_backend_detects_native_capability']=privacy['capable'] is True and privacy['experimental'] is True and privacy['algorithm']=='dmra-aes256'
+        checks['privacy_controls_ready_with_empty_key']=bool(wait_for(lambda:client.evaluate('!document.querySelector("#privacy-section").hidden && !document.querySelector("#privacy-fields").disabled && !document.querySelector("#privacy-enabled").checked && document.querySelector("#privacy-key").value === ""'),60))
+        checks['factory_has_no_privacy_key_policy_or_journal']=all(not os.path.lexists('/etc/mmdvm-dmr/'+name) for name in ('RFPrivacy.key','Privacy.json','.RFPrivacy.pending')) and not os.path.lexists('/var/lib/mmdvm-dmr/privacy')
+        checks['normal_radio_save_does_not_enable_privacy']='PrivacyEnable=' not in Path('/etc/mmdvm-dmr/Host.ini').read_text()
+        native=json.loads(subprocess.check_output(['/usr/local/bin/MMDVM-Host','--capabilities'],text=True))
+        checks['booted_native_privacy_capability_matches_manifest']=native==json.loads(Path('/etc/dmr-image.json').read_text())['build']['capabilities']
+
 
     client.evaluate('var w=document.querySelector("#settings-form");w.elements.rf_whitelist_ids.value="1000001,1000002";w.elements.rf_whitelist_enabled.checked=true;w.requestSubmit();true')
     wait_for(lambda:client.evaluate('!document.querySelector("#save-settings").disabled && !document.querySelector("#settings-error").textContent'),120)
