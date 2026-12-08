@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "checked_utc": "2026-12-08T19:43:15.723612+00:00",
+  "release_id": 474243855,
+  "tag": "v0.1.0-preview.14-dev",
+  "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-dev",
+  "public": true,
+  "prerelease": true,
+  "immutable": false,
+  "asset_count": 7,
+  "assets": {
+    "application.zip": {
+      "bytes": 1253586,
+      "sha256": "95966b9339ed2f335adb38c72ae03c523fc9ea81cfe3f5fa862b64eb2bc001c9",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    },
+    "index.json": {
+      "bytes": 766,
+      "sha256": "b2466d4615487bf85711bbc6b7dfeb26c692e4b5e28c4923e9485a0edf8f248c",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    },
+    "MMDVM-Pi5-DMR-application-v0.1.0-preview.14-dev-source.zip": {
+      "bytes": 4700400,
+      "sha256": "1531eb25929012039a844d35d7fb708021273d9d81b314d600edf7f44f6da076",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    },
+    "release-ed25519.der": {
+      "bytes": 44,
+      "sha256": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    },
+    "release.json": {
+      "bytes": 703,
+      "sha256": "2b2a2da4f82aaf3cb4272c93c50710a4b6e0eb65908cb6a6c25f53c846f0562e",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    },
+    "SHA256SUMS": {
+      "bytes": 531,
+      "sha256": "dc702ed622f2e8c5dc389dcaa90d5f7dff32efeaed4f2e5eb32e00d3b1b9e7ad",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    },
+    "validation.json": {
+      "bytes": 1512,
+      "sha256": "b13e8380ec0ef6bae65f3a41551c32e2e410e932e512cdfa96f5c16f6d26421c",
+      "anonymous_full_download": true,
+      "server_digest_matches": true
+    }
+  },
+  "update_index_activated": false
+}

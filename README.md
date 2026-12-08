@@ -4,6 +4,8 @@
 
 **已发布 [Preview 13 development 完整可刷镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.13-dev)。** Raspberry Pi OS 64位桌面、DMR双工专用，建议32GB或更大TF卡。[本版说明](docs/preview-13.md)。旧Preview12及更早版本保持原样。
 
+[Preview14应用更新已发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-dev)，修复缺少连接日志时误报板卡断线和提前清理Caller；已有Preview13可在 `/settings/updates` 更新。它不是TF镜像，不含内核/系统包或原生核心；[应用更新说明](docs/preview-14.md)。
+
 本版加入独立应用更新器、签名发布索引和 `/settings/updates`，更新保留设置和Web管理员；首次使用本版需重新烧录，内核/系统包仍通过完整镜像交付。保留先前的双工板运行中断连检测、Caller清理和实验核心v4修复，未在现场机器替换原生核心。
 
 实验射频AES-256默认关闭、无预置密钥，支持下行及本地重复加密、密钥事务恢复；不提供加密手台上行的反向解密。Motorola XiR E8268i、Hytera G36、AnyTone AT-D878UVII Plus的实际互通仍待现场验证。[配置范围](docs/rf-privacy-admin.md)。

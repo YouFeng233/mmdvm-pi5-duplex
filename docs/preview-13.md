@@ -19,7 +19,7 @@ Preview12 及更早镜像未包含本版完整独立更新运行时和出厂信�
 
 ## 已知问题与后续修复
 
-长期运行时若当前Host调用找不到连接日志，旧诊断会误报通信未打开，并可能把活动Caller提前标为中断。[诊断未知态修复](validation/diagnostics-evidence-unknown/README.md)已进入main并热修复现场9-dev；已发布Preview13附件尚未包含，需后续新应用包或镜像交付。没有日志证据应报告未知，不能据BM已连接或服务运行就认定射频正常。
+长期运行时若当前Host调用找不到连接日志，旧诊断会误报通信未打开，并可能把活动Caller提前标为中断。[诊断未知态修复](validation/diagnostics-evidence-unknown/README.md)已进入main并热修复现场9-dev；已发布Preview13附件尚未包含；现已提供[Preview14应用更新](preview-14.md)，Preview13用户可从更新页安装修复。没有日志证据应报告未知，不能据BM已连接或服务运行就认定射频正常。
 
 ## 烧录和首次使用
 
