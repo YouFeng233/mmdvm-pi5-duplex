@@ -1,6 +1,6 @@
 # 镜像需求与验收表
 
-目标设备：Raspberry Pi 5，实机 4 GB 内存，32 GB TF 卡，BI7JTA 双工板，VHF/UHF，PoE HAT 与风扇，后续七英寸显示器。系统和应用采用构建时的软件源稳定版本，主机程序均为 ARM64；精确版本以发布的 packages.tsv 为准。Preview 9 已发布为可刷卡开发预览，支持无显示器安装和全量系统包更新，以下明确区分软件检查与实机验收。
+目标设备：Raspberry Pi 5，实机 4 GB 内存，32 GB TF 卡，BI7JTA 双工板，VHF/UHF，PoE HAT 与风扇，后续七英寸显示器。系统和应用采用构建时的软件源稳定版本，主机程序均为 ARM64；精确版本以发布的 packages.tsv 为准。Preview 10 development 已发布为可刷卡开发预览，支持无显示器安装和全量系统包更新，以下明确区分软件检查与实机验收。
 
 | 需求 | 实现方向 | 验收 |
 | --- | --- | --- |
@@ -9,7 +9,7 @@
 | DMR 用户资料 | RadioID 姓名和登记国家；三天自动更新，校验后原子发布 | 实机刷新 319,098 条资料、更新失败和三天内跳过验证 |
 | HDMI 与 DSI | 官方自动识别与 Wayland 设置，横竖屏适配 | 四种尺寸 UI 检查；实际输出和触摸待实机验证 |
 | 桌面与 Web Caller | 同一服务，本地全屏与局域网访问；最近 20 次通话 | 多分辨率检查、双时隙与离线历史测试；完整 ARM64 Wayland/Chromium 800×480 实际渲染通过 |
-| 开机自动浏览器 | 桌面自动登录低权限屏幕用户，等待本地服务后启动 Chromium kiosk | Preview 9 的 73 项完整模拟冷启动检查，包括 SSH、四步首次网页引导、更新后工具执行与浏览器崩溃恢复通过；Preview 5 跳过系统账户向导；实机 LightDM 已启动且屏幕用户自动启动 Chromium；实体七英寸输出仍待验证 |
+| 开机自动浏览器 | 桌面自动登录低权限屏幕用户，等待本地服务后启动 Chromium kiosk | Preview 10 development 的 80 项完整模拟冷启动检查，包括 SSH、四步首次网页引导、更新后工具执行与浏览器崩溃恢复通过；Preview 5 跳过系统账户向导；实机 LightDM 已启动且屏幕用户自动启动 Chromium；实体七英寸输出仍待验证 |
 | 修改配置需账号密码 | 无默认 Web 管理员；本机或可信局域网首次创建；口令哈希、会话、CSRF、速率限制 | 自动测试及实际 ARM64 浏览器创建管理员、登录、保存设置、退出、重启清除登录通过 |
 | 公共 Caller 页面 | 无需登录的只读 API；不返回密码/凭据 | 公共接口泄漏与写入拦截测试 |
 | Tailscale 与 Cloudflare Tunnel 共存 | 分别安装管理；不互斥；绑定前不提供外部入口 | 各自配置与外网连通测试 |
@@ -34,7 +34,7 @@ RealVNC 是远程桌面举例；Wayland 桌面优先核对官方 Connect/WayVNC 
 
 Preview 8 开发版已在现机热更新：射频 DMR ID 白名单（手动开关、默认关闭）与中英文界面；公开 Preview 7 镜像不含这两项。详见[新增功能与验证](preview-8.md)。
 
-## 可选射频加密（离线核心已有原型，尚未接入固件）
+## 可选射频加密（Preview 10 development 默认关闭的实验功能）
 
 用户要求默认关闭、可手动选择，用于同一系统在中国和澳大利亚部署。目标链路是 BrandMeister 明文下行 → 树莓派加密 → MMDVM 双工板射频发射 → 手台解密。不能以转发已有加密帧或仅增加密码输入框作为实现证明。所在地、频段和许可条件分别核对，地区选择不代表获得加密发射许可。
 
@@ -49,10 +49,10 @@ Preview 8 开发版已在现机热更新：射频 DMR ID 白名单（手动开�
 - 如需加密手台上行进入明文 BM 网络，单独实现反向解密；当前明确提出的首要范围为下行加密。
 - 加密配置缺失或失败时，启用的加密通道不得自动退回明文发射。
 
-当前生产 MMDVMHost 没有接入上述明文转加密流程，Preview 9 不含射频加密。独立离线原型已实现完整语音突发转换与迟入 MI，并通过 [ARM64 向量检查](validation/rf-privacy/voice-primitive-arm64.json)；独立 [MI 持久预留](validation/rf-privacy/mi-allocator-arm64.json)已有并发与故障验证；LC/PI/嵌入信令的独立 [Host 编码适配器](validation/rf-privacy/privacy-signalling-arm64.json)也已有验证；实际 Host 通话/时隙/队列已由独立实验构建接入，并通过[最终串口回读](validation/rf-privacy/host-wire-arm64.json)：关闭时原样、双时隙并发、迟入/缺帧、MI 重启及错误配置拒绝。[扩展检查](validation/rf-privacy/host-wire-extended-arm64.json)又覆盖网络来源队列拥塞、看门狗/超时恢复及本地生成别名。[abort 修复](validation/rf-privacy/host-abort-arm64.json)又通过网络/RF 双来源、双时隙拥塞恢复、缓存清除和 MI 不回收检查。管理员密钥的 Pi 5 实体服务验收、串口 abort 失败与强制停止故障、网络别名优先级、真实手台及断电恢复仍待完成。加密功能不宣称已上线。
+Preview 9 不含射频加密；Preview 10 development 已接入默认关闭的实验核心与管理员配置，并通过77项镜像内应用、30项出厂和80项完整冷启动检查。独立离线原型已实现完整语音突发转换与迟入 MI，并通过 [ARM64 向量检查](validation/rf-privacy/voice-primitive-arm64.json)；独立 [MI 持久预留](validation/rf-privacy/mi-allocator-arm64.json)已有并发与故障验证；LC/PI/嵌入信令的独立 [Host 编码适配器](validation/rf-privacy/privacy-signalling-arm64.json)也已有验证；实际 Host 通话/时隙/队列已由独立实验构建接入，并通过[最终串口回读](validation/rf-privacy/host-wire-arm64.json)：关闭时原样、双时隙并发、迟入/缺帧、MI 重启及错误配置拒绝。[扩展检查](validation/rf-privacy/host-wire-extended-arm64.json)又覆盖网络来源队列拥塞、看门狗/超时恢复及本地生成别名。[abort 修复](validation/rf-privacy/host-abort-arm64.json)又通过网络/RF 双来源、双时隙拥塞恢复、缓存清除和 MI 不回收检查。管理员密钥的 Pi 5 实体服务验收、串口 abort 失败与强制停止故障、网络别名优先级、真实手台及断电恢复仍待完成。开发预览已提供实验功能，不宣称完成真实板卡或手台互通验收。
 
 参考：[AnyTone 官方产品页](https://www.anytone.net/video/products-detail-935380)、[Motorola 官方 E8600i 系列资料（不作为 E8268i 已验证证据）](https://www.motorolasolutions.com/content/dam/msi/docs/zh_cn/mototrbo/NEW_XiR_E8600i_cn_web_2020.pdf)、[澳大利亚 ACMA 操作要求](https://www.acma.gov.au/amateur-radio-operating-procedures)。
 
-管理员密钥控制与网页配置已在隔离环境接入，见[配置与恢复](rf-privacy-admin.md)。留空保留、显式删除、能力门禁、私有文件、事务失败回滚与启动恢复、认证／CSRF／响应脱敏及中英文界面已有检查。管理员写入器到实际 Host 的双时隙串口回读通过；服务动作仍受控模拟或 dry-run，不能作为实机改密钥验收。
+管理员密钥控制与网页配置已在隔离环境接入，见[配置与恢复](rf-privacy-admin.md)。留空保留、显式删除、能力门禁、私有文件、事务失败回滚与启动恢复、认证／CSRF／响应脱敏及中英文界面已有检查。管理员写入器到实际 Host 的双时隙串口回读通过；早期单元/浏览器记录的服务动作仍受控模拟或 dry-run；另有下文真实systemd联调。两者均不能作为Pi5实机改密钥验收。
 
-[真实服务联调](rf-privacy-systemd-test.md)已补充 ARM64 QEMU 内的 19 项 systemd 检查，包括实际服务用户／权限、密钥轮换、启动失败回滚和控制器进程崩溃恢复。这里不使用模拟 systemctl，硬件／BM 仍是本地夹具；尚未更新实机或发布新镜像。
+[真实服务联调](rf-privacy-systemd-test.md)已补充 ARM64 QEMU 内的 19 项 systemd 检查，包括实际服务用户／权限、密钥轮换、启动失败回滚和控制器进程崩溃恢复。这里不使用模拟 systemctl，硬件／BM 仍是本地夹具；现机未更新；新开发镜像已发布，见[Preview 10说明](preview-10.md)。

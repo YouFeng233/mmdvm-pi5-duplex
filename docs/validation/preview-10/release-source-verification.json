@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "release_source_commit": "c02c955236b427a3d0dcd20d41c87e640d4e17702afb7ac9dd599fc2583772cf",
+  "image_build_source_commit": "09c64f33e026edf4efe40a88852f1ff0a4f6f306e3605e3e27793000adc40116",
+  "application_files_matched": 286,
+  "native_files_matched": 10,
+  "patches_matched": 2,
+  "changes_since_image_build_limited_to_documentation_workflow_and_test_collectors": true
+}

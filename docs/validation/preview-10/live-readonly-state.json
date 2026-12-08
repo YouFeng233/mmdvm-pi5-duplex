@@ -1,0 +1,42 @@
+{
+  "configuration_changed": false,
+  "modem_device_opened_by_check": false,
+  "first": {
+    "checked_utc": "2026-12-08T02:37:35.521705+00:00",
+    "application": "0.1.0-preview.9-dev",
+    "kernel": "6.18.65+rpt-rpi-2712",
+    "temperature": 46.3,
+    "brandmeister": "connected",
+    "modem_open": true,
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    },
+    "oled_state": "sending",
+    "oled_model": "sh1106_128x64",
+    "pixel_shift_enabled": true,
+    "pixel_shift_phase": 5
+  },
+  "second": {
+    "checked_utc": "2026-12-08T02:38:07.524976+00:00",
+    "application": "0.1.0-preview.9-dev",
+    "kernel": "6.18.65+rpt-rpi-2712",
+    "temperature": 45.75,
+    "brandmeister": "connected",
+    "modem_open": true,
+    "services": {
+      "host": "active",
+      "gateway": "active"
+    },
+    "oled_state": "sending",
+    "oled_model": "sh1106_128x64",
+    "pixel_shift_enabled": true,
+    "pixel_shift_phase": 6
+  },
+  "radio_invocations_unchanged_during_check": true,
+  "oled_phase_advanced": true,
+  "binary_sha256": {
+    "MMDVM-Host": "9011155c48840a667886e8b7bf981fc31e9798e78aeac33b59f45cfdf68a3573",
+    "DMRGateway": "25df28dfd141d28764c8a352d74163d236dd1ea26c84aa53346d95f6c6c45d48"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "conclusion": "success",
+  "createdAt": "2026-12-08T02:32:36Z",
+  "databaseId": 47971669888,
+  "headSha": "c02c955236b427a3d0dcd20d41c87e640d4e17702afb7ac9dd599fc2583772cf",
+  "jobs": [
+    {
+      "completedAt": "2026-12-08T02:44:53Z",
+      "conclusion": "success",
+      "databaseId": 147159007262,
+      "name": "assemble",
+      "startedAt": "2026-12-08T02:32:40Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-08T02:32:41Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-08T02:32:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T02:35:38Z",
+          "conclusion": "success",
+          "name": "Download the verified public base and delta",
+          "number": 2,
+          "startedAt": "2026-12-08T02:32:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T02:43:58Z",
+          "conclusion": "success",
+          "name": "Restore and compress the exact tested image without a second raw copy",
+          "number": 3,
+          "startedAt": "2026-12-08T02:35:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T02:44:52Z",
+          "conclusion": "success",
+          "name": "Upload the verified image to the existing draft",
+          "number": 4,
+          "startedAt": "2026-12-08T02:43:58Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-08T02:44:52Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 5,
+          "startedAt": "2026-12-08T02:44:52Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/47971669888/job/147159007262"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-08T02:44:54Z",
+  "url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/47971669888",
+  "workflow_sha256": "362dc91376cb8934c46ec5a68c5187d5f2d678a9b151c0821d2c118bce300dcb",
+  "passed": true
+}

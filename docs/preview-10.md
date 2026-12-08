@@ -1,6 +1,6 @@
 # Preview 10 开发候选
 
-状态：独立候选已生成，完整桌面冷启动验证已通过，本地可烧录压缩候选已导出，尚未发布新的 GitHub Release。现机配置和已发布 Preview 9 保持原样。
+状态：[Preview 10 development 已公开发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.10-dev)。完整桌面冷启动与镜像打包核对通过；23项公开附件大小/服务端摘要、22项小附件匿名完整下载及镜像匿名XZ头部已核对。现机配置和已发布 Preview 9 保持原样。
 
 候选应用版本 `0.1.0-preview.10-dev`，生产内容冻结于提交 `09c64f3`；新增冷启动测试夹具冻结于 `ef8d94f`。从已发布 Preview 9 的原始镜像只读复制，基础 SHA-256 已核对。
 
@@ -28,4 +28,6 @@ BI7JTA 实体板卡发送、白名单实际手台上行、各品牌加密互通�
 
 ## 本地镜像打包
 
-[打包校验](validation/preview-10/packaging-verification.json)确认压缩镜像为 1,640,739,632 字节；完整解压后的 SHA-256 与已封存候选一致，导出到本机输出目录后再次核对压缩文件摘要。文件名为 `MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.10-dev.img.xz`，本地输出目录为项目根目录下的 `outputs/preview-10-dev-candidate`，附带可移植的 `SHA256SUMS`。新的 GitHub 下载版本尚未发布。
+[打包校验](validation/preview-10/packaging-verification.json)确认压缩镜像为 1,640,739,632 字节；完整解压后的 SHA-256 与已封存候选一致，导出到本机输出目录后再次核对压缩文件摘要。文件名为 `MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.10-dev.img.xz`，本地输出目录为项目根目录下的 `outputs/preview-10-dev-candidate`，附带可移植的 `SHA256SUMS`。新的 GitHub 开发预览已发布，下载 `.img.xz` 镜像和 `SHA256SUMS`；见[公开附件核验](validation/preview-10/public-release-verification.json)与[匿名下载核验](validation/preview-10/public-anonymous-verification.json)。
+
+[GitHub重组作业记录](validation/preview-10/github-assembly-run.json)确认冻结工作流执行成功，基础/差分、重建原始摘要、压缩摘要及完整流检查全部通过；[最新现机只读观测](validation/preview-10/live-readonly-state.json)确认BM连接、板卡打开、45.75–46.3°C及OLED微移相位跨周期变化，检查期间收发进程未重启。

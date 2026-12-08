@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "verified_utc": "2026-12-08T02:45:55.231772+00:00",
+  "release_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.10-dev",
+  "anonymous_catalog_visible": true,
+  "anonymous_asset_count": 23,
+  "all_server_asset_sizes_and_sha256_match": true,
+  "full_small_asset_downloads_verified": 22,
+  "source_tag_commit": "c02c955236b427a3d0dcd20d41c87e640d4e17702afb7ac9dd599fc2583772cf",
+  "tag_matches_frozen_release_source": true,
+  "image_build_source_commit": "09c64f33e026edf4efe40a88852f1ff0a4f6f306e3605e3e27793000adc40116",
+  "assets": [
+    {
+      "name": "MMDVM-DMR-upstream-source.zip",
+      "size": 1905131,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.10-dev-source.zip",
+      "size": 3377422,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.10-dev.img.xz",
+      "size": 1640739632,
+      "server_sha256_matches": true,
+      "anonymous_status": 206,
+      "content_range": "bytes 0-31/1640739632",
+      "first_32_bytes_hex": "fd377a585a00000ae1fb0ca104c0e2e7058080800621011400000000ea43571f",
+      "verification": "server digest and anonymous XZ header; full decompression separately verified locally and in Actions"
+    },
+    {
+      "name": "README-preview-10-dev.md",
+      "size": 4907,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 2026,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "application-tests.log",
+      "size": 10245,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "core-build.json",
+      "size": 2244,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "core-capabilities.json",
+      "size": 146,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "gui-cold-boot-verification.json",
+      "size": 6419,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "gui-run-provenance.json",
+      "size": 1570,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "image-manifest.json",
+      "size": 37155,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "kernel-profile.json",
+      "size": 744,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "oled-runtime.json",
+      "size": 855,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "packages.tsv",
+      "size": 58574,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "packaging-verification.json",
+      "size": 503,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "public-factory-checks.json",
+      "size": 948,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "raw-image-sha256.txt",
+      "size": 114,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "release-metadata.json",
+      "size": 1411,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "release-source-verification.json",
+      "size": 396,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "rf-privacy-validation.zip",
+      "size": 221754,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "source-verification.json",
+      "size": 448,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "upgrade-logs.zip",
+      "size": 36056,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    },
+    {
+      "name": "upgrade-verification.json",
+      "size": 2080,
+      "server_sha256_matches": true,
+      "anonymous_status": 200,
+      "full_anonymous_download_sha256_matches": true
+    }
+  ]
+}
