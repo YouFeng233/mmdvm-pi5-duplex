@@ -10,7 +10,7 @@
 <section class="diagnostics"><h2>设备状态</h2><dl><dt>当前应用版本</dt><dd id="current-version">—</dd><dt>维护组件</dt><dd id="runtime-state">—</dd><dt>可信发布</dt><dd id="trust-state">—</dd><dt>更新任务</dt><dd id="job-state">—</dd></dl><button id="refresh-update" type="button">刷新状态</button></section>
 <section class="diagnostics"><h2>已暂存的版本</h2><p>安装前会重新核对签名和文件完整性。这里只列出已经下载到本机的应用包。</p>
 <form id="install-update"><label>选择版本<select id="staged-release" required disabled><option value="">暂无可安装版本</option></select></label>
-<p>安装期间网页和 OLED 可能短暂中断，此页会自动重新连接。不会自动重启树莓派。</p>
+<p>安装期间网页和 OLED 可能短暂中断，此页会自动重新连接；服务重启后需要重新登录查看结果。不会自动重启树莓派。</p>
 <button id="install-release" class="primary" type="submit" disabled>安装并保留配置</button></form>
 <p id="update-readiness"></p></section>
 <section class="diagnostics"><h2>最近一次维护</h2><p id="last-update">暂无维护记录</p></section>

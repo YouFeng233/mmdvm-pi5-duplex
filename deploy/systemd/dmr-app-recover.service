@@ -13,6 +13,7 @@ UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
+PrivateTmp=true
 ReadWritePaths=/opt/dmr-dashboard /var/lib/dmr-updates /var/backups/dmr-updates /run/lock
 
 [Install]

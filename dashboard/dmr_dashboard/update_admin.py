@@ -35,7 +35,9 @@ def _unit(name,runner):
     data=dict(line.split('=',1) for line in result.stdout.splitlines() if '=' in line)
     active=data.get('ActiveState')
     if data.get('LoadState')!='loaded' or active not in ('inactive','activating','active','deactivating','failed'):raise ValueError('Update service is unavailable')
-    job=data.get('Job','0').split(' ',1)[0]
+    raw=data.get('Job')
+    if raw is None:raise ValueError('Missing service job state')
+    job=raw.split(' ',1)[0] if raw else '0'
     if not job.isdecimal():raise ValueError('Invalid service job state')
     return {'active':active,'queued':int(job)!=0,'failed':data.get('Result') not in (None,'success')}
 

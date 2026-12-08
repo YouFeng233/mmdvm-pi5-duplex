@@ -2,13 +2,14 @@
 (()=>{
  const $=id=>document.getElementById(id), t=value=>window.DMRi18n.t(value);
  const set=(id,value)=>{$(id).textContent=value;};
- let csrf="", timer=null, refreshing=false, submitting=false, online=false;
+ let csrf="", timer=null, refreshing=false, submitting=false, online=false, maintenanceSeen=false;
  const stateText={idle:"等待选择版本",maintaining:"正在维护",succeeded:"安装已完成",recovered:"恢复已完成",failed:"更新任务失败",not_started:"任务尚未启动，可稍后重试",recovery_required:"需要检查本机恢复状态",unavailable:"维护服务不可用"};
  const phaseText={queued:"等待维护任务启动",preparing:"正在准备与备份",prepared:"候选版本已准备",activated:"正在检查新版本",committed:"正在完成更新",recovering:"正在恢复程序",unknown:"状态暂不可用"};
  function later(){clearTimeout(timer);timer=setTimeout(refresh,5000);}
  function unavailable(){online=false;$("install-release").disabled=true;set("update-message",t("暂时无法连接本机服务，正在自动重试…"));later();}
- function loggedOut(){clearTimeout(timer);csrf="";online=false;$("update-login").hidden=false;$("update-content").hidden=true;set("update-message",t("请先登录管理员"));}
+ function loggedOut(){clearTimeout(timer);csrf="";online=false;$("update-login").hidden=false;$("update-content").hidden=true;set("update-message",t(maintenanceSeen?"维护期间服务已重启，请重新登录查看结果。":"请先登录管理员"));}
  function render(data){
+  if(data.state==="maintaining")maintenanceSeen=true;
   online=true;$("update-login").hidden=true;$("update-content").hidden=false;
   set("current-version",data.current_version||"—");
   set("runtime-state",t(data.runtime_ready&&data.service_ready?"已就绪":"尚未就绪"));
@@ -41,7 +42,7 @@
   submitting=true;$("install-release").disabled=true;set("update-message",t("正在提交更新任务…"));
   try{const response=await fetch("/api/updates/install",{method:"POST",headers:{"Content-Type":"application/json","X-DMR-CSRF":csrf},body:JSON.stringify({staged_id:$("staged-release").value})});
    if(response.status===401){loggedOut();return;}const data=await response.json();if(!response.ok||!data.accepted)throw Error(data.error?t(data.error):t("更新任务未能提交"));
-   set("update-message",t("更新任务已提交，正在等待维护…"));
+   maintenanceSeen=true;set("update-message",t("更新任务已提交，正在等待维护…"));
   }catch(error){set("update-message",error.message||t("更新任务未能提交"));}
   finally{submitting=false;later();}
  });

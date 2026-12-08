@@ -115,5 +115,22 @@ class UpdateAdminTests(unittest.TestCase):
         self.assertEqual(result['state'],'unavailable');self.assertFalse(result['can_install'])
         self.assertFalse(result['service_ready'])
 
+    def test_real_systemd_empty_job_property_is_idle(self):
+        original=self.runner.__call__
+        def empty_job(args,**kwargs):
+            result=original(args,**kwargs)
+            result.stdout=result.stdout.replace('Job=0','Job=')
+            return result
+        result=admin.status(self.root,runner=empty_job)
+        self.assertTrue(result['service_ready']);self.assertTrue(result['can_install'])
+
+    def test_missing_or_malformed_job_property_is_not_treated_as_idle(self):
+        for field in ('','Job=invalid\n'):
+            def malformed(args,**kwargs):
+                return subprocess.CompletedProcess(args,0,'LoadState=loaded\nActiveState=inactive\nResult=success\n'+field)
+            with self.subTest(field=field):
+                result=admin.status(self.root,runner=malformed)
+                self.assertFalse(result['service_ready']);self.assertFalse(result['can_install'])
+
     def test_fixture_root_cannot_implicitly_use_real_systemctl(self):
         with self.assertRaises(ValueError):admin.queue_install(self.root,{'staged_id':self.stage})

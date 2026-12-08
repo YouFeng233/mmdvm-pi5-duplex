@@ -26,6 +26,8 @@ find "$root/opt/dmr-dashboard" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" -type f -exec chmod 644 {} +
 touch "$root/var/lib/systemd/timesync/clock"
 install -m 755 /project/deploy/kiosk/dmr-kiosk "$root/usr/local/bin/dmr-kiosk"
+install -d -m 755 "$root/usr/local/lib"
+install -m 644 /project/scripts/application-update-selftest.py "$root/usr/local/lib/dmr-application-update-selftest.py"
 install -m 755 /project/scripts/gui-boot-selftest.py "$root/usr/local/sbin/dmr-boot-selftest"
 printf 'DISPOSABLE QEMU GUI TEST COPY\n' > "$root/etc/dmr-ui-selftest-image"
 cat > "$root/usr/local/bin/chromium" <<'WRAPPER'

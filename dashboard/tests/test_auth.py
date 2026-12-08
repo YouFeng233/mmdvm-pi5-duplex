@@ -27,6 +27,16 @@ class AuthTests(unittest.TestCase):
         token, _ = self.auth.login("admin", "A-long-test-password", "127.0.0.1")
         self.now += 1801
         self.assertIsNone(self.auth.session(token))
+    def test_service_restart_keeps_account_but_requires_fresh_login(self):
+        self.auth.bootstrap('admin','A-long-test-password')
+        token,csrf=self.auth.login('admin','A-long-test-password','127.0.0.1')
+        self.auth.db.close()
+        self.auth=Auth(Path(self.temp.name)/'auth.sqlite',clock=lambda:self.now)
+        self.assertFalse(self.auth.needs_setup())
+        self.assertIsNone(self.auth.session(token))
+        replacement,unused=self.auth.login('admin','A-long-test-password','127.0.0.1')
+        self.assertIsNotNone(self.auth.session(replacement))
+
     def test_login_is_rate_limited(self):
         self.auth.bootstrap("admin", "A-long-test-password")
         for _ in range(5):

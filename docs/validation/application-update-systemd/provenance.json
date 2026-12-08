@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "vm_source_tree": "459c11e0d0188432e7ee02d520fb8d87fe2e2e1b365bda1a57efd3b6cd908328",
+  "staged_code_exactly_matches_vm_snapshot": true,
+  "dashboard_and_units_match_173_test_archive_after_lf_normalization": true,
+  "regression": {
+    "environment": "physical Pi 5 ARM64 temporary roots, simulated service runners only",
+    "tests": 173,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 25.291,
+    "source_archive_sha256": "60a1aaa132b04f772090928874b902f017c2c23011076bef72b42b582d4f7f50",
+    "production_services_restarted": false,
+    "business_configuration_unchanged": true,
+    "production_programs_replaced": false
+  },
+  "browser_session_fixture": {
+    "synthetic_only": true,
+    "maintenance_session_expiry_prompt_observed": true,
+    "original_account_relogin_and_completion_observed": true,
+    "fixture_process_stopped": true
+  },
+  "staged_git_files_sha256": {
+    "dashboard/dmr_dashboard/static/i18n.js": "65e6b9642d20ad1f3f634f2a1460da45e9e96c132ad003a869069820fc051a5d",
+    "dashboard/dmr_dashboard/static/updates.html": "9dc89b28bc34bb2ceaf430308f98122c4f5d1647d25f9f56479efa5855e6354d",
+    "dashboard/dmr_dashboard/static/updates.js": "1d53948c545ad2d5bd354d3c7b2c4f228c90046f1996d57a1531a2ef8343f11a",
+    "dashboard/dmr_dashboard/update_admin.py": "5938496691748c9bd09fbd270d2cbdeee5c753aa5bb56b92cd2fdf9e37e1cf17",
+    "dashboard/tests/test_auth.py": "f5c572ba04ec80197b5bb6b571ca4f719ec7bf2914576ad5c81bef0d17307936",
+    "dashboard/tests/test_update_admin.py": "d410bdf180fafdbf27110df6785c397a29de26dd84fb6f05393b9dad0caa882f",
+    "deploy/systemd/dmr-app-recover.service": "f5d86471a07bfc7fe1c7180e3a160bb40899375d41c935630e3ed7acafa34587",
+    "deploy/systemd/dmr-app-update-recover.service": "a2f9c64c5d3f3a166e30ab09d8b58505182de00462681fffbc6e3de9470d01e1",
+    "deploy/systemd/dmr-app-update@.service": "305a49343c7a672a2ae749f70f16d089a81a9c892b7f61b21802957895cc5b44",
+    "deploy/systemd/dmr-control.service": "b8049953a314ec57fc8b42b58834110682f9864c3c1e92db327718450130b694",
+    "scripts/application-update-selftest.py": "38d648146778c554027fda27be2b6f1dc2096ab3ac3b6a6a1b78954b07112952",
+    "scripts/finalize-image.sh": "f389c9b6bb0b09648dffb94fd9db667139dc936a0441c661e3f0cb61b7bdb718",
+    "scripts/gui-boot-selftest.py": "a02d0b46d53fa2746faabb0be4be91c95917214d0f6115968c9e857a9268aebc",
+    "scripts/prepare-gui-test-image.sh": "9e2963df80ad8674e62317ded376a527ede9083015d4591d0191a6b25f4adcc1",
+    "scripts/revise-public-image.sh": "b7e07b8f2901b98369456e85c69b32c3d3011b2cd502126265513875c234c1a4"
+  },
+  "additional_checks": [
+    "Factory shell syntax",
+    "Embedded factory Python blocks AST syntax",
+    "Published baseline raw image SHA256 unchanged"
+  ],
+  "limits": [
+    "No production Pi5 upgrade",
+    "No physical power-loss/reboot-with-pending-job recovery test",
+    "No active RF continuity test",
+    "No formal release signing bootstrap or network channel"
+  ]
+}
