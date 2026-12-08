@@ -3,12 +3,12 @@
   "scope": "Offline factory signed-application installer and complete ARM64 application regression; not a fresh image boot acceptance",
   "regression": {
     "tests": 211,
-    "seconds": 32.552,
+    "seconds": 32.753,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
     "test_process_exit": 0,
-    "source_archive_sha256": "515dc28b3d4cb0a699c9b0fbfdbadd5e00679b78f36c9c8fad16c395460a7e86",
+    "source_archive_sha256": "96f98cf6f7336803aed737b107b6642fcca39f63bbd971aa9e64595e9c603361",
     "services_restarted": false,
     "business_configuration_unchanged": true,
     "production_programs_replaced": false,
@@ -18,10 +18,10 @@
   "temporary_signing_keys_only": true,
   "formal_private_key_transferred": false,
   "source_sha256": {
-    "scripts/install-factory-application.py": "ef32d4cc98def469b5105bfe74be563218b46f6140de05c4cb175cafb60bbbec",
+    "scripts/install-factory-application.py": "d0fe73243d6791971b07895098d4c744dc815d858595b507ac011d563f604156",
     "scripts/revise-public-image.sh": "5c9ee03c24347662374c1afdbf136f789f215ae8bd9c508071692b477fe9a6ef",
     "scripts/prepare-image.sh": "1e2a74cd83f7119568161c66ac1c15c4bdacf46e4f703329e5d53974fb655f76",
-    "dashboard/tests/test_factory_application.py": "7604f8c8c37828b3a1e03c4765e56ae0b74802d28f8bbcbac148ed205d140730"
+    "dashboard/tests/test_factory_application.py": "18b58b9e7e919951f3ed7ee16301f6cfe66358d9054382e115194414aa12aa75"
   },
   "coverage": [
     "Signed original bytes installed after text-only CRLF/LF source equivalence; old module removed",
@@ -31,6 +31,14 @@
     "Configured devices, pending transactions, private snapshots and root slash refused",
     "Read-only verification detects application, record and frozen-runtime tampering",
     "Interrupted previous factory build refused",
-    "Windows source mode mapping allowed only for signed-content comparison; writable installation target still refused"
-  ]
+    "Windows source mode mapping allowed only for signed-content comparison; writable installation target still refused",
+    "Explicit extensionless license text permits CRLF/LF comparison; signed original license bytes remain installed"
+  ],
+  "formal_source_preflight": {
+    "signature_verified": true,
+    "files_matching": 297,
+    "archive_sha256": "1872b4f98e251f2f57de472d312986638e99221beb6602253b0e5b9a0f5d9535",
+    "windows_bind_mount_and_git_export_tested": true,
+    "private_key_used": false
+  }
 }

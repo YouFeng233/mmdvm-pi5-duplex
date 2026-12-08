@@ -29,6 +29,7 @@ class FactoryApplicationTests(unittest.TestCase):
         self.version='0.1.0-preview.999-dev'
         for name,data in {'__init__.py':f'__version__ = "{self.version}"\r\n','server.py':'# SYNTHETIC SERVER\r\n','control.py':'# SYNTHETIC CONTROL\r\n'}.items():(self.app/name).write_bytes(data.encode())
         for name in self.installer.runtime.MODULES:shutil.copyfile(project/'dashboard/dmr_dashboard'/name,self.app/name)
+        (self.app/'LICENSE').write_bytes(b'SYNTHETIC TEST LICENSE\r\n')
         self.archive=self.root/'application.zip';update_bundle.build_bundle(self.app,self.private,self.archive,self.version,17)
         self.image=self.root/'image';(self.image/'etc').mkdir(parents=True)
         (self.image/'etc/dmr-headless-image').touch();(self.image/'etc/dmr-image.json').write_text('{"identity_seed":false}')
@@ -47,8 +48,10 @@ class FactoryApplicationTests(unittest.TestCase):
     def test_exact_signed_bytes_replace_tree_after_text_newline_equivalence(self):
         signed=(self.app/'server.py').read_bytes();(self.app/'server.py').write_bytes(signed.replace(b'\r\n',b'\n'))
         self.app.chmod(0o777);(self.app/'server.py').chmod(0o666)
+        (self.app/'LICENSE').write_bytes(b'SYNTHETIC TEST LICENSE\n')
         result=self.seed();self.assertTrue(result['exact_signed_bytes']);self.assertEqual(result['sequence'],17)
         self.assertEqual((self.target/'server.py').read_bytes(),signed);self.assertFalse((self.target/'obsolete.py').exists())
+        self.assertEqual((self.target/'LICENSE').read_bytes(),b'SYNTHETIC TEST LICENSE\r\n')
         self.assertTrue(update_admin.runtime_ready(self.image));self.assertEqual(self.seed(verify_only=True),result)
         for name in self.installer.runtime.MODULES:
             self.assertEqual((self.image/'usr/lib/dmr-updater/dmr_dashboard'/name).read_bytes(),(self.target/name).read_bytes())

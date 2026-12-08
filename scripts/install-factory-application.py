@@ -22,6 +22,7 @@ from dmr_dashboard.update_admin import runtime_ready
 spec=importlib.util.spec_from_file_location('factory_runtime',Path(__file__).with_name('install-update-runtime.py'))
 runtime=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime)
 TEXT={'.py','.js','.css','.html','.json','.svg','.txt','.md'}
+TEXT_NAMES={'LICENSE','COPYING','NOTICE','AUTHORS'}
 RECORD='usr/lib/dmr-updater/factory-application.json'
 
 
@@ -49,7 +50,7 @@ def tree(directory,*,trusted=True):
 
 
 def normalized(name,data):
-    if Path(name).suffix.lower() in TEXT:
+    if Path(name).suffix.lower() in TEXT or Path(name).name in TEXT_NAMES:
         return data.decode('utf-8').replace('\r\n','\n').encode('utf-8')
     return data
 
