@@ -366,14 +366,26 @@ try:
         finally:database.close()
     checks['private_snapshot_keeps_business_configuration']=configuration_fingerprints()==config_before
     checks['private_snapshot_does_not_restart_services']=radio_invocations()==radio_before
-    stage('testing_real_application_updates')
-    update_probe=subprocess.run(['/usr/bin/python3','-B','/usr/local/lib/dmr-application-update-selftest.py'],input=json.dumps({'username':'ui_selftest','password':password}),capture_output=True,text=True,timeout=1500)
-    update_lines=[line[len('DMR_UPDATE_SELFTEST='):] for line in update_probe.stdout.splitlines() if line.startswith('DMR_UPDATE_SELFTEST=')]
-    if not update_lines:raise RuntimeError('Application update integration did not report')
-    update_result=json.loads(update_lines[-1])
-    checks.update({'application_update_'+name:value for name,value in update_result['checks'].items()})
-    checks['application_update_process_succeeded']=update_probe.returncode==0 and update_result['passed']
-    details['application_update_integration']=update_result['details']
+    if Path('/etc/dmr-release-package-selftest-image').is_file():
+        stage('testing_formal_release_application_update')
+        release_probe=subprocess.run(['/usr/bin/python3','-B','/usr/local/lib/dmr-application-release-selftest.py'],input=json.dumps({'username':'ui_selftest','password':password}),capture_output=True,text=True,timeout=600)
+        release_lines=[line[len('DMR_RELEASE_PACKAGE_SELFTEST='):] for line in release_probe.stdout.splitlines() if line.startswith('DMR_RELEASE_PACKAGE_SELFTEST=')]
+        if not release_lines:raise RuntimeError('Formal release installation did not report')
+        for line in release_probe.stdout.splitlines():
+            if line.startswith('DMR_RELEASE_TEST_LOG='):print(line,flush=True)
+        release_result=json.loads(release_lines[-1])
+        checks.update({'formal_release_'+name:value for name,value in release_result['checks'].items()})
+        checks['formal_release_process_succeeded']=release_probe.returncode==0 and release_result['passed']
+        details['formal_release_installation']=release_result['details']
+    else:
+        stage('testing_real_application_updates')
+        update_probe=subprocess.run(['/usr/bin/python3','-B','/usr/local/lib/dmr-application-update-selftest.py'],input=json.dumps({'username':'ui_selftest','password':password}),capture_output=True,text=True,timeout=1500)
+        update_lines=[line[len('DMR_UPDATE_SELFTEST='):] for line in update_probe.stdout.splitlines() if line.startswith('DMR_UPDATE_SELFTEST=')]
+        if not update_lines:raise RuntimeError('Application update integration did not report')
+        update_result=json.loads(update_lines[-1])
+        checks.update({'application_update_'+name:value for name,value in update_result['checks'].items()})
+        checks['application_update_process_succeeded']=update_probe.returncode==0 and update_result['passed']
+        details['application_update_integration']=update_result['details']
     details['browser_inspection']='Test-only loopback DevTools port, disable-gpu for the GPU-less QEMU model; actual updated production kiosk launcher and its private runtime profile; no sandbox-disable flags.'
 except Exception as exc:
     details['error']=type(exc).__name__+': '+str(exc)

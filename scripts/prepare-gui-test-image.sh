@@ -63,6 +63,20 @@ case "${DMR_TEST_CALLER_BROWSER:-0}" in
  ;;
  *) echo 'DMR_TEST_CALLER_BROWSER must be 0 or 1' >&2; exit 1;;
 esac
+case "${DMR_TEST_RELEASE_PACKAGE:-0}" in
+ 0) ;;
+ 1)
+ [ "${DMR_TEST_APP_OVERLAY:-0}${DMR_TEST_UPDATE_CHANNEL:-0}${DMR_TEST_UPDATE_INDEX:-0}${DMR_TEST_UPDATE_REBOOT:-0}" = 0000 ] || { echo 'Formal release test requires unchanged factory app/trust and no synthetic update fixtures' >&2; exit 1; }
+ [ -f /application-release/application.zip ] && [ -f /application-release/release.json ]
+ install -d -m 700 "$root/var/lib/dmr-release-package-selftest"
+ install -m 600 /application-release/application.zip "$root/var/lib/dmr-release-package-selftest/application.zip"
+ install -m 600 /application-release/release.json "$root/var/lib/dmr-release-package-selftest/release.json"
+ cp -a /project "$root/var/lib/dmr-release-package-selftest/source"
+ install -m 644 /project/scripts/application-release-selftest.py "$root/usr/local/lib/dmr-application-release-selftest.py"
+ touch "$root/etc/dmr-release-package-selftest-image"
+ ;;
+ *) echo 'DMR_TEST_RELEASE_PACKAGE must be 0 or 1' >&2; exit 1;;
+esac
 printf 'DISPOSABLE QEMU GUI TEST COPY\n' > "$root/etc/dmr-ui-selftest-image"
 cat > "$root/usr/local/bin/chromium" <<'WRAPPER'
 #!/bin/sh
