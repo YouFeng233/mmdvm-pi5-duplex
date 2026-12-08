@@ -31,7 +31,7 @@ import os,json
 r=Path(os.environ['ROOT'])
 m=json.loads((r/'etc/dmr-image.json').read_text())
 assert m['identity_seed'] is False, 'Only a public factory-clean base is permitted'
-for p in ['etc/dmr-ui-overlay.json','etc/dmr-index-selftest-image','usr/local/lib/dmr-application-channel-selftest.py','etc/dmr-channel-selftest-image','usr/local/share/ca-certificates/dmr-channel-selftest.crt','etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','usr/local/lib/dmr-application-update-selftest.py','usr/local/lib/dmr-application-update-reboot-selftest.py','etc/dmr-reboot-selftest-image','var/lib/dmr-update-reboot-selftest','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf','var/lib/dmr-dashboard/auth.sqlite','etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/configured','etc/mmdvm-dmr/Host.ini','etc/mmdvm-dmr/Gateway.ini','etc/mmdvm-dmr/OLED.json','etc/mmdvm-dmr/Fan.json','etc/mmdvm-dmr/WifiCountry.json','etc/cloudflared/token']:
+for p in ['etc/dmr-caller-browser-selftest-image','usr/local/lib/dmr-caller-browser-selftest.py','usr/local/lib/dmr-caller-browser-states.json','etc/dmr-release-package-selftest-image','usr/local/lib/dmr-application-release-selftest.py','var/lib/dmr-release-package-selftest','etc/dmr-ui-overlay.json','etc/dmr-index-selftest-image','usr/local/lib/dmr-application-channel-selftest.py','etc/dmr-channel-selftest-image','usr/local/share/ca-certificates/dmr-channel-selftest.crt','etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','usr/local/lib/dmr-application-update-selftest.py','usr/local/lib/dmr-application-update-reboot-selftest.py','etc/dmr-reboot-selftest-image','var/lib/dmr-update-reboot-selftest','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf','var/lib/dmr-dashboard/auth.sqlite','etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/configured','etc/mmdvm-dmr/Host.ini','etc/mmdvm-dmr/Gateway.ini','etc/mmdvm-dmr/OLED.json','etc/mmdvm-dmr/Fan.json','etc/mmdvm-dmr/WifiCountry.json','etc/cloudflared/token']:
  assert not (r/p).exists(),p
 for p in ['etc/mmdvm-dmr/RFPrivacy.key','etc/mmdvm-dmr/Privacy.json','etc/mmdvm-dmr/.RFPrivacy.pending','var/lib/mmdvm-dmr/privacy','etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']:
  assert not os.path.lexists(r/p),p
@@ -116,6 +116,7 @@ checks={
  'oled_service_account':any(line.startswith('dmr-oled:') for line in (r/'etc/passwd').read_text().splitlines()),
  'i2c_boot_enabled':'dtparam=i2c_arm=on' in (r/'boot/firmware/config.txt').read_text(),
  'fan_boot_profile':'dtparam=fan_temp3=50000' in (r/'boot/firmware/config.txt').read_text(),
+ 'read_only_update_plan_installed':(r/'usr/local/sbin/dmr-update-plan').read_bytes()==(r/'opt/dmr-install/scripts/plan-device-update.py').read_bytes() and bool((r/'usr/local/sbin/dmr-update-plan').stat().st_mode&0o100),
  'current_core_binaries':all(hashlib.sha256((r/'usr/local/bin'/item['binary']).read_bytes()).hexdigest()==item['sha256'] for item in json.loads(Path('/output/core-build.json').read_text())['projects'].values()),
  'no_wifi_profiles':not list((r/'etc/NetworkManager/system-connections').glob('*.nmconnection')),
  'no_peripheral_settings':all(not (r/'etc/mmdvm-dmr'/name).exists() for name in ('OLED.json','Fan.json','WifiCountry.json')),
@@ -127,7 +128,7 @@ checks={
  'no_privacy_test_hooks':all(not os.path.lexists(r/p) for p in ['etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','usr/local/sbin/dmr-boot-selftest','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']),
  'no_configured_marker':not (r/'etc/mmdvm-dmr/configured').exists(),
  'no_tunnel_token':not (r/'etc/cloudflared/token').exists(),
- 'no_test_diagnostics':all(not (r/p).exists() for p in ['etc/dmr-ui-overlay.json','etc/dmr-index-selftest-image','usr/local/lib/dmr-application-channel-selftest.py','etc/dmr-channel-selftest-image','usr/local/share/ca-certificates/dmr-channel-selftest.crt','etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','usr/local/lib/dmr-application-update-selftest.py','usr/local/lib/dmr-application-update-reboot-selftest.py','etc/dmr-reboot-selftest-image','var/lib/dmr-update-reboot-selftest','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf']),
+ 'no_test_diagnostics':all(not (r/p).exists() for p in ['etc/dmr-caller-browser-selftest-image','usr/local/lib/dmr-caller-browser-selftest.py','usr/local/lib/dmr-caller-browser-states.json','etc/dmr-release-package-selftest-image','usr/local/lib/dmr-application-release-selftest.py','var/lib/dmr-release-package-selftest','etc/dmr-ui-overlay.json','etc/dmr-index-selftest-image','usr/local/lib/dmr-application-channel-selftest.py','etc/dmr-channel-selftest-image','usr/local/share/ca-certificates/dmr-channel-selftest.crt','etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','usr/local/lib/dmr-application-update-selftest.py','usr/local/lib/dmr-application-update-reboot-selftest.py','etc/dmr-reboot-selftest-image','var/lib/dmr-update-reboot-selftest','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf']),
  'headless_account_ready':any(line.startswith('pi-star:x:1000:') and line.endswith(':/home/pi-star:/bin/bash') for line in (r/'etc/passwd').read_text().splitlines()),
  'os_wizard_disabled':not (r/'etc/xdg/autostart/piwiz.desktop').exists() and 'autologin-user=rpi-first-boot-wizard' not in (r/'etc/lightdm/lightdm.conf').read_text(),
  'kiosk_autologin_ready':'autologin-user=dmr-screen' in (r/'etc/lightdm/lightdm.conf.d/80-dmr-kiosk.conf').read_text(),
@@ -161,6 +162,18 @@ m['rootfs_tests']=count+' tests passed inside actual ARM64 image userspace'
 (r/'etc/dmr-image.json').write_text(json.dumps(m,indent=2)+'\n')
 Path('/output/image-manifest.json').write_text(json.dumps(m,indent=2)+'\n')
 PY
+# Execute the public planning entry point directly; it must not create bytecode.
+chroot "$root" /usr/local/sbin/dmr-update-plan > /output/update-readiness.json
+python3 - <<'CHECK_PLAN'
+import json
+r=json.load(open('/output/update-readiness.json'))
+a=r['application_update']
+assert r['read_only'] and not r['update_applied'] and r['application_version']==json.load(open('/output/application-release-verification.json'))['version']
+assert a['implemented'] is True and a['runtime_ready'] and a['trust_ready'] and a['channel_ready']
+assert a['service_readiness_checked'] is False and a['can_install'] is None
+CHECK_PLAN
+[ ! -d "$root/opt/dmr-dashboard/dmr_dashboard/__pycache__" ]
+PYTHONPATH=/project/dashboard DMR_IMAGE_BUILD=1 python3 -B /project/scripts/install-factory-application.py --root "$root" --source /project/dashboard/dmr_dashboard --deploy "$root/opt/dmr-install/deploy" --archive /application-release/application.zip --verify-only > /output/application-release-verification.json
 sync
 umount "$root/run" "$root/sys" "$root/proc"
 umount -R "$root/dev"

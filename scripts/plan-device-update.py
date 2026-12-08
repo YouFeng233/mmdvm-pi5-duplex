@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Read-only update readiness report. Never installs, downloads, or restarts anything."""
+import sys
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 import platform
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 PRESERVE = (
