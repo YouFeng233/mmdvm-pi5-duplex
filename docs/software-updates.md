@@ -1,6 +1,6 @@
 # Web 软件更新与系统维护
 
-目标正式版本为`v0.1.0`，当前仍在验证、尚未发布为Latest。按用户确认保留stable正式与Preview/DEV两个独立渠道；新增签名stable索引，旧preview索引及旧设备不变。新离线镜像使用同一公钥、正式发布序号3，不在现机运行工厂渠道过渡。旧Preview发布保持不变。新更新运行时及原生目录布局须随新完整镜像安装；现场9-dev不会因为改了版本号就具备这些组件，本轮尚未生产部署。
+[v0.1.0 正式版已发布为 Latest](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0)。保留 Stable 正式与 Preview/DEV 两个独立渠道；新镜像默认 Stable，旧 Preview 索引及旧设备不自动迁移。新更新器协议2及原生目录布局需要先刷一次新基础镜像；现机9-dev本轮没有生产安装。
 
 ## 使用方式
 

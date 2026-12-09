@@ -1,0 +1,11 @@
+{
+  "checked_utc": "2026-12-09T13:54:15.965365+00:00",
+  "all_completed_build_and_test_containers_removed": true,
+  "temporary_volumes_removed": true,
+  "remaining_volumes": [
+    "dmr-v010-factory-candidate-v3"
+  ],
+  "retained_volume_purpose": "Latest verified raw image only, for a future build base",
+  "published_release_and_public_signatures_verified_before_package_volume_removal": true,
+  "blanket_prune_used": false
+}

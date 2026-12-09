@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "checked_utc": "2026-12-09T13:53:32.633116+00:00",
+  "release_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0",
+  "release_id": 475228552,
+  "tag": "v0.1.0",
+  "published": true,
+  "prerelease": false,
+  "published_at": "2026-12-09T13:53:03Z",
+  "release_source_commit": "6588d91334a7e7212a0b846021187407c8a666aff114764608b85c97c5150a45",
+  "server_asset_size_and_sha256_matches": 35,
+  "anonymous_complete_small_asset_downloads": 34,
+  "small_assets": [
+    {
+      "name": "MMDVM-DMR-upstream-source.zip",
+      "bytes": 1905181,
+      "sha256": "eee01be2cf0768e2207548f5ee44aed2633073c4af9f31d9267f89abd68d5e91",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0-source.zip",
+      "bytes": 6167233,
+      "sha256": "5cf92de179e81958f96a990116864c085f7c6ba713617ea7a48ff9c0dbed1343",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "README-v0.1.0.md",
+      "bytes": 2246,
+      "sha256": "e50554091270897ff3474e93c7b8a62da2e6958c6bcfb5bd618ddcb3cd64cebd",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 3140,
+      "sha256": "9f7dc82b79b6448e9e8c727ce9657687b18beb9ed00256e04ece51b1f34ee0a3",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "application-release-verification.json",
+      "bytes": 311,
+      "sha256": "a7560ad5ca5432cfeb9c0c9428e78097283c88e3743b1c698698cd6bd447c13e",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "application-release.json",
+      "bytes": 672,
+      "sha256": "6d317000adafa05715e640c8dd9f8b2912bb92ef9be53a0e3f0ed6646034ab3b",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "application-tests.log",
+      "bytes": 35449,
+      "sha256": "c1e57394e643990dc0e767341b3458a6f10b4b13d202fc53483c4e86e2d90a33",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "application.zip",
+      "bytes": 7601708,
+      "sha256": "5d9a60950f4f5d8a7e057c63b8841ccc2796465ed0c6bd963fbff7c8fce9ed83",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "core-build.json",
+      "bytes": 2244,
+      "sha256": "d52739d1a7dd57b1661860d0917cdb93fb9281023f330b76f06c4ebd2a9f34fb",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "core-capabilities.json",
+      "bytes": 146,
+      "sha256": "1a6bc1dc708032ed291e120701c3a3e92c921a977b1df73e67a3ac97c987e569",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "factory-build.json",
+      "bytes": 1005,
+      "sha256": "aab25f68205249f0ad069764147e1cdbe17ff39f33a77e216ea2cea3b0e09535",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "gui-cold-boot-verification.json",
+      "bytes": 16705,
+      "sha256": "eeb51b86263d4ae65447d27d978ce99706c0633fccb2852209f1eb6113a5b8f4",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "gui-run-provenance.json",
+      "bytes": 1071,
+      "sha256": "be87066222284c555f233340d90584fb4f360fa6340902e4342fccd30e088801",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "image-manifest.json",
+      "bytes": 46036,
+      "sha256": "274bbe1924a3e64a61a0120f2348ac6c193fd78d6c8441241d62c76f8567c04d",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "kernel-profile.json",
+      "bytes": 744,
+      "sha256": "1a5b41cbafe4c98d7e7bce7bb69ee04f8cd5914215b1c3801c2d1989c6777535",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "oled-runtime.json",
+      "bytes": 115,
+      "sha256": "5956c80d1aaa8ef4e182c93a4a80f4359cef5ef35a7dfe74b3ddb01fccb2b737",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "packages.tsv",
+      "bytes": 58661,
+      "sha256": "ba38285a3633ede477da4352246b60f75952b4be3b661e926d60f2eb67234329",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "packaging-verification.json",
+      "bytes": 673,
+      "sha256": "2382fca367bb45b8ccac4be3e4a3bb11c74a0c942013397b83a549af2f6e845c",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "public-factory-checks.json",
+      "bytes": 1140,
+      "sha256": "326300e10ce519e054858ec0b06ca93210057a87c6bcf57d2a1b14d637c27376",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "raw-image-sha256.txt",
+      "bytes": 100,
+      "sha256": "df6f6b85a7317bbbf6ee4189f8e1d27fb9bd3cf078286e455f2a987d04a10149",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "release-ed25519.der",
+      "bytes": 44,
+      "sha256": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "release-metadata.json",
+      "bytes": 1308,
+      "sha256": "6917c44fc549337c7a336e0af0c4878f15d3f30d1d8ca7896119cbcc0525ba87",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "release-source-verification.json",
+      "bytes": 1075,
+      "sha256": "f861705029ad660504831aad90c466572fe1a1939dc08e64f07cb2f0a366749f",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "stable-index.json",
+      "bytes": 726,
+      "sha256": "28ed257f752457a18fd5dfb8539585f67c3132d8977efa906fd2c98035a04bc6",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "transport-verification.json",
+      "bytes": 547,
+      "sha256": "de42ef8da0e3b73c5c6312b06646bafeeb60042eacb1bab519bfacd5f17b8f86",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "update-readiness.json",
+      "bytes": 1348,
+      "sha256": "ba8eeb6a77f36ed1054ccb704f6162b09d8fc002d3cea28f902f8e37c4b98690",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "upgrade-logs.zip",
+      "bytes": 38735,
+      "sha256": "cbd0a6c218d81260755eecabf55c15342263c9b08afea35447d0c2233957bd2b",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "upgrade-verification.json",
+      "bytes": 8151,
+      "sha256": "3508b03434877731b9e4a9d969c5dbf13eb510bf551a2f2dde608cb1fdd0817e",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "v010-active-caller-desktop-zh.png",
+      "bytes": 83757,
+      "sha256": "8ffd4eabc20b5496fee49b6abd1d1689ef62acf130b7e4d52a0fb4975e837fb1",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "v010-active-caller-screen-en.png",
+      "bytes": 58490,
+      "sha256": "10f61c38ad4f0ddfdd6bfe234e2c0b19c1056b0b4f0ae5e8f479d45d6fb598d8",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "v010-active-caller-screen-zh.png",
+      "bytes": 60738,
+      "sha256": "ea8e034ff9ec88ca57fe61d9dbcfa855f1ca53c57bec05f98118ade56762748d",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "v010-caller-800x480.png",
+      "bytes": 36316,
+      "sha256": "8040e8ffbbefe0a4a9862c7d25c71a640b3545f0710d2d5a6862e1b6086bc806",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "v010-english-caller-800x480.png",
+      "bytes": 33034,
+      "sha256": "2956b69802162a9294983e39eac34ced7cf38b737acb7a7377b53eb7f554768f",
+      "anonymous_complete_download_verified": true
+    },
+    {
+      "name": "v010-first-visit-account-guide.png",
+      "bytes": 40464,
+      "sha256": "d12f5076aa872b3d596fb91df88e686cf3eafd6319dd433cf5d82920808d8cb0",
+      "anonymous_complete_download_verified": true
+    }
+  ],
+  "large_image": {
+    "name": "MMDVM-Pi5-DMR-Desktop-v0.1.0.img.xz",
+    "bytes": 1987978148,
+    "server_sha256": "cc5e499508252f8f68f17d279f08c20bfa6be79292f028c28f3ced4b735884d6",
+    "anonymous_ranges": [
+      {
+        "block": "head",
+        "bytes": 64,
+        "matches_local_verified_xz": true
+      },
+      {
+        "block": "tail",
+        "bytes": 64,
+        "matches_local_verified_xz": true
+      }
+    ],
+    "full_anonymous_large_download_performed": false,
+    "full_local_and_github_reassembled_image_verified_separately": true
+  },
+  "signed_index_file_matches_application_release": true,
+  "public_stable_index_and_application_ed25519_signatures_verified": true,
+  "application_payload_hashes_verified": 304,
+  "old_preview_index_unchanged": true,
+  "latest_tag_verified": "v0.1.0"
+}

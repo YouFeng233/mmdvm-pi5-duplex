@@ -15,6 +15,7 @@
       "sha256": "b2466d4615487bf85711bbc6b7dfeb26c692e4b5e28c4923e9485a0edf8f248c"
     }
   },
-  "stable_payload_release_not_yet_published": true,
-  "existing_dev_index_not_migrated": true
+  "stable_payload_release_not_yet_published": false,
+  "existing_dev_index_not_migrated": true,
+  "stable_release_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0"
 }

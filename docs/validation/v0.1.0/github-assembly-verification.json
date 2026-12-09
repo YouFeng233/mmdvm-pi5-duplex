@@ -1,0 +1,16 @@
+{
+  "phase": "published_awaiting_anonymous_verification",
+  "passed": true,
+  "published_utc": "2026-12-09T13:53:04.564730+00:00",
+  "tag": "v0.1.0",
+  "release_id": 475228552,
+  "source_commit": "6588d91334a7e7212a0b846021187407c8a666aff114764608b85c97c5150a45",
+  "run_id": 48313906629,
+  "ci_conclusion": "success",
+  "ci_url": "https://github.com/YouFeng233/mmdvm-pi5-duplex/actions/runs/48313906629",
+  "public_assets": 35,
+  "temporary_transport_removed": true,
+  "all_provider_digests_and_sizes_verified": true,
+  "stable_latest": true,
+  "old_preview_releases_unchanged": true
+}

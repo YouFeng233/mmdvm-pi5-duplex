@@ -2,13 +2,13 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**正在准备 v0.1.0 正式版：** [Web 更新中心](docs/software-updates.md)新增本地签名包上传、硬件/系统版本门禁、DMR核心事务更新及同一Debian大版本内的系统维护。候选源码已有ARM64、浏览器与真实APT实验记录，完整镜像仍待验收；尚未设为Latest，也未部署现机。
+**正式版 [v0.1.0 已发布（Latest）](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0)。** [刷写及使用说明](docs/v0.1.0.md) · [Web 更新中心](docs/software-updates.md)。新镜像默认 Stable，旧 Dev / Preview 保留独立渠道；网页支持在线及本地签名软件包、DMR核心更新，以及同一 Debian 大版本内的小版本系统/内核维护。旧 Preview9/13/14 需先刷一次新基线，现机本次未改动。
 
-**已发布 [Preview14 完整可刷桌面镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-image-dev)。** Raspberry Pi OS ARM64、DMR双工，32GB或更大TF卡；预装Preview14应用和最新配置稳定源的软件包。[下载/刷写说明](docs/preview-14-image.md) · [目标交付及现场事项](docs/preview-14-delivery.md)。
+**历史 [Preview14 完整可刷桌面镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-image-dev)。** Raspberry Pi OS ARM64、DMR双工，32GB或更大TF卡；预装Preview14应用和最新配置稳定源的软件包。[下载/刷写说明](docs/preview-14-image.md) · [目标交付及现场事项](docs/preview-14-delivery.md)。
 
 [Preview14应用更新已发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-dev)，修复缺少连接日志时误报板卡断线和提前清理Caller；已有Preview13可在 `/settings/updates` 更新。它不是TF镜像，不含内核/系统包或原生核心；[应用更新说明](docs/preview-14.md)。
 
-本版加入独立应用更新器、签名发布索引和 `/settings/updates`，更新保留设置和Web管理员；首次使用本版需重新烧录，内核/系统包仍通过完整镜像交付。保留先前的双工板运行中断连检测、Caller清理和实验核心v4修复，未在现场机器替换原生核心。
+Preview13/14 提供早期独立应用更新器、签名索引和 `/settings/updates`；v0.1.0 新运行时扩展本地上传、配套原生核心和同大版本系统维护，更新保留设置和Web管理员。保留先前的双工板运行中断连检测、Caller清理和实验核心v4修复，未在现场机器替换原生核心。
 
 实验射频AES-256默认关闭、无预置密钥，支持下行及本地重复加密、密钥事务恢复；不提供加密手台上行的反向解密。Motorola XiR E8268i、Hytera G36、AnyTone AT-D878UVII Plus的实际互通仍待现场验证。[配置范围](docs/rf-privacy-admin.md)。
 
@@ -20,6 +20,7 @@ Preview14完整镜像的214项实际ARM64应用、31项出厂及188项桌面冷�
 
 本次开发增加双时隙 Caller 面板、最近 20 次通话、DMR ID / 姓名 / 登记国家查询、认证后保存配置、NTP / 时区、HDMI / DSI 显示准备，以及可共存的 Tailscale / Cloudflare 远程管理组件。DMR 资料年龄每小时检查一次，满三天后才下载并原子替换。
 
+- [v0.1.0 正式镜像与网页更新](docs/v0.1.0.md)
 - [Preview14 完整镜像与目标交付](docs/preview-14-image.md)
 - [完整实机验收与只读报告](docs/first-hardware-test.md)
 - [新增桌面运行与模拟关机验证](docs/runtime-validation.md)
