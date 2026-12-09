@@ -38,7 +38,7 @@ class UpdateAdminTests(unittest.TestCase):
         for name in admin.RUNTIME:
             path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(b'# SYNTHETIC FROZEN RUNTIME; NEVER EXECUTED\n')
-            path.chmod(0o755 if name.endswith('dmr-app-update') else 0o644)
+            path.chmod(0o755 if name.endswith(('dmr-app-update','dmr-system-update')) else 0o644)
             files[name]=hashlib.sha256(path.read_bytes()).hexdigest()
         metadata=self.root/'usr/lib/dmr-updater/runtime.json'
         metadata.write_text(json.dumps({'schema':1,'application_self_update':False,'files_sha256':files}))

@@ -1,0 +1,21 @@
+{
+  "checked_utc": "2026-12-09T07:18:12.195419+00:00",
+  "read_only": true,
+  "device": {
+    "model": "Raspberry Pi 5 Model B Rev 1.0",
+    "compatible": [
+      "raspberrypi,5-model-b",
+      "brcm,bcm2712"
+    ],
+    "hardware_revision": "00c04170",
+    "architecture": "arm64",
+    "os_id": "debian",
+    "os_major": "13",
+    "os_codename": "trixie",
+    "os_name": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.18.65+rpt-rpi-2712",
+    "image_version": null
+  },
+  "hardware_serial_or_credentials_exported": false,
+  "services_restarted": false
+}

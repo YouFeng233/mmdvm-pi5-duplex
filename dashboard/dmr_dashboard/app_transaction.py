@@ -102,6 +102,10 @@ class ApplicationTransaction:
         key,key_id,floor=bundles._load_trust(self.root)
         verified=bundles.verify_bundle(path,key,floor)
         if verified.manifest['key_id']!=key_id:raise TransactionError('Trust changed during verification')
+        from .device_profile import require_compatible
+        require_compatible(verified.profile,self.root)
+        if (self.target/'native/MMDVM-Host').exists() and not (verified.profile or {}).get('components'):
+            raise TransactionError('Software update must retain the installed native components')
         return verified
 
     def _same_release(self,record):
@@ -151,9 +155,10 @@ class ApplicationTransaction:
                         if path.suffix=='.py':
                             try:compile(content,str(relative),'exec')
                             except (SyntaxError,ValueError):raise TransactionError('Candidate Python syntax is incompatible') from None
-                        fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o644)
+                        mode=0o755 if name in ('dmr_dashboard/native/MMDVM-Host','dmr_dashboard/native/DMRGateway') else 0o644
+                        fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,mode)
                         with os.fdopen(fd,'wb') as output:
-                            output.write(content);os.fchmod(output.fileno(),0o644);output.flush();os.fsync(output.fileno())
+                            output.write(content);os.fchmod(output.fileno(),mode);output.flush();os.fsync(output.fileno())
                 marker=candidate/'.dmr-update-id';fd=os.open(marker,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
                 with os.fdopen(fd,'wb') as output:output.write((identifier+'\n').encode());output.flush();os.fsync(output.fileno())
                 candidate.chmod(0o755)

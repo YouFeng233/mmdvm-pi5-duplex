@@ -23,7 +23,7 @@ class FactoryTrustTests(unittest.TestCase):
         self.image=self.root/'image';self.image.mkdir();(self.image/'etc').mkdir();(self.image/'etc/dmr-headless-image').touch()
         self.project=Path(__file__).resolve().parents[2];self.source=self.project/'dashboard/dmr_dashboard'
         self.deploy=self.root/'deploy';self.deploy.mkdir()
-        for name in ('dmr-app-update','update-entry.py'):shutil.copyfile(self.project/'deploy'/name,self.deploy/name)
+        for name in ('dmr-app-update','update-entry.py','dmr-system-update','system-update-entry.py'):shutil.copyfile(self.project/'deploy'/name,self.deploy/name)
         self.inputs=self.deploy/'update-trust';self.inputs.mkdir()
         self.metadata()
         spec=importlib.util.spec_from_file_location('factory_trust_fixture',self.project/'scripts/install-update-runtime.py')

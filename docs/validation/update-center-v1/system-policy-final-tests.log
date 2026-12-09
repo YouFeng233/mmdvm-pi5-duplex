@@ -1,0 +1,9 @@
+test_expired_changed_dependency_plan_and_failure_require_attention (test_update_center.SystemMaintenanceTests.test_expired_changed_dependency_plan_and_failure_require_attention) ... ok
+test_official_debian_keyring_file_variants_and_major_release_guard (test_update_center.SystemMaintenanceTests.test_official_debian_keyring_file_variants_and_major_release_guard) ... ok
+test_review_then_pinned_install_preserves_configuration_without_distribution_upgrade (test_update_center.SystemMaintenanceTests.test_review_then_pinned_install_preserves_configuration_without_distribution_upgrade) ... ok
+test_wrong_suite_untrusted_source_removal_or_implicit_fixture_execution_is_rejected (test_update_center.SystemMaintenanceTests.test_wrong_suite_untrusted_source_removal_or_implicit_fixture_execution_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.342s
+
+OK

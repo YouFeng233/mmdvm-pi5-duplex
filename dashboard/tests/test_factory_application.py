@@ -36,7 +36,7 @@ class FactoryApplicationTests(unittest.TestCase):
         self.target=self.image/'opt/dmr-dashboard/dmr_dashboard';shutil.copytree(self.app,self.target)
         (self.target/'obsolete.py').write_text('# OLD MODULE\n')
         self.deploy=self.root/'deploy';self.deploy.mkdir()
-        for name in ('dmr-app-update','update-entry.py'):shutil.copyfile(project/'deploy'/name,self.deploy/name)
+        for name in ('dmr-app-update','update-entry.py','dmr-system-update','system-update-entry.py'):shutil.copyfile(project/'deploy'/name,self.deploy/name)
         self.trust=self.deploy/'update-trust';self.trust.mkdir();public=self.public.read_bytes();key_id=hashlib.sha256(public).hexdigest()
         (self.trust/'release-ed25519.der').write_bytes(public)
         (self.trust/'bootstrap.json').write_text(json.dumps({'schema':1,'product':update_bundle.PRODUCT,'key_id':key_id,'minimum_sequence':17}))
@@ -83,7 +83,7 @@ class FactoryApplicationTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.seed()
         self.assertTrue((self.target/'obsolete.py').exists())
     def test_configured_or_pending_image_refused_and_root_slash_never_allowed(self):
-        for name in ('etc/mmdvm-dmr/settings.json','var/lib/dmr-updates/pending.json','var/backups/dmr-updates/private.json'):
+        for name in ('etc/mmdvm-dmr/settings.json','var/lib/dmr-updates/pending.json','var/backups/dmr-updates/private.json','var/lib/dmr-updates/uploads/incoming.zip','var/lib/dmr-updates/system-job.json'):
             path=self.image/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('{}')
             with self.assertRaises(ValueError):self.seed()
             path.unlink()

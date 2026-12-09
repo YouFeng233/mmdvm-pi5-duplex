@@ -1,20 +1,22 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>应用更新 · DMR Desk</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>软件更新 · DMR Desk</title>
 <link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css"><link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/updates.css">
 <script src="/i18n.js" defer></script><script src="/updates.js" defer></script></head>
 <body class="settings-view"><header><a class="brand" href="/dashboard">DMR DESK</a><a class="view-switch" href="/settings">管理设置</a><label class="language-control"><span>语言 / Language</span><select id="language-select" aria-label="语言 / Language"><option value="zh-CN">简体中文</option><option value="en">English</option></select></label></header>
-<main><div class="settings-page updates-page"><h1>应用更新</h1><p>更新网页与管理程序，保留已保存的设备设置。</p>
+<main><div class="settings-page updates-page"><h1>软件更新</h1><p>在线获取或上传签名升级包，保留设备设置；系统维护只更新当前 Debian 大版本。</p>
 <p id="update-message" role="status" aria-live="polite">正在读取更新状态…</p>
 <section id="update-login" class="diagnostics" hidden><h2>请先登录管理员</h2><p>查看更新详情和安装版本需要管理员验证。</p><a class="view-switch" href="/settings?next=updates">登录后返回此页</a></section>
 <div id="update-content" hidden>
-<section class="diagnostics"><h2>设备状态</h2><dl><dt>当前应用版本</dt><dd id="current-version">—</dd><dt>维护组件</dt><dd id="runtime-state">—</dd><dt>可信发布</dt><dd id="trust-state">—</dd><dt>更新任务</dt><dd id="job-state">—</dd></dl><button id="refresh-update" type="button">刷新状态</button></section>
-<section class="diagnostics"><h2>从发布渠道获取</h2><dl><dt>发布渠道</dt><dd id="channel-name">—</dd><dt>下载状态</dt><dd id="fetch-state">—</dd></dl><p>下载后校验发布签名，完成后再选择安装。</p><button id="fetch-release" type="button" disabled>检查并下载应用更新</button></section>
-<section class="diagnostics"><h2>已暂存的版本</h2><p>安装前会重新核对签名和文件完整性。这里只列出已经下载到本机的应用包。</p>
+<section class="diagnostics"><h2>设备状态</h2><dl><dt>硬件型号</dt><dd id="device-model">—</dd><dt>硬件修订 / 架构</dt><dd id="device-revision">—</dd><dt>操作系统</dt><dd id="device-system">—</dd><dt>镜像版本</dt><dd id="device-image">—</dd><dt>当前内核</dt><dd id="device-kernel">—</dd><dt>MMDVM 板卡固件</dt><dd id="device-modem">—</dd><dt>当前应用版本</dt><dd id="current-version">—</dd><dt>维护组件</dt><dd id="runtime-state">—</dd><dt>可信发布</dt><dd id="trust-state">—</dd><dt>更新任务</dt><dd id="job-state">—</dd></dl><button id="refresh-update" type="button">刷新状态</button></section>
+<section class="diagnostics"><h2>从发布渠道获取</h2><dl><dt>发布渠道</dt><dd id="channel-name">—</dd><dt>下载状态</dt><dd id="fetch-state">—</dd></dl><p>下载后校验发布签名，完成后再选择安装。</p><button id="fetch-release" type="button" disabled>检查并下载软件更新</button></section>
+<section class="diagnostics"><h2>上传本地升级包</h2><p>选择本项目发布的签名ZIP软件包，最大64MiB。上传后先校验，不会直接安装；IMG/XZ整卡镜像不能在这里刷写。</p><form id="upload-update"><label>升级文件<input id="upload-file" type="file" accept=".zip,application/zip" required></label><p id="upload-state" role="status">尚未上传</p><progress id="upload-progress" max="100" value="0" aria-label="上传进度"></progress><div><button id="upload-release" type="submit" disabled>上传并校验</button> <button id="cancel-upload" type="button" disabled>取消上传</button></div></form></section>
+<section class="diagnostics"><h2>已暂存的版本</h2><p>安装前会重新核对签名和文件完整性。这里只列出已下载或上传的软件包；不匹配本机型号、架构或系统大版本的包会被拒绝。</p>
 <form id="install-update"><label>选择版本<select id="staged-release" required disabled><option value="">暂无可安装版本</option></select></label>
 <p>安装期间网页和 OLED 可能短暂中断，此页会自动重新连接；服务重启后需要重新登录查看结果。不会自动重启树莓派。</p>
+<label id="radio-confirm" hidden><input id="confirm-radio" type="checkbox">我已了解：此包包含DMR核心，升级期间会短暂停止收发。</label>
 <button id="install-release" class="primary" type="submit" disabled>安装并保留配置</button></form>
 <p id="update-readiness"></p></section>
 <section class="diagnostics"><h2>最近一次维护</h2><p id="last-update">暂无维护记录</p></section>
-<section class="diagnostics"><h2>系统与内核</h2><p>此处目前只更新应用。系统软件包、内核和整卡镜像升级尚未接入。</p></section>
+<section class="diagnostics"><h2>系统与内核维护</h2><p>只从当前 Debian 大版本的已配置稳定源获取小版本与安全更新；不会升级发行版，不使用测试内核。先查看计划，再执行。维护期间网络或DMR可能短暂中断，配置会备份并保留；系统包安装不承诺整机回退。</p><p id="system-update-state" role="status">尚未检查</p><button id="system-plan" type="button" disabled>检查系统更新</button><div class="system-package-list"><table><thead><tr><th>软件包</th><th>原版本</th><th>新版本</th></tr></thead><tbody id="system-packages"></tbody></table></div><p id="system-reboot-note"></p><button id="system-install" type="button" disabled>按以上计划更新系统包</button> <button id="system-reboot" type="button" disabled>现在重启设备</button><p>更新失败会显示需处理状态；软件包更新与完整镜像回退不同。Debian 13 → 14 等大版本请全新刷卡。</p></section>
 <p><a class="view-switch" href="/settings">返回管理设置</a> · <a class="view-switch" href="/dashboard">返回仪表盘</a></p>
 </div></div></main></body></html>

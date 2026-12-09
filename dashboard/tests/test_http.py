@@ -94,6 +94,17 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('POST','/api/updates/install',{})[0],401)
         self.assertEqual(self.request('POST','/api/updates/fetch',{})[0],401)
 
+    def test_update_upload_and_system_routes_require_administrator_and_csrf(self):
+        paths=['/api/updates/upload/'+action for action in ('begin','chunk','finish','cancel')]+['/api/updates/system/'+action for action in ('plan','install','reboot')]
+        for path in paths:self.assertEqual(self.request('POST',path,{})[0],401,path)
+        account={'username':'admin','password':'A-long-test-password'}
+        self.request('POST','/api/bootstrap',account)
+        _,headers,body=self.request('POST','/api/login',account)
+        cookie={'Cookie':headers['Set-Cookie'].split(';')[0]}
+        for path in paths:self.assertEqual(self.request('POST',path,{},headers=cookie)[0],403,path)
+        status,_,page=self.request('GET','/settings/updates')
+        self.assertIn(b'id="upload-update"',page);self.assertIn(b'id="system-plan"',page);self.assertIn(b'id="device-model"',page)
+
     def test_updates_submission_requires_cookie_csrf_and_trusted_origin(self):
         from unittest.mock import patch
         account={'username':'admin','password':'A-long-test-password'}

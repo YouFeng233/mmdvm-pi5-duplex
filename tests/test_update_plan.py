@@ -41,7 +41,7 @@ class UpdatePlanTests(unittest.TestCase):
         files={}
         for name in RUNTIME:
             p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
-            p.write_bytes(b'# synthetic runtime file, never executed\n');p.chmod(0o755 if name=='usr/local/sbin/dmr-app-update' else 0o644)
+            p.write_bytes(b'# synthetic runtime file, never executed\n');p.chmod(0o755 if name in ('usr/local/sbin/dmr-app-update','usr/local/sbin/dmr-system-update') else 0o644)
             files[name]=hashlib.sha256(p.read_bytes()).hexdigest()
         marker=root/'usr/lib/dmr-updater/runtime.json'
         marker.write_text(json.dumps({'schema':1,'application_self_update':False,'files_sha256':files}));marker.chmod(0o644)

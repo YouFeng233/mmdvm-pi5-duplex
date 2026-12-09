@@ -1,4 +1,6 @@
 [Unit]
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service
 ConditionPathExists=/etc/mmdvm-dmr/configured
 Description=DMR duplex modem host
 Wants=network.target mmdvm-dmr-gateway.service

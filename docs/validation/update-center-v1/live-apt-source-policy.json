@@ -1,0 +1,9 @@
+{
+  "checked_utc": "2026-12-09T07:42:18.392866+00:00",
+  "read_only": true,
+  "stable_source_policy": {
+    "allowed": true
+  },
+  "apt_commands_executed": false,
+  "services_restarted": false
+}

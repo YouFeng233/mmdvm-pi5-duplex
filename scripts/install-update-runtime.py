@@ -11,13 +11,14 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
-MODULES=('maintenance.py','update_bundle.py','app_transaction.py','config_snapshot.py','update_worker.py')
+MODULES=('system_updates.py','native_update.py','device_profile.py','maintenance.py','update_bundle.py','app_transaction.py','config_snapshot.py','update_worker.py')
 PRIVATE=('etc/mmdvm-dmr/settings.json','etc/mmdvm-dmr/Host.ini','etc/mmdvm-dmr/Gateway.ini',
          'etc/mmdvm-dmr/RFPrivacy.key','etc/mmdvm-dmr/Privacy.json','etc/mmdvm-dmr/.RFPrivacy.pending',
          'var/lib/dmr-dashboard/auth.sqlite','etc/cloudflared/token','etc/mmdvm-dmr/configured','var/lib/tailscale/tailscaled.state',
          'var/lib/dmr-updates/request.json','var/lib/dmr-updates/last-result.json','var/lib/dmr-updates/fetch-result.json',
          'var/lib/dmr-updates/index-preview.json','var/lib/dmr-updates/index-stable.json','var/lib/dmr-updates/staging','var/lib/dmr-updates/downloads',
-         'var/lib/dmr-updates/job.json','var/lib/dmr-updates/pending.json','var/lib/dmr-updates/state.json')
+         'var/lib/dmr-updates/job.json','var/lib/dmr-updates/pending.json','var/lib/dmr-updates/state.json',
+         'var/lib/dmr-updates/uploads','var/lib/dmr-updates/system-plan.json','var/lib/dmr-updates/system-job.json')
 
 def safe(root,name):
     path=root
@@ -144,7 +145,7 @@ def install(root,source,deploy):
         if not stat.S_ISREG(info.st_mode) or info.st_size>16*1024*1024:raise ValueError('Invalid factory source')
         content=path.read_bytes();compile(content,name,'exec');payload['usr/lib/dmr-updater/dmr_dashboard/'+name]=(content,0o644)
     payload['usr/lib/dmr-updater/dmr_dashboard/__init__.py']=(b'"""Frozen maintenance runtime; independent of the application version."""\n',0o644)
-    for relative,origin,mode in (('usr/lib/dmr-updater/entry.py','update-entry.py',0o644),('usr/local/sbin/dmr-app-update','dmr-app-update',0o755)):
+    for relative,origin,mode in (('usr/lib/dmr-updater/entry.py','update-entry.py',0o644),('usr/local/sbin/dmr-app-update','dmr-app-update',0o755),('usr/lib/dmr-updater/system-entry.py','system-update-entry.py',0o644),('usr/local/sbin/dmr-system-update','dmr-system-update',0o755)):
         path=deploy/origin
         if not path.is_file() or path.is_symlink():raise ValueError('Invalid factory entry point')
         payload[relative]=(path.read_bytes(),mode)

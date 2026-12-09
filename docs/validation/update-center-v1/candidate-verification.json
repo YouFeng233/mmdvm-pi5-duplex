@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "application_tests": 224,
+  "application_skipped": 0,
+  "linux_build_tests": 23,
+  "windows_only_tests_run_on_windows": 4,
+  "source_snapshot_byte_changes_during_tests": 0,
+  "browser_checks": 16,
+  "apt_actual_execution_checks": 14,
+  "physical_device_modified": false
+}

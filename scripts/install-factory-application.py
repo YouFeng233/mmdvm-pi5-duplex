@@ -85,7 +85,19 @@ def seed(root,source,deploy,archive,*,verify_only=False):
     # Windows bind mounts can report mode 0777. These external source bytes are
     # comparison input only; every installed byte comes from the signed archive.
     actual_source=tree(Path(source),trusted=False)
-    if set(actual_source)!=set(payload) or any(normalized(name,data)!=normalized(name,payload[name]) for name,data in actual_source.items()):
+    generated={'dmr_dashboard/software.json'} if verified.profile is not None else set()
+    # The signed profile is generated from release inputs. Native bytes must
+    # additionally equal the separately installed, provenance-checked factory cores.
+    for name in (verified.profile or {}).get('components',{}):
+        member='dmr_dashboard/native/'+name
+        if member not in actual_source:
+            executable=root/'usr/local/bin'/name
+            if executable.is_symlink():
+                if os.readlink(executable)!='/opt/dmr-dashboard/dmr_dashboard/native/'+name:raise ValueError('Unrecognized factory core link')
+                executable=root/'opt/dmr-dashboard'/member
+            if bundles._read_regular(executable,bundles.MAX_FILE,trusted=True)!=payload[member]:raise ValueError('Factory native build differs from signed software')
+            generated.add(member)
+    if set(actual_source)!=set(payload)-generated.intersection(set(payload)-set(actual_source)) or any(normalized(name,data)!=normalized(name,payload[name]) for name,data in actual_source.items()):
         raise ValueError('Source differs substantively from signed application')
     target=runtime.safe(root,'opt/dmr-dashboard/dmr_dashboard')
     old=tree(target)
@@ -106,12 +118,15 @@ def seed(root,source,deploy,archive,*,verify_only=False):
             for name,data in payload.items():
                 path=candidate/Path(name).relative_to('dmr_dashboard');path.parent.mkdir(parents=True,exist_ok=True,mode=0o755)
                 with path.open('xb') as output:
-                    output.write(data);os.fchmod(output.fileno(),0o644);output.flush();os.fsync(output.fileno())
+                    output.write(data);os.fchmod(output.fileno(),0o755 if name.startswith('dmr_dashboard/native/') else 0o644);output.flush();os.fsync(output.fileno())
             for path in sorted((p for p in candidate.rglob('*') if p.is_dir()),reverse=True):
                 path.chmod(0o755);runtime.sync_directory(path)
             candidate.chmod(0o755);runtime.sync_directory(candidate)
             target.rename(previous);candidate.rename(target);runtime.sync_directory(target.parent)
             runtime.install(root,target,Path(deploy))
+            if (verified.profile or {}).get('components'):
+                from dmr_dashboard.native_update import install_factory_links
+                install_factory_links(root,verified.profile)
             record_path.write_text(json.dumps(record,sort_keys=True)+'\n');record_path.chmod(0o644)
             with record_path.open('rb') as stream:os.fsync(stream.fileno())
             runtime.sync_directory(record_path.parent)

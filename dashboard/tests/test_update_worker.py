@@ -260,14 +260,14 @@ class FrozenRuntimeTests(unittest.TestCase):
         import shutil,tempfile
         if not shutil.which('systemd-analyze'):self.skipTest('systemd-analyze unavailable')
         project=Path(__file__).resolve().parents[2]
-        names=('dmr-app-fetch.service','dmr-app-recover.service','dmr-app-update@.service','dmr-app-update-recover.service',*MANAGED,*BACKGROUND)
+        names=('mmdvm-dmr-host.service','mmdvm-dmr-gateway.service','dmr-system-plan.service','dmr-system-update@.service','dmr-system-reboot.service','dmr-app-fetch.service','dmr-app-recover.service','dmr-app-update@.service','dmr-app-update-recover.service',*MANAGED,*BACKGROUND)
         with tempfile.TemporaryDirectory() as directory:
             units=[]
             for name in names:
                 text=(project/'deploy/systemd'/name).read_text()
                 # Verify the source ordering graph without installing the new
                 # executable on the physical Pi. No unit is loaded or started.
-                text='\n'.join('ExecStart=/usr/bin/true' if line.startswith('ExecStart=/usr/local/sbin/dmr-app-update ') else line for line in text.splitlines())+'\n'
+                text='\n'.join('ExecStart=/usr/bin/true' if line.startswith(('ExecStart=/usr/local/sbin/dmr-app-update ','ExecStart=/usr/local/sbin/dmr-system-update ','ExecStart=/usr/local/bin/MMDVM-Host ','ExecStart=/usr/local/bin/DMRGateway ')) else line for line in text.splitlines())+'\n'
                 path=Path(directory)/name;path.write_text(text);units.append(str(path))
             result=subprocess.run(['systemd-analyze','verify','--man=no',*units],capture_output=True,text=True,timeout=15)
             self.assertEqual(result.returncode,0,result.stderr)

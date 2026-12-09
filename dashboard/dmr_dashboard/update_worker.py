@@ -15,6 +15,7 @@ from .maintenance import configuration_lock
 
 APPS = ('dmr-control.service', 'dmr-dashboard.service', 'dmr-oled.service')
 TIMER = 'dmr-ids-update.timer'
+RADIO = ('mmdvm-dmr-gateway.service','mmdvm-dmr-host.service')
 BACKGROUND = ('dmr-ids-update.service', 'dmr-ids-refresh.service')
 MANAGED = (*APPS, TIMER)
 
@@ -30,7 +31,7 @@ class SystemdServices:
                              text=True, timeout=40)
         return result.stdout
     def state(self, unit):
-        if unit not in (*MANAGED, *BACKGROUND):raise WorkerError('Unknown maintenance service')
+        if unit not in (*MANAGED, *BACKGROUND, *RADIO):raise WorkerError('Unknown maintenance service')
         output = self._run(['show', unit, '--property=LoadState,ActiveState,SubState,MainPID,ControlPID,KillMode'])
         values = dict(line.split('=',1) for line in output.splitlines() if '=' in line)
         if values.get('LoadState') != 'loaded':raise WorkerError('Maintenance service is unavailable')
@@ -51,10 +52,27 @@ class SystemdServices:
         self._change('start', units)
     def _change(self, verb, units):
         if not units:return
-        if len(set(units)) != len(units) or any(unit not in (*MANAGED,*BACKGROUND) for unit in units):raise WorkerError('Unknown maintenance service')
+        if len(set(units)) != len(units) or any(unit not in (*MANAGED,*BACKGROUND,*RADIO) for unit in units):raise WorkerError('Unknown maintenance service')
         self._run([verb, *units])
     def quiescent(self):
         return not any(self.state(unit) for unit in (*APPS,*BACKGROUND))
+    def stable(self,units):
+        def identities():
+            value={}
+            for unit in units:
+                if unit not in RADIO or not self.state(unit):return None
+                raw=self._run(['show',unit,'--property=InvocationID,NRestarts'])
+                item=dict(line.split('=',1) for line in raw.splitlines() if '=' in line)
+                if not item.get('InvocationID') or not item.get('NRestarts','').isdecimal():return None
+                value[unit]=(item['InvocationID'],item['NRestarts'])
+            return value
+        before=identities()
+        if before is None:return False
+        for _ in range(6):
+            time.sleep(0.5)
+            if identities()!=before:return False
+        return True
+
 
 
 def controller_capabilities():
@@ -103,7 +121,8 @@ class UpdateWorker:
         self.services=services if services is not None else SystemdServices()
         self.probe=probe or controller_capabilities
         self.health=health or application_health
-        self.tx=ApplicationTransaction(self.root,self.services.quiescent)
+        self.core=False
+        self.tx=ApplicationTransaction(self.root,self._quiescent)
         self.base=bundles._under(self.root,'var/lib/dmr-updates')
         self.job=self.base/'job.json'
     def _lock(self):
@@ -116,23 +135,30 @@ class UpdateWorker:
         for name in ('transaction_id','snapshot_id'):
             if value[name] is not None:_identifier(value[name])
         if not bundles._integer(value['sequence']) or value['sequence']<1 or not isinstance(value['version'],str) or not 1<=len(value['version'])<=128:raise WorkerError('Invalid maintenance release')
-        if not isinstance(value['original'],dict) or set(value['original'])!=set(MANAGED) or any(type(v) is not bool for v in value['original'].values()):raise WorkerError('Invalid maintenance service state')
+        if not isinstance(value['original'],dict) or set(value['original']) not in (set(MANAGED),set((*MANAGED,*RADIO))) or any(type(v) is not bool for v in value['original'].values()):raise WorkerError('Invalid maintenance service state')
+        self.core=set(value['original'])==set((*MANAGED,*RADIO))
         return value
     def _save(self,record):_atomic_json(self.job,record)
+    def _quiescent(self):
+        return self.services.quiescent() is True and (not self.core or not any(self.services.state(u) for u in RADIO))
     def _quiet(self):
-        if self.services.quiescent() is not True:raise WorkerError('Application services are not stopped')
+        if not self._quiescent():raise WorkerError('Software services are not stopped')
     def _stop(self):
         self.services.stop((TIMER,))
-        self.services.stop((*reversed(APPS),*BACKGROUND))
+        self.services.stop((*reversed(APPS),*BACKGROUND,*(tuple(reversed(RADIO)) if self.core else ())))
         self._quiet()
     def _restore_services(self,record,*,include_timer=True):
         # Start in dependency order; never enable/disable a service or timer.
         desired=record['original']
-        units=MANAGED if include_timer else APPS
+        units=(*(RADIO if self.core else ()),*(MANAGED if include_timer else APPS))
         off=tuple(unit for unit in reversed(units) if not desired[unit])
         on=tuple(unit for unit in units if desired[unit])
         self.services.stop(off);self.services.start(on)
         if any(self.services.state(unit) is not desired[unit] for unit in units):raise WorkerError('Original service state was not restored')
+    def _radio_health(self,original):
+        if not self.core:return True
+        if any(self.services.state(u)!=original[u] for u in RADIO):return False
+        return not hasattr(self.services,'stable') or self.services.stable(tuple(u for u in RADIO if original[u]))
     def _finish(self,result):
         record=self._read()
         result.update(staged_id=record['stage_id'],version=record['version'])
@@ -143,8 +169,15 @@ class UpdateWorker:
         _identifier(stage_id)
         with self._lock():
             if os.path.lexists(self.job) or os.path.lexists(self.tx.pending):raise WorkerError('Recover the interrupted maintenance job first')
+            from .system_updates import busy_or_dirty
+            if busy_or_dirty(self.root):raise WorkerError('Recover system maintenance first')
             release=self.tx._verified_stage(stage_id)
-            original={unit:self.services.state(unit) for unit in MANAGED}
+            self.core=bool((release.profile or {}).get('components'))
+            if self.core:
+                from .native_update import layout_ready
+                if not layout_ready(self.root):raise WorkerError('Install the managed native software layout first')
+            original={unit:self.services.state(unit) for unit in (*MANAGED,*(RADIO if self.core else ()))}
+            if self.core and original[RADIO[1]] and not original[RADIO[0]]:raise WorkerError('Start both radio services or stop the Host before a core update')
             if not all(original[unit] for unit in APPS[:2]):raise WorkerError('Dashboard and controller must be running before an update')
             if any(self.services.state(unit) for unit in BACKGROUND):raise WorkerError('Wait for the identity update to finish')
             capabilities=self.probe()
@@ -159,9 +192,13 @@ class UpdateWorker:
                 record['snapshot_id']=snapshot['snapshot_id'];self._save(record)
                 identifier=self.tx.prepare(stage_id,record['snapshot_id'])['transaction_id']
                 record['transaction_id']=identifier;self._save(record)
+                if self.core:
+                    from .native_update import preflight
+                    candidate=self.tx._paths(self.tx._read_record(identifier))[0]
+                    preflight(candidate,release.profile,self.root)
                 self.tx.activate(identifier)
                 self._restore_services(record,include_timer=False)
-                self.tx.commit(identifier,self.health)
+                self.tx.commit(identifier,lambda version:self.health(version) and self._radio_health(original))
                 self._restore_services(record)
                 return self._finish({'schema':1,'ok':True,'installed':True,'version':record['version'],
                                      'sequence':record['sequence'],'configuration_restored':False})
@@ -190,6 +227,8 @@ class UpdateWorker:
             verified=bundles.verify_bundle(archive,key,record['sequence']-1)
             if verified.manifest['key_id']!=key_id or verified.manifest['sequence']!=record['sequence'] or verified.manifest['version']!=record['version']:
                 raise WorkerError('Committed release differs from maintenance journal')
+            from .device_profile import require_compatible
+            require_compatible(verified.profile,self.root)
             self.tx._check_tree(self.tx.target,{'id':record['transaction_id'],'manifest':verified.manifest})
             kept=True
         else:kept=False

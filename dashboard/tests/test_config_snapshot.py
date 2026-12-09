@@ -24,6 +24,8 @@ class ConfigSnapshotTests(unittest.TestCase):
         self.config = self.root/'etc/mmdvm-dmr'
         self.config.mkdir(parents=True);self.config.chmod(0o750)
         (self.root/'etc/dmr-headless-image').touch()
+        from update_fixture import pi5
+        pi5(self.root)
         self.settings = self.config/'settings.json'
         self.settings.write_text('{"hotspot_password":"TEST-PRIVATE-PASSWORD"}')
         self.settings.chmod(0o600)

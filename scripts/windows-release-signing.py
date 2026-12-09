@@ -17,7 +17,7 @@ PRODUCT='mmdvm-pi5-duplex'
 MAGIC=b'DMR-RELEASE-DPAPI-1\n'
 ENTROPY=b'DMR Desk release signing identity v1'
 PROJECT=Path(__file__).resolve().parents[1]
-IMAGE='sha256:9c49cb2beff810bcb531b1eb9985f332baa1a3a27fdd2ac7b614b3f56da17c67'
+IMAGE='sha256:582e7a14f1d7b6c540f4d7ec679c19f4600c989361666c0ee6368473ccd257bc'
 
 
 def dpapi(raw,protect):
@@ -120,7 +120,7 @@ value=json.load(sys.stdin);key=Path('/run/signing/key.pem');key.write_bytes(base
 public=Path('/run/signing/public.der');bundle._openssl(['pkey','-in',str(key),'-pubout','-outform','DER','-out',str(public)])
 if hashlib.sha256(public.read_bytes()).hexdigest()!=value['key_id']:raise ValueError('Release identity mismatch')
 try:
- built=bundle.build_bundle('/application',key,Path('/output/application.zip'),value['version'],value['sequence'])
+ built=bundle.build_bundle('/application',key,Path('/output/application.zip'),value['version'],value['sequence'],core_directory='/core' if value.get('core_directory') else None,targets=value.get('targets'))
  pointer=index.build_index(Path('/output/application.zip'),key,Path('/output/index.json'),value['bundle_url'],value['channel'],validity_days=value['validity_days'])
  verified=bundle.verify_bundle(Path('/output/application.zip'),public,0)
  index.verify_index(Path('/output/index.json').read_bytes(),public.read_bytes(),value['channel'])
@@ -177,7 +177,7 @@ def info(key_file,public_key=None):
     return {'key_id':key_id,'next_sequence':value['next_sequence'],'encrypted':True,'scope':'Windows CurrentUser'}
 
 
-def sign(key_file,application,output,version,sequence,bundle_url,channel,validity_days=30):
+def sign(key_file,application,output,version,sequence,bundle_url,channel,validity_days=30,core_directory=None,targets=None):
     if type(sequence) is not int or not 1<=sequence<2**63-1:raise ValueError('Invalid release sequence')
     application=Path(application).resolve();output=Path(output).absolute()
     if not application.is_dir() or output.exists() or output.resolve().is_relative_to(application):raise ValueError('Release output must be new and outside the application source')
@@ -189,7 +189,10 @@ def sign(key_file,application,output,version,sequence,bundle_url,channel,validit
         value['next_sequence']=sequence+1;write_identity(outside_repo(key_file),value)
     output.mkdir(parents=True)
     payload={'private_pem':value['private_pem'],'key_id':key_id,'version':version,'sequence':sequence,'bundle_url':bundle_url,'channel':channel,'validity_days':validity_days}
-    return container(SIGN,payload,((PROJECT,'/project',True),(application,'/application',True),(output,'/output',False)))
+    payload.update(core_directory=core_directory is not None,targets=targets)
+    mounts=((PROJECT,'/project',True),(application,'/application',True),(output,'/output',False))
+    if core_directory is not None:mounts+=((Path(core_directory).resolve(),'/core',True),)
+    return container(SIGN,payload,mounts)
 
 
 def renew_index(key_file,bundle,output,bundle_url,channel,validity_days=30):
@@ -212,12 +215,12 @@ def main():
             sub.add_argument('--output',type=Path,required=True);sub.add_argument('--bundle-url',required=True);sub.add_argument('--channel',choices=('stable','preview'),required=True);sub.add_argument('--validity-days',type=int,default=30)
         if name=='sign':
             sub.add_argument('--application',type=Path,required=True)
-            sub.add_argument('--version',required=True);sub.add_argument('--sequence',type=int,required=True)
+            sub.add_argument('--version',required=True);sub.add_argument('--sequence',type=int,required=True);sub.add_argument('--core-directory',type=Path);sub.add_argument('--targets',type=Path)
     args=parser.parse_args()
     if args.command=='init':result=initialize(args.key_file,args.public_key)
     elif args.command in ('info','public'):result=info(args.key_file,getattr(args,'public_key',None))
     elif args.command=='index':result=renew_index(args.key_file,args.bundle,args.output,args.bundle_url,args.channel,args.validity_days)
-    else:result=sign(args.key_file,args.application,args.output,args.version,args.sequence,args.bundle_url,args.channel,args.validity_days)
+    else:result=sign(args.key_file,args.application,args.output,args.version,args.sequence,args.bundle_url,args.channel,args.validity_days,core_directory=args.core_directory,targets=json.loads(args.targets.read_text()) if args.targets else None)
     print(json.dumps(result))
 
 if __name__=='__main__':

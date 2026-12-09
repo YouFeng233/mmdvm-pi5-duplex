@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 PRODUCT = 'mmdvm-pi5-duplex'
-SCHEMA = 1
+SCHEMA = 2
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_TOTAL = 128 * 1024 * 1024
 MAX_FILE = 16 * 1024 * 1024
@@ -101,7 +101,7 @@ def _manifest(data,key_id,minimum_sequence):
     value = _json(data)
     if not isinstance(value,dict) or set(value)!=FIELDS:
         raise BundleError('Unsupported manifest fields')
-    if type(value['schema']) is not int or value['schema']!=SCHEMA or value['product']!=PRODUCT or value['architecture']!='arm64' or value['kind']!='application':
+    if type(value['schema']) is not int or value['schema'] not in (1,2) or value['product']!=PRODUCT or value['architecture']!='arm64' or value['kind']!='application':
         raise BundleError('Wrong bundle schema, product, architecture or kind')
     if not _integer(value['minimum_updater_schema']) or value['minimum_updater_schema']>SCHEMA:
         raise BundleError('A newer updater is required')
@@ -139,6 +139,7 @@ class VerifiedBundle:
     manifest: dict
     archive_sha256: str
     _archive: bytes = field(repr=False)
+    profile: dict = field(default=None,repr=False)
 
 
 def _archive_boundary(raw):
@@ -192,7 +193,25 @@ def verify_bundle(bundle,public_key,minimum_sequence=0):
                     if not match or match[1]!=manifest['version']:raise BundleError('Application version differs from signed manifest')
     except (zipfile.BadZipFile,KeyError,UnicodeError,RuntimeError) as error:
         raise BundleError('Invalid application archive') from error
-    return VerifiedBundle(manifest,hashlib.sha256(raw).hexdigest(),raw)
+    profile=None
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        profile_name='dmr_dashboard/software.json'
+        if profile_name in manifest['files']:
+            from .device_profile import validate_profile,NATIVE
+            profile=validate_profile(_json(archive.read('payload/'+profile_name)),manifest['version'])
+            if manifest['minimum_updater_schema']<2:raise BundleError('Hardware-aware updater required')
+            expected={'dmr_dashboard/native/'+name for name in profile['components']}
+            actual={name for name in manifest['files'] if name.startswith('dmr_dashboard/native/')}
+            if actual!=expected:raise BundleError('Signed core profile and payload differ')
+            for name,entry in profile['components'].items():
+                path='dmr_dashboard/native/'+name
+                if manifest['files'][path]['sha256']!=entry['sha256']:raise BundleError('Core digest differs from component profile')
+                header=archive.read('payload/'+path)[:64]
+                if (len(header)<64 or header[:7]!=b'\x7fELF\x02\x01\x01' or struct.unpack_from('<H',header,18)[0]!=183
+                    or struct.unpack_from('<H',header,16)[0] not in (2,3)):raise BundleError('Core is not an ARM64 ELF executable')
+        elif manifest['schema']>=2 or any(n.startswith('dmr_dashboard/native/') for n in manifest['files']):
+            raise BundleError('Signed hardware/software profile required')
+    return VerifiedBundle(manifest,hashlib.sha256(raw).hexdigest(),raw,profile)
 
 
 def _under(root,name):
@@ -233,6 +252,8 @@ def stage_bundle(bundle,root=Path('/')):
     key,key_id,floor=_load_trust(root)
     verified=verify_bundle(bundle,key,floor)
     if verified.manifest['key_id']!=key_id:raise BundleError('Trust key changed during verification')
+    from .device_profile import require_compatible
+    require_compatible(verified.profile,root)
     base=_under(root,'var/lib/dmr-updates/staging');base.mkdir(parents=True,exist_ok=True,mode=0o700)
     if stat.S_IMODE(base.stat().st_mode)!=0o700 or base.stat().st_uid!=os.geteuid():raise BundleError('Update storage must be private')
     identifier=uuid.uuid4().hex;temporary=base/('.creating-'+identifier);complete=base/identifier;temporary.mkdir(mode=0o700)
@@ -323,7 +344,7 @@ def download_and_stage(url,root=Path('/'),*,allow_current=False,expected=None):
     return {**result,'downloaded':True,'https_only':True}
 
 
-def build_bundle(application,signing_key,output,version,sequence):
+def build_bundle(application,signing_key,output,version,sequence,*,core_directory=None,targets=None):
     application=Path(application).resolve();output=Path(output)
     secret=_read_regular(signing_key,16384,trusted=True,secret=True)
     files={};contents={};total=0;visited=0
@@ -334,10 +355,27 @@ def build_bundle(application,signing_key,output,version,sequence):
         if '__pycache__' in relative.parts or path.suffix=='.pyc':continue
         if path.is_symlink():raise BundleError('Source symlink refused')
         if path.is_dir():continue
+        if relative.as_posix()=='software.json' or relative.parts[0]=='native':continue
         name=_path('dmr_dashboard/'+relative.as_posix());data=_read_regular(path,MAX_FILE)
         total+=len(data)
         if total>MAX_TOTAL or len(files)>=MAX_FILES:raise BundleError('Application source exceeds limit')
         contents[name]=data;files[name]={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+    from .device_profile import DEFAULT_TARGETS,NATIVE,validate_profile
+    components={}
+    if core_directory is not None:
+        core_directory=Path(core_directory)
+        metadata=_json(_read_regular(core_directory/'build-result.json',1024*1024))
+        projects=metadata.get('projects',{})
+        for name in sorted(NATIVE):
+            entry=next((v for v in projects.values() if v.get('binary')==name),None)
+            if not entry:raise BundleError('Missing native build provenance')
+            data=_read_regular(core_directory/name,MAX_FILE);digest=hashlib.sha256(data).hexdigest()
+            if digest!=entry['sha256']:raise BundleError('Native build digest differs')
+            path='dmr_dashboard/native/'+name;contents[path]=data;files[path]={'bytes':len(data),'sha256':digest}
+            components[name]={'version':entry['version'],'sha256':digest}
+    profile=validate_profile({'schema':1,'version':version,'targets':targets if targets is not None else DEFAULT_TARGETS,'components':components},version)
+    data=(json.dumps(profile,sort_keys=True)+'\n').encode();name='dmr_dashboard/software.json';contents[name]=data;files[name]={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+    if sum(v['bytes'] for v in files.values())>MAX_TOTAL:raise BundleError('Application source exceeds limit')
     with tempfile.TemporaryDirectory(prefix='dmr-bundle-sign-') as directory:
         work=Path(directory);private=work/'private.pem';private.write_bytes(secret);private.chmod(0o600)
         public=work/'public.der'

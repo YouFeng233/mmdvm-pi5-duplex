@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_arm64_execution": true,
+    "actual_debian13_execution": true,
+    "signed_repository_plan_exact": true,
+    "plan_did_not_install": true,
+    "actual_pinned_apt_upgrade": true,
+    "settings_preserved": true,
+    "private_configuration_snapshot_exists": true,
+    "reboot_reported_without_reboot_command": true,
+    "actual_dpkg_failure_requires_attention": true,
+    "failed_install_keeps_configuration": true,
+    "actual_interrupted_dpkg_configuration_resumes": true,
+    "dpkg_audit_clean_after_resume": true,
+    "no_distribution_upgrade_or_package_removal": true,
+    "source_guard_override_only_in_fixture": true
+  },
+  "architecture": "aarch64",
+  "real_apt_and_dpkg": true,
+  "real_signed_local_repository": true,
+  "synthetic_package_is_not_a_real_kernel": true,
+  "hardware_identity_simulated_for_container": true,
+  "local_repository_policy_override_is_test_only": true,
+  "physical_pi_modified": false,
+  "source_sha256": {
+    "system_updates.py": "e82d3c62f1fc96f32fda5d03876120f46f0cd79d1e2801b5f7e9acdda85c221e",
+    "device_profile.py": "6ee815ac80ff43ce0d45d5077c6d3098de172125bc60fd6227ce3cf2ee37da3f",
+    "update_bundle.py": "f9465fb97ea81a77e36818f46ef9011f72bf838dc473807d914243626e1f07d7",
+    "config_snapshot.py": "716e64713eeec8c8d399015cc7d0badd5e98c1c43c9988551696db787eb36a0b"
+  }
+}

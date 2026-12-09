@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checks": {
+    "signed_out_upload_hidden": true,
+    "hardware_and_image_visible": true,
+    "full_img_not_uploaded": true,
+    "cancelled_upload_not_staged": true,
+    "upload_bytes_match": true,
+    "duplicate_submission_ignored": true,
+    "native_requires_inline_confirmation": true,
+    "native_install_enabled_after_confirmation": true,
+    "native_confirmation_size_readable": true,
+    "system_plan_before_install": true,
+    "system_does_not_auto_reboot": true,
+    "native_confirmation_sent_to_server": true,
+    "reboot_only_on_explicit_click": true,
+    "english_hardware_and_upload_labels": true,
+    "english_update_copy_complete": true,
+    "unknown_hardware_blocks_actions": true
+  },
+  "browser_backend_simulated": true,
+  "upload_transport_sha256_verified": true,
+  "real_signature_and_installation_tests_separate": true,
+  "physical_device_modified": false,
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Edg/158.0.4370.61",
+    "revision": "@933a6f1fcbadb6aa7d2048f66b7228145e38e68d",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "jsVersion": "15.8.13.5"
+  }
+}

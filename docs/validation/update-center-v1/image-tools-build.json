@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "image": "sha256:582e7a14f1d7b6c540f4d7ec679c19f4600c989361666c0ee6368473ccd257bc",
+  "dockerfiles": [
+    "containers/Dockerfile.image",
+    "containers/Dockerfile.publish"
+  ],
+  "private_key_accessed": false
+}

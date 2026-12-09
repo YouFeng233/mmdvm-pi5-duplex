@@ -2,6 +2,8 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
+**正在准备 v0.1.0 正式版：** [Web 更新中心](docs/software-updates.md)新增本地签名包上传、硬件/系统版本门禁、DMR核心事务更新及同一Debian大版本内的系统维护。候选源码已有ARM64、浏览器与真实APT实验记录，完整镜像仍待验收；尚未设为Latest，也未部署现机。
+
 **已发布 [Preview14 完整可刷桌面镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-image-dev)。** Raspberry Pi OS ARM64、DMR双工，32GB或更大TF卡；预装Preview14应用和最新配置稳定源的软件包。[下载/刷写说明](docs/preview-14-image.md) · [目标交付及现场事项](docs/preview-14-delivery.md)。
 
 [Preview14应用更新已发布](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-dev)，修复缺少连接日志时误报板卡断线和提前清理Caller；已有Preview13可在 `/settings/updates` 更新。它不是TF镜像，不含内核/系统包或原生核心；[应用更新说明](docs/preview-14.md)。

@@ -13,5 +13,7 @@ parser.add_argument('--signing-key',type=Path,required=True,help='Private Ed2551
 parser.add_argument('--output',type=Path,required=True)
 parser.add_argument('--version',required=True)
 parser.add_argument('--sequence',type=int,required=True)
+parser.add_argument('--core-directory',type=Path,help='Verified native build with both binaries and build-result.json')
+parser.add_argument('--targets',type=Path,help='JSON hardware target list; defaults to Pi5 ARM64 Debian13')
 args=parser.parse_args()
-print(json.dumps(build_bundle(args.application,args.signing_key,args.output,args.version,args.sequence)))
+print(json.dumps(build_bundle(args.application,args.signing_key,args.output,args.version,args.sequence,core_directory=args.core_directory,targets=json.loads(args.targets.read_text()) if args.targets else None)))

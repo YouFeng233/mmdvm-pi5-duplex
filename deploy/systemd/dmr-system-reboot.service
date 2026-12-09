@@ -1,0 +1,7 @@
+[Unit]
+Description=Administrator requested reboot after DMR system maintenance
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl reboot --no-block
+UMask=0077

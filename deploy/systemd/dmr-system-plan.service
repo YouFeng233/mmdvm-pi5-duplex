@@ -1,0 +1,14 @@
+[Unit]
+Description=DMR same-release system maintenance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dmr-system-update plan
+TimeoutStartSec=5min
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true

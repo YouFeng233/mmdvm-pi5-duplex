@@ -47,6 +47,8 @@ class UpdateBundleTests(unittest.TestCase):
     def trust(self):
         (self.root/'etc').mkdir(exist_ok=True)
         (self.root/'etc/dmr-headless-image').touch()
+        from update_fixture import pi5
+        pi5(self.root)
         config=self.root/'etc/mmdvm-dmr';config.mkdir(exist_ok=True)
         (config/'settings.json').write_text('LOCAL-BM-SECRET')
         trust=self.root/'etc/dmr-updates';trust.mkdir()
@@ -158,7 +160,7 @@ class UpdateBundleTests(unittest.TestCase):
             bundle.verify_bundle(changed,self.public)
 
     def test_signed_incompatible_product_kind_architecture_or_updater_are_refused(self):
-        for key,value in (('product','other-product'),('kind','image'),('architecture','amd64'),('minimum_updater_schema',2),('schema',True)):
+        for key,value in (('product','other-product'),('kind','image'),('architecture','amd64'),('minimum_updater_schema',bundle.SCHEMA+1),('schema',True)):
             with self.subTest(key=key):
                 metadata=self.metadata();metadata[key]=value
                 changed=self.mutate(signed=json.dumps(metadata).encode())

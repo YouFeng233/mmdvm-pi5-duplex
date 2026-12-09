@@ -30,6 +30,8 @@ class ApplicationTransactionTests(unittest.TestCase):
         self.config=self.root/'etc/mmdvm-dmr';self.config.mkdir(parents=True)
         self.settings=self.config/'settings.json';self.settings.write_text('{"password":"SYNTHETIC-PRIVATE"}')
         (self.root/'etc/dmr-headless-image').touch()
+        from update_fixture import pi5
+        pi5(self.root)
         trust=self.root/'etc/dmr-updates';trust.mkdir()
         (trust/'release-ed25519.der').write_bytes(self.public.read_bytes())
         (trust/'bootstrap.json').write_text(json.dumps({'schema':1,'product':bundle.PRODUCT,'key_id':hashlib.sha256(self.public.read_bytes()).hexdigest(),'minimum_sequence':10}))
