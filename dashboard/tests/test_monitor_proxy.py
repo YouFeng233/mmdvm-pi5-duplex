@@ -46,6 +46,28 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(observed,{'path':'/api/v1/info?detail=1','cookie':None,'authorization':None})
             self.assertEqual(request.headers['Cache-Control'],'no-store')
         finally:backend.shutdown();thread.join();backend.server_close()
+    def test_only_content_addressed_root_fonts_are_monitoring_assets(self):
+        for path in ('/24bc59b4b4ad02d1666d.woff2','/d73e2e25bcd162ae992f.woff'):
+            self.assertTrue(monitor_proxy.handles(path))
+        for path in ('/fonts/Inconsolata.ttf','/api/session','/admin.woff2',
+                     '//example.com/a.woff2','/24bc59b4b4ad02d1666d.woff2/../api'):
+            self.assertFalse(monitor_proxy.handles(path))
+    def test_root_font_is_authenticated_and_forwarded_without_prefix_removal(self):
+        path='/24bc59b4b4ad02d1666d.woff2'
+        request=Request(path)
+        with patch.object(monitor_proxy.http.client,'HTTPConnection') as connect:
+            monitor_proxy.serve(request,None);connect.assert_not_called()
+        self.assertEqual(request.status,302)
+        request=Request(path)
+        with patch.object(monitor_proxy.http.client,'HTTPConnection') as connect:
+            response=connect.return_value.getresponse.return_value
+            response.status=200;response.getheader.return_value=None
+            response.read.side_effect=[b'SYNTHETIC_FONT',b'']
+            monitor_proxy.serve(request,Session())
+            connect.assert_called_once_with('127.0.0.1',19999,timeout=10)
+            connect.return_value.request.assert_called_once_with('GET',path,headers={'Accept-Encoding':'identity'})
+        self.assertEqual(request.wfile.getvalue(),b'SYNTHETIC_FONT')
+
     def test_absent_agent_is_reported_without_internal_details(self):
         request=Request()
         with patch.object(monitor_proxy.http.client,'HTTPConnection') as connect:

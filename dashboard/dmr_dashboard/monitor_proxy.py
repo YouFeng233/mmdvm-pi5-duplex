@@ -1,6 +1,14 @@
 """Authenticated, read-only loopback gateway for optional Netdata monitoring."""
 import http.client
+import re
 from urllib.parse import urlsplit
+
+
+def handles(path):
+    # Vendor CSS sometimes emits root-relative content-addressed font URLs.
+    # Match only this narrow asset form; it keeps the same session gate and
+    # fixed loopback target as /monitor/, without creating a general proxy.
+    return path == "/monitor" or path.startswith("/monitor/") or bool(re.fullmatch(r"/[0-9a-f]{16,64}\.woff2?",path))
 
 
 def serve(request,auth):
@@ -12,7 +20,8 @@ def serve(request,auth):
     started=False
     try:
         # Fixed loopback destination; never forward DMR cookies or credentials.
-        connection.request('GET',request.path[len('/monitor'):],headers={'Accept-Encoding':'identity'})
+        upstream=request.path[len('/monitor'):] if urlsplit(request.path).path.startswith('/monitor/') else request.path
+        connection.request('GET',upstream,headers={'Accept-Encoding':'identity'})
         response=connection.getresponse()
         request.send_response(response.status)
         for name in ('Content-Type','Content-Encoding','Content-Length'):

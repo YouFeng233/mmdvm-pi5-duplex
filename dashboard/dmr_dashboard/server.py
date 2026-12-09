@@ -185,8 +185,8 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
             path = urlsplit(self.path).path
             if path == "/api/health":
                 return self.json_response({"status":"ready", "application_version":__version__})
-            if path == '/monitor' or path.startswith('/monitor/'):
-                from .monitor_proxy import serve
+            from .monitor_proxy import handles,serve
+            if handles(path):
                 return serve(self,auth)
             if path == "/api/session":
                 if auth is None:
