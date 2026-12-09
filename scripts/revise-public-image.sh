@@ -110,6 +110,9 @@ ROOT="$root" python3 - <<'PY'
 from pathlib import Path
 import os,json,hashlib,datetime,re
 r=Path(os.environ['ROOT'])
+import sys
+sys.path.insert(0,'/project/scripts')
+from image_paths import core_path
 checks={
  'peripheral_services_enabled':all((r/'etc/systemd/system/multi-user.target.wants'/(name+'.service')).is_symlink() for name in ('dmr-oled','dmr-fan','dmr-wifi-country')),
  'pinned_oled_runtime':json.loads((r/'opt/dmr-oled-venv/dmr-runtime.json').read_text())['versions']=={'luma.oled':'3.16.0','luma.core':'2.6.0'},
@@ -118,7 +121,11 @@ checks={
  'i2c_boot_enabled':'dtparam=i2c_arm=on' in (r/'boot/firmware/config.txt').read_text(),
  'fan_boot_profile':'dtparam=fan_temp3=50000' in (r/'boot/firmware/config.txt').read_text(),
  'read_only_update_plan_installed':(r/'usr/local/sbin/dmr-update-plan').read_bytes()==(r/'opt/dmr-install/scripts/plan-device-update.py').read_bytes() and bool((r/'usr/local/sbin/dmr-update-plan').stat().st_mode&0o100),
- 'current_core_binaries':all(hashlib.sha256((r/'usr/local/bin'/item['binary']).read_bytes()).hexdigest()==item['sha256'] for item in json.loads(Path('/output/core-build.json').read_text())['projects'].values()),
+ 'managed_core_layout':all((r/'usr/local/bin'/name).is_symlink() and os.readlink(r/'usr/local/bin'/name)=='/opt/dmr-dashboard/dmr_dashboard/native/'+name for name in ('MMDVM-Host','DMRGateway')),
+ 'system_update_units_present':all((r/'etc/systemd/system'/name).is_file() for name in ('dmr-system-plan.service','dmr-system-update@.service','dmr-system-reboot.service')) and (r/'usr/local/sbin/dmr-system-update').is_file(),
+ 'no_upload_or_system_history':all(not os.path.lexists(r/'var/lib/dmr-updates'/name) for name in ('uploads','system-job.json','system-plan.json')),
+ 'native_boot_recovery_ordered':all('Requires=dmr-app-recover.service' in (r/'etc/systemd/system'/name).read_text() and 'After=dmr-app-recover.service' in (r/'etc/systemd/system'/name).read_text() for name in ('mmdvm-dmr-host.service','mmdvm-dmr-gateway.service')),
+ 'current_core_binaries':all(hashlib.sha256(core_path(r,item['binary']).read_bytes()).hexdigest()==item['sha256'] for item in json.loads(Path('/output/core-build.json').read_text())['projects'].values()),
  'no_wifi_profiles':not list((r/'etc/NetworkManager/system-connections').glob('*.nmconnection')),
  'no_peripheral_settings':all(not (r/'etc/mmdvm-dmr'/name).exists() for name in ('OLED.json','Fan.json','WifiCountry.json')),
  'no_radio_ini_credentials':all(not (r/'etc/mmdvm-dmr'/name).exists() for name in ('Host.ini','Gateway.ini')),

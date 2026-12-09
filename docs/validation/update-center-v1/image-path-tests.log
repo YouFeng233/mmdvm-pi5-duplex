@@ -1,0 +1,6 @@
+test_legacy_and_managed_core_resolve_inside_mounted_image (test_image_paths.ImagePathTests.test_legacy_and_managed_core_resolve_inside_mounted_image) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.015s
+
+OK

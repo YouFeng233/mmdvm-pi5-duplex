@@ -1,0 +1,9 @@
+{
+  "application_tests_inside_actual_image": 226,
+  "application_skipped": 0,
+  "factory_build_finished": false,
+  "failure": "offline metadata followed absolute managed-core symlink outside mounted image",
+  "software_payload_changed_by_fix": false,
+  "image_path_regression_passed": true,
+  "physical_pi_changed": false
+}

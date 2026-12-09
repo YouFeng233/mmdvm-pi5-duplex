@@ -85,6 +85,22 @@ def main():
     sys.path.insert(0,'/opt/dmr-dashboard')
     from dmr_dashboard import __version__ as baseline
     from dmr_dashboard import update_bundle as bundle
+    profile_path=Path('/opt/dmr-dashboard/dmr_dashboard/software.json')
+    software_profile=json.loads(profile_path.read_text()) if profile_path.is_file() else None
+    if software_profile:
+        original_record=json.loads(Path('/usr/lib/dmr-updater/factory-application.json').read_text())
+        require('factory_application_bytes_before_test_fixtures',all(hashlib.sha256((Path('/opt/dmr-dashboard')/name).read_bytes()).hexdigest()==entry['sha256'] for name,entry in original_record['files'].items()))
+        # QEMU emulates Pi4 hardware. Simulate only the userspace identity read
+        # for software update testing; never alter production DTBs or code.
+        from dmr_dashboard.device_profile import inventory,compatible
+        if not compatible(software_profile,inventory()):
+            source=Path('/run/dmr-selftest-compatible');source.write_bytes(software_profile['targets'][0]['compatible'].encode()+b'\0')
+            target=Path('/sys/firmware/devicetree/base/compatible')
+            require('vm_device_property_exists',target.is_file())
+            details['virtual_identity_original_compatible']=target.read_bytes().decode(errors='replace').split('\0')
+            run(['mount','--bind',str(source),str(target)])
+            require('guarded_vm_identity_fixture_applied',compatible(software_profile,inventory()))
+            details['hardware_identity_simulated_for_software_update_only']=True
     # No RF device is attached to the VM. Keep native services stopped and
     # verify this policy survives the application operations below.
     run(['systemctl','stop','mmdvm-dmr-host.service','mmdvm-dmr-gateway.service'])
@@ -105,13 +121,20 @@ def main():
         run(['/usr/bin/openssl','pkey','-in',str(key),'-pubout','-outform','DER','-out',str(public)])
         (trust/'release-ed25519.der').write_bytes(public.read_bytes())
         (trust/'bootstrap.json').write_text(json.dumps({'schema':1,'product':bundle.PRODUCT,'key_id':hashlib.sha256(public.read_bytes()).hexdigest(),'minimum_sequence':0}))
+        core_input=None
+        if software_profile and software_profile['components']:
+            core_input=work/'native-input';core_input.mkdir();projects={}
+            for name,entry in software_profile['components'].items():
+                shutil.copyfile(Path('/opt/dmr-dashboard/dmr_dashboard/native')/name,core_input/name)
+                projects[name]={'binary':name,**entry}
+            (core_input/'build-result.json').write_text(json.dumps({'projects':projects}))
         def stage(version,sequence,broken=False):
             source=work/('release-'+str(sequence))/'dmr_dashboard'
             shutil.copytree('/opt/dmr-dashboard/dmr_dashboard',source,ignore=shutil.ignore_patterns('__pycache__','*.pyc','.dmr-update-id'))
             (source/'__init__.py').write_text('__version__ = "'+version+'"\n')
             if broken:(source/'server.py').write_text('raise RuntimeError("SYNTHETIC_UPDATE_HEALTH_FAILURE")\n')
             package=work/('release-'+str(sequence)+'.zip')
-            bundle.build_bundle(source,key,package,version,sequence)
+            bundle.build_bundle(source,key,package,version,sequence,core_directory=core_input,targets=software_profile['targets'] if software_profile else None)
             return bundle.stage_bundle(package)['staged_id']
         def channel_probe(identifier,current=False):
             if not Path('/etc/dmr-channel-selftest-image').is_file():return identifier
@@ -131,7 +154,7 @@ def main():
         details['initial_readiness']={'http_status':code,**{name:status.get(name) for name in ('runtime_ready','trust_ready','service_ready','can_install','state','phase')}}
         require('authenticated_status_ready',code==200 and status.get('can_install') is True and any(r['staged_id']==staged for r in status['staged']))
         require('boot_recovery_service_completed',run(['systemctl','is-active','dmr-app-recover.service']).stdout.strip()=='active')
-        code,headers,response=api('/api/updates/install',{'staged_id':staged},old_session)
+        code,headers,response=api('/api/updates/install',{'staged_id':staged,'confirm_radio':True},old_session)
         require('real_http_job_submission',code==200 and response.get('accepted') is True)
         values,result=wait(lambda:unit_done('dmr-app-update@'+staged+'.service',staged),600)
         require('real_service_install_committed',values.get('Result')=='success' and result.get('installed') is True)
@@ -143,7 +166,7 @@ def main():
         require('sequence_committed',json.loads(Path('/var/lib/dmr-updates/state.json').read_text())['highest_sequence']==1)
         channel_probe(staged,current=True)
         failed=stage(bad,2,broken=True)
-        code,headers,response=api('/api/updates/install',{'staged_id':failed},session)
+        code,headers,response=api('/api/updates/install',{'staged_id':failed,'confirm_radio':True},session)
         require('unhealthy_release_submitted',code==200 and response.get('accepted') is True)
         values,result=wait(lambda:unit_done('dmr-app-update@'+failed+'.service',failed),600)
         require('unhealthy_release_restored_previous',values.get('Result')!='success' and result.get('recovered') is True and not result.get('kept_committed_program'))
