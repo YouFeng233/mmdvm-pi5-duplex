@@ -11,3 +11,6 @@ __pycache__/
 # Release identities never belong in source or images.
 *.dpapi
 *.dpapi.lock
+
+# Local device-specific monitoring observations.
+/docs/validation/netdata/

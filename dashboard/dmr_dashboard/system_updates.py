@@ -20,6 +20,7 @@ VERSION=re.compile(r'[A-Za-z0-9.+:~_-]{1,160}')
 SAFE=['-o','Acquire::AllowInsecureRepositories=false','-o','Acquire::AllowDowngradeToInsecureRepositories=false','-o','APT::Get::AllowUnauthenticated=false']
 DEBIAN_KEYS=frozenset(('/usr/share/keyrings/debian-archive-keyring.gpg','/usr/share/keyrings/debian-archive-keyring.pgp'))
 SOURCES={
+ 'https://repository.netdata.cloud/repos/stable/debian':({'trixie/'},'/usr/share/keyrings/netdata-archive-keyring.gpg'),
  'http://deb.debian.org/debian':({'trixie','trixie-updates'},DEBIAN_KEYS),
  'https://deb.debian.org/debian':({'trixie','trixie-updates'},DEBIAN_KEYS),
  'http://deb.debian.org/debian-security':({'trixie-security'},DEBIAN_KEYS),

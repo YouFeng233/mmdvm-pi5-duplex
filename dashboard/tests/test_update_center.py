@@ -175,6 +175,16 @@ class SystemMaintenanceTests(unittest.TestCase):
         self.assertEqual(system.validate_sources(self.root)['os_major'],'13')
         with self.assertRaises(ValueError):system.parse_changes('Inst base-files [13.8] (14.0 Debian:14/forky [arm64])\n')
 
+    def test_netdata_flat_stable_source_requires_expected_suite_and_key(self):
+        key=self.root/'usr/share/keyrings/netdata-archive-keyring.gpg';key.write_bytes(b'SYNTHETIC PUBLIC KEY')
+        path=self.source.with_name('netdata.sources')
+        text='Types: deb\nURIs: https://repository.netdata.cloud/repos/stable/debian/\nSuites: trixie/\nArchitectures: arm64\nSigned-By: /usr/share/keyrings/netdata-archive-keyring.gpg\n'
+        path.write_text(text)
+        self.assertEqual(system.validate_sources(self.root)['os_major'],'13')
+        for invalid in (text.replace('/stable/','/edge/'),text.replace('trixie/','bookworm/'),text.replace('netdata-archive-keyring.gpg','debian-archive-keyring.gpg')):
+            path.write_text(invalid)
+            with self.assertRaises(ValueError):system.validate_sources(self.root)
+
     def test_expired_changed_dependency_plan_and_failure_require_attention(self):
         plan=system.plan(self.root,runner=self.runner)
         with patch('dmr_dashboard.system_updates.time.time',return_value=plan['expires_at']+1),self.assertRaises(ValueError):system.install(self.root,plan['plan_id'],runner=self.runner)

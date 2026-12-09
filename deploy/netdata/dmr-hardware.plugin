@@ -1,0 +1,19 @@
+#!/bin/sh
+# Read-only sysfs collector. No serial, GPIO writes or radio access.
+interval=5
+printf "CHART dmr.temperature '' 'CPU temperature' 'Celsius' 'DMR hardware' 'dmr.temperature' line 90000 %s\n" "$interval"
+printf "DIMENSION temperature '' absolute 1 1000\n"
+printf "CHART dmr.fan '' 'Cooling fan speed' 'RPM' 'DMR hardware' 'dmr.fan' line 90001 %s\n" "$interval"
+printf "DIMENSION fan '' absolute 1 1\n"
+while kill -0 "$PPID" 2>/dev/null; do
+ if [ -r /sys/class/thermal/thermal_zone0/temp ]; then
+  value=$(cat /sys/class/thermal/thermal_zone0/temp)
+  case "$value" in ''|*[!0-9]*) ;; *) printf 'BEGIN dmr.temperature\nSET temperature = %s\nEND\n' "$value";; esac
+ fi
+ for path in /sys/class/hwmon/hwmon*/fan1_input; do
+  [ -r "$path" ] || continue
+  value=$(cat "$path")
+  case "$value" in ''|*[!0-9]*) ;; *) printf 'BEGIN dmr.fan\nSET fan = %s\nEND\n' "$value"; break;; esac
+ done
+ sleep "$interval"
+done

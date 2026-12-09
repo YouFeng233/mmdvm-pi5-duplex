@@ -10,6 +10,8 @@
 
 Preview13/14 提供早期独立应用更新器、签名索引和 `/settings/updates`；v0.1.0 新运行时扩展本地上传、配套原生核心和同大版本系统维护，更新保留设置和Web管理员。保留先前的双工板运行中断连检测、Caller清理和实验核心v4修复，未在现场机器替换原生核心。
 
+[可选 Netdata 监控（开发中）](docs/netdata.md)正在接入后续源码，本地v3图表及子目录资源仍待完善。已发布v0.1.0成品保持不变。
+
 实验射频AES-256默认关闭、无预置密钥，支持下行及本地重复加密、密钥事务恢复；不提供加密手台上行的反向解密。Motorola XiR E8268i、Hytera G36、AnyTone AT-D878UVII Plus的实际互通仍待现场验证。[配置范围](docs/rf-privacy-admin.md)。
 
 系统账户 `pi-star / raspberry`，已启用SSH，无需显示器创建系统账户；首次浏览器访问单独创建Web管理员。`/settings`独立管理，`/setup`包含手动Wi-Fi地区、BM服务器/密码、频率、板卡检测、OLED、风扇、联系人与国旗。电脑用`/dashboard`，开机屏用`/screen`。保留较粗字体、经典灰色界面、七种OLED配置及尺寸、默认30秒1像素微移、默认关闭的RF ID白名单与简体中文/English。

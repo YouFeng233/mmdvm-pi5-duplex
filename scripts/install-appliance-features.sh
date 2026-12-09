@@ -51,3 +51,6 @@ from dmr_dashboard.settings import DEFAULTS,oled_config
 image=frame({},oled_config(DEFAULTS),(128,64))
 assert image.size==(128,64)
 PY
+
+# Optional monitoring, enabled explicitly by the image builder.
+if [ "${DMR_INSTALL_NETDATA:-0}" = 1 ]; then /bin/sh /opt/dmr-install/scripts/install-netdata.sh; fi
