@@ -2,7 +2,7 @@
 const t=value=>window.DMRi18n.t(value);
 let csrf="",setup=false,masters=[],savedMaster="";
 const setupRoute=/^\/setup\/?$/.test(location.pathname);
-let setupStep=0,appliedCountry="",wifiJoined=false,deviceConfigured=false;
+let setupStep=0,appliedCountry="",wifiJoined=false,deviceConfigured=false,contactsPending=false;
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v};
 async function session(){
@@ -75,7 +75,7 @@ $("#settings-form").addEventListener("submit",async event=>{
   else if(["dmr_id","essid","color_code","uart_speed","master_port","oled_bus","oled_rotation","oled_brightness"].includes(field.name))data[field.name]=Number(field.value);
   else data[field.name]=field.value;
  }
- try{const result=await api("/api/settings",data);if(!result.ok)throw Error(result.error||t("应用失败"));text("#settings-status",result.dry_run?t("模拟环境已验证并保存，未操作真实服务。"):result.radio_restarted?t("设置已保存，本机 DMR 服务已重新启动。"):result.oled_restarted?t("小屏设置已保存。"):result.fan_applied?t("散热配置已保存并应用。"):t("设置已保存。"));savedPassword(result.settings?.hotspot_password_set);form.elements.namedItem("hotspot_password").value="";setTimeout(refreshOledStatus,1000);if(setupRoute){deviceConfigured=true;showSetupStep(3);diagnostics();}}
+ try{const result=await api("/api/settings",data);if(!result.ok)throw Error(result.error||t("应用失败"));text("#settings-status",result.dry_run?t("模拟环境已验证并保存，未操作真实服务。"):result.radio_restarted?t("设置已保存，本机 DMR 服务已重新启动。"):result.oled_restarted?t("小屏设置已保存。"):result.fan_applied?t("散热配置已保存并应用。"):t("设置已保存。"));savedPassword(result.settings?.hotspot_password_set);form.elements.namedItem("hotspot_password").value="";setTimeout(refreshOledStatus,1000);if(setupRoute){deviceConfigured=true;showSetupStep(3);diagnostics();loadContacts();}}
  catch(error){text("#settings-error",t(error.message));text("#settings-status",t("设置未确认成功，请核对后重试。"))}
  finally{$("#save-settings").disabled=false}
 });
@@ -83,7 +83,19 @@ $("#settings-form").addEventListener("submit",async event=>{
 async function refreshOledStatus(){try{const r=await fetch("/api/settings");const data=await r.json();if(!r.ok)throw Error();text("#oled-status",t(data.oled_status?.message||"等待 OLED 服务状态"));}catch{text("#oled-status",t("无法读取小屏状态，请确认管理登录状态。"));}}
 $("#refresh-oled").addEventListener("click",refreshOledStatus);
 
-async function loadContacts(){try{const r=await fetch("/api/contacts");const d=await r.json();if(!r.ok)throw Error();const m=d.metadata||{};text("#contacts-status",m.rows?m.rows.toLocaleString()+t(" 条资料 · 最近更新 ")+new Date(m.updated*1000).toLocaleString(window.DMRi18n.locale)+(d.updating?t(" · 正在更新"):d.last_failed?t(" · 上次更新失败，保留原资料"):""):t("尚无联系人资料，可检查更新。"));}catch{text("#contacts-status",t("无法读取联系人资料状态"));}}
+async function loadContacts(){
+ try{
+  const r=await fetch("/api/contacts"),d=await r.json();if(!r.ok)throw Error();
+  const m=d.metadata||{};contactsPending=!m.rows||d.updating||d.retry_scheduled;
+  const value=m.rows?m.rows.toLocaleString()+t(" 条资料 · 最近更新 ")+new Date(m.updated*1000).toLocaleString(window.DMRi18n.locale)+(d.updating?t(" · 正在更新"):d.last_failed?t(" · 上次更新失败，保留原资料"):""):
+   d.updating?t("正在后台下载联系人资料，完成后自动显示呼号和姓名。"):
+   d.last_failed||d.retry_scheduled?t("联系人下载暂未成功，后台会自动重试，不影响热点使用。"):
+   t("联系人资料尚未就绪，后台会在联网后自动下载。");
+  text("#contacts-status",value);text("#setup-contacts-status",value);
+ }catch{contactsPending=true;text("#contacts-status",t("无法读取联系人资料状态"));text("#setup-contacts-status",t("无法读取联系人资料状态"));}
+}
+setInterval(()=>{if(!$("#admin-content").hidden&&contactsPending)loadContacts();},5000);
+
 $("#update-contacts").addEventListener("click",async()=>{const button=$("#update-contacts");button.disabled=true;try{await api("/api/contacts/update",{});text("#contacts-status",t("已请求立即更新；新资料下载和校验完成前继续使用原资料。"));setTimeout(loadContacts,10000);}catch(error){text("#contacts-status",t(error.message));}finally{setTimeout(()=>button.disabled=false,10000);}});
 $("#enable-wifi").addEventListener("click",async()=>{const b=$("#enable-wifi");b.disabled=true;try{const d=await api("/api/wifi/enable",{country:$("#wifi-country").value});wifiList(d);text("#wifi-status",t("无线已启用，可扫描并选择网络。"));setTimeout(loadWifi,3000);}catch(error){text("#wifi-status",t(error.message));}finally{b.disabled=false;}});
 function wifiList(data){if(data.radio_enabled===false)appliedCountry="";else if(data.radio_enabled&&data.country)appliedCountry=data.country;const select=$("#wifi-networks");select.replaceChildren();const manual=document.createElement("option");manual.value="";manual.textContent=t("手动填写 / 隐藏网络");select.append(manual);for(const n of data.networks||[]){const opt=document.createElement("option");opt.value=n.ssid;opt.textContent=(n.active?"● ":"")+n.ssid+" · "+n.signal+"% · "+(n.security||t("开放网络"));select.append(opt);}if(data.country)$("#wifi-country").value=data.country;text("#wifi-status",data.radio_enabled===false?t("Wi-Fi 已关闭，请先选择实际国家／地区并启用。"):(data.networks||[]).length+t(" 个可见网络 · 选择后填写密码连接。"));}

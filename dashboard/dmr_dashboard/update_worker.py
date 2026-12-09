@@ -172,10 +172,12 @@ class UpdateWorker:
             from .system_updates import busy_or_dirty
             if busy_or_dirty(self.root):raise WorkerError('Recover system maintenance first')
             release=self.tx._verified_stage(stage_id)
-            self.core=bool((release.profile or {}).get('components'))
-            if self.core:
-                from .native_update import layout_ready
+            has_core=bool((release.profile or {}).get('components'))
+            self.core=False
+            if has_core:
+                from .native_update import layout_ready,changed
                 if not layout_ready(self.root):raise WorkerError('Install the managed native software layout first')
+                self.core=changed(release.profile,self.root)
             original={unit:self.services.state(unit) for unit in (*MANAGED,*(RADIO if self.core else ()))}
             if self.core and original[RADIO[1]] and not original[RADIO[0]]:raise WorkerError('Start both radio services or stop the Host before a core update')
             if not all(original[unit] for unit in APPS[:2]):raise WorkerError('Dashboard and controller must be running before an update')
@@ -192,7 +194,7 @@ class UpdateWorker:
                 record['snapshot_id']=snapshot['snapshot_id'];self._save(record)
                 identifier=self.tx.prepare(stage_id,record['snapshot_id'])['transaction_id']
                 record['transaction_id']=identifier;self._save(record)
-                if self.core:
+                if has_core:
                     from .native_update import preflight
                     candidate=self.tx._paths(self.tx._read_record(identifier))[0]
                     preflight(candidate,release.profile,self.root)

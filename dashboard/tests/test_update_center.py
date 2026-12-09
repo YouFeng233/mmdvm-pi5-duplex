@@ -105,6 +105,23 @@ class UpdateCenterTests(unittest.TestCase):
         with patch('dmr_dashboard.native_update.preflight',return_value=None):self.assertTrue(worker.install(stage)['installed'])
         self.assertEqual((self.tx.target/'native/DMRGateway').stat().st_mode&0o777,0o755)
         self.assertTrue(any(any(unit in RADIO for unit in units) for verb,units in worker.services.commands if verb=='stop'))
+    def test_identical_signed_cores_keep_radio_running_during_success_and_recovery(self):
+        package,stage=self.core_package()
+        for name in ('MMDVM-Host','DMRGateway'):
+            (self.tx.target/'native'/name).write_bytes((self.root/'core'/name).read_bytes())
+        worker=self.native_worker();original=copy.deepcopy(worker.services.values)
+        class Loss(BaseException):pass
+        activate=worker.tx.activate
+        def crash(identifier):activate(identifier);raise Loss()
+        with patch('dmr_dashboard.native_update.preflight',return_value=None),patch.object(worker.tx,'activate',side_effect=crash),self.assertRaises(Loss):worker.install(stage)
+        worker=UpdateWorker(self.root,services=worker.services,probe=capabilities,health=lambda version:True);worker.recover()
+        self.assertEqual(worker.services.values,original)
+        self.assertFalse(any(any(unit in RADIO for unit in units) for verb,units in worker.services.commands))
+        worker.services.commands.clear()
+        with patch('dmr_dashboard.native_update.preflight',return_value=None) as check:self.assertTrue(worker.install(stage)['installed']);check.assert_called_once()
+        self.assertEqual(worker.services.values,original)
+        self.assertFalse(any(any(unit in RADIO for unit in units) for verb,units in worker.services.commands))
+
     def test_native_preflight_checks_versions_and_refuses_privacy_capability_loss(self):
         package,stage=self.core_package()
         from dmr_dashboard.native_update import preflight

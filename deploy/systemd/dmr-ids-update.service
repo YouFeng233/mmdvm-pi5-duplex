@@ -2,11 +2,14 @@
 Requires=dmr-app-recover.service
 After=dmr-app-recover.service
 Description=Validate and update the public DMR identity table
+StartLimitIntervalSec=0
 Wants=network-online.target
 After=network-online.target time-sync.target
 
 [Service]
 Type=oneshot
+Restart=on-failure
+RestartSec=5min
 User=dmr-ids
 Group=dmr-ids
 Environment=PYTHONPATH=/opt/dmr-dashboard

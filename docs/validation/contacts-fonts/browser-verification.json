@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "callsign_800": true,
+    "screen_data_700": true,
+    "no_horizontal_page_overflow": true,
+    "both_slots_present": true,
+    "synthetic_setup_login": true,
+    "contacts_downloading_visible": true,
+    "contacts_complete_updates_without_reload": true
+  },
+  "computed_fonts": {
+    ".callsign": "800",
+    ".identity strong": "700",
+    ".identity span": "700",
+    ".target": "700",
+    ".duration": "700",
+    ".quality b": "700",
+    "th": "700",
+    "td": "700"
+  },
+  "synthetic_backend_only": true,
+  "actual_contact_download_or_hardware": false
+}
