@@ -65,7 +65,7 @@ class MonitorTests(unittest.TestCase):
             response.read.side_effect=[b'SYNTHETIC_FONT',b'']
             monitor_proxy.serve(request,Session())
             connect.assert_called_once_with('127.0.0.1',19999,timeout=10)
-            connect.return_value.request.assert_called_once_with('GET',path,headers={'Accept-Encoding':'identity'})
+            connect.return_value.request.assert_called_once_with('GET','/v3'+path,headers={'Accept-Encoding':'identity'})
         self.assertEqual(request.wfile.getvalue(),b'SYNTHETIC_FONT')
 
     def test_absent_agent_is_reported_without_internal_details(self):

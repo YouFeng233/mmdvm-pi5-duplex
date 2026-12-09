@@ -20,7 +20,7 @@ def serve(request,auth):
     started=False
     try:
         # Fixed loopback destination; never forward DMR cookies or credentials.
-        upstream=request.path[len('/monitor'):] if urlsplit(request.path).path.startswith('/monitor/') else request.path
+        upstream=request.path[len('/monitor'):] if urlsplit(request.path).path.startswith('/monitor/') else '/v3'+request.path
         connection.request('GET',upstream,headers={'Accept-Encoding':'identity'})
         response=connection.getresponse()
         request.send_response(response.status)

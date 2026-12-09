@@ -37,3 +37,5 @@ docs/validation/rf-privacy/privacy-systemd-serial.log -text -diff
 scripts/test-fixtures/privacy-key-loader.cpp text eol=lf
 
 deploy/dmr-app-update text eol=lf
+
+*.plugin text eol=lf
