@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "elapsed_seconds": 1.609,
+  "architecture": "aarch64",
+  "test_only_hardware_identity": true,
+  "formal_key": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+  "result": {
+    "ok": true,
+    "staged_id": "2a3033a273034d6985ec73da04b1447d",
+    "version": "0.1.0",
+    "sequence": 3,
+    "archive_sha256": "5d9a60950f4f5d8a7e057c63b8841ccc2796465ed0c6bd963fbff7c8fce9ed83",
+    "files": 304,
+    "installed": false,
+    "services_restarted": false,
+    "configuration_modified": false
+  },
+  "real_pi_modified": false
+}

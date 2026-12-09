@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "failure_scope": "isolated TCG native-containing HTTPS staging exceeded shipped 150-second oneshot deadline",
+  "failed_checks": [
+    "application_update_channel_initial_completed_without_exception",
+    "application_update_channel_initial_completed",
+    "application_update_completed_without_exception",
+    "application_update_process_succeeded"
+  ],
+  "application_source_overlay": false,
+  "factory_application_version": "0.1.0",
+  "factory_key_verified": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+  "factory_minimum_sequence": 3,
+  "production_changed": false,
+  "retry_fixture_change": "guarded networkless VM only: fetch service timeout 15 minutes; production unit unchanged",
+  "independent_arm64_formal_stage_elapsed_seconds": 1.609,
+  "original_serial_log_retained_locally": true
+}
