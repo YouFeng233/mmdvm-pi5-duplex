@@ -1,0 +1,8 @@
+{
+  "scope": "Synthetic backend/service fixtures, no live device metadata",
+  "arm64_http_auth_update_checks": 37,
+  "followup_v3_font_route_checks": 6,
+  "signed_candidate_transaction_checks": 21,
+  "actual_physical_rf_claimed": false,
+  "live_device_reports_included": false
+}
