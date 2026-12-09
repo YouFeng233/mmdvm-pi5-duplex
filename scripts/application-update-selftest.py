@@ -141,7 +141,7 @@ def main():
             command=['/usr/bin/python3','-B','/usr/local/lib/dmr-application-channel-selftest.py',identifier]
             if current:command.append('--current')
             if Path('/etc/dmr-index-selftest-image').is_file():command.extend(['--index-signing-key',str(key)])
-            probe=subprocess.run(command,input=json.dumps(account),capture_output=True,text=True,timeout=600)
+            probe=subprocess.run(command,input=json.dumps(account),capture_output=True,text=True,timeout=2400)
             lines=[line[len('DMR_CHANNEL_SELFTEST='):] for line in probe.stdout.splitlines() if line.startswith('DMR_CHANNEL_SELFTEST=')]
             if not lines:raise RuntimeError('channel_result_missing')
             result=json.loads(lines[-1]);prefix='channel_current_' if current else 'channel_initial_'

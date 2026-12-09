@@ -24,6 +24,14 @@ def require(name,value):
 def main():
     global staged
     require('disposable_vm_only',os.geteuid()==0 and Path('/etc/dmr-channel-selftest-image').is_file() and Path('/etc/dmr-ui-selftest-image').is_file() and not Path('/sys/class/net/eth0').exists())
+    # TCG plus directsync is much slower than a physical Pi; retain the
+    # shipped timeout in metadata and relax it only in this guarded VM.
+    original=run(['systemctl','show','dmr-app-fetch.service','--property=TimeoutStartUSec','--value']).stdout.strip()
+    override=Path('/run/systemd/system/dmr-app-fetch.service.d/tcg-selftest.conf')
+    override.parent.mkdir(parents=True,exist_ok=True)
+    override.write_text('[Service]\nTimeoutStartSec=15min\n')
+    run(['systemctl','daemon-reload'])
+    details['tcg_fetch_timeout']={'shipped':original,'test_only':'15min'}
     identifier=sys.argv[1];current='--current' in sys.argv[2:]
     index_mode='--index-signing-key' in sys.argv[2:]
     signing_key=Path(sys.argv[sys.argv.index('--index-signing-key')+1]) if index_mode else None
@@ -106,7 +114,7 @@ def main():
                     info=path.stat() if path.exists() else None
                     identity=(info.st_ino,info.st_mtime_ns) if info else None
                     return value if identity is not None and identity!=previous and value.get('ActiveState') in ('inactive','failed') and (value.get('Job') or '0').split(' ',1)[0]=='0' else None
-                return wait(done,180)
+                return wait(done,960)
             configure('/package')
             code,_,info=api('/api/updates',credentials=credentials)
             require('actual_download_unit_ready',code==200 and info.get('can_fetch') is True and props().get('LoadState')=='loaded')

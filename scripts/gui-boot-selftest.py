@@ -389,7 +389,7 @@ try:
         details['formal_release_installation']=release_result['details']
     else:
         stage('testing_real_application_updates')
-        update_probe=subprocess.run(['/usr/bin/python3','-B','/usr/local/lib/dmr-application-update-selftest.py'],input=json.dumps({'username':'ui_selftest','password':password}),capture_output=True,text=True,timeout=1500)
+        update_probe=subprocess.run(['/usr/bin/python3','-B','/usr/local/lib/dmr-application-update-selftest.py'],input=json.dumps({'username':'ui_selftest','password':password}),capture_output=True,text=True,timeout=5400)
         update_lines=[line[len('DMR_UPDATE_SELFTEST='):] for line in update_probe.stdout.splitlines() if line.startswith('DMR_UPDATE_SELFTEST=')]
         if not update_lines:raise RuntimeError('Application update integration did not report')
         update_result=json.loads(update_lines[-1])
