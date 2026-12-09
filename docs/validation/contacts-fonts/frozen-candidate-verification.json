@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "checks": {
+    "real_candidate_version_sequence": true,
+    "candidate_all_payload_hashes_verified": true,
+    "success_cores_identical": true,
+    "successful_signed_install": true,
+    "success_no_radio_restart": true,
+    "success_states_preserved": true,
+    "success_configuration_preserved": true,
+    "success_no_pending_journals": true,
+    "health-failure_cores_identical": true,
+    "health_failure_restored_old_version": true,
+    "health-failure_no_radio_restart": true,
+    "health-failure_states_preserved": true,
+    "health-failure_configuration_preserved": true,
+    "health-failure_no_pending_journals": true,
+    "power-loss_cores_identical": true,
+    "old_frozen_worker_recovers_new_journal": true,
+    "power_loss_restores_old_version": true,
+    "power-loss_no_radio_restart": true,
+    "power-loss_states_preserved": true,
+    "power-loss_configuration_preserved": true,
+    "power-loss_no_pending_journals": true
+  },
+  "scope": "Real signatures and ARM64 core --version; simulated services in disposable roots; no physical RF"
+}
