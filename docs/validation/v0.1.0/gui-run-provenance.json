@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "factory_image_build_source": "6b99f468fdaadae29e04add34d2798454726a6884d16cd1a6f56f4010aadbf16",
+  "test_source_commit": "16647e6587cc37db2f102b014a76407ed203fcb94c4ce85253c5e35959043d0f",
+  "image_revision": "v0.1.0",
+  "application_source_overlay": false,
+  "kernel_from_candidate_image": true,
+  "production_dtb_changed": false,
+  "cache_mode": "directsync",
+  "normal_shutdown": true,
+  "checks": 191,
+  "screenshots_visually_reviewed": 6,
+  "active_caller_screenshots_use_synthetic_api_state": true,
+  "actual_rf_or_physical_display_test": false,
+  "real_brandmeister_contacted": false,
+  "factory_minimum_sequence": 3,
+  "formal_release_key_verified_before_temporary_test_identity": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+  "serial_log_sha256": "41217260adb6c8accb7c7f32fde176803f16af8d25661032289f8655ec980f9e",
+  "software_update_hardware_identity_simulated_pi5": true,
+  "fetch_timeout_test_only_relaxation": "15min (production remains 150 seconds)",
+  "physical_power_cut_test": false
+}

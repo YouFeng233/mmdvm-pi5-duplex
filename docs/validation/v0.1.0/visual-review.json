@@ -1,0 +1,15 @@
+{
+  "screenshots": {
+    "v010-active-caller-desktop-zh.png": "8ffd4eabc20b5496fee49b6abd1d1689ef62acf130b7e4d52a0fb4975e837fb1",
+    "v010-active-caller-screen-en.png": "10f61c38ad4f0ddfdd6bfe234e2c0b19c1056b0b4f0ae5e8f479d45d6fb598d8",
+    "v010-active-caller-screen-zh.png": "ea8e034ff9ec88ca57fe61d9dbcfa855f1ca53c57bec05f98118ade56762748d",
+    "v010-caller-800x480.png": "8040e8ffbbefe0a4a9862c7d25c71a640b3545f0710d2d5a6862e1b6086bc806",
+    "v010-english-caller-800x480.png": "2956b69802162a9294983e39eac34ced7cf38b737acb7a7377b53eb7f554768f",
+    "v010-first-visit-account-guide.png": "d12f5076aa872b3d596fb91df88e686cf3eafd6319dd433cf5d82920808d8cb0"
+  },
+  "visually_reviewed": 6,
+  "synthetic_callers": true,
+  "gray_theme_legible": true,
+  "chinese_and_english_rendered": true,
+  "physical_display_test": false
+}

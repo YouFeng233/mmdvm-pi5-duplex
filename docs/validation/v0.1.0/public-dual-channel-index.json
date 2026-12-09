@@ -1,0 +1,20 @@
+{
+  "indexes": {
+    "stable": {
+      "channel": "stable",
+      "version": "0.1.0",
+      "sequence": 3,
+      "public_index_matches_source": true,
+      "sha256": "28ed257f752457a18fd5dfb8539585f67c3132d8977efa906fd2c98035a04bc6"
+    },
+    "preview": {
+      "channel": "preview",
+      "version": "0.1.0-preview.14-dev",
+      "sequence": 2,
+      "public_index_matches_source": true,
+      "sha256": "b2466d4615487bf85711bbc6b7dfeb26c692e4b5e28c4923e9485a0edf8f248c"
+    }
+  },
+  "stable_payload_release_not_yet_published": true,
+  "existing_dev_index_not_migrated": true
+}
