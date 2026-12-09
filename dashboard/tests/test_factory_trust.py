@@ -116,3 +116,15 @@ class FactoryTrustTests(unittest.TestCase):
         self.assertEqual(result['key_id'],update_bundle._load_trust(self.image)[1])
         path=self.image/'etc/dmr-updates/bootstrap.json';value=json.loads(path.read_text());value['minimum_sequence']+=1;path.write_text(json.dumps(value))
         with self.assertRaises(RuntimeError):helper.verify_factory_trust(self.image)
+
+    def test_explicit_channel_transition_only_allows_clean_offline_same_key(self):
+        self.install();(self.image/'etc/dmr-image.json').write_text('{"identity_seed":false}')
+        original=(self.image/'etc/dmr-updates/release-ed25519.der').read_bytes()
+        channel=self.inputs/'channel.json';value=json.loads(channel.read_text());value['name']='stable';value['index_url']='https://updates.invalid/stable.json';channel.write_text(json.dumps(value))
+        with self.assertRaises(ValueError):self.install()
+        self.installer.transition_factory_channel(self.image,self.deploy)
+        self.assertEqual((self.image/'etc/dmr-updates/release-ed25519.der').read_bytes(),original)
+        self.install();self.assertEqual(update_channel.load_channel(self.image)['name'],'stable')
+        config=self.image/'etc/mmdvm-dmr';config.mkdir();(config/'configured').touch()
+        with self.assertRaises(ValueError):self.installer.transition_factory_channel(self.image,self.deploy)
+        with self.assertRaises(ValueError):self.installer.transition_factory_channel(Path('/'),self.deploy)

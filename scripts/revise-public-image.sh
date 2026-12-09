@@ -77,6 +77,7 @@ cp -a /sources/. "$root/usr/share/doc/mmdvm-dmr/source/"
 chown -R root:root "$root/opt/dmr-dashboard" "$root/opt/dmr-install"
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" "$root/opt/dmr-install" -type f -exec chmod 644 {} +
+DMR_IMAGE_BUILD=1 python3 -B /project/scripts/install-update-runtime.py --root "$root" --source /project/dashboard/dmr_dashboard --deploy /project/deploy --transition-factory-channel
 chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 python3 /opt/dmr-install/scripts/install-core.py --artifacts /opt/dmr-install/arm64 --lock /opt/dmr-install/upstream.lock.json --patch /opt/dmr-install/patches/host-dmr-only.patch --destination /usr/local/bin $privacy_args > /output/core-build.json
 if [ "${DMR_EXPERIMENTAL_RF_PRIVACY:-0}" = 1 ]; then
  chroot "$root" /usr/local/bin/MMDVM-Host --capabilities > /output/core-capabilities.json

@@ -1,7 +1,7 @@
 {
-  "index_url": "https://raw.githubusercontent.com/YouFeng233/mmdvm-pi5-duplex/main/updates/preview.json",
+  "index_url": "https://raw.githubusercontent.com/YouFeng233/mmdvm-pi5-duplex/main/updates/stable.json",
   "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
-  "name": "preview",
+  "name": "stable",
   "product": "mmdvm-pi5-duplex",
   "schema": 1
 }

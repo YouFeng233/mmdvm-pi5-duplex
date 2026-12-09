@@ -160,11 +160,37 @@ def install(root,source,deploy):
     path=safe(root,'usr/lib/dmr-updater/runtime.json');path.write_text(json.dumps(metadata,sort_keys=True)+'\n');path.chmod(0o644)
     return metadata
 
+def transition_factory_channel(root,deploy):
+    """Same-key transition in a new clean mounted image; never a live device."""
+    root=Path(root)
+    if (os.environ.get('DMR_IMAGE_BUILD')!='1' or root.is_symlink() or root.resolve()==Path('/') or os.geteuid()!=0
+        or any(os.path.lexists(root/name) for name in PRIVATE)):raise ValueError('Clean offline image required for channel transition')
+    image=strict_json(read_public(safe(root,'etc/dmr-image.json'),1024*1024))
+    if not isinstance(image,dict) or image.get('identity_seed') is not False:raise ValueError('Public factory image required')
+    target=safe(root,'etc/dmr-updates')
+    if not target.exists() or not any(target.iterdir()):return
+    old,old_bootstrap,old_channel=trust_values(target)
+    new,new_bootstrap,new_channel=trust_values(Path(deploy)/'update-trust')
+    if old['release-ed25519.der']!=new['release-ed25519.der'] or new_bootstrap['minimum_sequence']<old_bootstrap['minimum_sequence']:raise ValueError('Factory transition cannot rotate a key or lower the floor')
+    if old_channel==new_channel:return
+    # Replace only channel metadata atomically. Public key and bootstrap stay intact;
+    # the normal factory installer can subsequently raise its new-image baseline.
+    fd,name=tempfile.mkstemp(prefix='.factory-channel-',dir=target)
+    try:
+        with os.fdopen(fd,'wb') as output:output.write(new['channel.json']);os.fchmod(output.fileno(),0o644);output.flush();os.fsync(output.fileno())
+        os.replace(name,target/'channel.json');sync_directory(target)
+    finally:
+        if os.path.exists(name):os.unlink(name)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,default=Path('/'))
     parser.add_argument('--source',type=Path,default=Path('/opt/dmr-install/dashboard/dmr_dashboard'))
     parser.add_argument('--deploy',type=Path,default=Path('/opt/dmr-install/deploy'))
-    args=parser.parse_args();install(args.root,args.source,args.deploy)
+    parser.add_argument('--transition-factory-channel',action='store_true',help='Same-key transition in a new clean mounted factory image only')
+    args=parser.parse_args()
+    if args.transition_factory_channel:transition_factory_channel(args.root,args.deploy)
+    install(args.root,args.source,args.deploy)
 
 if __name__=='__main__':main()

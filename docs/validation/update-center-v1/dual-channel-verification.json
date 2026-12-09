@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "stable_index_added_separately": true,
+  "preview_index_unchanged_from_previous_commit": true,
+  "public_key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+  "new_factory_minimum_sequence": 3,
+  "old_devices_reconfigured": false,
+  "public_key_replaced_or_deleted": false,
+  "factory_transition_root_slash_rejected": true,
+  "factory_transition_configured_device_rejected": true,
+  "factory_tests": 15
+}
