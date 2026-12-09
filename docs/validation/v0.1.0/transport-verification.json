@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "base_public_tag": "v0.1.0-preview.14-image-dev",
+  "base_raw_sha256": "fc50100f36f9de0c525c64d239d438461d8d2d73ed20ad16e50f950358b922a4",
+  "target_raw_sha256": "99f51a42842329c7d922712b6661b0295f9297d225ebc467c99943345dce97da",
+  "target_raw_bytes": 12884901888,
+  "delta_filename": "transport-public-v0.1.0.vcdiff",
+  "delta_bytes": 399793038,
+  "delta_sha256": "9e424e84c2992ba569950389b6cd2fc97388f0a0d1cecc906e6855db6214f1ff",
+  "full_decode_verified": true,
+  "not_flashable": true,
+  "source_mounts_readonly": true
+}

@@ -1,0 +1,298 @@
+{
+  "boot_kernel_versions": {
+    "kernel8.img": "6.18.65+rpt-rpi-v8",
+    "kernel_2712.img": "6.18.65+rpt-rpi-2712"
+  },
+  "checked_utc": "2026-12-09T12:42:46.514141+00:00",
+  "method": "apt-get update (all repositories required) and full-upgrade",
+  "remaining_upgrades": 0,
+  "held_packages": [],
+  "dpkg_audit_clean": true,
+  "dependency_check_passed": true,
+  "package_changes": [
+    {
+      "package": "ffmpeg",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "firmware-atheros",
+      "before": {
+        "version": "1:20260519-1~bpo13+1+rpt3",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "1:20260519-1~bpo13+1+rpt4",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "firmware-brcm80211",
+      "before": {
+        "version": "1:20260519-1~bpo13+1+rpt3",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "1:20260519-1~bpo13+1+rpt4",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "firmware-libertas",
+      "before": {
+        "version": "1:20260519-1~bpo13+1+rpt3",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "1:20260519-1~bpo13+1+rpt4",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "firmware-mediatek",
+      "before": {
+        "version": "1:20260519-1~bpo13+1+rpt3",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "1:20260519-1~bpo13+1+rpt4",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "firmware-realtek",
+      "before": {
+        "version": "1:20260519-1~bpo13+1+rpt3",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "1:20260519-1~bpo13+1+rpt4",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "libavcodec61:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libavdevice61:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libavfilter10:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libavformat61:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libavutil59:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libc-bin",
+      "before": {
+        "version": "2.41-12+rpt1+deb13u5",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "2.41-12+rpt2+deb13u6",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libc-dev-bin",
+      "before": {
+        "version": "2.41-12+rpt1+deb13u5",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "2.41-12+rpt2+deb13u6",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libc-l10n",
+      "before": {
+        "version": "2.41-12+rpt1+deb13u5",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "2.41-12+rpt2+deb13u6",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "libc6-dev:arm64",
+      "before": {
+        "version": "2.41-12+rpt1+deb13u5",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "2.41-12+rpt2+deb13u6",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libc6:arm64",
+      "before": {
+        "version": "2.41-12+rpt1+deb13u5",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "2.41-12+rpt2+deb13u6",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libpostproc58:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libssl3t64:arm64",
+      "before": {
+        "version": "3.5.10-1~deb13u1",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "3.5.10-1~deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libswresample5:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "libswscale8:arm64",
+      "before": {
+        "version": "8:7.1.5-0+deb13u1+rpt2",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "8:7.1.6-0+deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "locales",
+      "before": {
+        "version": "2.41-12+rpt1+deb13u5",
+        "architecture": "all"
+      },
+      "after": {
+        "version": "2.41-12+rpt2+deb13u6",
+        "architecture": "all"
+      }
+    },
+    {
+      "package": "openssl",
+      "before": {
+        "version": "3.5.10-1~deb13u1",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "3.5.10-1~deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "openssl-provider-legacy",
+      "before": {
+        "version": "3.5.10-1~deb13u1",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "3.5.10-1~deb13u1+rpt1",
+        "architecture": "arm64"
+      }
+    },
+    {
+      "package": "wpasupplicant",
+      "before": {
+        "version": "2:2.10-24+rpt3",
+        "architecture": "arm64"
+      },
+      "after": {
+        "version": "2:2.10-24+rpt3+deb13u2",
+        "architecture": "arm64"
+      }
+    }
+  ],
+  "changed_package_count": 24,
+  "installed_package_count": 1665,
+  "sources": {
+    "/etc/apt/sources.list": "",
+    "/etc/apt/sources.list.d/cloudflared.list": "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main\n",
+    "/etc/apt/sources.list.d/debian.sources": "Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n\nTypes: deb\nURIs: http://deb.debian.org/debian-security/\nSuites: trixie-security\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n",
+    "/etc/apt/sources.list.d/raspi.sources": "Types: deb\nURIs: http://archive.raspberrypi.com/debian/\nSuites: trixie\nComponents: main\nSigned-By: /usr/share/keyrings/raspberrypi-archive-keyring.pgp\n",
+    "/etc/apt/sources.list.d/tailscale.list": "# Tailscale packages for debian trixie\ndeb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main\n"
+  },
+  "kernel_module_directories": [
+    "6.18.65+rpt-rpi-2712",
+    "6.18.65+rpt-rpi-v8"
+  ],
+  "boot_sha256": {
+    "kernel8.img": "893b8a6de21c16d7e1031df0083a62b35804f5b9e7a0c44d60a5a8898fb1fecd",
+    "kernel_2712.img": "cd596f5efe2841a135cd1b80beed88defee5345abe000873b7a0cc7cac9cd75f",
+    "initramfs8": "d85c2b8bd56a083410bb063aac7ee20f81cdf810a258aa15e777f9eabffd0479",
+    "initramfs_2712": "db3154b73fe90aeaca3e19501cfc33d20fef281d06ed4730df6a87acefb75952",
+    "bcm2712-rpi-5-b.dtb": "19fdaa6f092b05b9678ef5e0368e2e6c8cc93f9592a4840f397c20acdb4836f2"
+  }
+}

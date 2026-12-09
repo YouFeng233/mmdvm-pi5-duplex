@@ -1,0 +1,16 @@
+{
+  "kernel_version": "6.18.65+rpt-rpi-v8",
+  "kernel_from_candidate_image": true,
+  "production_dtb_changed": false,
+  "test_only_changes": [
+    "disable emulated UART Bluetooth child",
+    "preserve PM/watchdog node; watchdog disabled only by disposable test overlay"
+  ],
+  "sha256": {
+    "Image-v8": "9603efd93e0c1e778463fe69d4461d740aacdda4043471a350d658f583542caf",
+    "initramfs8": "d85c2b8bd56a083410bb063aac7ee20f81cdf810a258aa15e777f9eabffd0479",
+    "kernel8.img": "893b8a6de21c16d7e1031df0083a62b35804f5b9e7a0c44d60a5a8898fb1fecd",
+    "original-rpi4.dtb": "9b572c00662cd3acab6a2b1ae5187bfb30faa78c3d3f0ded17e6910a5541d8fb",
+    "qemu-raspi4-console.dtb": "273832b27cf3c0fabbc319f2cab8b843a65c8da1ccdeb7268b6c4e260c1fffb3"
+  }
+}

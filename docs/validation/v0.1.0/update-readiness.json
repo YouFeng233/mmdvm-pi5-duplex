@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "read_only": true,
+  "update_applied": false,
+  "image_revision": "v0.1.0",
+  "application_version": "0.1.0",
+  "architecture": "aarch64",
+  "root_free_bytes": 6572978176,
+  "configuration_presence": {
+    "/etc/mmdvm-dmr": true,
+    "/etc/dmr-dashboard": true,
+    "/var/lib/dmr-dashboard": false,
+    "/etc/NetworkManager/system-connections": true,
+    "/etc/cloudflared": false,
+    "/var/lib/tailscale": false,
+    "/var/lib/mmdvm-dmr/privacy": false
+  },
+  "preserve_paths": [
+    "/etc/mmdvm-dmr",
+    "/etc/dmr-dashboard",
+    "/var/lib/dmr-dashboard",
+    "/etc/NetworkManager/system-connections",
+    "/etc/cloudflared",
+    "/var/lib/tailscale",
+    "/var/lib/mmdvm-dmr/privacy"
+  ],
+  "nonrollback_state": [
+    "/var/lib/mmdvm-dmr/privacy"
+  ],
+  "blockers": [],
+  "application_update": {
+    "implemented": true,
+    "runtime_ready": true,
+    "trust_ready": true,
+    "channel_ready": true,
+    "service_readiness_checked": false,
+    "can_install": null,
+    "status_page": "/settings/updates",
+    "status": "runtime_verified",
+    "requires": "check_web_update_status"
+  },
+  "system_update": {
+    "applied": false,
+    "kernel_reboot": "separate_maintenance_action"
+  },
+  "image_update": {
+    "online_replacement_implemented": false,
+    "requires": "dedicated_ab_boot_root_and_persistent_data_layout"
+  }
+}

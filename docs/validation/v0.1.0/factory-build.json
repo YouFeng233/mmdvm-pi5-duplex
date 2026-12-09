@@ -1,0 +1,27 @@
+{
+  "phase": "factory_verified",
+  "container": "2ddbb7077aaa88cfedd4449002ce4da69356cbb1a8bbd1bbbaa3baa5537437e4",
+  "container_name": "dmr-v010-factory-build-v3",
+  "source_commit": "6b99f468fdaadae29e04add34d2798454726a6884d16cd1a6f56f4010aadbf16",
+  "candidate_volume": "dmr-v010-factory-candidate-v3",
+  "base_volume": "dmr-v010-public14-base-v1",
+  "application_version": "0.1.0",
+  "application_sequence": 3,
+  "application_archive_sha256": "5d9a60950f4f5d8a7e057c63b8841ccc2796465ed0c6bd963fbff7c8fce9ed83",
+  "original_preview_index_unchanged": true,
+  "physical_pi_changed": false,
+  "linux_input_volumes_verified": true,
+  "source_volume": "dmr-v010-source-input-v2",
+  "exit_code": 0,
+  "oom_killed": false,
+  "passed": true,
+  "rootfs_tests": 226,
+  "tests_skipped": 0,
+  "factory_checks": 35,
+  "package_changes": 24,
+  "installed_packages": 1665,
+  "kernel_versions": {
+    "kernel8.img": "6.18.65+rpt-rpi-v8",
+    "kernel_2712.img": "6.18.65+rpt-rpi-2712"
+  }
+}

@@ -1,0 +1,59 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  ffmpeg firmware-atheros firmware-brcm80211 firmware-libertas
+  firmware-mediatek firmware-realtek libavcodec61 libavdevice61 libavfilter10
+  libavformat61 libavutil59 libc-bin libc-dev-bin libc-l10n libc6 libc6-dev
+  libpostproc58 libssl3t64 libswresample5 libswscale8 locales openssl
+  openssl-provider-legacy wpasupplicant
+24 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Inst libc6-dev [2.41-12+rpt1+deb13u5] (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64]) []
+Inst libc-dev-bin [2.41-12+rpt1+deb13u5] (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64]) []
+Inst libc6 [2.41-12+rpt1+deb13u5] (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64])
+Conf libc6 (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64])
+Inst libc-bin [2.41-12+rpt1+deb13u5] (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64])
+Conf libc-bin (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64])
+Inst openssl-provider-legacy [3.5.10-1~deb13u1] (3.5.10-1~deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf openssl-provider-legacy (3.5.10-1~deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Inst libssl3t64 [3.5.10-1~deb13u1] (3.5.10-1~deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libssl3t64 (3.5.10-1~deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Inst libc-l10n [2.41-12+rpt1+deb13u5] (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [all])
+Inst locales [2.41-12+rpt1+deb13u5] (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [all])
+Inst libswscale8 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libavfilter10 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libavdevice61 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libavformat61 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libavcodec61 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libavutil59 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libpostproc58 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64]) []
+Inst libswresample5 [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Inst ffmpeg [8:7.1.5-0+deb13u1+rpt2] (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Inst firmware-atheros [1:20260519-1~bpo13+1+rpt3] (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Inst firmware-brcm80211 [1:20260519-1~bpo13+1+rpt3] (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Inst firmware-libertas [1:20260519-1~bpo13+1+rpt3] (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Inst firmware-mediatek [1:20260519-1~bpo13+1+rpt3] (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Inst firmware-realtek [1:20260519-1~bpo13+1+rpt3] (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Inst openssl [3.5.10-1~deb13u1] (3.5.10-1~deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Inst wpasupplicant [2:2.10-24+rpt3] (2:2.10-24+rpt3+deb13u2 Raspberry Pi Foundation:stable [arm64])
+Conf libc6-dev (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64])
+Conf libc-dev-bin (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [arm64])
+Conf libc-l10n (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [all])
+Conf locales (2.41-12+rpt2+deb13u6 Raspberry Pi Foundation:stable [all])
+Conf libswscale8 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libavfilter10 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libavdevice61 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libavformat61 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libavcodec61 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libavutil59 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libpostproc58 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf libswresample5 (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf ffmpeg (8:7.1.6-0+deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf firmware-atheros (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Conf firmware-brcm80211 (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Conf firmware-libertas (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Conf firmware-mediatek (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Conf firmware-realtek (1:20260519-1~bpo13+1+rpt4 Raspberry Pi Foundation:stable [all])
+Conf openssl (3.5.10-1~deb13u1+rpt1 Raspberry Pi Foundation:stable [arm64])
+Conf wpasupplicant (2:2.10-24+rpt3+deb13u2 Raspberry Pi Foundation:stable [arm64])

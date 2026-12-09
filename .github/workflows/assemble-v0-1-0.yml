@@ -1,0 +1,53 @@
+name: Reassemble verified v0.1.0 stable image
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: v0-1-0-image-assembly
+  cancel-in-progress: false
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: YouFeng233/mmdvm-pi5-duplex
+    steps:
+      - name: Download the verified public base and delta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
+          mkdir -p "$RUNNER_TEMP/v0-1-0-assembly"
+          cd "$RUNNER_TEMP/v0-1-0-assembly"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xdelta3 xz-utils
+          gh release download v0.1.0 --pattern transport-public-v0.1.0.vcdiff
+          echo '9e424e84c2992ba569950389b6cd2fc97388f0a0d1cecc906e6855db6214f1ff  transport-public-v0.1.0.vcdiff' | sha256sum -c -
+          gh release download v0.1.0-preview.14-image-dev --pattern MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.14-dev.img.xz
+          echo '5ea7858a007e1b3911cc832d3d4d2404067fda5aa9e5ce5250a027fe196274eb  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.14-dev.img.xz' | sha256sum -c -
+          xz --threads=1 --decompress MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.14-dev.img.xz
+          echo 'fc50100f36f9de0c525c64d239d438461d8d2d73ed20ad16e50f950358b922a4  MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.14-dev.img' | sha256sum -c -
+      - name: Restore and compress the exact tested image without a second raw copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/v0-1-0-assembly"
+          mkfifo raw-hash-pipe
+          sha256sum < raw-hash-pipe > restored-raw.sha256 &
+          hash_pid=$!
+          xdelta3 -d -c -s MMDVM-Pi5-DMR-Desktop-v0.1.0-preview.14-dev.img transport-public-v0.1.0.vcdiff |
+            tee raw-hash-pipe |
+            docker run --rm -i debian:trixie-slim sh -ec 'apt-get update -qq >&2 </dev/null; apt-get install -y --no-install-recommends xz-utils >&2 </dev/null; xz --threads=2 -3 --check=sha256 --stdout' > MMDVM-Pi5-DMR-Desktop-v0.1.0.img.xz
+          wait "$hash_pid"
+          test "$(cut -d ' ' -f 1 restored-raw.sha256)" = 99f51a42842329c7d922712b6661b0295f9297d225ebc467c99943345dce97da
+          echo 'cc5e499508252f8f68f17d279f08c20bfa6be79292f028c28f3ced4b735884d6  MMDVM-Pi5-DMR-Desktop-v0.1.0.img.xz' | sha256sum -c -
+          xz --threads=1 --test MMDVM-Pi5-DMR-Desktop-v0.1.0.img.xz
+      - name: Upload the verified image to the existing draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
+          cd "$RUNNER_TEMP/v0-1-0-assembly"
+          gh release upload v0.1.0 MMDVM-Pi5-DMR-Desktop-v0.1.0.img.xz
