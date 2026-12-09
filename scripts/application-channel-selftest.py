@@ -24,14 +24,6 @@ def require(name,value):
 def main():
     global staged
     require('disposable_vm_only',os.geteuid()==0 and Path('/etc/dmr-channel-selftest-image').is_file() and Path('/etc/dmr-ui-selftest-image').is_file() and not Path('/sys/class/net/eth0').exists())
-    # TCG plus directsync is much slower than a physical Pi; retain the
-    # shipped timeout in metadata and relax it only in this guarded VM.
-    original=run(['systemctl','show','dmr-app-fetch.service','--property=TimeoutStartUSec','--value']).stdout.strip()
-    override=Path('/run/systemd/system/dmr-app-fetch.service.d/tcg-selftest.conf')
-    override.parent.mkdir(parents=True,exist_ok=True)
-    override.write_text('[Service]\nTimeoutStartSec=15min\n')
-    run(['systemctl','daemon-reload'])
-    details['tcg_fetch_timeout']={'shipped':original,'test_only':'15min'}
     identifier=sys.argv[1];current='--current' in sys.argv[2:]
     index_mode='--index-signing-key' in sys.argv[2:]
     signing_key=Path(sys.argv[sys.argv.index('--index-signing-key')+1]) if index_mode else None
@@ -46,6 +38,14 @@ def main():
     spec=importlib.util.spec_from_file_location('integration','/usr/local/lib/dmr-application-update-selftest.py')
     integration=importlib.util.module_from_spec(spec);spec.loader.exec_module(integration)
     run=integration.run;wait=integration.wait;api=integration.api;login=integration.login
+    # TCG plus directsync is much slower than a physical Pi; retain the
+    # shipped timeout in metadata and relax it only in this guarded VM.
+    original=run(['systemctl','show','dmr-app-fetch.service','--property=TimeoutStartUSec','--value']).stdout.strip()
+    override=Path('/run/systemd/system/dmr-app-fetch.service.d/tcg-selftest.conf')
+    override.parent.mkdir(parents=True,exist_ok=True)
+    override.write_text('[Service]\nTimeoutStartSec=15min\n')
+    run(['systemctl','daemon-reload'])
+    details['tcg_fetch_timeout']={'shipped':original,'test_only':'15min'}
     require('native_services_inactive',run(['systemctl','show','mmdvm-dmr-host.service','mmdvm-dmr-gateway.service','--property=ActiveState','--value']).stdout.split()==['inactive','inactive'])
     managed=('dmr-control.service','dmr-dashboard.service','dmr-oled.service')
     def invocations():return run(['systemctl','show',*managed,'--property=InvocationID','--value']).stdout
