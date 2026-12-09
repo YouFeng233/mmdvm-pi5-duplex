@@ -6,6 +6,17 @@ import subprocess
 from . import update_bundle as bundles
 
 
+def changed(profile,root=Path('/')):
+    """Only byte-identical signed cores may remain running during an app update."""
+    import hashlib
+    for name,entry in profile['components'].items():
+        path=Path(root)/'opt/dmr-dashboard/dmr_dashboard/native'/name
+        try:data=bundles._read_regular(path,bundles.MAX_FILE,trusted=True)
+        except FileNotFoundError:return True
+        if hashlib.sha256(data).hexdigest()!=entry['sha256']:return True
+    return False
+
+
 def preflight(candidate,profile,root=Path('/'),*,runner=None):
     if runner is None and Path(root)!=Path('/'):raise ValueError('Native fixture preflight requires an explicit runner')
     run=runner or subprocess.run

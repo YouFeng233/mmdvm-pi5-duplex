@@ -1,0 +1,15 @@
+{
+  "arm64_checks": 43,
+  "arm64_skipped": 0,
+  "browser_checks": 7,
+  "synthetic_backend": true,
+  "screen_viewport": [
+    800,
+    480
+  ],
+  "screenshots_visually_reviewed": 2,
+  "callsign_weight": 800,
+  "other_screen_text_weight": 700,
+  "physical_contact_download_or_rf_test": false,
+  "core_preservation_test": "Byte-identical signed core success and process-loss recovery do not stop/start radio services; differing cores retain radio maintenance."
+}

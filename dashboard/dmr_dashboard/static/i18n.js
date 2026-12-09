@@ -11,6 +11,7 @@
  Object.assign(english,{"操作系统":"Operating system","镜像版本":"Image version","旧镜像未记录版本":"Version not recorded by the older image"});
  Object.assign(english,{"检查并下载软件更新": "Check and download software update", "安装前会重新核对签名和文件完整性。这里只列出已下载或上传的软件包；不匹配本机型号、架构或系统大版本的包会被拒绝。": "Signatures and file integrity are checked again before installation. Downloaded and uploaded bundles are listed here. Hardware, architecture or OS release mismatches are rejected."});
  Object.assign(english,{"系统监控 · Netdata":"System monitor · Netdata"});
+ Object.assign(english,{"正在后台下载联系人资料，完成后自动显示呼号和姓名。": "Downloading contacts in the background. Callsigns and names will appear automatically.", "联系人下载暂未成功，后台会自动重试，不影响热点使用。": "Contact download has not succeeded yet. It will retry automatically; hotspot operation continues.", "联系人资料尚未就绪，后台会在联网后自动下载。": "Contacts are not ready yet. They will download automatically when online."});
  const allowed = ["zh-CN", "en"];
  let saved = "";
  try { saved = localStorage.getItem("dmr.language") || ""; } catch {}

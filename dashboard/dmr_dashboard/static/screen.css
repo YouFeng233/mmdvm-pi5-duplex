@@ -15,3 +15,11 @@ body.screen{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .screen table{table-layout:fixed}.screen th,.screen td{overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
 .screen th:nth-child(1){width:13%}.screen th:nth-child(2){width:17%}.screen th:nth-child(3){width:23%}.screen th:nth-child(4){width:7%}.screen th:nth-child(5){width:14%}.screen th:nth-child(6){width:7%}.screen th:nth-child(7){width:11%}.screen th:nth-child(8){width:8%}
 .screen td:nth-child(2){font-size:20px}.screen .country-flag{margin-right:5px}
+
+/* Heavier seven-inch text without enlarging the fixed caller/history layout. */
+body.screen{font-weight:700}
+.screen time,.screen button,.screen .pill,.screen .view-switch,
+.screen .slot-label,.screen .state,.screen .dmr-id,.screen .identity strong,
+.screen .identity span,.screen .source,.screen .target,.screen .duration,
+.screen .quality,.screen .quality b,.screen th,.screen td{font-weight:700}
+.screen .callsign{font-weight:800}

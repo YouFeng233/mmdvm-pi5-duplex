@@ -72,6 +72,17 @@ class Controller:
             else:
                 with configuration_write(self.maintenance_root):
                     self.privacy.recover()
+    def _initial_contacts(self,first_setup):
+        result={"requested":False,"deferred":False}
+        if not first_setup or self.dry_run:return result
+        try:
+            # Enqueue only: downloading must not delay or roll back radio setup.
+            subprocess.run(["systemctl","start","--no-block","dmr-ids-update.service"],check=True,capture_output=True,timeout=5)
+            result["requested"]=True
+        except (OSError,subprocess.SubprocessError):
+            result["deferred"]=True
+        return result
+
     @property
     def privacy(self):
         if self._privacy_manager is None:
@@ -145,12 +156,13 @@ class Controller:
             statuses=[]
             if not self.dry_run:
                 for unit in ("dmr-ids-update.service","dmr-ids-refresh.service"):
-                    status=subprocess.run(["systemctl","show",unit,"--property=ActiveState","--property=Result"],capture_output=True,text=True,timeout=3)
+                    status=subprocess.run(["systemctl","show",unit,"--property=ActiveState","--property=SubState","--property=Result"],capture_output=True,text=True,timeout=3)
                     statuses.append(dict(line.split("=",1) for line in status.stdout.splitlines() if "=" in line))
-            busy=any(item.get("ActiveState") in ("active","activating") for item in statuses)
+            retry_scheduled=any(item.get("SubState")=="auto-restart" for item in statuses)
+            busy=any(item.get("ActiveState") in ("active","activating") and item.get("SubState")!="auto-restart" for item in statuses)
             if operation=="ids_update" and not self.dry_run and not busy:
                 subprocess.run(["systemctl","start","--no-block","dmr-ids-refresh.service"],check=True,capture_output=True,timeout=5)
-            return {"ok":True,"metadata":info,"requested":operation=="ids_update", "updating":busy,
+            return {"ok":True,"metadata":info,"requested":operation=="ids_update", "updating":busy,"retry_scheduled":retry_scheduled,
                     "last_failed":any(item.get("Result") not in (None,"success") for item in statuses)}
         if operation == "diagnostics":
             from .diagnostics import modem_status
@@ -202,7 +214,8 @@ class Controller:
                 subprocess.run(["timedatectl", "set-timezone", previous["timezone"]], capture_output=True, timeout=10)
                 if services:subprocess.run(["systemctl", "restart", *services], capture_output=True, timeout=25)
             raise ValueError("配置应用失败，已恢复之前的配置") from None
-        return {"ok": True, "settings": public_settings(settings), "dry_run": self.dry_run, "radio_restarted": radio_changed, "oled_restarted": oled_changed, "fan_applied": fan_changed}
+        contacts=self._initial_contacts(old["configured"] is None)
+        return {"ok": True, "settings": public_settings(settings), "dry_run": self.dry_run, "radio_restarted": radio_changed, "oled_restarted": oled_changed, "fan_applied": fan_changed, "contacts_update":contacts}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
