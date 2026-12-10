@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "overall_goal_complete": false,
+  "scope": "Requirement-by-requirement evidence audit; historical isolated tests and actual Pi checks are kept separate",
+  "baseline": {
+    "application": "0.1.2-dev.6",
+    "application_sequence": 9,
+    "runtime_sequence": 2,
+    "runtime_state_schema": 2,
+    "recorder_component_installed": true,
+    "capture_enabled": false,
+    "authorized_channels": [],
+    "nfs_enabled": false,
+    "physical_card_origin_v010_confirmed": false
+  },
+  "netdata": {
+    "historical_actual_pi_checks": {
+      "api_metrics_access_auth_and_limits": true,
+      "actual_v3_cpu_points": true,
+      "v3_window_advances": true,
+      "v3_window_matches_capture_time": true,
+      "fonts_successfully_loaded": true,
+      "actual_screenshot_visually_inspected": true,
+      "agent_outage_isolated_and_restored": true,
+      "signed_application_and_radio_integrity": true,
+      "bm_link_and_modem_preserved": true
+    },
+    "current_application_login_browser_retest": false,
+    "public_reference": "docs/netdata.md",
+    "private_screenshots_not_published": true
+  },
+  "power_read_only_now": {
+    "guarded_unit_matches": true,
+    "available": true,
+    "can_prepare": false,
+    "reason": "无法确认电台空闲，请等待连接恢复",
+    "pending_request": false,
+    "reboot_submitted": false,
+    "current_invocation_journal_evidence": {
+      "read_only": true,
+      "host_active": true,
+      "connection_query_returncode": 1,
+      "connection_matches": 0,
+      "connection_query_stderr_empty": true,
+      "latest_invocation_entry_available": true,
+      "latest_entry_age_seconds": 7.829637050628662,
+      "restarted": false,
+      "changed_log_settings": false
+    },
+    "cause_of_missing_journal_evidence_confirmed": false
+  },
+  "requirements": [
+    {
+      "id": "monitor-local-auth-v3-fonts-time",
+      "evidence": "Historical actual Pi Netdata acceptance plus docs/netdata.md; current Netdata instance preserved through app/recorder changes",
+      "status": "historical_actual_pi_verified_latest_browser_not_retested"
+    },
+    {
+      "id": "web-reboot-admin-confirm-busy-recovery",
+      "evidence": [
+        "docs/power-management.md",
+        "docs/nfs-reboot-validation.md"
+      ],
+      "status": "isolated_kernel_verified_live_guard_installed_current_admission_refused"
+    },
+    {
+      "id": "ambe2-wav-arm64",
+      "evidence": "docs/validation/recording-pi-decoder-preflight.md",
+      "status": "actual_pi_synthetic_wav_verified_real_speech_missing"
+    },
+    {
+      "id": "ptt-slots-direction-metadata-no-duplicates-no-decryption",
+      "evidence": "docs/recording-development.md",
+      "status": "isolated_verified_e8628i_rf_missing"
+    },
+    {
+      "id": "web-recordings-filter-playback-space-archive",
+      "evidence": [
+        "docs/validation/recording-fixtures/browser-result.json",
+        "docs/validation/recording-component-pi-live.md"
+      ],
+      "status": "synthetic_browser_verified_actual_rpc_and_auth_denial_verified_actual_speech_playback_missing"
+    },
+    {
+      "id": "quota-50gb-retention-disabled-low-disk-cleanup",
+      "evidence": "docs/recording-development.md",
+      "status": "isolated_verified_actual_pi_256mb_defaults_only"
+    },
+    {
+      "id": "optional-nfs-mounted-only-atomic-copy-durable-queue",
+      "evidence": [
+        "docs/nfs-kernel-validation.md",
+        "docs/nfs-reboot-validation.md"
+      ],
+      "status": "isolated_real_nfs_and_kernel_verified_actual_pi_nfs_disabled"
+    },
+    {
+      "id": "pi-resource-baseline-and-recording-loss-comparison",
+      "evidence": "docs/validation/recording-component-pi-live.md",
+      "status": "actual_pi_idle_baseline_verified_enabled_comparison_missing"
+    }
+  ],
+  "current_limits": {
+    "cpu_kernel_quota_verified": true,
+    "task_limit_verified": true,
+    "memory_hard_limit_enforced": false,
+    "memory_controller_missing_this_boot": true,
+    "boot_configuration_changed": false
+  },
+  "remaining_manual_gate": "Exact authorized channels and actual E8628i TS1/TS2 PTT, followed by browser listening and same-scope resource/forwarding-loss comparison. Prior unanswered authorization question remains pending.",
+  "excluded_work_unchanged": [
+    "speech-to-text",
+    "cloud upload",
+    "SMS",
+    "Radio Check",
+    "GPS"
+  ],
+  "release_update_acceptance": "Retained as final work per user instruction; no new GitHub release/index publication in this audit."
+}
