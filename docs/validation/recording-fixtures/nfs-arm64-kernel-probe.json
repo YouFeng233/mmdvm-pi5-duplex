@@ -1,0 +1,38 @@
+{
+  "qemu_exit_code": 0,
+  "guest_report": {
+    "passed": true,
+    "checks": {
+      "explicit_marked_arm64_nullcontroller_guest": true,
+      "expected_emulated_usb_nic_present": true,
+      "correct_emulated_usb_network_driver": true,
+      "explicit_test_nic_mac_set": true,
+      "only_explicit_nfs_host_route_no_default": true,
+      "isolated_nfs_tcp_service_reachable": true,
+      "actual_arm64_kernel_nfs4_mount": true,
+      "arm64_statfs_abi_and_directory_fsync": true,
+      "root_kernel_nfs_readback_matches": true,
+      "nonroot_systemd_namespace_nfs_read_write": true,
+      "unmounted_underlying_local_directory_empty": true
+    },
+    "kernel": "6.18.65+rpt-rpi-v8",
+    "architecture": "aarch64",
+    "scope": "Real ARM64 kernel NFS mount and non-root systemd namespace prerequisite, not archive queue reboot or physical Pi RF",
+    "archive_queue_reboot_tested": false,
+    "netdata_masked_for_prerequisite_probe": true,
+    "physical_hotspot_changed": false
+  },
+  "schema": 1,
+  "host_checks": {
+    "qemu_exited_zero": true,
+    "orderly_powerdown": true,
+    "container_exited_without_oom": true,
+    "no_external_network_or_published_ports": true,
+    "remote_probe_bytes_verified": true
+  },
+  "source_sha256": {
+    "scripts\\test-fixtures\\recording-nfs-kernel-probe.py": "c81e2944ed016f543a17d2a166879b356dcc6c1c1bb253744f466abca2e8aae7",
+    "scripts\\test-fixtures\\recording-nfs-kernel-runner.py": "d66d66bbdb23fd8ee19368d0965623c351a5b483c8e4292b0005a91cf54f59c6"
+  },
+  "passed": true
+}

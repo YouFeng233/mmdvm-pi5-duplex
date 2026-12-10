@@ -53,3 +53,9 @@ min-width:0 to keep its channel table from widening the page; the latest browser
 measured a 785-pixel page in an 800-pixel viewport and font-weight 600 for the
 NFS source input. The fixture watermark stays visible while scrolling. These
 are synthetic UI states, not claims about actual NAS or DMR connectivity.
+
+The ARM64 kernel NFS prerequisite report is separate:
+nfs-arm64-kernel-probe.json passed 11 guest and 5 host checks, including real
+NFSv4.1, directory fsync and non-root systemd namespace I/O. Netdata was masked
+for this prerequisite probe; it does not prove the combined six-service archive
+queue reboot requirement. See ../../nfs-kernel-validation.md.
