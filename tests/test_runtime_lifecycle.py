@@ -344,6 +344,56 @@ print('readers-ready-writers-blocked')
         with self.assertRaises(lifecycle.LifecycleError):self.recover()
         self.assertEqual(self.life.load()['schema'],1)
 
+    def simulate_new_boot(self):
+        (self.root/'proc/sys/kernel/random/boot_id').write_text('87654321-4321-4321-4321-abcdef123456\n')
+        for n,unit in enumerate(lifecycle.RADIO,10):
+            self.backend.states[unit].update(MainPID=str(300+n),InvocationID=f'{n:032x}')
+        self.radio=lifecycle.radio_identity(self.backend.states)
+        for unit in lifecycle.MANAGED:
+            self.backend.states[unit].update(ActiveState='active',SubState='running',MainPID='450')
+    def test_cross_boot_quiescent_auth_layout_preserves_accounts_and_bytes(self):
+        self.saved_pause();before=self.life.accounts();self.simulate_new_boot()
+        self.change_auth("INSERT INTO sessions VALUES ('boot-session','synthetic','csrf',1,1)")
+        changed=(self.root/'var/lib/dmr-dashboard/auth.sqlite').read_bytes()
+        self.recover()
+        self.assertEqual(self.life.accounts(),before)
+        self.assertEqual((self.root/'var/lib/dmr-dashboard/auth.sqlite').read_bytes(),changed)
+        self.assertFalse(self.life.journal.exists());self.assert_radio()
+    def test_cross_boot_password_change_is_refused_and_boot_evidence_retained(self):
+        self.saved_pause();old=self.life.load();self.simulate_new_boot()
+        self.change_auth("UPDATE users SET password='changed-across-boot'")
+        with self.assertRaises(lifecycle.LifecycleError):self.recover()
+        self.assertEqual(self.life.load()['boot_id'],old['boot_id'])
+        self.assertEqual(self.life.load()['protected'],old['protected'])
+        self.assertFalse(any(c[0]=='start' for c in self.backend.calls));self.assert_radio()
+    def test_cross_boot_auth_permission_change_is_refused(self):
+        self.saved_pause();old=self.life.load();self.simulate_new_boot()
+        self.change_auth("INSERT INTO sessions VALUES ('boot-session','synthetic','csrf',1,1)")
+        (self.root/'var/lib/dmr-dashboard/auth.sqlite').chmod(0o644)
+        with self.assertRaises(lifecycle.LifecycleError):self.recover()
+        self.assertEqual(self.life.load()['boot_id'],old['boot_id']);self.assert_radio()
+    def test_cross_boot_other_configuration_change_is_not_acknowledged(self):
+        self.saved_pause();old=self.life.load();self.simulate_new_boot()
+        self.change_auth("INSERT INTO sessions VALUES ('boot-session','synthetic','csrf',1,1)")
+        self.settings.write_bytes(b'{"changed":true}\n')
+        with self.assertRaises(lifecycle.LifecycleError):self.recover()
+        self.assertEqual(self.life.load()['protected'],old['protected'])
+        self.assertEqual(self.life.load()['boot_id'],old['boot_id']);self.assert_radio()
+    def test_failed_cross_boot_recovery_can_retry_without_rewriting_journal(self):
+        self.saved_pause();old=self.life.load();self.simulate_new_boot()
+        self.change_auth("INSERT INTO sessions VALUES ('boot-session','synthetic','csrf',1,1)")
+        with patch.object(lifecycle.RuntimeLifecycle,'drain',side_effect=lifecycle.LifecycleError('Synthetic drain failure')):
+            with self.assertRaises(lifecycle.LifecycleError):self.recover()
+        self.assertEqual(self.life.load()['boot_id'],old['boot_id'])
+        self.assertEqual(self.life.load()['protected'],old['protected'])
+        self.recover();self.assertFalse(self.life.journal.exists());self.assert_radio()
+    def test_cross_boot_legacy_journal_cannot_invent_account_proof(self):
+        self.saved_pause();value=self.life.load();value.pop('phase');value.pop('auth_users_sha256');value['schema']=1;self.life.save(value)
+        self.simulate_new_boot();self.change_auth("INSERT INTO sessions VALUES ('boot-session','synthetic','csrf',1,1)")
+        with self.assertRaises(lifecycle.LifecycleError):self.recover()
+        self.assertEqual(self.life.load()['schema'],1)
+        self.assertEqual(self.life.load()['boot_id'],value['boot_id']);self.assert_radio()
+
     def test_root_mount_name_is_passed_after_option_separator(self):
         calls=[]
         def runner(args,**kwargs):

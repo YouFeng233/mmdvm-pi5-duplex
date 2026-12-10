@@ -24,6 +24,10 @@ FILES=frozenset(n[len(LIBRARY):] for n in PATHS if n.startswith(LIBRARY))
 PRESERVED=frozenset(('factory-application.json',))
 SLOT=re.compile(r'\.dmr-runtime-[0-9a-f]{32}')
 HEX=re.compile('[0-9a-f]{64}')
+EOL_FLAG='system_launcher_eol'
+SYSTEM_LAUNCHER='usr/local/sbin/dmr-system-update'
+SYSTEM_LF=b'#!/bin/sh\nexec /usr/bin/python3 -B /usr/lib/dmr-updater/system-entry.py "$@"\n'
+SYSTEM_CRLF=SYSTEM_LF.replace(b'\n',b'\r\n')
 
 def sync(path):
     fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
@@ -89,7 +93,12 @@ class RuntimeStore:
             yield
         finally:os.close(fd)
 
-    def inspect(self,tree=None):
+    def _eol_view(self,tree):
+        state=self.state()
+        records=([state['job']] if state['job'] else [])+state['snapshots']
+        return any(r.get(EOL_FLAG) is True and (tree==self.library and r is state['job'] or tree==self.parent/r['slot']) for r in records)
+
+    def inspect(self,tree=None,*,normalization=None,physical=False):
         tree=Path(tree or self.library);self._directory(tree)
         entries={str(p.relative_to(tree)):p for p in tree.rglob('*')}
         required=set(FILES)|{'runtime.json','dmr_dashboard'}
@@ -102,10 +111,17 @@ class RuntimeStore:
             raise RuntimeStoreError('Invalid installed runtime metadata')
         schema=meta.get('recording_maintenance_schema',0)
         if type(schema) is not int or schema not in (0,1):raise RuntimeStoreError('Unknown installed recording maintenance schema')
+        normalize=False if physical else self._eol_view(tree) if normalization is None else normalization
         hashes={}
         for name in sorted(PATHS):
             path=tree/name[len(LIBRARY):] if name.startswith(LIBRARY) else self.root/name
             data=self._file(path)
+            if normalize and name==SYSTEM_LAUNCHER:
+                if data not in (SYSTEM_LF,SYSTEM_CRLF):raise RuntimeStoreError('Unknown launcher bytes during normalization')
+                expected=meta['files_sha256'][name]
+                candidates=[v for v in (SYSTEM_LF,SYSTEM_CRLF) if digest(v)==expected]
+                if len(candidates)!=1:raise RuntimeStoreError('Unknown launcher metadata during normalization')
+                data=candidates[0]
             if digest(data)!=meta['files_sha256'][name]:raise RuntimeStoreError('Installed frozen runtime integrity differs')
             info=path.stat()
             if stat.S_IMODE(info.st_mode)!=(0o755 if name in LAUNCHERS else 0o644):raise RuntimeStoreError('Installed runtime file mode differs')
@@ -129,14 +145,16 @@ class RuntimeStore:
         if not os.path.lexists(self.state_path):return {'schema':1,'floor':0,'job':None,'snapshots':[],'rollback':None}
         value=strict_json(self._file(self.state_path,131072))
         if (not isinstance(value,dict) or set(value)!={'schema','floor','job','snapshots','rollback'} or type(value['schema']) is not int
-            or value['schema']!=1 or not integer(value['floor']) or not isinstance(value['snapshots'],list) or len(value['snapshots'])>32):raise RuntimeStoreError('Invalid runtime transaction state')
+            or value['schema'] not in (1,2) or not integer(value['floor']) or not isinstance(value['snapshots'],list) or len(value['snapshots'])>32):raise RuntimeStoreError('Invalid runtime transaction state')
+        def shape(item,required):
+            return set(item)==required or (value['schema']==2 and set(item)==required|{EOL_FLAG} and item[EOL_FLAG] is True)
         def pair(item):
             return isinstance(item,dict) and isinstance(item.get('slot'),str) and SLOT.fullmatch(item['slot']) and all(isinstance(item.get(k),str) and HEX.fullmatch(item[k]) for k in ('before','after'))
-        if value['job'] is not None and (not pair(value['job']) or set(value['job'])!={'slot','before','after','action'} or value['job']['action'] not in ('install','rollback')):raise RuntimeStoreError('Invalid runtime transaction journal')
-        if value['rollback'] is not None and (not pair(value['rollback']) or set(value['rollback'])!={'slot','before','after'}):raise RuntimeStoreError('Invalid runtime rollback snapshot')
+        if value['job'] is not None and (not pair(value['job']) or not shape(value['job'],{'slot','before','after','action'}) or value['job']['action'] not in ('install','rollback')):raise RuntimeStoreError('Invalid runtime transaction journal')
+        if value['rollback'] is not None and (not pair(value['rollback']) or not shape(value['rollback'],{'slot','before','after'})):raise RuntimeStoreError('Invalid runtime rollback snapshot')
         seen=set()
         for item in value['snapshots']:
-            if (not isinstance(item,dict) or set(item)!={'slot','identity','status'} or not isinstance(item['slot'],str)
+            if (not isinstance(item,dict) or not shape(item,{'slot','identity','status'}) or not isinstance(item['slot'],str)
                 or not SLOT.fullmatch(item['slot']) or item['slot'] in seen or not isinstance(item['identity'],str) or not HEX.fullmatch(item['identity']) or item['status'] not in ('previous','aborted','retired')):raise RuntimeStoreError('Invalid runtime snapshot inventory')
             seen.add(item['slot'])
         return value
@@ -151,7 +169,7 @@ class RuntimeStore:
         finally:
             if name.exists():name.unlink()
 
-    def _stage(self,verified,old):
+    def _stage(self,verified,old,*,normalization=False):
         slot='.dmr-runtime-'+uuid.uuid4().hex;tree=self.parent/slot;tree.mkdir(mode=0o755)
         (tree/'dmr_dashboard').mkdir(mode=0o755)
         for name,data in verified.payload.items():
@@ -174,7 +192,46 @@ class RuntimeStore:
         with path.open('xb') as stream:
             stream.write((json.dumps(meta,sort_keys=True)+'\n').encode());os.fchmod(stream.fileno(),0o644);stream.flush();os.fsync(stream.fileno())
         sync(tree/'dmr_dashboard');sync(tree);sync(self.parent)
-        return slot,self.inspect(tree)
+        return slot,self.inspect(tree,normalization=normalization)
+
+    def launcher_normalization(self,verified):
+        changed=[n for n in LAUNCHERS if verified.payload[n]!=self._file(self.root/n)]
+        if not changed:return False
+        if (changed!=[SYSTEM_LAUNCHER] or self._file(self.root/SYSTEM_LAUNCHER)!=SYSTEM_CRLF
+            or verified.payload[SYSTEM_LAUNCHER]!=SYSTEM_LF):
+            raise RuntimeStoreError('Outside updater launchers must remain byte-identical except the fixed legacy CRLF repair')
+        return True
+
+    def _mark_eol_history(self,value):
+        # Earlier snapshots shared the external legacy bytes. Validate their
+        # recorded identities before preserving that exact historical view.
+        for item in value['snapshots']:
+            backup=self.inspect(self.parent/item['slot'])
+            if backup['identity']!=item['identity']:raise RuntimeStoreError('Runtime history identity differs; preserved for inspection')
+            if backup['metadata']['files_sha256'][SYSTEM_LAUNCHER] not in (digest(SYSTEM_LF),digest(SYSTEM_CRLF)):
+                raise RuntimeStoreError('Unknown historical launcher')
+            item[EOL_FLAG]=True
+
+    def _set_system_launcher(self,job,data,hook=lambda _:None):
+        if not job.get(EOL_FLAG):return
+        if data not in (SYSTEM_LF,SYSTEM_CRLF):raise RuntimeStoreError('Unknown launcher restoration bytes')
+        path=self.root/SYSTEM_LAUNCHER;parent=self.path('usr/local/sbin')
+        current=self._file(path);info=path.stat()
+        if current not in (SYSTEM_LF,SYSTEM_CRLF) or stat.S_IMODE(info.st_mode)!=0o755:
+            raise RuntimeStoreError('Launcher changed during migration; preserved for inspection')
+        temporary=parent/('.dmr-launcher-'+job['slot'][len('.dmr-runtime-'):])
+        if os.path.lexists(temporary):
+            partial=self._file(temporary,len(SYSTEM_CRLF))
+            if stat.S_IMODE(temporary.stat().st_mode) not in (0o600,0o755) or not any(v.startswith(partial) for v in (SYSTEM_LF,SYSTEM_CRLF)):
+                raise RuntimeStoreError('Unknown staged launcher; preserved for inspection')
+            temporary.unlink();sync(parent)
+        if current==data:return
+        fd=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(data);os.fchown(stream.fileno(),-1,info.st_gid);os.fchmod(stream.fileno(),0o755);stream.flush();os.fsync(stream.fileno())
+        sync(parent);hook('launcher_staged')
+        os.replace(temporary,path);sync(parent);hook('launcher_replaced')
+        if self._file(path)!=data:raise RuntimeStoreError('Launcher replacement verification failed')
 
     def _admit(self,value,capacity=False):
         if value['job'] is not None:raise RuntimeStoreError('Interrupted runtime migration requires recovery')
@@ -189,15 +246,21 @@ class RuntimeStore:
         with self.lock(),guard():
             value=self.state();self._admit(value,capacity=True);old=self.inspect()
             verified=verify(package,public_key,max(value['floor'],old['floor']))
-            if any(verified.payload[name]!=self._file(self.root/name) for name in LAUNCHERS):raise RuntimeStoreError('Outside updater launchers must remain byte-identical')
-            slot,new=self._stage(verified,old)
-            value['floor']=verified.manifest['sequence'];value['job']={'slot':slot,'before':old['identity'],'after':new['identity'],'action':'install'};self.save(value);hook('prepared')
+            normalize=self.launcher_normalization(verified)
+            if normalize:self._mark_eol_history(value)
+            slot,new=self._stage(verified,old,normalization=normalize)
+            value['floor']=verified.manifest['sequence'];value['job']={'slot':slot,'before':old['identity'],'after':new['identity'],'action':'install'}
+            if normalize:value['schema']=2;value['job'][EOL_FLAG]=True
+            self.save(value);hook('prepared')
             if health('candidate',self.parent/slot) is not True:raise RuntimeStoreError('Candidate runtime preflight failed')
             exchange(self.parent,self.library.name,slot);hook('exchanged')
-            if self.inspect()['identity']!=new['identity'] or health('active',self.library) is not True:raise RuntimeStoreError('Active runtime validation failed')
+            self._set_system_launcher(value['job'],SYSTEM_LF,hook)
+            if self.inspect(physical=True)['identity']!=new['identity'] or health('active',self.library) is not True:raise RuntimeStoreError('Active runtime validation failed')
             hook('validated')
-            value['snapshots'].append({'slot':slot,'identity':old['identity'],'status':'previous'})
-            value['rollback']={k:value['job'][k] for k in ('slot','before','after')};value['job']=None;self.save(value);hook('committed')
+            snapshot={'slot':slot,'identity':old['identity'],'status':'previous'}
+            if normalize:snapshot[EOL_FLAG]=True
+            value['snapshots'].append(snapshot)
+            value['rollback']={k:value['job'][k] for k in ('slot','before','after',EOL_FLAG) if k in value['job']};value['job']=None;self.save(value);hook('committed')
             return {'installed':True,'floor':value['floor'],'library_sha256':new['identity']}
 
     def recover(self,*,guard):
@@ -212,8 +275,12 @@ class RuntimeStore:
         live=self.inspect()['identity'];other=self.inspect(self.parent/job['slot'])['identity']
         if (live,other)==(job['after'],job['before']):exchange(self.parent,self.library.name,job['slot'])
         elif (live,other)!=(job['before'],job['after']):raise RuntimeStoreError('Interrupted runtime tree identities differ; preserved for inspection')
-        if self.inspect()['identity']!=job['before']:raise RuntimeStoreError('Runtime recovery validation failed')
-        if job['action']=='install':value['snapshots'].append({'slot':job['slot'],'identity':job['after'],'status':'aborted'})
+        self._set_system_launcher(job,SYSTEM_LF if job['action']=='rollback' else SYSTEM_CRLF)
+        if self.inspect(physical=True)['identity']!=job['before']:raise RuntimeStoreError('Runtime recovery validation failed')
+        if job['action']=='install':
+            snapshot={'slot':job['slot'],'identity':job['after'],'status':'aborted'}
+            if job.get(EOL_FLAG):snapshot[EOL_FLAG]=True
+            value['snapshots'].append(snapshot)
         value['job']=None;self.save(value)
         return {'recovered':True,'floor':value['floor']}
 
@@ -223,9 +290,12 @@ class RuntimeStore:
             if previous is None:raise RuntimeStoreError('No runtime rollback snapshot is available')
             slot=previous['slot']
             if self.inspect()['identity']!=previous['after'] or self.inspect(self.parent/slot)['identity']!=previous['before']:raise RuntimeStoreError('Runtime rollback tree identities differ')
-            value['job']={'slot':slot,'before':previous['after'],'after':previous['before'],'action':'rollback'};self.save(value);hook('prepared')
+            value['job']={'slot':slot,'before':previous['after'],'after':previous['before'],'action':'rollback'}
+            if previous.get(EOL_FLAG):value['job'][EOL_FLAG]=True
+            self.save(value);hook('prepared')
             exchange(self.parent,self.library.name,slot);hook('exchanged')
-            if self.inspect()['identity']!=previous['before'] or health('active',self.library) is not True:raise RuntimeStoreError('Restored runtime validation failed')
+            self._set_system_launcher(value['job'],SYSTEM_CRLF,hook)
+            if self.inspect(physical=True)['identity']!=previous['before'] or health('active',self.library) is not True:raise RuntimeStoreError('Restored runtime validation failed')
             hook('validated')
             for item in value['snapshots']:
                 if item['slot']==slot:item.update(identity=previous['after'],status='retired')

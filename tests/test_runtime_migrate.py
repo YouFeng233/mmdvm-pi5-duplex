@@ -28,6 +28,21 @@ class RuntimeMigrationAdmissionTests(RuntimeBundleFixture):
     def test_plan_admission_does_not_establish_binding_or_consume_floor(self):
         self.guard.check();self.assertEqual(self.guard.verified.manifest['sequence'],1)
         self.assertFalse((self.store.state_dir/'device.json').exists());self.assertEqual(self.store.state()['floor'],0)
+    def test_legacy_eol_plan_is_explicit_and_stays_read_only(self):
+        from runtime_store import SYSTEM_LAUNCHER,SYSTEM_CRLF
+        path=self.root/SYSTEM_LAUNCHER;path.write_bytes(SYSTEM_CRLF)
+        meta_path=self.store.library/'runtime.json';meta=json.loads(meta_path.read_text());meta['files_sha256'][SYSTEM_LAUNCHER]=digest(SYSTEM_CRLF);meta_path.write_text(json.dumps(meta))
+        self.guard.check()
+        self.assertTrue(self.store.launcher_normalization(self.guard.verified))
+        self.assertFalse((self.store.state_dir/'device.json').exists())
+        self.assertEqual(self.store.state()['floor'],0);self.assertEqual(path.read_bytes(),SYSTEM_CRLF)
+    def test_unapproved_launcher_change_is_rejected_before_binding(self):
+        from runtime_store import SYSTEM_LAUNCHER,SYSTEM_CRLF
+        path=self.root/SYSTEM_LAUNCHER;data=SYSTEM_CRLF+b'#unexpected\r\n';path.write_bytes(data)
+        meta_path=self.store.library/'runtime.json';meta=json.loads(meta_path.read_text());meta['files_sha256'][SYSTEM_LAUNCHER]=digest(data);meta_path.write_text(json.dumps(meta))
+        with self.assertRaisesRegex(RuntimeBundleError,'byte-identical'):self.guard.check(create_binding=True)
+        self.assertFalse((self.store.state_dir/'device.json').exists());self.assertIsNone(self.store.state()['job'])
+
     def test_binding_retains_actual_device_and_key_for_recovery(self):
         self.guard.check(create_binding=True);path=self.store.state_dir/'device.json';before=path.read_bytes()
         self.assertEqual(path.stat().st_mode&0o777,0o600)

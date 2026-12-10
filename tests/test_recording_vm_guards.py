@@ -83,3 +83,27 @@ class VMGuestGuardTests(unittest.TestCase):
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
             with self.assertRaises(ValueError):module.revise(Path('/'))
+    def test_launcher_guest_refuses_before_poweroff(self):
+        self.reject('launcher-migration-guest.py')
+    def test_launcher_worker_refuses_before_sigkill(self):
+        self.reject('launcher-migration-worker.py')
+    def test_launcher_tools_refuse_before_directory_exchange(self):
+        self.reject('launcher-tools-upgrade.py')
+    def test_launcher_runner_refuses_before_qemu(self):
+        self.reject('launcher-migration-runner.py')
+    def test_launcher_overlay_refuses_before_fuse_or_mount(self):
+        self.reject('prepare-launcher-overlay.py')
+    def test_launcher_root_preparer_refuses_live_root(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/prepare-launcher-root.py'
+        spec=importlib.util.spec_from_file_location('rejected_launcher_prepare',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.prepare(Path('/'))
+    def test_launcher_revision_refuses_live_root(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/prepare-launcher-root.py'
+        spec=importlib.util.spec_from_file_location('rejected_launcher_revision',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.revise(Path('/'))

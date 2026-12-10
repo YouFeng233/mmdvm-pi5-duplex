@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "scope": "Isolated ARM64 kernel/systemd compatibility validation; not physical Pi or RF acceptance",
+  "passed": true,
+  "kernel": {
+    "passed": true,
+    "boots": [
+      {
+        "boot": 1,
+        "qemu_exit_code": 0,
+        "result": null,
+        "checkpoint": {
+          "passed": true,
+          "awaiting_second_boot": true,
+          "checks": {
+            "legacy_code_is_coherent": true,
+            "legacy_crlf_exec_failure_reproduced": true,
+            "old_exact_byte_refusal_reproduced": true,
+            "old_cli_refuses_without_committing": true,
+            "old_refusal_preserves_radio_and_user_data": true,
+            "tool_cohort_atomically_upgraded": true,
+            "tool_upgrade_preserves_live_instances": true,
+            "new_plan_explicitly_reports_eol_repair": true,
+            "candidate_health_failure_restores_legacy_cli_and_metadata": true,
+            "failed_candidate_consumes_floor_without_data_loss": true,
+            "actual_sigkill_after_launcher_file_fsync": true,
+            "mixed_state_is_explicitly_journaled": true,
+            "kill_preserves_radio_and_account_data": true
+          }
+        }
+      },
+      {
+        "boot": 2,
+        "qemu_exit_code": 0,
+        "result": {
+          "passed": true,
+          "checks": {
+            "legacy_code_is_coherent": true,
+            "legacy_crlf_exec_failure_reproduced": true,
+            "old_exact_byte_refusal_reproduced": true,
+            "old_cli_refuses_without_committing": true,
+            "old_refusal_preserves_radio_and_user_data": true,
+            "tool_cohort_atomically_upgraded": true,
+            "tool_upgrade_preserves_live_instances": true,
+            "new_plan_explicitly_reports_eol_repair": true,
+            "candidate_health_failure_restores_legacy_cli_and_metadata": true,
+            "failed_candidate_consumes_floor_without_data_loss": true,
+            "actual_sigkill_after_launcher_file_fsync": true,
+            "mixed_state_is_explicitly_journaled": true,
+            "kill_preserves_radio_and_account_data": true,
+            "actual_second_kernel_boot": true,
+            "partial_eol_journal_survives_boot": true,
+            "known_partial_physical_state_detected": true,
+            "launcher_staging_survives_boot": true,
+            "boot_recovery_restores_exact_legacy_generation": true,
+            "boot_recovery_preserves_floor": true,
+            "boot_recovery_clears_both_journals": true,
+            "boot_recovery_preserves_radio_and_data": true,
+            "accounts_config_and_version_survive_boot": true,
+            "consumed_sequence_rejected_before_management_pause": true,
+            "plan_reports_eol_repair": true,
+            "real_signed_eol_install_succeeds": true,
+            "system_cli_executes_after_repair": true,
+            "application_cli_still_executes": true,
+            "install_preserves_radio_accounts_and_config": true,
+            "explicit_rollback_restores_exact_original_bytes": true,
+            "rollback_keeps_sequence_floor": true,
+            "newer_signed_retry_repairs_again": true,
+            "final_cli_executes_and_journals_clear": true,
+            "final_radio_auxiliary_and_user_data_preserved": true
+          },
+          "boots": 2,
+          "admission_busy_retries": 0,
+          "scope": "Actual ARM64 kernel/systemd with exact earlier signed 13 code files, synthetic test signing key, real CLI and controlled SIGKILL; not physical Pi or sudden power loss"
+        },
+        "checkpoint": null
+      }
+    ]
+  },
+  "userspace": {
+    "tests": 126,
+    "skipped": 0,
+    "exit_code": 0,
+    "scope": "ARM64 userspace, real filesystem and process SIGKILL; simulated service manager",
+    "source_sha256": {
+      "scripts/runtime_store.py": "4e902ddac0a29126e6837c7e61c75ff3c021bdc9016dc9ac1736b92fb3854fb9",
+      "scripts/runtime_migrate.py": "250e96026799ee0e6c4f7d1df78e386fca2451a44cda6a83fe33607b561a3f47",
+      "scripts/runtime_lifecycle.py": "e52e9b935a083547b891a2e06eb8256be9898f9cf8d84cf446413cc1b00d22bf",
+      "tests/test_runtime_launcher.py": "0934504e793c4f2cf888028d1bad9c6a9421c6a94e6f7e38b58f9aa5f05319a3",
+      "tests/test_runtime_lifecycle.py": "f5a69a3cee7b91789f11fc2fbfaaa029747fcfe2a2d5d059e7de9e70cb38f7eb",
+      "tests/test_runtime_migrate.py": "34246713ded3d76a21e8d5dd60b878822a018452dd1881f02bf5de8a55c18aa9"
+    }
+  },
+  "stopped_image_audit": {
+    "scope": "Stopped final qcow2, read-only FUSE/loop with no journal replay",
+    "physical_integrity": true,
+    "runtime_floor": 5,
+    "state_schema": 2,
+    "frozen_files": 13,
+    "candidate_13_files_byte_identical": true,
+    "candidate_archive_sha256": "1aa576b44a400a1ab8e0626979a9f97ca7846774000c10390fe56522822d2ad5",
+    "old_archive_sha256": "5091a5b613a38581a00df160a28b6ded1d96538135eb288e0f713f172a14211c",
+    "executed_source_sha256": {
+      "scripts/runtime_bundle.py": "874936d921b509513739f0748945001288f4d022178b98a0213ec0849aaf7ddb",
+      "scripts/runtime_store.py": "4e902ddac0a29126e6837c7e61c75ff3c021bdc9016dc9ac1736b92fb3854fb9",
+      "scripts/runtime_device.py": "6955dff192700841347d253d08999a1580180f56dc7f18452234f13ec56a0491",
+      "scripts/runtime_lifecycle.py": "e52e9b935a083547b891a2e06eb8256be9898f9cf8d84cf446413cc1b00d22bf",
+      "scripts/runtime_migrate.py": "250e96026799ee0e6c4f7d1df78e386fca2451a44cda6a83fe33607b561a3f47",
+      "scripts/test-fixtures/launcher-migration-guest.py": "7ee2574e155bb3300e5bff566db6fb726645d3db454380e654bbc58a93519602",
+      "scripts/test-fixtures/launcher-migration-worker.py": "87dc1f42d98509a4632e7a5488104e9ad57ff804b7da1df86823f57df3654914",
+      "scripts/test-fixtures/launcher-tools-upgrade.py": "b3bc22affd362fc6e5d16d7dd7e27f2c5d56a72b654de2c61f8b6dbbec5cd5cf"
+    },
+    "history": [
+      {
+        "identity_matches": true,
+        "status": "retired"
+      },
+      {
+        "identity_matches": true,
+        "status": "aborted"
+      },
+      {
+        "identity_matches": true,
+        "status": "aborted"
+      },
+      {
+        "identity_matches": true,
+        "status": "retired"
+      },
+      {
+        "identity_matches": true,
+        "status": "previous"
+      }
+    ],
+    "accounts_and_protected_data_preserved": true,
+    "both_journals_absent": true
+  },
+  "admission_busy_retries_all_boots": 1,
+  "prior_attempts": [
+    {
+      "round": 1,
+      "outcome": "failed",
+      "reason": "Transient configuration admission contention; harness now retries only that exact terminal busy refusal within 90 seconds."
+    },
+    {
+      "round": 2,
+      "outcome": "failed",
+      "reason": "Cross-boot auth.sqlite byte layout changed with unchanged account proof; recovery refused. Fixed narrowly and rerun on fresh overlay."
+    }
+  ],
+  "limitations": [
+    "Synthetic signing key and Pi4-compatible VM target; production trust key unchanged.",
+    "Two normal kernel boots with an actual process SIGKILL; no sudden power loss.",
+    "Synthetic controller and protected fixture data; no physical Pi reboot, APT, RF, speech or NFS acceptance.",
+    "Production Pi remains runtime sequence 1 at last observed probe; candidate sequence 2 was not deployed in this validation."
+  ]
+}

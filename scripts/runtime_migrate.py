@@ -93,6 +93,7 @@ class DeviceLifecycle(RuntimeLifecycle):
             state=self.store.state();old=self.store.inspect()
             self.verified=verify(self.package,key,max(state['floor'],old['floor']))
             require_target(self.verified.manifest,self.device)
+            self.store.launcher_normalization(self.verified)
         if create_binding and not os.path.lexists(binding_path):
             temporary=self.store.state_dir/('.device-'+uuid.uuid4().hex)
             fd=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
@@ -125,7 +126,7 @@ def main(argv=None):
                 with store.lock(),guard.package_locks():
                     guard.check();store._admit(store.state(),capacity=True);guard.power_idle();guard.snapshot()
                     guard.backend.fresh(store.library,control=True)
-                    result={'planned':True,'installed':False,'device':guard.device,'version':guard.verified.manifest['version'],'sequence':guard.verified.manifest['sequence'],'archive_sha256':guard.verified.archive_sha256}
+                    result={'planned':True,'installed':False,'device':guard.device,'version':guard.verified.manifest['version'],'sequence':guard.verified.manifest['sequence'],'archive_sha256':guard.verified.archive_sha256,'system_launcher_eol_repair':store.launcher_normalization(guard.verified)}
             else:result=store.install(package,store.root/'etc/dmr-updates/release-ed25519.der',guard=guard,health=guard.health)
     else:
         guard=DeviceLifecycle(store,recovery=args.action=='recover')

@@ -199,8 +199,9 @@ class RuntimeLifecycle:
             return digest(json.dumps({'schema':schema[1],'columns':columns,'rows':rows},sort_keys=True,separators=(',',':')).encode())
         except sqlite3.Error:raise LifecycleError('Authentication account validation failed') from None
         finally:db.close()
-    def resumed_auth_only(self,journal,current):
-        if journal.get('schema')!=2 or journal.get('phase')!='resuming' or journal.get('auth_users_sha256') is None:return False
+    def resumed_auth_only(self,journal,current,*,crossed_boot=False):
+        allowed_phase=journal.get('phase')=='resuming' or (crossed_boot and journal.get('phase')=='quiescent')
+        if journal.get('schema')!=2 or not allowed_phase or journal.get('auth_users_sha256') is None:return False
         previous=journal['protected'];name='var/lib/dmr-dashboard/auth.sqlite'
         if {k for k in set(previous)|set(current) if previous.get(k)!=current.get(k)}!={name}:return False
         if previous.get(name) is None or current.get(name) is None:return False
@@ -331,7 +332,10 @@ class RuntimeLifecycle:
             if not re.fullmatch('[0-9a-f-]{36}',boot):raise LifecycleError('Boot identity unavailable')
             journal=old or {'schema':2,'phase':'prepared','auth_users_sha256':None,'boot_id':boot,'managed':{u:values[u]['ActiveState']=='active' for u in MANAGED},'radio':identity,'protected':None,'version':self.backend.version() if values[MANAGED[1]]['ActiveState']=='active' else None}
             if old and old['boot_id']==boot and identity!=old['radio']:raise LifecycleError('Voice instance changed during interrupted migration')
-            if old and old['boot_id']!=boot:journal.update(boot_id=boot,radio=identity)
+            # Keep the old boot evidence durable until protected data is checked.
+            # A failed recovery must not turn a cross-boot retry into same-boot
+            # admission or acknowledge a changed authentication database.
+            crossed_boot=old is not None and old['boot_id']!=boot
             with self.backend.references():
                 self.save(journal)
                 try:
@@ -341,8 +345,8 @@ class RuntimeLifecycle:
                         if v['ActiveState'] not in ('inactive','failed') or v['MainPID']!='0' or v['ControlPID']!='0':raise LifecycleError('Management admission did not stop')
                     self.drain()
                     protected=self.fingerprints()
-                    if journal['protected'] is not None and protected!=journal['protected'] and not self.resumed_auth_only(journal,protected):raise LifecycleError('Protected configuration changed during migration')
-                    journal.update(schema=2,phase='quiescent',auth_users_sha256=self.accounts(),protected=protected);self.save(journal)
+                    if journal['protected'] is not None and protected!=journal['protected'] and not self.resumed_auth_only(journal,protected,crossed_boot=crossed_boot):raise LifecycleError('Protected configuration changed during migration')
+                    journal.update(schema=2,phase='quiescent',auth_users_sha256=self.accounts(),protected=protected,boot_id=boot,radio=identity);self.save(journal)
                     try:yield
                     finally:
                         # Recover inside the existing store lock and quiet window.
