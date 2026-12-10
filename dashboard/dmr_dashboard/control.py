@@ -116,7 +116,11 @@ class Controller:
             if operation=='power_status' and not data:return power.status()
             if operation=='power_prepare' and data=={}:return power.prepare()
             if operation=='power_reboot' and isinstance(data,dict) and set(data)=={'confirmation'}:return power.queue(data['confirmation'])
-            if operation=='power_recovery' and isinstance(data,dict) and set(data)=={'receipt'}:return power.recovery(data['receipt'])
+            if operation=='power_recovery' and isinstance(data,dict) and set(data)=={'receipt'}:
+                from .power import ReceiptError
+                try:return power.recovery(data['receipt'])
+                except ReceiptError:
+                    return {'ok':False,'invalid_receipt':True,'error':'恢复凭证无效或已过期'}
             raise ValueError('电源请求字段无效')
         if operation == "maintenance_capabilities":
             from .remote import RemoteConfig
@@ -278,7 +282,12 @@ def main():
                     result = {"ok": False, "error": str(exc)}
                 except Exception:
                     result = {"ok": False, "error": "控制服务发生错误"}
-                connection.sendall(json.dumps(result, ensure_ascii=False).encode() + b"\n")
+                try:connection.sendall(json.dumps(result, ensure_ascii=False).encode() + b"\n")
+                except OSError:
+                    # A timed-out/disconnected client does not cancel an
+                    # accepted operation. Keep its result and serve the next
+                    # request; never retry it or terminate the controller.
+                    continue
 
 if __name__ == "__main__":
     main()

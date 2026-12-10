@@ -36,7 +36,9 @@ class PowerTests(unittest.TestCase):
             message=self.messages.get((slot,direction),'Starting protocol handlers')
             output=json.dumps({'MESSAGE':'I: 2026-01-01 00:00:00.000 '+message,'__MONOTONIC_TIMESTAMP':str(int((self.monotonic-self.age)*1e6))})+'\n'
         elif args[1]=='show':
-            if args[2]==UNIT:output='LoadState=loaded\nExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -B -m dmr_dashboard.power execute ; ignore_errors=no ; }\n'
+            if args[-1]=='--property=Id,ActiveState':
+                output='\n\n'.join('Id='+name+'\nActiveState='+('active' if self.active else 'activating') for name in args[2:-1])+'\n'
+            elif args[2]==UNIT:output='LoadState=loaded\nExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -B -m dmr_dashboard.power execute ; ignore_errors=no ; }\n'
             elif 'InvocationID' in args[-1]:output='ActiveState=active\nInvocationID='+'b'*32+'\n'
             else:output='LoadState=loaded\nActiveState=inactive\nResult=success\nJob=0\n'
         elif args[1]=='is-enabled':output='enabled\n'
@@ -148,6 +150,51 @@ class PowerTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.power.recovery('A'*43)
         self.now+=3601
         with self.assertRaises(ValueError):self.power.recovery(token['receipt'])
+    def test_controller_flags_only_proved_invalid_recovery_receipts(self):
+        from dmr_dashboard.control import Controller
+        token=self.queued();self.power.execute()
+        controller=Controller(self.root/'etc/mmdvm-dmr')
+        with patch('dmr_dashboard.power.Power',return_value=self.power):
+            rejected=controller.execute({'operation':'power_recovery','settings':{'receipt':'A'*43}})
+            self.assertEqual((rejected['ok'],rejected['invalid_receipt']),(False,True))
+            self.now-=60
+            waiting=controller.execute({'operation':'power_recovery','settings':{'receipt':token['receipt']}})
+            self.assertTrue(waiting['ok']);self.assertEqual(waiting['phase'],'starting')
+            self.assertNotIn('invalid_receipt',waiting)
+    def test_recovery_clock_step_does_not_revoke_valid_receipt(self):
+        token=self.queued();self.power.execute()
+        self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        self.now-=120
+        value=self.power.recovery(token['receipt'])
+        self.assertEqual((value['phase'],value['checks']['clock_ready']),('starting',False))
+        self.now+=120
+        self.assertEqual(self.power.recovery(token['receipt'])['phase'],'recovered')
+    def test_recovery_probe_timeouts_keep_waiting_without_rebooting(self):
+        token=self.queued();self.power.execute()
+        self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        runner=self.power.runner
+        def timeout(args,**kwargs):
+            if args[-1]=='--property=Id,ActiveState':raise subprocess.TimeoutExpired(args,kwargs['timeout'])
+            return runner(args,**kwargs)
+        self.power.runner=timeout;before=len(self.reboots())
+        value=self.power.recovery(token['receipt'])
+        self.assertEqual(value['phase'],'starting')
+        self.assertTrue(all(value['checks'][name] is False for name in self.power.record()['expected_services']))
+        self.assertEqual(len(self.reboots()),before)
+        self.power.runner=runner
+        self.power.monitor_probe=lambda:(_ for _ in ()).throw(OSError('synthetic offline monitor'))
+        self.assertEqual(self.power.recovery(token['receipt'])['phase'],'starting')
+    def test_recovery_rejects_incomplete_or_duplicate_service_observation(self):
+        token=self.queued();self.power.execute()
+        self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        runner=self.power.runner
+        for output in ('Id=netdata.service\nActiveState=active\n','Id=netdata.service\nActiveState=active\n\nId=netdata.service\nActiveState=active\n'):
+            def partial(args,**kwargs):
+                if args[-1]=='--property=Id,ActiveState':return subprocess.CompletedProcess(args,0,output,'')
+                return runner(args,**kwargs)
+            self.power.runner=partial
+            self.assertEqual(self.power.recovery(token['receipt'])['phase'],'starting')
+        self.power.runner=runner
     def test_protected_record_tampering_refuses(self):
         token=self.power.prepare();self.power.path.chmod(0o644)
         with self.assertRaises(ValueError):self.power.queue(token['confirmation'])

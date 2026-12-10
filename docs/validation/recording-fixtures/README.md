@@ -11,7 +11,7 @@ advanced its playback clock, and sought within it. This proves the browser
 container format and playback path, not intelligible human speech or RF quality.
 
 All 16 browser assertions passed. 76 ARM64 recording tests, 2 language-build
-tests, 16 existing HTTP tests and 26 existing power tests passed separately.
+tests, 17 HTTP tests and 30 power tests passed separately.
 ARM64 user-mode QEMU cannot report PACKET_STATISTICS; its unknown counter was
 not reported as zero drops.
 
@@ -19,12 +19,19 @@ The browser configuration backend is a synthetic in-memory controller. The
 production manager and installer have separate transaction/file-lock tests with
 simulated systemctl calls. A separate real non-root ARM64 process test checks
 CAP_NET_RAW-only capture, denial of configuration writes/admin-control access,
-and web-UID read-only RPC playback. A separate real ARM64 kernel/systemd VM has completed actual installation,
-restricted capture, two WAVs and recorder stop/start isolation. A subsequent attempt failed power preparation, and the latest attempt ended both
-segments at 2.1 seconds with timeout (35 of 40 expected voice bursts).
-systemd-progress.json separates those failures from earlier passed milestones;
-emitter timing and capture diagnostics are being added rather than relaxing
-the test. Full reboot recovery, NFS and handset speech acceptance
+and web-UID read-only RPC playback. Three real controller-process tests also
+cover disconnected clients and accepted writes without replaying operations.
+
+The latest full ARM64 kernel/systemd VM passed 41 guest checks and 5 host
+checks: actual confirmed reboot, six restored services, recording index/WAV
+hashes and configuration preserved, and controller NRestarts=0. This is a
+synthetic source overlay with a NullController, not a released image or physical
+Pi RF/speech acceptance. NFS queue reboot is explicitly not covered.
+
+systemd-progress.json retains an earlier run that ended at 2.1 seconds
+(35 of 40 expected voice bursts). Its cause is still unproven; the subsequent
+two diagnostic runs recorded two complete 2.4-second segments, without relaxing
+the timeout or acceptance threshold. Physical load/speech and NFS acceptance
 remain pending.
 
 ![Synthetic recording configuration](recording-settings-synthetic.png)

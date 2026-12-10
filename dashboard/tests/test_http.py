@@ -100,7 +100,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('POST','/api/power/prepare',{},headers=headers)[0],400)
         self.assertEqual(self.request('POST','/api/power/prepare',{},headers={**headers,'Origin':'https://untrusted.example'})[0],403)
         self.assertEqual(self.request('POST','/api/power/recovery',{})[0],400)
-        self.assertEqual(self.request('POST','/api/power/recovery',{'receipt':'A'*43})[0],400)
+        self.assertEqual(self.request('POST','/api/power/recovery',{'receipt':'A'*43})[0],503)
         self.assertEqual(self.request('POST','/api/power/recovery',{'receipt':'A'*43},headers={'Origin':'https://untrusted.example'})[0],403)
         self.assertEqual(self.request('GET','/api/power/recovery')[0],404)
 
@@ -258,6 +258,16 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(code,400);self.assertNotIn(KEY.encode(),body)
         self.assertEqual(self.request('POST','/api/privacy',{'enabled':False,'key_id':1,'key_hex':'','delete_key':True},credentials)[0],200)
         self.assertFalse((self.controller.root/'RFPrivacy.key').exists())
+
+    def test_recovery_only_proved_invalid_receipt_is_terminal(self):
+        from unittest.mock import patch
+        for response,expected in [
+            ({'ok':False,'error':'temporarily unavailable'},503),
+            ({'ok':False,'invalid_receipt':True,'error':'invalid receipt'},400),
+            ({'ok':True,'phase':'starting','services_restored':False},200)]:
+            with patch.object(self.controller,'execute',return_value=response):
+                self.assertEqual(self.request('POST','/api/power/recovery',{'receipt':'A'*43})[0],expected)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -65,6 +65,10 @@ def recording_write_guard(root):
         yield
 
 
+class ReceiptError(ValueError):
+    """Only a proved invalid/expired bearer receipt may invalidate the UI token."""
+
+
 class Power:
     def __init__(self,root=Path('/'),*,runner=None,probe=None,clock=None,uptime=None,monitor_probe=None):
         self.root=bundles._device_root(root)
@@ -253,28 +257,57 @@ class Power:
                 record['phase']='failed';_atomic_json(self.path,record);raise
             return {'ok':True,'reboot_requested':True}
 
+    def _restored_units(self,units):
+        # One bounded query avoids serial per-unit waits during boot.
+        unknown={name:False for name in units}
+        try:
+            result=self.runner(['/usr/bin/systemctl','show',*units,'--property=Id,ActiveState'],
+                               capture_output=True,text=True,timeout=3)
+            if result.returncode or len(result.stdout)>16384:return unknown
+            states={}
+            for block in result.stdout.strip().split('\n\n'):
+                fields={}
+                for line in block.splitlines():
+                    key,value=line.split('=',1)
+                    if key in fields:raise ValueError('Duplicate unit property')
+                    fields[key]=value
+                if set(fields)!={'Id','ActiveState'} or fields['Id'] not in unknown or fields['Id'] in states:
+                    raise ValueError('Unknown unit readiness')
+                states[fields['Id']]=fields['ActiveState']=='active'
+            return states if set(states)==set(unknown) else unknown
+        except (OSError,ValueError,subprocess.SubprocessError):return unknown
+
     def recovery(self,receipt):
-        if not isinstance(receipt,str) or not TOKEN.fullmatch(receipt):raise ValueError('恢复凭证无效')
+        if not isinstance(receipt,str) or not TOKEN.fullmatch(receipt):raise ReceiptError('恢复凭证无效')
         record=self.record()
-        if (not record or not hmac.compare_digest(record['receipt_digest'],hashlib.sha256(receipt.encode()).hexdigest()) or
-            not 0<=self.clock()-record['created']<=3600):raise ValueError('恢复凭证已失效，请重新登录')
-        changed=self.boot()!=record['boot_id']
+        if (not record or not hmac.compare_digest(record['receipt_digest'],hashlib.sha256(receipt.encode()).hexdigest())):
+            raise ReceiptError('恢复凭证已失效，请重新登录')
+        age=self.clock()-record['created']
+        if age>3600:raise ReceiptError('恢复凭证已失效，请重新登录')
+        try:changed=self.boot()!=record['boot_id']
+        except (OSError,ValueError):
+            return {'ok':True,'phase':'starting','boot_changed':None,'services_restored':False,'checks':{'boot_ready':False}}
+        # A clock step backwards (e.g. boot without RTC/NTP) is not proof
+        # that the bearer receipt is invalid. Await a trustworthy clock.
+        if age<0:
+            return {'ok':True,'phase':'starting','boot_changed':changed,'services_restored':False,'checks':{'clock_ready':False}}
         if record['phase']=='rebooting' and changed:
-            restored={}
-            for unit in record['expected_services']:
-                result=self.run(['is-active',unit]);restored[unit]=result.returncode==0 and result.stdout.strip()=='active'
+            restored=self._restored_units(record['expected_services'])
             try:
                 live=self.probe()
                 restored['radio_ready']=(live.get('demo') is False and type(live.get('now')) in (int,float) and -3<=self.clock()-live['now']<=3 and live.get('broker') is True and live.get('services')=={'host':'active','gateway':'active'} and live.get('modem',{}).get('open') is True)
-            except (OSError,ValueError,http.client.HTTPException):restored['radio_ready']=False
-            if 'netdata.service' in record['expected_services']:restored['monitor_http_ready']=self.monitor_probe() is True
+            except (OSError,ValueError,http.client.HTTPException,subprocess.SubprocessError):restored['radio_ready']=False
+            if 'netdata.service' in record['expected_services']:
+                try:restored['monitor_http_ready']=self.monitor_probe() is True
+                except (OSError,ValueError,http.client.HTTPException,subprocess.SubprocessError):restored['monitor_http_ready']=False
             if 'dmr-recording.service' in record['expected_services']:
                 from .recording import component_healthy
                 restored['recording_ready']=component_healthy(self.root) is True
-            return {'ok':True,'phase':'recovered' if all(restored.values()) else 'starting','boot_changed':True,'services_restored':all(restored.values())}
+            return {'ok':True,'phase':'recovered' if all(restored.values()) else 'starting','boot_changed':True,'services_restored':all(restored.values()),'checks':restored}
         expired=self.uptime()>=record['expires_uptime']
         return {'ok':True,'phase':'failed' if record['phase']=='failed' or (changed and record['phase']!='rebooting') or (not changed and expired and record['phase']!='rebooting') else record['phase'],
                 'boot_changed':changed,'services_restored':False}
+
 
 
 def main():

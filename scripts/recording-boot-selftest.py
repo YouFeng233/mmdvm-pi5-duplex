@@ -73,8 +73,13 @@ def main():
     if checkpoint.exists():
         prior=json.loads(checkpoint.read_text())
         require('actual_boot_id_changed',Path('/proc/sys/kernel/random/boot_id').read_text().strip()!=prior['boot_id'])
+        last_recovery=None
         def recovered():
+            nonlocal last_recovery
             status,_,body=api('/api/power/recovery',{'receipt':prior['receipt']})
+            observed=json.dumps({'status':status,'body':body},sort_keys=True)
+            if observed!=last_recovery:
+                print('DMR_RECORDING_VM_RECOVERY='+observed,flush=True);last_recovery=observed
             return status==200 and body.get('phase')=='recovered' and body.get('boot_changed') and body.get('services_restored')
         require('real_reboot_recovery_including_recorder',wait(recovered))
         credentials=login()
@@ -85,6 +90,7 @@ def main():
         require('configuration_survives',helpers['config_hash']()==prior['configuration_sha256'])
         for unit in ('dmr-dashboard','dmr-control','mmdvm-dmr-host','mmdvm-dmr-gateway','netdata','dmr-recording'):
             require(unit+'_active_after_reboot',command('systemctl','is-active',unit)=='active')
+        require('controller_did_not_restart_after_client_disconnects',command('systemctl','show','dmr-control','--property=NRestarts','--value')=='0')
         checks.update(prior['checks'])
         report={'passed':all(checks.values()),'checks':checks,'scope':'Real ARM64 kernel/systemd, synthetic source overlay, NullController, NIC-less; not Pi 5 RF or intelligible handset speech','nfs_queue_reboot_test':False}
         (ROOT/'result.json').write_text(json.dumps(report))
@@ -149,6 +155,17 @@ if __name__=='__main__':
     try:main()
     except Exception as error:
         print('DMR_RECORDING_VM_SELFTEST='+json.dumps({'passed':False,'checks':checks,'error':type(error).__name__+': '+str(error)}),flush=True)
-        subprocess.run(['journalctl','--no-pager','-n','80','-u','dmr-recording','-u','dmr-recording-prepare','-u','dmr-control'])
-        subprocess.run(['systemctl','poweroff','--no-block'])
+        try:
+            result=subprocess.run(['systemctl','show','dmr-dashboard','dmr-control','mmdvm-dmr-host','mmdvm-dmr-gateway','netdata','dmr-recording','--property=Id,ActiveState,SubState,NRestarts'],
+                                  capture_output=True,text=True,timeout=8)
+            print('DMR_RECORDING_VM_UNITS='+result.stdout[:8192],flush=True)
+            from dmr_dashboard.recording_rpc import request
+            live=request('status')
+            print('DMR_RECORDING_VM_FINAL_CAPTURE='+json.dumps({key:live.get(key) for key in ('ready','capture_ready','queued_frames','active_writers','warning')}),flush=True)
+        except Exception as diagnostic:
+            print('DMR_RECORDING_VM_DIAGNOSTIC_ERROR='+type(diagnostic).__name__+': '+str(diagnostic),flush=True)
+        try:subprocess.run(['journalctl','--no-pager','-n','80','-u','dmr-recording','-u','dmr-recording-prepare','-u','dmr-control'],timeout=10)
+        except (OSError,subprocess.SubprocessError) as diagnostic:
+            print('DMR_RECORDING_VM_JOURNAL_ERROR='+type(diagnostic).__name__,flush=True)
+        finally:subprocess.run(['systemctl','poweroff','--no-block'],timeout=8)
         raise SystemExit(1)

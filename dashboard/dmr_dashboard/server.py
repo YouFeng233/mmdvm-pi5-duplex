@@ -290,7 +290,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     try:result=controller('power_recovery',data) if controller else {'ok':False}
                     except ValueError:return self.json_response({'error':'恢复凭证无效或已过期'},400)
                     except OSError:return self.json_response({'error':'设备仍在恢复，请稍后'},503)
-                    return self.json_response(result,200 if result.get('ok') else 400)
+                    return self.json_response(result,200 if result.get('ok') else 400 if result.get('invalid_receipt') is True else 503)
                 session = auth.session(self.cookie_token())
                 if not session:
                     return self.json_response({"error": "请先登录"}, 401)

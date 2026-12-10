@@ -1,18 +1,28 @@
 {
-  "passed": false,
-  "scope": "Synthetic NIC-less ARM64 QEMU raspi4b, real kernel/systemd, native NullController; not physical RF or intelligible handset speech",
-  "physical_hotspot_changed": false,
-  "full_reboot_test": false,
-  "nfs_queue_test": false,
-  "corrected_prior_findings": [
-    "preparer SGID syscall denied by RestrictSUIDSGID",
-    "removed RPC socket incorrectly mapped to missing recording 404"
-  ],
-  "prior_completed_milestones": {
+  "passed": true,
+  "scope": "Real ARM64 kernel/systemd, synthetic source overlay, NullController, NIC-less; not Pi 5 RF or intelligible handset speech",
+  "guest_checks": {
     "marked_disposable_vm_only": true,
     "no_physical_uart_or_external_network": true,
-    "bootstrap_synthetic_admin": true,
+    "actual_boot_id_changed": true,
+    "real_reboot_recovery_including_recorder": true,
     "administrator_login": true,
+    "enabled_recorder_ready_after_reboot": true,
+    "two_ptt_index_entries_survive": true,
+    "authenticated_wav_response": true,
+    "wav_pcm_8k_mono_2point4_seconds": true,
+    "wav_non_silent": true,
+    "wav_bytes_survive_2": true,
+    "wav_bytes_survive_1": true,
+    "configuration_survives": true,
+    "dmr-dashboard_active_after_reboot": true,
+    "dmr-control_active_after_reboot": true,
+    "mmdvm-dmr-host_active_after_reboot": true,
+    "mmdvm-dmr-gateway_active_after_reboot": true,
+    "netdata_active_after_reboot": true,
+    "dmr-recording_active_after_reboot": true,
+    "controller_did_not_restart_after_client_disconnects": true,
+    "bootstrap_synthetic_admin": true,
     "real_installer_runs": true,
     "default_off_daemon_ready": true,
     "installation_preserves_core_instances": true,
@@ -26,74 +36,98 @@
     "not_in_privileged_web_group": true,
     "synthetic_vectors_only": true,
     "slot_direction_not_mixed_or_duplicated": true,
-    "authenticated_wav_response": true,
-    "wav_pcm_8k_mono_2point4_seconds": true,
-    "wav_non_silent": true,
     "real_kernel_packet_statistics_available": true,
     "recording_path_no_queue_or_kernel_drops": true,
     "recording_preserves_core_instances": true,
     "recorder_offline_web_and_radio_healthy": true,
     "recorder_returns_with_index": true,
-    "real_guard_admits_idle": true
+    "real_guard_admits_idle": true,
+    "prepare_confirmation_before_reboot": true
   },
-  "latest_finished_attempt": {
-    "passed": false,
-    "checks": {
-      "marked_disposable_vm_only": true,
-      "no_physical_uart_or_external_network": true,
-      "bootstrap_synthetic_admin": true,
-      "administrator_login": true,
-      "real_installer_runs": true,
-      "default_off_daemon_ready": true,
-      "installation_preserves_core_instances": true,
-      "anonymous_recordings_denied": true,
-      "csrf_required": true,
-      "empty_authorization_rejected": true,
-      "real_admin_configuration_accepted": true,
-      "capture_enabled_and_ready": true,
-      "dedicated_nonroot_uid": true,
-      "effective_capability_only_net_raw": true,
-      "not_in_privileged_web_group": true,
-      "synthetic_vectors_only": true,
-      "slot_direction_not_mixed_or_duplicated": true,
-      "authenticated_wav_response": true,
-      "wav_pcm_8k_mono_2point4_seconds": false
-    },
-    "error": "RuntimeError: wav_pcm_8k_mono_2point4_seconds"
+  "host_checks": {
+    "confirmed_guest_reboot_requested": true,
+    "kernel_restart_logged": true,
+    "clean_powerdown_logged": true,
+    "emulator_exited_zero": true,
+    "no_container_oom": true
   },
-  "disk_readback": [
-    {
-      "slot": 1,
-      "direction": "RF",
-      "audio_seconds": 2.1,
-      "packets": 35,
-      "missing_packets": 0,
-      "ended_reason": "timeout",
-      "wav_header": [
-        1,
-        2,
-        8000,
-        16800
-      ]
+  "emitter": {
+    "packets": 84,
+    "maximum_send_gap_seconds": 0.10515694400000086
+  },
+  "capture": {
+    "ready": true,
+    "active_writers": 0,
+    "queued_frames": 0,
+    "busy_io": false,
+    "application_queue_drops": 0,
+    "kernel_packet_statistics": {
+      "received_packets": 84,
+      "dropped_packets": 0
     },
+    "warning": ""
+  },
+  "segments": [
     {
       "slot": 2,
       "direction": "NET",
-      "audio_seconds": 2.1,
-      "packets": 35,
-      "missing_packets": 0,
-      "ended_reason": "timeout",
-      "wav_header": [
-        1,
-        2,
-        8000,
-        16800
-      ]
+      "audio_seconds": 2.4,
+      "ended_reason": "ptt_release",
+      "missing_packets": 0
+    },
+    {
+      "slot": 1,
+      "direction": "RF",
+      "audio_seconds": 2.4,
+      "ended_reason": "ptt_release",
+      "missing_packets": 0
     }
   ],
-  "unresolved": [
-    "Power preparation rejected in the preceding attempt; rejection-body diagnostics added but not yet reached in the next attempt.",
-    "Latest run ended both synthetic streams after 35 voice bursts with timeout, before all 40 expected bursts; cause not yet proven.",
-    "Emitter scheduling gaps, capture counters and WAV header diagnostics added for next run; no production timeout or acceptance threshold relaxed."
+  "physical_hotspot_changed": false,
+  "nfs_queue_reboot_test": false,
+  "historical_incomplete_attempts": {
+    "prior_timeout_readback": [
+      {
+        "slot": 1,
+        "direction": "RF",
+        "audio_seconds": 2.1,
+        "packets": 35,
+        "missing_packets": 0,
+        "ended_reason": "timeout",
+        "wav_header": [
+          1,
+          2,
+          8000,
+          16800
+        ]
+      },
+      {
+        "slot": 2,
+        "direction": "NET",
+        "audio_seconds": 2.1,
+        "packets": 35,
+        "missing_packets": 0,
+        "ended_reason": "timeout",
+        "wav_header": [
+          1,
+          2,
+          8000,
+          16800
+        ]
+      }
+    ],
+    "note": "An earlier run ended both streams after 35 voice bursts; that cause remains unproven. The latest two diagnostic runs emitted all 84 packets and recorded two complete 2.4 s segments; do not treat this as physical RF/load acceptance.",
+    "fixed_after_actual_failure": [
+      "SGID preparer seccomp conflict",
+      "removed RPC socket misclassified as missing audio",
+      "disconnected control client killed the controller",
+      "temporary clock/probe failure could invalidate recovery receipt"
+    ]
+  },
+  "not_covered": [
+    "E8628i intelligible handset speech and physical RF forwarding loss",
+    "Pi 5 enabled-recording resource comparison",
+    "NFS archive/offline/replay/queue-reboot",
+    "300-second segment ceiling and handset FID compatibility"
   ]
 }
