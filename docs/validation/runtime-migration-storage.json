@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "scope": "signed frozen-runtime package and storage transaction primitives only",
+  "passed": true,
+  "base_commit": "a186c82a0b128ea2a066be579ae84308080518503da5f3e5a10fbfe7af12492f",
+  "environment": {
+    "architecture": "aarch64",
+    "execution": "ARM64 userspace emulation on x86_64 Docker host; not an ARM64 kernel VM",
+    "python": "3.13.18",
+    "openssl": "3.5.10 (1 Dec 2026)",
+    "network": "none",
+    "privileged": false,
+    "repository_mount": "read-only",
+    "device_data": "temporary synthetic directory tree"
+  },
+  "automated": {
+    "command": "python3 -B -m unittest discover -s tests -p 'test_runtime_*.py'",
+    "tests": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "test_names": {
+      "tests/test_runtime_bundle.py": [
+        "test_roundtrip_exact_payload_and_explicit_noninstallation",
+        "test_reproducible_signed_package",
+        "test_payload_change_cannot_pass_signature_and_hash",
+        "test_unsigned_manifest_edit_rejected",
+        "test_wrong_ed25519_key_rejected",
+        "test_application_kind_even_when_signed_is_rejected",
+        "test_duplicate_archive_member_rejected",
+        "test_unlisted_path_and_missing_path_rejected",
+        "test_unsupported_archive_compression_rejected",
+        "test_symlink_archive_member_rejected",
+        "test_stale_sequence_and_boolean_floor_rejected",
+        "test_schema_boolean_and_unknown_field_rejected",
+        "test_duplicate_json_and_nonfinite_rejected",
+        "test_public_key_must_be_regular_and_not_writable_by_others",
+        "test_non_ed25519_public_key_rejected",
+        "test_targets_architecture_and_type_rejected",
+        "test_modes_and_unbounded_file_rejected",
+        "test_valid_signed_but_incompatible_python_refused",
+        "test_private_key_permissions_and_existing_output_refused",
+        "test_builder_requires_complete_factory_integrity",
+        "test_signature_must_be_exactly_64_bytes",
+        "test_signed_file_sizes_and_fixed_name_set_are_enforced",
+        "test_invalid_versions_and_recording_schema_rejected",
+        "test_builder_rejects_boolean_factory_schema",
+        "test_verification_does_not_execute_signed_python"
+      ],
+      "tests/test_runtime_store.py": [
+        "test_install_and_explicit_rollback_keep_floor_and_private_data",
+        "test_install_interruptions_restore_before_and_preserve_floor",
+        "test_interrupted_explicit_rollback_can_abort_then_retry",
+        "test_committed_install_does_not_recover_as_failure",
+        "test_active_health_failure_is_journaled_and_recoverable",
+        "test_candidate_preflight_failure_does_not_exchange",
+        "test_launcher_changes_are_refused_before_staging",
+        "test_installed_recorder_or_application_job_refused",
+        "test_existing_global_update_lock_refuses_install",
+        "test_unfinished_runtime_job_refuses_second_install",
+        "test_symlink_directory_and_extra_library_file_refused",
+        "test_corrupted_backup_is_retained_and_never_used",
+        "test_corrupted_interrupted_state_refuses_guessing",
+        "test_no_nonatomic_fallback_when_exchange_unsupported",
+        "test_second_release_and_rollback_preserve_independent_floor",
+        "test_interrupted_rollback_before_exchange_or_after_validation",
+        "test_interrupted_recovery_can_repeat_after_actual_exchange",
+        "test_recovery_is_allowed_at_snapshot_directory_limit",
+        "test_bad_state_type_and_traversal_are_refused",
+        "test_snapshot_limit_blocks_install_but_allows_rollback"
+      ]
+    },
+    "real_openssl_sign_and_verify": true,
+    "real_linux_renameat2_exchange": true,
+    "faults": "BaseException injection at persisted prepare, exchange, validation and commit; recovery exchange can also be interrupted"
+  },
+  "protected_synthetic_files": [
+    "configuration marker",
+    "settings marker",
+    "authentication marker (not a real SQLite database)",
+    "release channel",
+    "trust bootstrap",
+    "application update sequence",
+    "two fixed external updater launchers"
+  ],
+  "source_sha256": {
+    "scripts/runtime_bundle.py": "874936d921b509513739f0748945001288f4d022178b98a0213ec0849aaf7ddb",
+    "scripts/runtime_store.py": "0ea0fcc365609f515752ad4358cf51926b9726b45b7f5fbec80beda936eafddb",
+    "scripts/build-runtime-bundle.py": "eead854f047e7942db0dedff3c8c9077ad20285461d701836707464010c52f5b",
+    "tests/test_runtime_bundle.py": "7ed020478bc1d563708066304d1bc9b869fac78541575c27ae7c606c1f067812",
+    "tests/test_runtime_store.py": "982c4ddc50c4f30897e8642890f1bcdfd7df4be6abf895c3acc300500fa80e80",
+    "scripts/install-update-runtime.py": "dbc49b3cbbb940a51583532f086d3df2a650be77bb6f928f03270f3e7ff057ad"
+  },
+  "limits": {
+    "runtime_snapshots": 32,
+    "old_or_unknown_snapshots_automatically_deleted": false,
+    "sequence_consumed_at_durable_prepare": true,
+    "same_sequence_retry_after_abort": false
+  },
+  "not_verified": [
+    "production systemd quiescence guard",
+    "draining actual old updater processes",
+    "fresh-process candidate import and system-bus preflight",
+    "exact deployed legacy source in a full ARM64 kernel VM",
+    "real systemd service recovery for this runtime migration",
+    "real SQLite authentication restart",
+    "physical Pi 5 runtime hot migration",
+    "sudden power-loss durability of the physical TF card",
+    "E8628i RF calls, intelligibility and forwarding performance",
+    "Web update or installation entry for this package kind"
+  ],
+  "live_operations": {
+    "runtime_installed": false,
+    "services_stopped": false,
+    "rebooted": false,
+    "card_or_modem_flashed": false
+  },
+  "public_report": "Synthetic checks and source identity only; no live device report, key or recording included."
+}

@@ -1,0 +1,207 @@
+"""Durable frozen-library transactions; deliberately has no live CLI or Web entry.
+
+The caller must supply a maintenance guard which stops/drains management update
+admission, checks device compatibility and recorder absence, and preserves voice
+service identities. This storage layer alone cannot establish those conditions.
+"""
+from contextlib import contextmanager
+import ctypes
+try:
+    import fcntl
+except ImportError:
+    fcntl=None
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import uuid
+from runtime_bundle import LIBRARY, LAUNCHERS, PATHS, MAX_FILE, digest, integer, regular, strict_json, verify, RuntimeBundleError
+
+class RuntimeStoreError(RuntimeBundleError):pass
+
+FILES=frozenset(n[len(LIBRARY):] for n in PATHS if n.startswith(LIBRARY))
+SLOT=re.compile(r'\.dmr-runtime-[0-9a-f]{32}')
+HEX=re.compile('[0-9a-f]{64}')
+
+def sync(path):
+    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+def exchange(parent,first,second):
+    """Linux renameat2(RENAME_EXCHANGE), with no non-atomic rename fallback.
+
+    ABI and RENAME_EXCHANGE=2: man7.org/linux/man-pages/man2/rename.2.html.
+    Relative names and one directory descriptor keep both trees on one parent.
+    """
+    if first==second or any('/' in x or x in ('','.','..') for x in (first,second)):raise RuntimeStoreError('Invalid runtime exchange names')
+    libc=ctypes.CDLL(None,use_errno=True)
+    try:call=libc.renameat2
+    except AttributeError:raise RuntimeStoreError('Atomic directory exchange is unavailable') from None
+    call.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint];call.restype=ctypes.c_int
+    fd=os.open(parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+    try:
+        if call(fd,os.fsencode(first),fd,os.fsencode(second),2)!=0:
+            code=ctypes.get_errno();raise OSError(code,'Atomic runtime exchange failed')
+        os.fsync(fd)
+    finally:os.close(fd)
+
+class RuntimeStore:
+    def __init__(self,root):
+        if fcntl is None or os.name!='posix':raise RuntimeStoreError('Runtime transactions require Linux')
+        self.root=Path(root).absolute()
+        self._directory(self.root)
+        self.library=self.path('usr/lib/dmr-updater');self.parent=self.library.parent
+        self.state_dir=self.path('var/lib/dmr-runtime-updates',create=True,mode=0o700)
+        self.state_path=self.state_dir/'state.json'
+
+    def _directory(self,path):
+        info=path.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid() or info.st_mode&0o022:raise RuntimeStoreError('Unsafe runtime directory')
+
+    def path(self,name,create=False,mode=0o755):
+        path=self.root
+        for item in Path(name).parts:
+            if item in ('/','','.','..'):raise RuntimeStoreError('Invalid fixed runtime path')
+            path=path/item
+            if not os.path.lexists(path) and create:
+                path.mkdir(mode=mode);sync(path.parent)
+            if os.path.lexists(path):self._directory(path)
+        return path
+
+    def _file(self,path,limit=MAX_FILE):
+        return regular(path,limit,trusted=True)
+
+    @contextmanager
+    def lock(self):
+        directory=self.path('run/lock')
+        fd=os.open(directory/'dmr-updates.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,0o600)
+        try:
+            info=os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or info.st_nlink!=1 or info.st_mode&0o022:raise RuntimeStoreError('Unsafe update lock')
+            try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:raise RuntimeStoreError('Another maintenance operation is active') from None
+            yield
+        finally:os.close(fd)
+
+    def inspect(self,tree=None):
+        tree=Path(tree or self.library);self._directory(tree)
+        entries={str(p.relative_to(tree)):p for p in tree.rglob('*')}
+        if set(entries)!=(set(FILES)|{'runtime.json','dmr_dashboard'}):raise RuntimeStoreError('Unexpected frozen library contents')
+        self._directory(tree/'dmr_dashboard')
+        raw=self._file(tree/'runtime.json',131072);meta=strict_json(raw)
+        if (not isinstance(meta,dict) or type(meta.get('schema')) is not int or meta['schema']!=1
+            or meta.get('application_self_update') is not False or not isinstance(meta.get('files_sha256'),dict)
+            or set(meta['files_sha256'])!=PATHS or not isinstance(meta.get('release_trust'),dict)):
+            raise RuntimeStoreError('Invalid installed runtime metadata')
+        schema=meta.get('recording_maintenance_schema',0)
+        if type(schema) is not int or schema not in (0,1):raise RuntimeStoreError('Unknown installed recording maintenance schema')
+        hashes={}
+        for name in sorted(PATHS):
+            path=tree/name[len(LIBRARY):] if name.startswith(LIBRARY) else self.root/name
+            data=self._file(path)
+            if digest(data)!=meta['files_sha256'][name]:raise RuntimeStoreError('Installed frozen runtime integrity differs')
+            info=path.stat()
+            if stat.S_IMODE(info.st_mode)!=(0o755 if name in LAUNCHERS else 0o644):raise RuntimeStoreError('Installed runtime file mode differs')
+            hashes[name]=digest(data)
+        release=meta.get('runtime_release')
+        if release is not None and (not isinstance(release,dict) or set(release)!={'sequence','version','archive_sha256'} or not integer(release['sequence']) or not isinstance(release['version'],str) or not isinstance(release['archive_sha256'],str) or not HEX.fullmatch(release['archive_sha256'])):raise RuntimeStoreError('Invalid installed runtime release')
+        identity=digest(json.dumps({'metadata':digest(raw),'files':hashes},sort_keys=True,separators=(',',':')).encode())
+        return {'identity':identity,'metadata':meta,'floor':release['sequence'] if release else 0}
+
+    def state(self):
+        if not os.path.lexists(self.state_path):return {'schema':1,'floor':0,'job':None,'snapshots':[],'rollback':None}
+        value=strict_json(self._file(self.state_path,131072))
+        if (not isinstance(value,dict) or set(value)!={'schema','floor','job','snapshots','rollback'} or type(value['schema']) is not int
+            or value['schema']!=1 or not integer(value['floor']) or not isinstance(value['snapshots'],list) or len(value['snapshots'])>32):raise RuntimeStoreError('Invalid runtime transaction state')
+        def pair(item):
+            return isinstance(item,dict) and isinstance(item.get('slot'),str) and SLOT.fullmatch(item['slot']) and all(isinstance(item.get(k),str) and HEX.fullmatch(item[k]) for k in ('before','after'))
+        if value['job'] is not None and (not pair(value['job']) or set(value['job'])!={'slot','before','after','action'} or value['job']['action'] not in ('install','rollback')):raise RuntimeStoreError('Invalid runtime transaction journal')
+        if value['rollback'] is not None and (not pair(value['rollback']) or set(value['rollback'])!={'slot','before','after'}):raise RuntimeStoreError('Invalid runtime rollback snapshot')
+        seen=set()
+        for item in value['snapshots']:
+            if (not isinstance(item,dict) or set(item)!={'slot','identity','status'} or not isinstance(item['slot'],str)
+                or not SLOT.fullmatch(item['slot']) or item['slot'] in seen or not isinstance(item['identity'],str) or not HEX.fullmatch(item['identity']) or item['status'] not in ('previous','aborted','retired')):raise RuntimeStoreError('Invalid runtime snapshot inventory')
+            seen.add(item['slot'])
+        return value
+
+    def save(self,value):
+        name=self.state_dir/('.state-'+uuid.uuid4().hex)
+        fd=os.open(name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
+        try:
+            with os.fdopen(fd,'wb') as stream:
+                stream.write((json.dumps(value,sort_keys=True)+'\n').encode());stream.flush();os.fsync(stream.fileno())
+            os.replace(name,self.state_path);sync(self.state_dir)
+        finally:
+            if name.exists():name.unlink()
+
+    def _stage(self,verified,old):
+        slot='.dmr-runtime-'+uuid.uuid4().hex;tree=self.parent/slot;tree.mkdir(mode=0o755)
+        (tree/'dmr_dashboard').mkdir(mode=0o755)
+        for name,data in verified.payload.items():
+            if name not in LAUNCHERS:
+                path=tree/name[len(LIBRARY):]
+                fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)
+                with os.fdopen(fd,'wb') as stream:
+                    stream.write(data);os.fchmod(stream.fileno(),0o644);stream.flush();os.fsync(stream.fileno())
+        meta={'schema':1,'recording_maintenance_schema':1,'application_self_update':False,
+              'release_trust':old['metadata']['release_trust'],'files_sha256':{name:digest(data) for name,data in verified.payload.items()},
+              'runtime_release':{k:verified.manifest[k] for k in ('sequence','version')}}
+        meta['runtime_release']['archive_sha256']=verified.archive_sha256
+        path=tree/'runtime.json'
+        with path.open('xb') as stream:
+            stream.write((json.dumps(meta,sort_keys=True)+'\n').encode());os.fchmod(stream.fileno(),0o644);stream.flush();os.fsync(stream.fileno())
+        sync(tree/'dmr_dashboard');sync(tree);sync(self.parent)
+        return slot,self.inspect(tree)
+
+    def _admit(self,value,capacity=False):
+        if value['job'] is not None:raise RuntimeStoreError('Interrupted runtime migration requires recovery')
+        if capacity and (len(value['snapshots'])>=32 or len(list(self.parent.glob('.dmr-runtime-*')))>=32):raise RuntimeStoreError('Runtime snapshot retention limit reached; no files removed')
+        for name in ('job.json','pending.json','system-job.json'):
+            if os.path.lexists(self.root/'var/lib/dmr-updates'/name):raise RuntimeStoreError('Application or system maintenance is pending')
+        # First migration deliberately excludes installed recording components.
+        if any(os.path.lexists(self.root/name) for name in ('etc/systemd/system/dmr-recording.service','usr/lib/tmpfiles.d/dmr-recording.conf','run/dmr-recording/service.sock')):raise RuntimeStoreError('Recording component must be absent for this migration')
+
+    def install(self,package,public_key,*,guard,health,hook=lambda _:None):
+        with self.lock(),guard():
+            value=self.state();self._admit(value,capacity=True);old=self.inspect()
+            verified=verify(package,public_key,max(value['floor'],old['floor']))
+            if any(verified.payload[name]!=self._file(self.root/name) for name in LAUNCHERS):raise RuntimeStoreError('Outside updater launchers must remain byte-identical')
+            slot,new=self._stage(verified,old)
+            value['floor']=verified.manifest['sequence'];value['job']={'slot':slot,'before':old['identity'],'after':new['identity'],'action':'install'};self.save(value);hook('prepared')
+            if health('candidate',self.parent/slot) is not True:raise RuntimeStoreError('Candidate runtime preflight failed')
+            exchange(self.parent,self.library.name,slot);hook('exchanged')
+            if self.inspect()['identity']!=new['identity'] or health('active',self.library) is not True:raise RuntimeStoreError('Active runtime validation failed')
+            hook('validated')
+            value['snapshots'].append({'slot':slot,'identity':old['identity'],'status':'previous'})
+            value['rollback']={k:value['job'][k] for k in ('slot','before','after')};value['job']=None;self.save(value);hook('committed')
+            return {'installed':True,'floor':value['floor'],'library_sha256':new['identity']}
+
+    def recover(self,*,guard):
+        with self.lock(),guard():
+            value=self.state();job=value['job']
+            if job is None:return {'recovered':False,'floor':value['floor']}
+            self._admit({**value,'job':None})
+            live=self.inspect()['identity'];other=self.inspect(self.parent/job['slot'])['identity']
+            if (live,other)==(job['after'],job['before']):exchange(self.parent,self.library.name,job['slot'])
+            elif (live,other)!=(job['before'],job['after']):raise RuntimeStoreError('Interrupted runtime tree identities differ; preserved for inspection')
+            if self.inspect()['identity']!=job['before']:raise RuntimeStoreError('Runtime recovery validation failed')
+            if job['action']=='install':value['snapshots'].append({'slot':job['slot'],'identity':job['after'],'status':'aborted'})
+            value['job']=None;self.save(value)
+            return {'recovered':True,'floor':value['floor']}
+
+    def rollback(self,*,guard,health,hook=lambda _:None):
+        with self.lock(),guard():
+            value=self.state();self._admit(value);previous=value['rollback']
+            if previous is None:raise RuntimeStoreError('No runtime rollback snapshot is available')
+            slot=previous['slot']
+            if self.inspect()['identity']!=previous['after'] or self.inspect(self.parent/slot)['identity']!=previous['before']:raise RuntimeStoreError('Runtime rollback tree identities differ')
+            value['job']={'slot':slot,'before':previous['after'],'after':previous['before'],'action':'rollback'};self.save(value);hook('prepared')
+            exchange(self.parent,self.library.name,slot);hook('exchanged')
+            if self.inspect()['identity']!=previous['before'] or health('active',self.library) is not True:raise RuntimeStoreError('Restored runtime validation failed')
+            hook('validated')
+            for item in value['snapshots']:
+                if item['slot']==slot:item.update(identity=previous['after'],status='retired')
+            value['rollback']=None;value['job']=None;self.save(value);hook('committed')
+            return {'rolled_back':True,'floor':value['floor'],'library_sha256':previous['before']}
