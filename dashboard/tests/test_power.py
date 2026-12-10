@@ -1,0 +1,210 @@
+"""Power operations use temporary roots, synthetic logs and simulated systemctl."""
+import copy
+try:import fcntl
+except ImportError:fcntl=None
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+from dmr_dashboard.power import Power,UNIT,EXPECTED_UNIT
+
+@unittest.skipUnless(fcntl is not None,'Linux flock required')
+class PowerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
+        for name in ('etc/systemd/system','etc/mmdvm-dmr','var/lib/dmr-updates','proc/sys/kernel/random'):(self.root/name).mkdir(parents=True)
+        (self.root/'etc/dmr-headless-image').touch()
+        self.boot=self.root/'proc/sys/kernel/random/boot_id';self.boot.write_text('11111111-1111-4111-8111-111111111111')
+        self.host=self.root/'etc/mmdvm-dmr/Host.ini';self.host.write_text('[Log]\nDisplayLevel=1\n');self.host.chmod(0o640)
+        (self.root/'etc/systemd/system'/UNIT).write_bytes(EXPECTED_UNIT)
+        self.now=1800000000.;self.monotonic=1000.;self.commands=[];self.messages={};self.age=10
+        self.failed_start=False;self.failed_reboot=False;self.monitor=True;self.active=True;self.invalid_journal=False
+        self.snapshot={'demo':False,'broker':True,'now':self.now,'services':{'host':'active','gateway':'active'},'modem':{'open':True},'slots':{'1':None,'2':None}}
+        self.info={'runtime_ready':True,'service_ready':True,'system_service_ready':True,'state':'idle','fetch_state':'idle','upload_active':False,'system_task_active':False,'system_maintenance':{'job':None}}
+        self.mock=patch('dmr_dashboard.update_admin.status',side_effect=lambda *a,**k:copy.deepcopy(self.info));self.mock.start();self.addCleanup(self.mock.stop)
+        self.power=Power(self.root,runner=self.run_command,probe=lambda:copy.deepcopy(self.snapshot),clock=lambda:self.now,uptime=lambda:self.monotonic,monitor_probe=lambda:self.monitor)
+    def tearDown(self):self.mock.stop();self.temp.cleanup()
+    def run_command(self,args,**kwargs):
+        self.commands.append(tuple(args));output='';code=0
+        if args[0]=='journalctl':
+            import re
+            pattern=args[-1];slot=re.search('DMR Slot ([12])',pattern)[1];direction='RF' if 'received RF' in pattern else 'network'
+            if self.invalid_journal:return subprocess.CompletedProcess(args,1,'','')
+            message=self.messages.get((slot,direction),'Starting protocol handlers')
+            output=json.dumps({'MESSAGE':'I: 2026-01-01 00:00:00.000 '+message,'__MONOTONIC_TIMESTAMP':str(int((self.monotonic-self.age)*1e6))})+'\n'
+        elif args[1]=='show':
+            if args[2]==UNIT:output='LoadState=loaded\nExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -B -m dmr_dashboard.power execute ; ignore_errors=no ; }\n'
+            elif 'InvocationID' in args[-1]:output='ActiveState=active\nInvocationID='+'b'*32+'\n'
+            else:output='LoadState=loaded\nActiveState=inactive\nResult=success\nJob=0\n'
+        elif args[1]=='is-enabled':output='enabled\n'
+        elif args[1]=='is-active':output='active\n' if self.active else 'activating\n';code=0 if self.active else 3
+        elif args[1]=='start':code=int(self.failed_start)
+        elif args[1]=='reboot':code=int(self.failed_reboot)
+        return subprocess.CompletedProcess(args,code,output,'')
+    def queued(self):
+        token=self.power.prepare();self.power.queue(token['confirmation']);return token
+    def reboots(self):return [x for x in self.commands if len(x)>1 and x[1]=='reboot']
+    def test_ready_requires_guarded_unit_not_old_direct_reboot(self):
+        self.assertTrue(self.power.ready());(self.root/'etc/systemd/system'/UNIT).write_text('ExecStart=systemctl reboot\n')
+        self.assertFalse(self.power.status()['available'])
+        with self.assertRaises(ValueError):self.power.prepare()
+        self.assertFalse(self.reboots())
+    def test_prepare_is_not_reboot_and_protected_record_contains_only_token_digests(self):
+        value=self.power.prepare();self.assertEqual(len(value['confirmation']),43)
+        record=self.power.record();self.assertEqual(record['phase'],'prepared');self.assertIn('netdata.service',record['expected_services'])
+        raw=self.power.path.read_text();self.assertNotIn(value['confirmation'],raw);self.assertNotIn(value['receipt'],raw)
+        self.assertEqual(self.power.path.stat().st_mode&0o777,0o600);self.assertFalse(self.reboots())
+    def test_confirmation_queue_and_worker_are_one_use(self):
+        token=self.power.prepare()
+        for wrong in ('','X'*43):
+            with self.assertRaises(ValueError):self.power.queue(wrong)
+        self.power.queue(token['confirmation']);self.assertFalse(self.reboots())
+        self.assertIn(('/usr/bin/systemctl','start','--no-block',UNIT),self.commands)
+        self.power.execute();self.assertEqual(len(self.reboots()),1)
+        with self.assertRaises(ValueError):self.power.execute()
+        with self.assertRaises(ValueError):self.power.queue(token['confirmation'])
+    def test_active_call_and_confirmation_race_never_reboot(self):
+        self.snapshot['slots']['1']={'status':'active'}
+        with self.assertRaises(ValueError):self.power.prepare()
+        self.snapshot['slots']['1']=None;token=self.power.prepare();self.snapshot['slots']['2']={'status':'active'}
+        with self.assertRaises(ValueError):self.power.queue(token['confirmation'])
+        self.assertFalse(self.reboots())
+    def test_new_call_after_queue_is_rechecked_in_worker(self):
+        self.queued();self.snapshot['slots']['1']={'status':'active'}
+        with self.assertRaises(ValueError):self.power.execute()
+        self.assertEqual(self.power.record()['phase'],'failed');self.assertFalse(self.reboots())
+    def test_missing_start_in_dashboard_is_caught_by_current_host_journal(self):
+        for slot in ('1','2'):
+            for direction in ('RF','network'):
+                for kind in ('voice header','late entry','data header'):
+                    self.messages={(slot,direction):f'DMR Slot {slot}, received {direction} {kind} from TEST to TG 91'}
+                    with self.subTest(slot=slot,direction=direction,kind=kind),self.assertRaises(ValueError):self.power.prepare()
+        self.assertFalse(self.reboots())
+    def test_alias_cannot_masquerade_as_startup_marker(self):
+        self.messages[('1','RF')]='DMR Slot 1, received RF voice header from Starting protocol handlers to TG 91'
+        with self.assertRaises(ValueError):self.power.prepare()
+    def test_finished_voice_and_data_are_idle_after_grace(self):
+        for direction in ('RF','network'):
+            phrases=(f'received {direction} end of voice transmission',f'ended {direction} data transmission',f'{direction} voice transmission lost',f'{direction} data transmission lost',f'{direction} user has timed out')
+            for phrase in phrases:
+                self.messages={('1',direction):'DMR Slot 1, '+phrase+' from TEST to TG 91'}
+                with self.subTest(phrase=phrase):self.power.prepare()
+        self.messages={('2','network'):'DMR Slot 2, network watchdog has expired'};self.power.prepare()
+    def test_insufficient_journal_log_level_and_idle_grace_refuse(self):
+        self.invalid_journal=True
+        with self.assertRaises(ValueError):self.power.prepare()
+        self.invalid_journal=False;self.age=1
+        with self.assertRaises(ValueError):self.power.prepare()
+        self.age=10;self.host.write_text('[Log]\nDisplayLevel=0\n')
+        with self.assertRaises(ValueError):self.power.prepare()
+    def test_unknown_stale_demo_and_nan_telemetry_refuse(self):
+        baseline=copy.deepcopy(self.snapshot)
+        for change in ({'broker':False},{'demo':True},{'now':self.now-20},{'now':float('nan')},{'modem':{'open':False}},{'services':{'host':'failed','gateway':'active'}},{'slots':{'1':{'status':'stale'},'2':None}}):
+            self.snapshot={**copy.deepcopy(baseline),**change}
+            with self.subTest(change=change),self.assertRaises(ValueError):self.power.prepare()
+        self.assertFalse(self.reboots())
+
+    def test_confirmation_expires_and_cannot_cross_boot(self):
+        value=self.power.prepare();self.monotonic+=61
+        with self.assertRaises(ValueError):self.power.queue(value['confirmation'])
+        self.monotonic=1000;value=self.power.prepare();self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        with self.assertRaises(ValueError):self.power.queue(value['confirmation'])
+        self.assertFalse(self.reboots())
+    def test_queued_job_expiry_refuses_reboot(self):
+        self.queued();self.monotonic+=61
+        with self.assertRaises(ValueError):self.power.execute()
+        self.assertFalse(self.reboots())
+    def test_recording_shared_write_lock_prevents_prepare(self):
+        lock=self.root/'run/lock/dmr-recording-writes.lock';lock.parent.mkdir(parents=True,exist_ok=True)
+        with lock.open('wb') as f:
+            lock.chmod(0o600);fcntl.flock(f,fcntl.LOCK_SH|fcntl.LOCK_NB)
+            with self.assertRaises(OSError):self.power.prepare()
+        self.assertFalse(self.reboots())
+    def test_update_or_upload_activity_prevents_prepare(self):
+        baseline=copy.deepcopy(self.info)
+        for change in ({'state':'maintaining'},{'state':'recovery_required'},{'fetch_state':'downloading'},
+                       {'upload_active':True},{'system_task_active':True},{'system_maintenance':{'job':{'phase':'installing'}}}):
+            self.info={**copy.deepcopy(baseline),**change}
+            with self.subTest(change=change),self.assertRaises(ValueError):self.power.prepare()
+        self.assertFalse(self.reboots())
+    def test_failures_do_not_report_success(self):
+        token=self.power.prepare();self.failed_start=True
+        with self.assertRaises(ValueError):self.power.queue(token['confirmation'])
+        self.assertEqual(self.power.record()['phase'],'failed');self.assertFalse(self.reboots())
+        self.failed_start=False;token=self.queued();self.failed_reboot=True
+        with self.assertRaises(ValueError):self.power.execute()
+        self.assertEqual(self.power.recovery(token['receipt'])['phase'],'failed')
+    def test_recovery_requires_boot_change_and_actual_service_readiness(self):
+        token=self.queued();self.power.execute()
+        self.assertEqual(self.power.recovery(token['receipt'])['phase'],'rebooting')
+        self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        self.active=False;self.assertEqual(self.power.recovery(token['receipt'])['phase'],'starting')
+        self.active=True;self.monitor=False;self.assertEqual(self.power.recovery(token['receipt'])['phase'],'starting')
+        self.monitor=True;self.snapshot['modem']['open']=False;self.assertEqual(self.power.recovery(token['receipt'])['phase'],'starting')
+        self.snapshot['modem']['open']=True;self.assertEqual(self.power.recovery(token['receipt'])['phase'],'recovered')
+        with self.assertRaises(ValueError):self.power.recovery('A'*43)
+        self.now+=3601
+        with self.assertRaises(ValueError):self.power.recovery(token['receipt'])
+    def test_protected_record_tampering_refuses(self):
+        token=self.power.prepare();self.power.path.chmod(0o644)
+        with self.assertRaises(ValueError):self.power.queue(token['confirmation'])
+    def test_unknown_slot_status_refuses(self):
+        self.snapshot['slots']['1']={'status':'UNRECOGNIZED'}
+        with self.assertRaises(ValueError):self.power.prepare()
+
+    def test_submission_timeout_revokes_request_before_worker_can_execute(self):
+        token=self.power.prepare();runner=self.power.runner
+        def timeout(args,**kwargs):
+            if args[1]=='start':raise subprocess.TimeoutExpired(args,5)
+            return runner(args,**kwargs)
+        self.power.runner=timeout
+        with self.assertRaises(ValueError):self.power.queue(token['confirmation'])
+        self.assertEqual(self.power.record()['phase'],'failed')
+        with self.assertRaises(ValueError):self.power.execute()
+        self.assertFalse(self.reboots())
+    def test_reboot_command_timeout_waits_for_boot_proof(self):
+        token=self.queued();runner=self.power.runner
+        def timeout(args,**kwargs):
+            if args[1]=='reboot':raise subprocess.TimeoutExpired(args,5)
+            return runner(args,**kwargs)
+        self.power.runner=timeout;self.assertTrue(self.power.execute()['confirmation_pending'])
+        self.monotonic+=90;self.assertEqual(self.power.recovery(token['receipt'])['phase'],'rebooting')
+        self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        self.assertEqual(self.power.recovery(token['receipt'])['phase'],'recovered')
+    def test_unexecuted_confirmation_does_not_claim_success_after_external_boot(self):
+        token=self.queued();self.boot.write_text('22222222-2222-4222-8222-222222222222')
+        value=self.power.recovery(token['receipt'])
+        self.assertEqual(value['phase'],'failed');self.assertFalse(value['services_restored'])
+    def test_world_readable_host_configuration_refuses(self):
+        self.host.chmod(0o644)
+        with self.assertRaises(ValueError):self.power.prepare()
+
+    def installer(self):
+        import importlib.util
+        path=Path(__file__).resolve().parents[2]/'scripts/install-power-component.py'
+        spec=importlib.util.spec_from_file_location('power_component_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        return module
+    def test_component_install_only_reloads_units_and_keeps_backup(self):
+        module=self.installer();target=self.root/'etc/systemd/system'/UNIT;target.write_bytes(module.OLD_UNIT)
+        source=self.root/'new.service';source.write_bytes(EXPECTED_UNIT);calls=[]
+        def runner(args,**kwargs):calls.append(args);return subprocess.CompletedProcess(args,0,'','')
+        result=module.install(self.root,source,runner=runner)
+        self.assertTrue(result['changed']);self.assertFalse(result['reboot_executed'])
+        self.assertEqual(calls,[['/usr/bin/systemctl','daemon-reload']]);self.assertEqual(target.read_bytes(),EXPECTED_UNIT)
+        self.assertEqual(next((self.root/'var/backups/dmr-power').glob('*.service')).read_bytes(),module.OLD_UNIT)
+        self.assertFalse(module.install(self.root,source,runner=runner)['changed'])
+    def test_component_install_refuses_unknown_unit_and_restores_on_reload_failure(self):
+        module=self.installer();target=self.root/'etc/systemd/system'/UNIT;source=self.root/'new.service';source.write_bytes(EXPECTED_UNIT)
+        target.write_text('UNKNOWN UNIT')
+        with self.assertRaises(ValueError):module.install(self.root,source,runner=lambda *a,**k:None)
+        self.assertEqual(target.read_text(),'UNKNOWN UNIT')
+        target.write_bytes(module.OLD_UNIT);calls=[]
+        def runner(args,**kwargs):
+            calls.append(args)
+            if len(calls)==1:raise subprocess.CalledProcessError(1,args)
+            return subprocess.CompletedProcess(args,0,'','')
+        with self.assertRaises(subprocess.CalledProcessError):module.install(self.root,source,runner=runner)
+        self.assertEqual(target.read_bytes(),module.OLD_UNIT);self.assertEqual(len(calls),2)

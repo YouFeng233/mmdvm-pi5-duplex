@@ -20,7 +20,7 @@ case "${DMR_TEST_APP_OVERLAY:-0}" in
  0) ;;
  1)
 cp -a /project/dashboard/dmr_dashboard/. "$root/opt/dmr-dashboard/dmr_dashboard/"
-for unit in dmr-app-fetch.service dmr-app-recover.service dmr-app-update@.service dmr-app-update-recover.service dmr-control.service dmr-dashboard.service dmr-oled.service dmr-ids-update.timer dmr-ids-update.service dmr-ids-refresh.service; do
+for unit in dmr-system-reboot.service dmr-app-fetch.service dmr-app-recover.service dmr-app-update@.service dmr-app-update-recover.service dmr-control.service dmr-dashboard.service dmr-oled.service dmr-ids-update.timer dmr-ids-update.service dmr-ids-refresh.service; do
  install -m 644 "/project/deploy/systemd/$unit" "$root/etc/systemd/system/$unit"
 done
 DMR_IMAGE_BUILD=1 python3 -B /project/scripts/install-update-runtime.py --root "$root" --source /project/dashboard/dmr_dashboard --deploy /project/deploy
@@ -42,6 +42,10 @@ if [ "${DMR_TEST_APP_OVERLAY:-0}" = 1 ]; then
 chown -R root:root "$root/opt/dmr-dashboard"
 find "$root/opt/dmr-dashboard" -type d -exec chmod 755 {} +
 find "$root/opt/dmr-dashboard" -type f -exec chmod 644 {} +
+# Keep the verified baseline's managed native programs executable.
+for binary in MMDVM-Host DMRGateway; do
+ [ ! -f "$root/opt/dmr-dashboard/dmr_dashboard/native/$binary" ] || chmod 755 "$root/opt/dmr-dashboard/dmr_dashboard/native/$binary"
+done
 fi
 touch "$root/var/lib/systemd/timesync/clock"
 if [ "${DMR_TEST_APP_OVERLAY:-0}" = 1 ]; then install -m 755 /project/deploy/kiosk/dmr-kiosk "$root/usr/local/bin/dmr-kiosk"; fi

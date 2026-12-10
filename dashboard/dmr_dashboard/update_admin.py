@@ -237,8 +237,7 @@ def queue_system(root,action,data,*,runner=None):
             if job.get('plan_id')!=identifier or job.get('phase') not in ('planned','needs_attention','installing'):raise ValueError('维护计划未就绪，请重新检查')
             unit='dmr-system-update@'+identifier+'.service'
         elif action=='reboot':
-            if job.get('phase')!='succeeded' or job.get('reboot_required') is not True:raise ValueError('当前没有需要重启的系统维护')
-            unit='dmr-system-reboot.service'
+            raise ValueError('请前往电源管理，检查空闲状态并再次确认重启')
         else:raise ValueError('系统维护操作无效')
         try:(runner or subprocess.run)(['/usr/bin/systemctl','start','--no-block',unit],check=True,capture_output=True,text=True,timeout=5)
         except (OSError,subprocess.SubprocessError):raise ValueError('未能确认维护任务状态，请刷新后查看') from None

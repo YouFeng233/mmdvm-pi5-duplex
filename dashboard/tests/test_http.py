@@ -84,6 +84,26 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 
+    def test_power_requires_admin_csrf_and_trusted_origin(self):
+        self.assertEqual(self.request('GET','/settings/power')[0],200)
+        self.assertEqual(self.request('GET','/power.js')[0],200)
+        self.assertEqual(self.request('GET','/api/power')[0],401)
+        for action in ('prepare','reboot'):
+            self.assertEqual(self.request('POST','/api/power/'+action,{})[0],401)
+        account={'username':'admin','password':'A-long-test-password'}
+        self.request('POST','/api/bootstrap',account)
+        _,headers,body=self.request('POST','/api/login',account)
+        cookie={'Cookie':headers['Set-Cookie'].split(';')[0]}
+        for action in ('prepare','reboot'):
+            self.assertEqual(self.request('POST','/api/power/'+action,{},headers=cookie)[0],403)
+        csrf=json.loads(body)['csrf'];headers={**cookie,'X-DMR-CSRF':csrf}
+        self.assertEqual(self.request('POST','/api/power/prepare',{},headers=headers)[0],400)
+        self.assertEqual(self.request('POST','/api/power/prepare',{},headers={**headers,'Origin':'https://untrusted.example'})[0],403)
+        self.assertEqual(self.request('POST','/api/power/recovery',{})[0],400)
+        self.assertEqual(self.request('POST','/api/power/recovery',{'receipt':'A'*43})[0],400)
+        self.assertEqual(self.request('POST','/api/power/recovery',{'receipt':'A'*43},headers={'Origin':'https://untrusted.example'})[0],403)
+        self.assertEqual(self.request('GET','/api/power/recovery')[0],404)
+
     def test_updates_page_is_separate_and_details_require_admin(self):
         status,_,page=self.request('GET','/settings/updates')
         self.assertEqual(status,200);self.assertIn(b'/updates.js',page)

@@ -5,3 +5,5 @@ body.settings-view{height:auto;min-height:100dvh;display:block;overflow:auto}.se
 .settings-page textarea{display:block;width:100%;margin-top:7px;padding:10px;min-height:120px;background:#212529;color:#eee;border:1px solid #69717a;border-radius:2px;font:18px Inconsolata,"Source Sans Pro",sans-serif;resize:vertical}.settings-page textarea:focus{outline:2px solid #a4b5c5}
 
 #privacy-section{scroll-margin-top:190px}
+
+#power-confirm{max-width:620px;padding:24px;background:#2d353e;color:#d1d5d8;border:1px solid #89939c}#power-confirm::backdrop{background:#0009}#power-confirm button{margin:6px 8px 0 0}

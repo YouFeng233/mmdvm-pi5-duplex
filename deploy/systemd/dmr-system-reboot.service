@@ -1,7 +1,15 @@
 [Unit]
-Description=Administrator requested reboot after DMR system maintenance
+Description=Administrator confirmed DMR appliance reboot
+After=dmr-dashboard.service dmr-control.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemctl reboot --no-block
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -B -m dmr_dashboard.power execute
+TimeoutStartSec=20
 UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dmr-updates /run/lock

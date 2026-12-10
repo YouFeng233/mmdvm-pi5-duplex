@@ -97,6 +97,15 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if isinstance(operation,str) and operation.startswith('power_'):
+            if self.dry_run:return {'ok':False,'error':'模拟控制器不执行电源操作'}
+            from .power import Power
+            power=Power(self.maintenance_root);data=message.get('settings') or {}
+            if operation=='power_status' and not data:return power.status()
+            if operation=='power_prepare' and data=={}:return power.prepare()
+            if operation=='power_reboot' and isinstance(data,dict) and set(data)=={'confirmation'}:return power.queue(data['confirmation'])
+            if operation=='power_recovery' and isinstance(data,dict) and set(data)=={'receipt'}:return power.recovery(data['receipt'])
+            raise ValueError('电源请求字段无效')
         if operation == "maintenance_capabilities":
             from .remote import RemoteConfig
             return {"ok": True, "configuration_lock_schema": 1, "update_write_guard_schema": 1,

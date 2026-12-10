@@ -1,36 +1,54 @@
 #!/bin/sh
-# Dedicated copied image for emulator power-management verification only.
+# Disposable source-overlay experiment; never a published image or live card.
 set -eu
-base=/image/dmr-pi5-dev.img
+[ "$DMR_TEST_APP_OVERLAY" = 1 ]
+/bin/sh /project/scripts/prepare-gui-test-image.sh
 image=/output/dmr-pi5-dev.img
-[ -f "$base" ] && [ ! -b "$base" ]
-[ ! -e "$image" ] || { echo 'Refusing overwrite' >&2; exit 1; }
-cp --reflink=auto --sparse=always "$base" "$image"
-set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); assert b[510:]==b"\x55\xaa"; p=struct.unpack_from("<II",b,470); print(p[0]*512,p[1]*512)')
+set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); p=struct.unpack_from("<II",b,470); print(p[0]*512,p[1]*512)')
 root=$(mktemp -d)
 loop=$(losetup --find --show --offset "$1" --sizelimit "$2" "$image")
-cleanup() { umount "$root" 2>/dev/null || true; losetup -d "$loop"; rmdir "$root"; }
+cleanup() {
+ [ ! -e "$root/usr/sbin/policy-rc.d" ] || rm -f "$root/usr/sbin/policy-rc.d"
+ if [ -e "$root/etc/resolv.conf.dmr-power-original" ] || [ -L "$root/etc/resolv.conf.dmr-power-original" ]; then
+  rm -f "$root/etc/resolv.conf"; mv "$root/etc/resolv.conf.dmr-power-original" "$root/etc/resolv.conf"
+ fi
+ umount -R "$root" 2>/dev/null || true
+ losetup -d "$loop"; rmdir "$root"
+}
 trap cleanup EXIT INT TERM
 mount "$loop" "$root"
-[ -f "$root/etc/dmr-image.json" ]
-ROOT="$root" python3 - <<'PY'
+[ -f "$root/etc/dmr-ui-selftest-image" ]
+touch "$root/etc/dmr-power-selftest-image"
+mount --rbind /dev "$root/dev"; mount --make-rslave "$root/dev"
+mount -t proc proc "$root/proc"
+mount -t sysfs sysfs "$root/sys"
+mount -t tmpfs tmpfs "$root/run"
+cp -a "$root/etc/resolv.conf" "$root/etc/resolv.conf.dmr-power-original"
+rm "$root/etc/resolv.conf"; cp /etc/resolv.conf "$root/etc/resolv.conf"
+[ ! -e "$root/usr/sbin/policy-rc.d" ]
+printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"; chmod 755 "$root/usr/sbin/policy-rc.d"
+install -d -m 755 "$root/opt/dmr-power-test-source/deploy/netdata" "$root/opt/dmr-power-test-source/scripts"
+install -m 644 /project/deploy/netdata/* "$root/opt/dmr-power-test-source/deploy/netdata/"
+install -m 755 /project/scripts/install-netdata.sh "$root/opt/dmr-power-test-source/scripts/"
+chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-power-test-source/scripts/install-netdata.sh
+chroot "$root" /usr/bin/env PYTHONPATH=/opt/dmr-dashboard python3 -B - <<'PY'
 from pathlib import Path
-import os
-r=Path(os.environ['ROOT'])
-for parent in ('etc/systemd','usr/lib/systemd'):
- for p in (r/parent).glob('system.conf*/*'):
-  if p.is_file():
-   for line in p.read_text(errors='replace').splitlines():
-    if 'Watchdog' in line:print(str(p.relative_to(r))+': '+line)
+import grp,json,os
+from dmr_dashboard.settings import DEFAULTS,render
+root=Path('/etc/mmdvm-dmr')
+settings={**DEFAULTS,'callsign':'N0CALL','dmr_id':1,'network_enabled':False,'oled_enabled':False,'hotspot_password':''}
+files=render(settings)
+for name in ('Host.ini','Gateway.ini'):
+ text=files[name]
+ if name=='Host.ini':
+  assert 'Protocol=uart' in text
+  text=text.replace('Protocol=uart','Protocol=null')
+ p=root/name;p.write_text(text);p.chmod(0o640);os.chown(p,0,grp.getgrnam('mmdvm').gr_gid)
+(root/'settings.json').write_text(json.dumps(settings));(root/'settings.json').chmod(0o600)
+(root/'configured').touch()
+(root/'OLED.json').write_text('{"enabled":false}');(root/'OLED.json').chmod(0o640);os.chown(root/'OLED.json',0,grp.getgrnam('dmr-oled').gr_gid)
 PY
-printf "TEST ONLY\n" > "$root/etc/dmr-power-selftest-image"
-install -d -m 755 "$root/etc/systemd/system.conf.d"
-cat > "$root/etc/systemd/system.conf.d/zzzz-dmr-qemu.conf" <<'EOF'
-# QEMU power test only: its watchdog model resets immediately when armed.
-[Manager]
-RuntimeWatchdogSec=0
-RuntimeWatchdogPreSec=0
-RebootWatchdogSec=0
-KExecWatchdogSec=0
-EOF
+chroot "$root" systemctl enable mmdvm-dmr-gateway.service mmdvm-dmr-host.service netdata.service
+chroot "$root" systemctl disable dmr-ids-update.timer dmr-oled.service
+install -m 755 /project/scripts/power-boot-selftest.py "$root/usr/local/sbin/dmr-boot-selftest"
 sync

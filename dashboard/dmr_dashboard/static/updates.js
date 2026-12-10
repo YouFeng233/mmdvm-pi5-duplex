@@ -43,7 +43,7 @@
   $("system-plan").disabled=!available||["downloading","installing","needs_attention"].includes(job.phase);
   $("system-install").disabled=!available||!plan?.packages?.length||!["planned","needs_attention","installing"].includes(job.phase)||(job.phase==="planned"&&Date.now()/1000>=plan.expires_at);
   $("system-install").textContent=t(job.phase==="needs_attention"?"继续未完成的系统更新":"按以上计划更新系统包");
-  $("system-reboot").disabled=!available||job.phase!=="succeeded"||!job.reboot_required;
+  $("system-reboot").disabled=!online;
   set("system-reboot-note",job.reboot_required?t("需要重启设备才能完成更新；不会自动重启。"):plan?.reboot_expected?t("此计划预计需要重启，安装后可手动重启。"):plan&&!plan.packages.length?t("当前没有可用的系统更新"):"");
   const result=data.last_result;
   set("last-update",result?(result.version?result.version+" · ":"")+t(result.installed?"安装已完成":result.kept_committed_program?"恢复已完成，保留新版本":"恢复已完成，使用旧版本"):t("暂无维护记录"));
@@ -96,11 +96,12 @@
   }catch(error){if(uploadId){try{await post("/api/updates/upload/cancel",{upload_id:uploadId});}catch{}uploadId="";}set("upload-state",error.message||t("上传或校验失败"));}
   finally{submitting=false;$("cancel-upload").disabled=true;refresh();}
  });
- for(const [id,action] of [["system-plan","plan"],["system-install","install"],["system-reboot","reboot"]])$(id).addEventListener("click",async()=>{
+ for(const [id,action] of [["system-plan","plan"],["system-install","install"]])$(id).addEventListener("click",async()=>{
   if(submitting||!online||$(id).disabled)return;submitting=true;$(id).disabled=true;
   try{await post("/api/updates/system/"+action,action==="install"?{plan_id:currentSystemPlan}:{});set("system-update-state",t(action==="reboot"?"已请求重启，请稍后重新连接":"维护任务已提交"));}
   catch(error){set("system-update-state",error.message||t("更新任务未能提交"));}finally{submitting=false;later();}
  });
+ $("system-reboot").addEventListener("click",()=>{location.href="/settings/power";});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
  refresh();
 })();
