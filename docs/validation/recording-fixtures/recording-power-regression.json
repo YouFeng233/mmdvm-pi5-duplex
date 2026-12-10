@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "scope": "Isolated containers: ARM64 recorder tests and native Linux power, controller, HTTP and localization tests; not a full kernel/NFS queue reboot or physical RF acceptance",
+  "test_suites": {
+    "arm64_recording": 110,
+    "linux_power": 35,
+    "linux_control_socket": 4,
+    "linux_http": 17,
+    "linux_i18n_build": 2
+  },
+  "total": 168,
+  "all_recording_tests_executed_no_skips": true,
+  "physical_hotspot_changed": false,
+  "source_sha256": {
+    "dashboard/dmr_dashboard/maintenance.py": "72666175509cf7840c836c7b7c00975607fc1b8ca81bc23ce476c049fee8229b",
+    "dashboard/dmr_dashboard/power.py": "f9ef323cc8a0907c36fb490c2183f36712c5e4ddcfe118e62d909285cc24576c",
+    "dashboard/dmr_dashboard/control.py": "216f3259c440211f367b4a8b8085c40f94468f88b6c89d5283a780a2d1ba8e99",
+    "dashboard/dmr_dashboard/recording_archiver.py": "08100e1ea9c9d91bc5c7db70d37dbc7492497fa366071aa98a48f53c8f90a423",
+    "dashboard/tests/test_power.py": "1c5795022d03c05929e43ebf04ca716ee110e06e24bd712a18d14de12104b6f3",
+    "dashboard/tests/test_control_socket.py": "c7807e556af2e0bab1bdd6e3d2568279f42115e591d31eadf61a681bb347dcb9",
+    "tests/test_recording_archiver.py": "020d83e7c33b4f7032f43407b82e9daa36e93dad9b94c7df629e769028125611",
+    "tests/test_recording_vm_guards.py": "52939dba723e0c2500ec56bd890212248694e0d7e813a30de8325696004b28b9"
+  },
+  "notes": [
+    "Expected injected I/O failures log errors while the regression suite passes.",
+    "ARM64 user-mode emulation could not report packet statistics: no zero-drop claim.",
+    "VM guest rejection guards are included in ARM64 recording suite; combined kernel test remains separate."
+  ]
+}

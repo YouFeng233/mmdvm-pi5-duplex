@@ -1,0 +1,179 @@
+{
+  "qemu_exit_code": 0,
+  "guest_report": {
+    "passed": true,
+    "checks": {
+      "marked_disposable_arm64_null_guest_only": true,
+      "isolated_qemu_usb_driver": true,
+      "only_nfs_host_route_without_default": true,
+      "isolated_host_nfs_running": true,
+      "nfs_initially_unmounted_and_local_empty": true,
+      "bootstrap_test_admin": true,
+      "admin_login": true,
+      "install_real_recording_component": true,
+      "admin_enables_only_authorized_two_slot_recording_and_nfs": true,
+      "real_recorder_dedicated_nonroot_uid": true,
+      "real_recorder_capability_only_net_raw": true,
+      "recorder_excluded_from_privileged_web_group": true,
+      "only_fixed_synthetic_vectors": true,
+      "synthetic_emitter_no_ptt_idle_gap": true,
+      "separate_two_slots_not_duplicated": true,
+      "authenticated_pcm_wav_readable": true,
+      "two_point_four_second_non_silent_pcm": true,
+      "real_local_sqlite_queue_pending_without_nas": true,
+      "no_unmounted_local_fallback_written": true,
+      "netdata_enabled_in_combined_test": true,
+      "web_reboot_confirmation_prepared": true,
+      "confirmed_web_reboot_accepted": true,
+      "actual_kernel_boot_id_changed": true,
+      "recovery_receipt_proves_services_restored": true,
+      "admin_and_config_survive": true,
+      "original_pending_calls_survive_reboot": true,
+      "real_queue_payloads_survive_reboot": true,
+      "wav_survives_13be1221d67e466b83d5a3236d48cc67": true,
+      "wav_survives_d23f94b8d5ee4c4f8f2497773e35eafc": true,
+      "dmr-dashboard_restored": true,
+      "dmr-control_restored": true,
+      "mmdvm-dmr-host_restored": true,
+      "mmdvm-dmr-gateway_restored": true,
+      "netdata_restored": true,
+      "dmr-recording_restored": true,
+      "controller_no_unexpected_restarts": true,
+      "real_kernel_nfs4_mounted_after_pending_recovery": true,
+      "real_nonroot_unit_backfills_preserved_queue": true,
+      "remote_wav_hash_d23f94b8d5ee4c4f8f2497773e35eafc": true,
+      "remote_metadata_matches_d23f94b8d5ee4c4f8f2497773e35eafc": true,
+      "remote_wav_hash_13be1221d67e466b83d5a3236d48cc67": true,
+      "remote_metadata_matches_13be1221d67e466b83d5a3236d48cc67": true,
+      "no_duplicate_remote_files_or_parts": true,
+      "host_nfs_pause_acknowledged": true,
+      "nfs_outage_keeps_capture_and_writer_ready": true,
+      "nfs_write_busy_blocks_power_readiness": true,
+      "web_reboot_prepare_rejected_during_nfs_write": true,
+      "web_health_and_local_playback_survive_nfs_outage": true,
+      "host_nfs_resume_acknowledged": true,
+      "actual_arm_unit_auto_backfills_after_nas_returns": true,
+      "remote_wav_hash_d3e850a567c341eaa65628ecf11045da": true,
+      "remote_metadata_matches_d3e850a567c341eaa65628ecf11045da": true,
+      "remote_wav_hash_5c7593329a65462faf8d4dbbff6476d0": true,
+      "remote_metadata_matches_5c7593329a65462faf8d4dbbff6476d0": true,
+      "already_archived_wavs_not_rewritten": true,
+      "kernel_tap_reports_available_fixture_statistics": true,
+      "synthetic_recording_path_no_reported_drops": true,
+      "underlying_local_nfs_directory_still_empty": true
+    },
+    "scope": "Real ARM64 kernel/systemd recording unit, synthetic two-slot DMR, authenticated Web kernel reboot, durable archive queue and isolated NFS outage; not physical Pi5 RF or intelligible handset speech",
+    "archive_queue_kernel_reboot_tested": true,
+    "enabled_netdata_restored": true,
+    "physical_hotspot_changed": false
+  },
+  "schema": 1,
+  "passed": true,
+  "host_checks": {
+    "qemu_exited_zero": true,
+    "orderly_powerdown": true,
+    "container_exited_without_oom": true,
+    "no_external_network_or_published_ports": true,
+    "independent_nas_wav_json_verified": true,
+    "independent_local_db_and_nas_match": true,
+    "durable_queue_all_four_archived": true,
+    "power_record_lists_six_services": true,
+    "deployed_guest_fixture_matches_published_source": true
+  },
+  "guest_check_count": 58,
+  "host_check_count": 9,
+  "kernel": "6.18.65+rpt-rpi-v8",
+  "architecture": "aarch64",
+  "machine": "QEMU raspi4b, 2 GiB, 4 CPUs; not physical Pi5",
+  "deployed_guest_source_sha256": {
+    "maintenance.py": "ef6c1be9775063c96d958ca4324cd8737b6ebfff9ab6ef5d3a8f53b9a4ab5809",
+    "power.py": "f9ef323cc8a0907c36fb490c2183f36712c5e4ddcfe118e62d909285cc24576c",
+    "control.py": "216f3259c440211f367b4a8b8085c40f94468f88b6c89d5283a780a2d1ba8e99",
+    "recording_archiver.py": "99510e30a1169f1c175292d56754a85bf413e86d934a096f0f79842cb3ac3cb1",
+    "recording_archive.py": "d8326a2e5a068dac726146731940b9be7bbf79f55653662ffd31bd58baf78c84",
+    "recording_service.py": "bf8abbfb3aa217eb7fda70012271fd95de1d565032aef5d7d4f5f83393668b61",
+    "recording_nfs.py": "7d6272ba5aeae702f80619cc8e7c178f5a95330a149dc14b2c65a0bc5b3b2f45",
+    "recording_store.py": "05201b9df51f84c5e49c03154aa117844aa86b730f27a6095f63e7cb5183fe1e",
+    "vocoder/libdmr-audio.so": "a44b122f6b775a4417769fd29bbcb7cab7cfcd43f73423a7b1d7fcafc497b8a2",
+    "guest_fixture": "0aed69ebd09a37b70420e5c3dc80e85641e89b14c4117283f14e2c799ff2b006"
+  },
+  "independent_export": {
+    "passed": true,
+    "independent_host_file_count": 8,
+    "rows": [
+      {
+        "id": "13be1221d67e466b83d5a3236d48cc67",
+        "owner": "13a53482a9ca4b589b133dd940c9d9be",
+        "slot": 2,
+        "direction": "NET",
+        "wav_sha256": "f54dda76acb5046d4ccbd7e00f40b33131cc1705fb56b9682a93935f03c7dafb",
+        "wav_bytes": 38444,
+        "metadata_sha256": "db1559b3cfb86402ed2ab562396e5570992f417a3b117a2ca1f22b8f60dfa68d"
+      },
+      {
+        "id": "5c7593329a65462faf8d4dbbff6476d0",
+        "owner": "13a53482a9ca4b589b133dd940c9d9be",
+        "slot": 2,
+        "direction": "NET",
+        "wav_sha256": "f54dda76acb5046d4ccbd7e00f40b33131cc1705fb56b9682a93935f03c7dafb",
+        "wav_bytes": 38444,
+        "metadata_sha256": "128f043b8c42ca7c01bc569066311a4b630c134a507b52702247ac920bb67d17"
+      },
+      {
+        "id": "d23f94b8d5ee4c4f8f2497773e35eafc",
+        "owner": "13a53482a9ca4b589b133dd940c9d9be",
+        "slot": 1,
+        "direction": "RF",
+        "wav_sha256": "3959fe3e09780099065fc34a64898dc7abf3a4904337ddd5d8d9f8e37737ede6",
+        "wav_bytes": 38444,
+        "metadata_sha256": "48cec8f7926e401b287a19b49a5d56c4f07a02203bd1e0a4338511bb203809d7"
+      },
+      {
+        "id": "d3e850a567c341eaa65628ecf11045da",
+        "owner": "13a53482a9ca4b589b133dd940c9d9be",
+        "slot": 1,
+        "direction": "RF",
+        "wav_sha256": "3959fe3e09780099065fc34a64898dc7abf3a4904337ddd5d8d9f8e37737ede6",
+        "wav_bytes": 38444,
+        "metadata_sha256": "2a28dbe474d2d428599bbf279c774e18f36bc2ec51594ca15d3341b56a731e04"
+      }
+    ]
+  },
+  "source_sha256": {
+    "scripts/prepare-recording-nfs-reboot-image.sh": "f0c031e1de4019f1667e10617fcdc36ad6e846d66e2c94fde7f66a5236e9e1ae",
+    "scripts/test-fixtures/recording-nfs-reboot-guest.py": "0aed69ebd09a37b70420e5c3dc80e85641e89b14c4117283f14e2c799ff2b006",
+    "scripts/test-fixtures/recording-nfs-reboot-runner.py": "fa3aacda8a8a18e1b691a7c1a778f6a761c8328b92603044ac8e4f831f6b71e4"
+  },
+  "resources": {
+    "recording_memory_current_bytes": 18345984,
+    "recording_memory_peak_bytes": 32976896,
+    "recording_cumulative_cpu_nsec": 21752175000,
+    "recording_tasks": 6,
+    "recording_restarts": 0,
+    "scope": "Emulated second-boot service counters; not physical Pi5 overhead or steady-state CPU percentage"
+  },
+  "capture": {
+    "application_queue_drops": 0,
+    "kernel_received_packets": 84,
+    "kernel_dropped_packets": 0,
+    "scope": "Synthetic fixture second-boot capture only. Host network log separately reported 2% synthetic packet loss; not zero RF/forwarding loss acceptance."
+  },
+  "notes": [
+    "Netdata enabled and its HTTP endpoint checked after real Web-confirmed kernel reboot. No real hotspot rebooted.",
+    "Clock rollback during emulated reboot initially returned clock_ready false; recovery waited without discarding the receipt.",
+    "The deployed archiver predates only the normal-lock-contention warning deferral in c2cfefc. That later branch is covered by the separate recording-power-regression suite; deployed file hashes are retained.",
+    "Earlier seven failed attempts retained privately: worker pre-admission failure with unspecified lock; CRLF shebang; definite busy confirmation rejection; synthetic sender 1.581-second gap; English busy response; radio preflight rejection; generic controller error not reproduced in successful run.",
+    "No intelligible handset speech, Motorola vendor-FID compatibility, physical RF uplink/downlink or Pi recording overhead acceptance is claimed."
+  ],
+  "preparation_check": {
+    "passed": true,
+    "checks": {
+      "five_disposable_markers": true,
+      "null_controller_only": true,
+      "installed_guest_matches_source": true,
+      "lf_shebang_compiles": true,
+      "dtb_matches_successful_kernel_test": true
+    },
+    "scope": "Fresh preparation wrapper and read-only contents checked; no second kernel boot of this prepared copy"
+  }
+}

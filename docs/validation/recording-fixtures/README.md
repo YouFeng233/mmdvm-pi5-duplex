@@ -59,3 +59,13 @@ nfs-arm64-kernel-probe.json passed 11 guest and 5 host checks, including real
 NFSv4.1, directory fsync and non-root systemd namespace I/O. Netdata was masked
 for this prerequisite probe; it does not prove the combined six-service archive
 queue reboot requirement. See ../../nfs-kernel-validation.md.
+
+
+The separate nfs-arm64-queue-reboot.json now passes 58 guest and 9 host checks:
+real non-root recording, two pending SQLite entries through authenticated Web
+kernel reboot, all six services including enabled Netdata restored, local
+playback during NAS outage, automatic idempotent backfill, and independent
+post-shutdown local/NAS byte verification. Exact deployed hashes are retained.
+This is a synthetic ARM64 VM result, not physical Pi5 RF or intelligible speech.
+See ../../nfs-reboot-validation.md for failures, resource counters and limits.
+recording-power-regression.json records 168 passing regression tests separately.

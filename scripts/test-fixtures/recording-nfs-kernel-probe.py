@@ -70,6 +70,13 @@ def main():
  return {'passed':all(checks.values()),'checks':checks,'kernel':platform.release(),'architecture':platform.machine(),
          'scope':'Real ARM64 kernel NFS mount and non-root systemd namespace prerequisite, not archive queue reboot or physical Pi RF',
          'archive_queue_reboot_tested':False,'netdata_masked_for_prerequisite_probe':True,'physical_hotspot_changed':False}
+# Refuse before failure diagnostics, result writes or poweroff. Rejected
+# unmarked machines must not enter guest-only cleanup.
+if not (os.geteuid()==0 and platform.machine()=='aarch64'
+ and 'dmr.nfs_probe=1' in Path('/proc/cmdline').read_text()
+ and all(Path('/etc/'+x).is_file() for x in ('dmr-ui-selftest-image','dmr-power-selftest-image','dmr-recording-selftest-image','dmr-nfs-probe-image'))
+ and 'Protocol=null' in Path('/etc/mmdvm-dmr/Host.ini').read_text()):
+ raise SystemExit('Requires an explicitly marked disposable ARM64 NFS prerequisite guest')
 try:report=main()
 except Exception as error:
  report={'passed':False,'checks':checks,'error':type(error).__name__+': '+str(error)}
