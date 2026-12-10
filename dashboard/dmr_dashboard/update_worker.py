@@ -105,8 +105,11 @@ class SystemdServices:
         self._validate(units)
         # Holding RefUnit prevents inactive oneshot garbage collection. This
         # also allows clearing retained start counters without guessing Result.
-        with self.referencer(units):
-            self._change('reset-failed',units)
+        # The preparer queues the recorder in ExecStartPost. A durable system
+        # fence may have exhausted that child's restart limit after boot.
+        reset_units=(*units,RECORDING[0]) if RECORDING[1] in units and RECORDING[0] not in units else units
+        with self.referencer(reset_units):
+            self._change('reset-failed',reset_units)
             self._change('start',units)
     @staticmethod
     def _validate(units):

@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "scope": "Real signed localhost APT/dpkg and two ARM64 QEMU kernel/systemd boots; controlled SIGKILL followed by orderly shutdown, synthetic package and PCM records.",
+  "passed": true,
+  "kernel_checks": {
+    "two_pending_synthetic_recordings_seeded": true,
+    "initial_fake_package_version_one": true,
+    "actual_recorder_is_nonroot": true,
+    "actual_signed_apt_upgrade_succeeds": true,
+    "recorder_restored_after_upgrade": true,
+    "upgrade_preserves_radio": true,
+    "upgrade_preserves_files_and_pending_queue": true,
+    "reset_requires_completed_job_11111111111111111111111111111111": true,
+    "reset_only_fake_package_11111111111111111111111111111111": true,
+    "real_dpkg_postinst_failure_retained": true,
+    "failure_keeps_recorder_stopped": true,
+    "failure_does_not_lose_pending_audio": true,
+    "same_plan_repairs_real_halfconfigured_package": true,
+    "repair_preserves_radio_and_queue": true,
+    "reset_requires_completed_job_22222222222222222222222222222222": true,
+    "reset_only_fake_package_22222222222222222222222222222222": true,
+    "actual_worker_sigkill": true,
+    "sigkill_after_verified_package_phase": true,
+    "sigkill_keeps_durable_fence": true,
+    "sigkill_preserves_radio_and_data": true,
+    "actual_second_kernel_boot": true,
+    "persistent_fence_survives_boot": true,
+    "volatile_pause_did_not_survive_boot": true,
+    "recorder_start_blocked_but_web_ready": true,
+    "files_and_queue_survive_actual_boot": true,
+    "resume_does_not_replay_verified_apt_install": true,
+    "restored_after_actual_boot": true,
+    "restoration_clears_both_pauses": true,
+    "boot_recovery_preserves_radio": true,
+    "boot_recovery_preserves_files_and_queue": true
+  },
+  "kernel_check_count": 30,
+  "boots": 2,
+  "qemu_exit_codes": [
+    0,
+    0
+  ],
+  "environment": {
+    "machine": "raspi4b ARM64 emulation",
+    "guest_ram_bytes": 2147483648,
+    "virtual_cpus": 4,
+    "container_memory_limit_bytes": 3221225472,
+    "container_cpu_limit": 4,
+    "network_devices": [
+      "lo"
+    ],
+    "radio_controller": "NullController",
+    "physical_pi_changed": false,
+    "actual_kernel_package_replaced": false
+  },
+  "fixture": {
+    "package": "linux-dmr-system-selftest",
+    "versions": [
+      "1.0",
+      "2.0"
+    ],
+    "recordings": 2,
+    "recording_content": "Synthetic PCM WAV/JSON and pending SQLite archive queue; capture disabled",
+    "recorder_nonroot": true,
+    "nfs": "Synthetic unavailable target; no NAS writes",
+    "temporary_test_key_not_for_production": true
+  },
+  "source_sha256": {
+    "dashboard/dmr_dashboard/system_updates.py": "f660ff5e9e30526973794f923cf6b67f222c65241a636d7d34dcbeb953de6677",
+    "dashboard/dmr_dashboard/update_worker.py": "e8bc2fabebae6686b3c594b56d8f6686a33a7ab30a93978ac36e3009154ff72b",
+    "dashboard/dmr_dashboard/recording_component.py": "2058adad0e7d2cd2c633edb81fa6699b19708423105fb940f819d1ffd0caddba",
+    "dashboard/dmr_dashboard/recording_config.py": "29924b28d2f6ad44004f9165b3994b56084624d13add2c53507ce22069bd38d1",
+    "dashboard/dmr_dashboard/recording_manager.py": "1c52590538e9d6d6c3da7b8d68d645040a2bb074da4855bf9c957359fa96a1ef",
+    "dashboard/dmr_dashboard/recording_service.py": "fad8df27f00dcb94e2d75a20c58b12d4309ee6eeb00114e59b4e52830bd5e77f",
+    "dashboard/dmr_dashboard/recording-system-interface.json": "c47bd4517e8da84d941696bdb609394320cb7fcb981220b238c962e269f69996",
+    "scripts/prepare-recording-application.py": "e8d74a414b801e812a958772dbf4d5f5bb8b3e342771f6882b49e93210430b8f"
+  },
+  "fixture_source_sha256": {
+    "scripts/test-fixtures/build-system-recording-repo.py": "20d277a9e24f61257a0feffe16b7d5a8730f2543b69ed381eddf080478e97d9f",
+    "scripts/test-fixtures/prepare-system-recording-root.py": "b94b791dff5d369b9b48e1aa59acafa2fcfa32a3eff0ee136b7d0b589399ea92",
+    "scripts/test-fixtures/prepare-system-recording-test.sh": "2332a9718ff815eeee8968beadc878857604a061e611622dd93c55ca9c1144e4",
+    "scripts/test-fixtures/revise-system-recording-root.py": "e569f1eea3f1dfc0100ab51a38c84126e94b70606dfebd1470408832a0efdb35",
+    "scripts/test-fixtures/revise-system-recording-test.sh": "a538c5008888b6f09565b89ead363e87621b398e939e1ba435cebb528dc85019",
+    "scripts/test-fixtures/system-recording-guest.py": "bebcab672a6664ee72932a9953f5e14d277f8a7cc00cd2f380cbf4bd1d6b3fb5",
+    "scripts/test-fixtures/system-recording-runner.py": "c93b551e7ac168ad546325bbd398471c8c4d4bddf1066a01de82733585d75bf8",
+    "scripts/test-fixtures/system-recording-worker.py": "1623163f64e3f30e55255c47803d15275e944a51a778c9aa267187d8ff588b39",
+    ".gitattributes": "7d765187d38ef848054077a59e03bc01996355b5844bba5369f657cb83260b68",
+    "dashboard/tests/test_update_worker.py": "7387e4ab09b143159cdb96b532edafd3cf4a8c740fca863d767e98a515782823",
+    "tests/test_recording_vm_guards.py": "f90d0cf846639355373009f0fb678a4a6e344bc9741dab1bf0858520b0899fa7"
+  },
+  "prepared_base_frozen_files_sha256": {
+    "usr/lib/dmr-updater/dmr_dashboard/__init__.py": "ee80f71744a173fc05ab3beba1a2d746e03e5d7d84167a8e4ecdcf7450b2a260",
+    "usr/lib/dmr-updater/dmr_dashboard/app_transaction.py": "4c6cc94fe38c8ef3e822549e33788611372b9bfd01bd0f7f855d9d80f368f3a0",
+    "usr/lib/dmr-updater/dmr_dashboard/config_snapshot.py": "716e64713eeec8c8d399015cc7d0badd5e98c1c43c9988551696db787eb36a0b",
+    "usr/lib/dmr-updater/dmr_dashboard/device_profile.py": "6ee815ac80ff43ce0d45d5077c6d3098de172125bc60fd6227ce3cf2ee37da3f",
+    "usr/lib/dmr-updater/dmr_dashboard/maintenance.py": "72666175509cf7840c836c7b7c00975607fc1b8ca81bc23ce476c049fee8229b",
+    "usr/lib/dmr-updater/dmr_dashboard/native_update.py": "e7c13f38926483b280f80f40f5560ffc02992541a73b28595735bc401c20fc44",
+    "usr/lib/dmr-updater/dmr_dashboard/system_updates.py": "f660ff5e9e30526973794f923cf6b67f222c65241a636d7d34dcbeb953de6677",
+    "usr/lib/dmr-updater/dmr_dashboard/update_bundle.py": "dd1c2961ccef8f99ee31014810cd69f0da83141cef864e5fd5fe8349827e6fa6",
+    "usr/lib/dmr-updater/dmr_dashboard/update_worker.py": "e8bc2fabebae6686b3c594b56d8f6686a33a7ab30a93978ac36e3009154ff72b",
+    "usr/lib/dmr-updater/entry.py": "6771828545b2b667ae9800885ae7f949b023de026da068a7ceb1d4c93388395a",
+    "usr/lib/dmr-updater/system-entry.py": "67ad441bc7ef4f35a9da7c555021aa556b1c5d8165545d7e0c849e14e125383d",
+    "usr/local/sbin/dmr-app-update": "3bdfe499fc626c6781449c5b05c2cae46e7359bc14bfb3db501b75dd3c3cde5e",
+    "usr/local/sbin/dmr-system-update": "81d1d79e3ed642a08501fd04eb76cd7899ed312dd2faf18875901367646e0821"
+  },
+  "prepared_base_audit_scope": "Read-only audit of the stopped prepared raw base; guest two-boot results are separate",
+  "arm64_userspace_groups": {
+    "backend": {
+      "case": "backend",
+      "exit_code": 0,
+      "tests": 28,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    },
+    "coordinator": {
+      "case": "coordinator",
+      "exit_code": 0,
+      "tests": 55,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    },
+    "runtime": {
+      "case": "runtime",
+      "exit_code": 0,
+      "tests": 103,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    }
+  },
+  "host_rejection_tests": {
+    "tests": 20,
+    "passed": true,
+    "scope": "Reject unmarked host/live roots before commands or mutations"
+  },
+  "previous_failed_attempts": [
+    {
+      "attempt": 1,
+      "passed": false,
+      "boots": 1,
+      "checks_passed": 3,
+      "finding": "CRLF shell entry prevented Linux execution; LF attribute added."
+    },
+    {
+      "attempt": 2,
+      "passed": false,
+      "boots": 1,
+      "checks_passed": 3,
+      "finding": "Test source referenced the Debian gpg compatibility symlink; policy rejected it."
+    },
+    {
+      "attempt": 3,
+      "passed": false,
+      "boots": 1,
+      "checks_passed": 3,
+      "finding": "Diagnostic confirmed key symlink rejection; test source changed to regular pgp."
+    },
+    {
+      "attempt": 4,
+      "passed": false,
+      "boots": 1,
+      "checks_passed": 3,
+      "finding": "APT update returned 100 with inherited official lists. Full stderr was not exported; subsequent isolated run cleared inherited list files."
+    },
+    {
+      "attempt": 5,
+      "passed": false,
+      "boots": 1,
+      "checks_passed": 8,
+      "finding": "Real upgrade passed; test-only baseline reset hit the NFS worker lock. Reset now waits for that existing lock."
+    },
+    {
+      "attempt": 6,
+      "passed": false,
+      "boots": 2,
+      "checks_passed": 25,
+      "finding": "First boot passed including dpkg repair and SIGKILL; second boot reproduced recorder start-limit failure. Production backend fixed before attempt 7."
+    }
+  ],
+  "test_host_recovery": {
+    "failed_new_clone_due_to_host_space": true,
+    "disposable_failed_volumes_removed": [
+      "dmr-system-recording-v1-image",
+      "dmr-system-recording-v3-image"
+    ],
+    "retained_audited_lab_volume": "dmr-system-recording-v2-image",
+    "loop_cleanup_fixed": true,
+    "host_clone_space_floor_bytes": 16106127360
+  },
+  "not_verified": [
+    "Physical Pi installation/reboot",
+    "Kernel/firmware replacement",
+    "Abrupt power loss",
+    "E8628i RF speech/browser listening",
+    "Pi 5 performance/real forwarding drops",
+    "Actual NAS availability in this run"
+  ]
+}

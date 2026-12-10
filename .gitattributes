@@ -50,3 +50,5 @@ scripts/test-fixtures/recording-signal-encoder.cpp text eol=lf
 *.tmpfiles text eol=lf
 
 deploy/bin/dmr-* text eol=lf
+
+deploy/dmr-system-update text eol=lf

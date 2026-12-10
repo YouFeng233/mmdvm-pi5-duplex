@@ -62,3 +62,24 @@ class VMGuestGuardTests(unittest.TestCase):
 
     def test_system_apt_repo_builder_refuses_before_keys_packages_or_output(self):
         self.reject('build-system-recording-repo.py')
+
+    def test_system_recording_guest_rejects_before_power_action(self):
+        self.reject('system-recording-guest.py')
+    def test_system_recording_worker_rejects_before_apt(self):
+        self.reject('system-recording-worker.py')
+    def test_system_recording_runner_rejects_before_image_creation(self):
+        self.reject('system-recording-runner.py')
+    def test_system_recording_preparer_refuses_live_root(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/prepare-system-recording-root.py'
+        spec=importlib.util.spec_from_file_location('rejected_system_recording_prepare',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.prepare(Path('/'))
+    def test_system_recording_revision_refuses_live_root(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/revise-system-recording-root.py'
+        spec=importlib.util.spec_from_file_location('rejected_system_recording_revision',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.revise(Path('/'))

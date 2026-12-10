@@ -212,7 +212,7 @@ class SystemdServiceValidationTests(unittest.TestCase):
         @contextmanager
         def reference(units):
             nonlocal held
-            self.assertEqual(units,(RECORDING[1],));held=True
+            self.assertEqual(units,(RECORDING[1],RECORDING[0]));held=True
             try:yield
             finally:held=False
         def run(args,**kwargs):
@@ -222,6 +222,18 @@ class SystemdServiceValidationTests(unittest.TestCase):
         SystemdServices(run,referencer=reference).start((RECORDING[1],))
         self.assertEqual([c[1] for c in calls],['reset-failed','start']);self.assertFalse(held)
 
+    def test_preparer_can_queue_recorder_after_its_boot_restart_limit(self):
+        from dmr_dashboard.update_worker import RECORDING
+        limited=set(RECORDING);calls=[]
+        def run(args,**kwargs):
+            calls.append(args)
+            if args[1]=='reset-failed':limited.difference_update(args[2:])
+            if args[1]=='start' and RECORDING[1] in args[2:] and RECORDING[0] in limited:
+                raise subprocess.CalledProcessError(1,args,stderr='Child start limit reached')
+            return subprocess.CompletedProcess(args,0,'')
+        self.backend(run).start((RECORDING[1],))
+        self.assertFalse(limited)
+        self.assertEqual(calls[-1],['/usr/bin/systemctl','start',RECORDING[1]])
     def test_inactive_start_counter_is_cleared_before_first_start(self):
         limited=True;calls=[]
         def run(args,**kwargs):
