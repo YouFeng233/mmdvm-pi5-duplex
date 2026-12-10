@@ -27,12 +27,21 @@
     "remount_revalidates_without_duplicates": true,
     "foreign_final_file_is_never_overwritten": true,
     "foreign_conflict_never_publishes_commit_json": true,
-    "success_removes_its_own_part_files": true
+    "success_removes_its_own_part_files": true,
+    "durable_queue_remote_commit_without_ack_stays_pending": true,
+    "durable_queue_reopen_rejects_old_attempt": true,
+    "real_child_receipt_commits_queue_and_index": true,
+    "lost_ack_retry_preserves_existing_remote_pair": true,
+    "offline_queue_failure_remains_protected": true,
+    "offline_queue_backoff_survives_store_reopen": true,
+    "restored_mount_queue_retry_commits_real_pair": true
   },
-  "scope": "Real kernel NFSv4, loopback Ganesha, child processes and local authenticated HTTP; not the app archive queue or Pi RF acceptance",
+  "scope": "Real kernel NFSv4, loopback Ganesha, child processes and local authenticated HTTP; manual durable queue transactions; not an automatic app scheduler, kernel queue reboot or Pi RF acceptance",
   "architecture": "x86_64",
   "nfs_server_version": "6.5-5",
   "application_nfs_enabled": false,
-  "persistent_parent_queue_tested": false,
+  "persistent_queue_store_reopen_tested": true,
+  "automatic_archive_scheduler_tested": false,
+  "archive_queue_kernel_reboot_tested": false,
   "physical_hotspot_changed": false
 }

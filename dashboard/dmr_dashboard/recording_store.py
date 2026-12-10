@@ -14,6 +14,7 @@ import threading
 import time
 import uuid
 import wave
+from .recording_config import archive_target as validate_archive_target
 
 _ID=re.compile(r'[0-9a-f]{32}')
 _REL=re.compile(r'\d{4}-\d{2}-\d{2}/([0-9a-f]{32})')
@@ -88,12 +89,14 @@ def shared_write_lock(path,*,timeout=0):
     finally:os.close(fd)
 
 class RecordingStore:
-    def __init__(self,directory,write_lock='/run/lock/dmr-recording-writes.lock',wall=time.time,*,expected_owner=None,archive_required=False):
+    def __init__(self,directory,write_lock='/run/lock/dmr-recording-writes.lock',wall=time.time,*,expected_owner=None,archive_required=False,archive_target=None):
         self.directory=Path(directory)
         if expected_owner is not None and not (self.directory/'.dmr-recordings.json').is_file():
             raise ValueError('Historical recording root is unavailable')
         if type(archive_required) is not bool:raise ValueError('Invalid archive requirement')
         self.archive_required=archive_required
+        if archive_target is not None and not archive_required:raise ValueError('Archive destination requires explicit archiving')
+        self.archive_target=None if archive_target is None else validate_archive_target(archive_target)
         _secure_directory(self.directory)
         self.identity=(self.directory.stat().st_dev,self.directory.stat().st_ino)
         self.write_lock=Path(write_lock);self.wall=wall
@@ -137,6 +140,10 @@ class RecordingStore:
                 private INTEGER NOT NULL,duration REAL NOT NULL,bytes INTEGER NOT NULL,
                 relative TEXT NOT NULL UNIQUE,wav_sha256 TEXT NOT NULL,
                 archive TEXT NOT NULL,metadata TEXT NOT NULL)""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS recording_archives(
+                id TEXT PRIMARY KEY,payload TEXT NOT NULL,attempt TEXT,
+                failures INTEGER NOT NULL,retry_at REAL NOT NULL,updated REAL NOT NULL,
+                state TEXT NOT NULL,error TEXT NOT NULL,receipt TEXT)""")
             self.db.commit()
         except BaseException:
             os.close(self.instance)
@@ -159,6 +166,9 @@ class RecordingStore:
             or type(meta.get('source_id')) is not int or not 0<meta['source_id']<2**24
             or type(meta.get('target_id')) is not int or not 0<meta['target_id']<2**24):
             raise ValueError('Invalid project recording metadata')
+        if 'archive_target' in meta:
+            validate_archive_target(meta['archive_target'])
+            if meta['archive_required'] is not True:raise ValueError('Archive target without authorization')
         _json(meta) # Reject non-finite values.
         return meta
 
@@ -174,6 +184,7 @@ class RecordingStore:
                 'created':self.wall(),'source_id':p.source,'target_id':p.target,
                 'slot':p.slot,'direction':direction,'private':p.private,
                 'state':'writing','archive_required':self.archive_required},identifier)
+            if self.archive_target is not None:meta['archive_target']=dict(self.archive_target)
             _atomic(folder/'metadata.json',_json(meta))
             file=(folder/'audio.wav').open('xb',buffering=16384)
             os.chmod(folder/'audio.wav',0o600)
@@ -360,7 +371,8 @@ class RecordingStore:
                         target.parent.mkdir(mode=0o700,exist_ok=True)
                         os.rename(folder,target);_sync(target.parent);_sync(self.trash)
                         continue
-                    self.db.execute('DELETE FROM recordings WHERE id=?',(folder.name,));self.db.commit()
+                    self.db.execute('DELETE FROM recordings WHERE id=?',(folder.name,))
+                    self.db.execute('DELETE FROM recording_archives WHERE id=?',(folder.name,));self.db.commit()
             self._clean_trash(folder,meta)
 
     def candidates(self,*,expired_before=None,limit=32):
@@ -391,7 +403,8 @@ class RecordingStore:
             target=self.trash/identifier
             if os.path.lexists(target):raise ValueError('Existing cleanup journal requires recovery')
             os.rename(folder,target);_sync(folder.parent);_sync(self.trash)
-            self.db.execute('DELETE FROM recordings WHERE id=?',(identifier,));self.db.commit()
+            self.db.execute('DELETE FROM recordings WHERE id=?',(identifier,))
+            self.db.execute('DELETE FROM recording_archives WHERE id=?',(identifier,));self.db.commit()
             self._clean_trash(target,meta)
         return True
 

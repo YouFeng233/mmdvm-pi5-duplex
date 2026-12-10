@@ -8,6 +8,7 @@ from dmr_dashboard.state import State
 from dmr_dashboard.server import handler
 from dmr_dashboard.recording_dmr import parse
 from dmr_dashboard.recording_store import RecordingStore,_json
+from dmr_dashboard.recording_archive import ArchiveQueue
 from dmr_dashboard.recording_rpc import Server,request
 from test_recording_dmr import packet
 CHECKS={};LAST_CHILD={}
@@ -74,8 +75,9 @@ def verified(fd,expected):
 module._nfs_fd=verified
 module.main()
 """)
-        def start(payload,uid=None,pause=False):
-            audio,_=store.open_audio(payload['id'])
+        def start(payload,uid=None,pause=False,source_store=None,lifecycle=None):
+            source_store=source_store or store
+            audio,_=source_store.open_audio(payload['id'])
             if uid is not None:
                 path=root/('role-audio-'+uuid.uuid4().hex)
                 with path.open('xb') as f:f.write(os.pread(audio,payload['metadata']['wav_bytes'],0))
@@ -83,8 +85,10 @@ module.main()
             body=os.memfd_create('dmr-nfs-request',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING)
             os.fchmod(body,0o600);os.write(body,json.dumps(payload,allow_nan=False).encode())
             fcntl.fcntl(body,fcntl.F_ADD_SEALS,fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL)
-            guard=os.open(store.write_lock,os.O_RDONLY|os.O_NOFOLLOW);fcntl.flock(guard,fcntl.LOCK_SH|fcntl.LOCK_NB)
-            lease=os.open(lease_path,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600);fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            if lifecycle is None:
+                guard=os.open(source_store.write_lock,os.O_RDONLY|os.O_NOFOLLOW);fcntl.flock(guard,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                lease=os.open(lease_path,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600);fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            else:guard,lease=map(os.dup,lifecycle)
             args=[sys.executable,'-B','-m','dmr_dashboard.recording_nfs','--request-fd',str(body),'--audio-fd',str(audio),'--guard-fd',str(guard),'--lease-fd',str(lease)]
             extra=()
             if pause:
@@ -174,7 +178,53 @@ module.main()
         require('foreign_final_file_is_never_overwritten',result.get('ok') is False and foreign.read_bytes()==b'synthetic foreign file; do not replace')
         require('foreign_conflict_never_publishes_commit_json',not foreign.with_suffix('.json').exists())
         require('success_removes_its_own_part_files',not list(export.rglob('*.part')))
-        return {'passed':all(CHECKS.values()),'checks':CHECKS,'scope':'Real kernel NFSv4, loopback Ganesha, child processes and local authenticated HTTP; not the app archive queue or Pi RF acceptance','architecture':platform.machine(),'nfs_server_version':subprocess.check_output(['dpkg-query','-W','nfs-ganesha'],text=True).strip().split()[-1],'application_nfs_enabled':False,'persistent_parent_queue_tested':False,'physical_hotspot_changed':False}
+        queue_store=None;queue_now=[1700000100]
+        def open_queue_store():
+            local=RecordingStore(root/'queued-recordings',root/'queued-writes.lock',wall=lambda:queue_now[0],
+                                 archive_required=True,archive_target={'directory':str(client),'source':'127.0.0.1:/dmr'})
+            local.recover();return local,ArchiveQueue(local,wall=lambda:queue_now[0])
+        def queued_record():
+            handle=queue_store.start(parse(packet()),'NET',time.monotonic())
+            queue_store.write(handle,pcm);queue_store.finish(handle,{'ended_reason':'ptt_release'});return handle['id']
+        def queue_operation(callback):
+            # Retain BOTH parent locks through local receipt/failure commit.
+            guard=os.open(queue_store.write_lock,os.O_RDONLY|os.O_NOFOLLOW)
+            lease=os.open(lease_path,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
+            try:
+                fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB);fcntl.flock(guard,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                ticket=archive_queue.claim()
+                if ticket is None:raise RuntimeError('Expected queued recording')
+                result=finish(start(ticket,source_store=queue_store,lifecycle=(guard,lease)))
+                callback(ticket,result)
+                return ticket,result
+            finally:os.close(guard);os.close(lease)
+        try:
+            queue_store,archive_queue=open_queue_store();queued_id=queued_record();archive_queue.discover()
+            # Lose a real child success before local acknowledgement.
+            old_ticket,old_result=queue_operation(lambda ticket,result:None)
+            require('durable_queue_remote_commit_without_ack_stays_pending',old_result.get('ok') is True and queue_store.status()['pending_archive']==1)
+            remote=export/old_result['relative'];remote_wav=remote.with_suffix('.wav')
+            remote_inode=remote_wav.stat().st_ino;before_remote={p.name for p in remote.parent.iterdir()}
+            queue_store.close();queue_store,archive_queue=open_queue_store()
+            def acknowledge_reopened(ticket,result):
+                require('durable_queue_reopen_rejects_old_attempt',ticket['id']==queued_id and ticket['attempt']!=old_ticket['attempt'] and not archive_queue.acknowledge(old_ticket,old_result))
+                require('real_child_receipt_commits_queue_and_index',result.get('ok') is True and archive_queue.acknowledge(ticket,result) and queue_store.status()['pending_archive']==0)
+            queue_operation(acknowledge_reopened)
+            require('lost_ack_retry_preserves_existing_remote_pair',remote_wav.stat().st_ino==remote_inode and before_remote=={p.name for p in remote.parent.iterdir()})
+            queue_now[0]+=1;offline_id=queued_record();archive_queue.discover()
+            subprocess.run(['umount',str(client)],check=True,capture_output=True,timeout=8);mounted=False
+            def offline(ticket,result):
+                require('offline_queue_failure_remains_protected',result.get('ok') is False and archive_queue.failed(ticket) and not queue_store.delete_completed(offline_id) and not list(client.iterdir()))
+            queue_operation(offline)
+            queue_store.close();queue_store,archive_queue=open_queue_store()
+            require('offline_queue_backoff_survives_store_reopen',archive_queue.claim() is None and archive_queue.status()['retrying']==1)
+            mount();mounted=True;queue_now[0]+=5
+            def online(ticket,result):
+                require('restored_mount_queue_retry_commits_real_pair',ticket['id']==offline_id and result.get('ok') is True and archive_queue.acknowledge(ticket,result) and queue_store.status()['pending_archive']==0)
+            queue_operation(online)
+        finally:
+            if queue_store is not None:queue_store.close()
+        return {'passed':all(CHECKS.values()),'checks':CHECKS,'scope':'Real kernel NFSv4, loopback Ganesha, child processes and local authenticated HTTP; manual durable queue transactions; not an automatic app scheduler, kernel queue reboot or Pi RF acceptance','architecture':platform.machine(),'nfs_server_version':subprocess.check_output(['dpkg-query','-W','nfs-ganesha'],text=True).strip().split()[-1],'application_nfs_enabled':False,'persistent_queue_store_reopen_tested':True,'automatic_archive_scheduler_tested':False,'archive_queue_kernel_reboot_tested':False,'physical_hotspot_changed':False}
     finally:
         if stopped:os.kill(server.pid,signal.SIGCONT)
         for job in jobs:

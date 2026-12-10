@@ -23,6 +23,16 @@ def directory(value):
         raise ValueError('录音目录须为 /var/lib、/srv、/mnt 或 /media 下独立的绝对路径')
     return value
 
+def archive_target(value):
+    """Immutable per-recording destination; validating never touches the NAS."""
+    if not isinstance(value,dict) or set(value)!={'directory','source'}:
+        raise ValueError('Invalid archive destination')
+    directory(value['directory'])
+    source=value['source']
+    if not isinstance(source,str) or not 0<len(source)<=1024 or any(ord(ch)<32 or ord(ch)==127 for ch in source):
+        raise ValueError('Invalid NFS mount source')
+    return dict(value)
+
 def validate(value,*,partial=False):
     if not isinstance(value,dict) or set(value)-(EDITABLE if partial else set(DEFAULTS)):
         raise ValueError('录音配置字段无效')

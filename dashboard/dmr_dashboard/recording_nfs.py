@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import stat
 import struct
-from .recording_config import directory
+from .recording_config import directory,archive_target
 from .recording_store import _json
 from .update_bundle import _json as decode_json
 
@@ -79,7 +79,7 @@ def _request(value,audio_fd):
     meta=value['metadata']
     required={'format','owner','id','created','source_id','target_id','slot','direction','private',
               'state','archive_required','ended_reason','audio_seconds','wav_bytes','wav_sha256'}
-    if not isinstance(meta,dict) or not required<=set(meta) or set(meta)-required-{'packets','missing_packets','corrected_bits','erased_frames'}:
+    if not isinstance(meta,dict) or not required<=set(meta) or set(meta)-required-{'packets','missing_packets','corrected_bits','erased_frames','archive_target'}:
         raise ValueError('Invalid completed metadata')
     if (type(meta['format']) is not int or meta['format']!=1 or meta['owner']!=value['owner'] or meta['id']!=value['id']
         or meta['state']!='complete' or meta['archive_required'] is not True
@@ -91,6 +91,10 @@ def _request(value,audio_fd):
         or type(meta['audio_seconds']) not in (int,float) or not 0<meta['audio_seconds']<=300
         or meta['ended_reason'] not in ('ptt_release','timeout','maximum_duration','packet_gap','superseded','recorder_stopped','interrupted')):
         raise ValueError('Unproven completed recording')
+    if 'archive_target' in meta:
+        target=archive_target(meta['archive_target'])
+        if target!={'directory':value['destination'],'source':value['mount_source']}:
+            raise ValueError('Archive destination differs from the immutable recording target')
     data=_json(meta)
     if len(data)>16384 or not isinstance(value['metadata_sha256'],str) or hashlib.sha256(data).hexdigest()!=value['metadata_sha256']:
         raise ValueError('Archive metadata hash mismatch')

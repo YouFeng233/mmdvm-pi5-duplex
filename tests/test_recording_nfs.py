@@ -50,6 +50,14 @@ class NFSCopyValidationTests(unittest.TestCase):
             candidate=copy.deepcopy(self.value);candidate['metadata'][key]=value
             candidate['metadata_sha256']=hashlib.sha256(_json(candidate['metadata'])).hexdigest()
             with self.subTest(key=key),self.assertRaises(ValueError):_request(candidate,self.fd)
+    def test_immutable_metadata_prevents_redirecting_a_pending_recording(self):
+        candidate=copy.deepcopy(self.value)
+        candidate['metadata']['archive_target']={'directory':self.destination,'source':'original:/archive'}
+        candidate['metadata_sha256']=hashlib.sha256(_json(candidate['metadata'])).hexdigest()
+        with self.assertRaises(ValueError):_request(candidate,self.fd)
+        candidate['mount_source']='original:/archive'
+        self.assertEqual(_request(candidate,self.fd),_json(candidate['metadata']))
+
     def test_mount_source_and_nested_mount_are_verified(self):
         path=self.root/'mountinfo'
         original='1 0 0:1 / / rw - overlay overlay rw\n2 1 0:2 / /mnt/nfs\\040A rw - nfs4 nas:/export\\040name rw\n'
