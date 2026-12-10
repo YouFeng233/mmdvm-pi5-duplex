@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "source_commit": "cbe83be",
+  "scope": "Actual Pi5 signed dev.6 application update through existing fixed systemd updater; no recorder installation or RF acceptance",
+  "prepared_artifact_validation": {
+    "prepared": true,
+    "scope": "Offline ARM64 prepared dev.6 application and throwaway signature, no production signing or installation",
+    "version": "0.1.2-dev.6",
+    "source_files_match": 329,
+    "manifest_files": 362,
+    "decoder_sha256": "a44b122f6b775a4417769fd29bbcb7cab7cfcd43f73423a7b1d7fcafc497b8a2",
+    "source_license_files": 21,
+    "interfaces_valid": true,
+    "recording_disabled": true,
+    "channels_empty": true,
+    "nfs_disabled": true,
+    "limit_bytes": 256000000,
+    "radio_binaries_identical_to_installed": true,
+    "throwaway_signature_verified": true,
+    "python_sources_compile": true
+  },
+  "release": {
+    "archive_sha256": "a2bb178935bf960130803e137c7454d717965a5e7edd84b9e080d092fe312213",
+    "bundle": {
+      "archive_sha256": "a2bb178935bf960130803e137c7454d717965a5e7edd84b9e080d092fe312213",
+      "files": 362,
+      "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+      "sequence": 9,
+      "signed": true,
+      "version": "0.1.2-dev.6"
+    },
+    "bundle_verified": true,
+    "index": {
+      "archive_sha256": "a2bb178935bf960130803e137c7454d717965a5e7edd84b9e080d092fe312213",
+      "channel": "preview",
+      "expires_at": 1799534609,
+      "issued_at": 1796942609,
+      "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+      "sequence": 9,
+      "version": "0.1.2-dev.6"
+    },
+    "index_verified": true,
+    "schema": 1
+  },
+  "live_audit": {
+    "scope": "Actual Pi5 signed application update, not RF or recording acceptance",
+    "installed": true,
+    "application_version": "0.1.2-dev.6",
+    "application_sequence": 9,
+    "runtime_sequence": 2,
+    "runtime_state_schema": 2,
+    "signed_files_physically_verified": 362,
+    "archive_sha256": "a2bb178935bf960130803e137c7454d717965a5e7edd84b9e080d092fe312213",
+    "preserved": {
+      "boot": true,
+      "radio": true,
+      "accounts_sha256": true,
+      "runtime_identity": true,
+      "runtime_floor": true,
+      "protected_except_expected_application_sequence": true,
+      "netdata_instance": true
+    },
+    "web_and_controller_restored": true,
+    "oled_restored": true,
+    "management_restarted": true,
+    "oled_restarted": true,
+    "journals_clear": true,
+    "decoder_abi_loads": true,
+    "recording_component_installed": false,
+    "recording_enabled": false,
+    "recording_defaults": {
+      "format": 1,
+      "enabled": false,
+      "directory": "/var/lib/dmr-recordings",
+      "previous": [],
+      "limit_bytes": 256000000,
+      "retention_days": 7,
+      "min_free_bytes": 268435456,
+      "channels": [],
+      "nfs_enabled": false,
+      "nfs_directory": "/mnt/nas/dmr-recordings",
+      "nfs_source": ""
+    },
+    "component_prerequisites_ready": true,
+    "controller_disconnect_fix_present": true
+  },
+  "earlier_candidate": {
+    "signed_sequence": 8,
+    "staged": true,
+    "submitted": false,
+    "installed": false,
+    "reason": "Application transaction refuses removal of existing managed native components. Preserved guard; next signed sequence 9 retains byte-identical provenanced native binaries.",
+    "sequence_reused": false
+  },
+  "precheck_notes": [
+    "Installed updater service matched committed Git LF bytes; Windows worktree CRLF initially caused private checksum precheck refusal. No service definition change.",
+    "Private post-audit initially expected all files 0644; corrected to existing installer policy 0755 for two native executables. No permission changes."
+  ],
+  "limitations": [
+    "No Pi reboot, Host/Gateway restart, APT or board firmware write.",
+    "Administrator account contents preserved; browser re-login and visual page acceptance are separate.",
+    "Recorder component not installed or enabled, whitelist empty and NFS off.",
+    "Actual E8628i TS1/TS2 speech, browser listening, full recorder overhead, storage and NFS acceptance remain separate.",
+    "Signed development package/index not published as a GitHub release in this step; stable/dev channel definitions unchanged."
+  ]
+}
