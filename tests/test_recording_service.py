@@ -11,6 +11,7 @@ from dmr_dashboard.recording_catalog import Catalog
 from dmr_dashboard.recording_service import Runtime
 from dmr_dashboard.recording_capture import Capture
 from dmr_dashboard.recording_audio import Decoder
+from dmr_dashboard.recording_dmr import parse
 from test_recording_dmr import packet,FIXTURES,FakeDecoder
 
 def wait(predicate,seconds=5):
@@ -51,6 +52,31 @@ class RuntimeTest(unittest.TestCase):
         wait(lambda:self.runtime.status()['warning'])
         self.assertFalse(self.runtime.status()['ready'])
         self.assertEqual(self.runtime.listing()['items'],[])
+    def test_foreign_archive_worker_blocks_power_status_without_harming_readiness(self):
+        import fcntl
+        catalog=self.catalog()
+        self.runtime=Runtime(catalog)
+        lease=catalog.root/'run/dmr-recording/archive.lock'
+        fd=os.open(lease,os.O_RDWR|os.O_CREAT,0o600);fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        try:
+            self.runtime.start()
+            wait(lambda:self.runtime.status()['archive_worker']['foreign_worker'])
+            self.assertTrue(self.runtime.status()['ready']);self.assertTrue(self.runtime.status()['busy_io'])
+            self.assertEqual(self.runtime.listing()['items'],[])
+        finally:os.close(fd)
+        wait(lambda:not self.runtime.status()['archive_worker']['busy'])
+    def test_enabled_archive_failure_does_not_change_runtime_readiness_or_local_playback(self):
+        self.config.update(nfs_enabled=True,nfs_source='synthetic:/unmounted')
+        catalog=self.catalog()
+        # Existing completed authorized recording; capture itself stays off.
+        h=catalog.current.start(parse(packet()),'RF',0)
+        catalog.current.write(h,bytes([1,0])*480);catalog.current.finish(h,{'ended_reason':'ptt_release'})
+        self.runtime=Runtime(catalog);self.runtime.start()
+        wait(lambda:self.runtime.status()['archive_worker']['failed']>=1)
+        self.assertTrue(self.runtime.status()['ready'])
+        self.assertEqual(self.runtime.status()['pending_archive'],1)
+        fd,_=self.runtime.open_audio(h['id']);os.close(fd)
+
     @unittest.skipUnless(os.environ.get('DMR_CAPTURE_TEST')=='isolated' and os.environ.get('DMR_AUDIO_LIBRARY'),
                          'requires isolated network namespace and compiled decoder')
     def test_real_capture_worker_two_slots_persist_and_close_cleanly(self):

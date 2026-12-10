@@ -28,7 +28,9 @@ class Catalog:
             try:
                 require_local(path,mountinfo)
                 store=RecordingStore(path,self.lock,wall,expected_owner=item['owner'],
-                                     archive_required=self.config['nfs_enabled'])
+                                     archive_required=self.config['nfs_enabled'],
+                                     archive_target={'directory':self.config['nfs_directory'],'source':self.config['nfs_source']}
+                                     if self.config['nfs_enabled'] else None)
                 store.recover()
                 self.stores.append((item['directory'],store))
             except Exception:

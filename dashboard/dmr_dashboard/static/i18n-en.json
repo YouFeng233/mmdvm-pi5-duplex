@@ -616,5 +616,15 @@
   "录音授权信道重复": "Duplicate authorized channel",
   "录音服务操作失败，请检查当前状态": "Recording service operation failed; check its current state",
   "录音服务操作仍在等待，请查看当前状态": "Recording service operation is still pending; check its current state",
-  "请先完成录音组件安装": "Complete recording component installation first"
+  "请先完成录音组件安装": "Complete recording component installation first",
+  "归档未完成，保留本地录音并稍后重试": "Archiving is incomplete. Local recordings are retained for retry.",
+  "归档本地确认未完成，保留待传队列": "Local archive acknowledgement is incomplete. The queue is retained.",
+  "前一归档进程仍在处理，等待完成": "A previous archive process is still working. Waiting for it to finish.",
+  "归档来源暂不可用，保留本地录音并稍后重试": "The archive source is temporarily unavailable. Local recordings are retained for retry.",
+  "归档队列暂不可用，本地录音继续": "The archive queue is temporarily unavailable. Local recording continues.",
+  "无法确认归档进程状态，请检查本地运行目录": "The archive process state is unknown. Check the local runtime directory.",
+  "有归档元数据异常的录音，保留本地文件，请检查队列": "Some archive metadata is invalid. Local files are retained; check the queue.",
+  "NFS 来源无效": "Invalid NFS source.",
+  "NFS 归档与本地录音目录不能重叠": "NFS archive and local recording directories must not overlap.",
+  "启用 NFS 归档前请填写预期挂载来源": "Enter the expected mount source before enabling NFS archiving."
 }

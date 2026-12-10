@@ -11,7 +11,7 @@ from .update_bundle import _json
 DEFAULTS={'format':1,'enabled':False,'directory':'/var/lib/dmr-recordings',
           'previous':[],'limit_bytes':256_000_000,'retention_days':7,
           'min_free_bytes':256*1024**2,'channels':[],'nfs_enabled':False,
-          'nfs_directory':'/mnt/nas/dmr-recordings'}
+          'nfs_directory':'/mnt/nas/dmr-recordings','nfs_source':''}
 EDITABLE=frozenset(DEFAULTS)-{'format','previous'}
 LOCAL_TYPES=frozenset(('ext4','ext3','ext2','xfs','btrfs','f2fs','zfs','tmpfs','ramfs','overlay'))
 
@@ -47,6 +47,10 @@ def validate(value,*,partial=False):
                                  ('retention_days',0,3650),('min_free_bytes',16*1024**2,100*1024**3)]:
         if name in result and (type(result[name]) is not int or not minimum<=result[name]<=maximum):
             raise ValueError('录音容量或保留期超出有效范围')
+    if 'nfs_source' in result:
+        source=result['nfs_source']
+        if not isinstance(source,str) or len(source)>1024 or any(ord(ch)<32 or ord(ch)==127 for ch in source):
+            raise ValueError('NFS 来源无效')
     if 'channels' in result:
         channels=result['channels']
         if not isinstance(channels,list) or len(channels)>64:raise ValueError('录音授权列表最多64项')
@@ -72,7 +76,16 @@ def validate(value,*,partial=False):
             seen.add(item['directory'])
     if not partial:
         if result['enabled'] and not result['channels']:raise ValueError('启用录音前请明确添加授权信道')
-        if result['nfs_enabled']:raise ValueError('NFS 归档组件尚未完成，当前请保持关闭')
+        if result['nfs_enabled']:
+            if not result['nfs_source']:raise ValueError('启用 NFS 归档前请填写预期挂载来源')
+            archive_target({'directory':result['nfs_directory'],'source':result['nfs_source']})
+            # The NAS must never hide a registered local recording root, or live
+            # inside it. Validation uses strings only, including while NAS is down.
+            archive=Path(result['nfs_directory'])
+            for name in [result['directory'],*[item['directory'] for item in result['previous']]]:
+                local=Path(name)
+                if archive==local or archive in local.parents or local in archive.parents:
+                    raise ValueError('NFS 归档与本地录音目录不能重叠')
     if len(json.dumps(result,ensure_ascii=False).encode())>16384:raise ValueError('录音配置过大，请减少授权项或历史目录')
     return result
 

@@ -17,6 +17,7 @@ from .recording_capture import Capture
 from .recording_catalog import Catalog,RecordingPaused
 from .recording_config import load,prepare
 from .recording_rpc import Server
+from .recording_archiver import Archiver
 
 def configuration_digest(config):
     value={**config,'previous':[item for item in config['previous'] if item['directory']!=config['directory']]}
@@ -28,6 +29,10 @@ class Runtime:
         self.stop=threading.Event();self.frames=queue.Queue(maxsize=128)
         self.lock=threading.Lock();self.busy=0;self.capture_ready=False;self.worker_ready=False
         self.capture_error='';self.write_error='';self.maintenance_error='';self.dropped=0;self.kernel_stats=None;self.threads=[]
+        archive_path=catalog.root/'run/dmr-recording/archive.lock'
+        archive_path.parent.mkdir(mode=0o750,parents=True,exist_ok=True)
+        self.archiver=Archiver([store for _,store in catalog.stores],archive_path,
+                               enabled=catalog.config['nfs_enabled'])
         from .recording_segments import Segments
         self.segments=Segments(catalog,catalog.authorized,decoder_factory)
 
@@ -99,8 +104,13 @@ class Runtime:
                 logging.exception('Recording cleanup failed')
             self.catalog.maintenance_needed.wait(30);self.catalog.maintenance_needed.clear()
 
+    def _archive(self):
+        while not self.stop.is_set():
+            self.archiver.tick()
+            self.stop.wait(1)
+
     def start(self):
-        targets=[self._maintenance]
+        targets=[self._maintenance,self._archive]
         if self.catalog.config['enabled']:
             decoder=self.decoder_factory();decoder.close() # Prove ABI readiness before advertising capture.
             targets += [self._capture,self._write]
@@ -110,18 +120,19 @@ class Runtime:
     def listing(self,**filters):return self.catalog.listing(**filters)
     def open_audio(self,identifier):return self.catalog.open_audio(identifier)
     def status(self):
-        value=self.catalog.status()
+        value=self.catalog.status();archive=self.archiver.status()
         with self.lock:
             ready=(not self.catalog.config['enabled'] or (self.capture_ready and self.worker_ready))
             return {**value,'ready':ready,'capture_ready':self.capture_ready,'queued_frames':self.frames.qsize(),
-                    'busy_io':self.busy!=0,'application_queue_drops':self.dropped,'kernel_packet_statistics':self.kernel_stats,
-                    'warning':self.catalog.warning or self.capture_error or self.write_error or self.maintenance_error,
+                    'busy_io':self.busy!=0 or archive['busy'],'archive_worker':archive,'application_queue_drops':self.dropped,'kernel_packet_statistics':self.kernel_stats,
+                    'warning':self.catalog.warning or self.capture_error or self.write_error or self.maintenance_error or archive['warning'],
                     'configuration_digest':configuration_digest(self.catalog.config)}
 
     def close(self):
         self.stop.set();self.catalog.maintenance_needed.set()
         for thread in self.threads:thread.join(timeout=5)
         if any(thread.is_alive() for thread in self.threads):raise OSError('Recorder still finalizing local data')
+        self.archiver.close()
         self.catalog.close()
 
 def main():

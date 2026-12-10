@@ -129,6 +129,17 @@ class ConfigurationTest(unittest.TestCase):
                         {'limit_bytes':1},{'nfs_enabled':True}):
             with self.subTest(changes=changes),self.assertRaises(ValueError):validate({**DEFAULTS,**changes})
         self.assertEqual(validate({**DEFAULTS,'retention_days':0})['retention_days'],0)
+    def test_nfs_requires_explicit_source_and_nonoverlapping_paths_without_nas_io(self):
+        config=validate({**DEFAULTS,'nfs_enabled':True,'nfs_source':'synthetic:/share'})
+        self.assertTrue(config['nfs_enabled'])
+        for change in ({'nfs_source':'bad'+chr(10)+'source'},{'nfs_source':7},
+                       {'nfs_directory':DEFAULTS['directory']},
+                       {'nfs_directory':DEFAULTS['directory']+'/hidden'},
+                       {'directory':'/mnt/nas/dmr-recordings/local'}):
+            with self.subTest(change=change),self.assertRaises(ValueError):validate({**config,**change})
+        self.assertFalse(validate(DEFAULTS)['nfs_enabled'])
+        self.assertFalse(validate({**DEFAULTS,'directory':'/mnt/nas'})['nfs_enabled'])
+
     def test_mountinfo_uses_longest_mount_and_unescapes_spaces(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'mountinfo'

@@ -224,7 +224,20 @@ module.main()
             queue_operation(online)
         finally:
             if queue_store is not None:queue_store.close()
-        return {'passed':all(CHECKS.values()),'checks':CHECKS,'scope':'Real kernel NFSv4, loopback Ganesha, child processes and local authenticated HTTP; manual durable queue transactions; not an automatic app scheduler, kernel queue reboot or Pi RF acceptance','architecture':platform.machine(),'nfs_server_version':subprocess.check_output(['dpkg-query','-W','nfs-ganesha'],text=True).strip().split()[-1],'application_nfs_enabled':False,'persistent_queue_store_reopen_tested':True,'automatic_archive_scheduler_tested':False,'archive_queue_kernel_reboot_tested':False,'physical_hotspot_changed':False}
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('nfs_supervisor_test',Path(__file__).with_name('recording-nfs-supervisor-selftest.py'))
+        supervisor_test=importlib.util.module_from_spec(spec);spec.loader.exec_module(supervisor_test)
+        def unmount():
+            nonlocal mounted
+            subprocess.run(['umount',str(client)],check=True,capture_output=True,timeout=8);mounted=False
+        def remount():
+            nonlocal mounted
+            mount();mounted=True
+        supervisor_test.run(root,client,export,server,pcm,require,wait,remount,unmount,get)
+        spec=importlib.util.spec_from_file_location('nfs_runtime_test',Path(__file__).with_name('recording-nfs-runtime-selftest.py'))
+        runtime_test=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime_test)
+        runtime_test.run(root,client,export,server,fixture.parent/'libdmr-audio.so',require,wait)
+        return {'passed':all(CHECKS.values()),'checks':CHECKS,'scope':'Real kernel NFSv4, loopback Ganesha, child processes and local authenticated HTTP; durable queues, automatic supervisor and real parent SIGKILL; full app Runtime with synthetic two-slot UDP; not kernel queue reboot or Pi RF acceptance','architecture':platform.machine(),'nfs_server_version':subprocess.check_output(['dpkg-query','-W','nfs-ganesha'],text=True).strip().split()[-1],'production_default_nfs_enabled':False,'test_runtime_nfs_enabled':True,'persistent_queue_store_reopen_tested':True,'automatic_archive_scheduler_tested':True,'archive_supervisor_sigkill_tested':True,'full_recording_runtime_tested':True,'archive_queue_kernel_reboot_tested':False,'physical_hotspot_changed':False}
     finally:
         if stopped:os.kill(server.pid,signal.SIGCONT)
         for job in jobs:
