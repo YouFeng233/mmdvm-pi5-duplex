@@ -8,6 +8,7 @@ import stat
 import zipfile
 from http.client import HTTPConnection, HTTPException
 import json
+import logging
 import os
 from pathlib import Path
 import socket
@@ -17,7 +18,7 @@ import uuid
 from . import update_bundle as bundles
 from .app_transaction import ApplicationTransaction, TransactionError, _atomic_json, _identifier
 from .config_snapshot import create_snapshot
-from .maintenance import configuration_lock
+from .maintenance import configuration_lock, MaintenanceBusy
 
 APPS = ('dmr-control.service', 'dmr-dashboard.service', 'dmr-oled.service')
 TIMER = 'dmr-ids-update.timer'
@@ -32,10 +33,55 @@ RECORDING_DEFINITIONS = {'etc/systemd/system/dmr-recording.service': b'[Unit]\nD
 class WorkerError(ValueError):
     pass
 
+class RecordingBusy(WorkerError):
+    """Checked recorder activity refused before a maintenance task was created."""
+    pass
+
+@contextmanager
+def referenced_units(units):
+    """Keep only allowlisted units loaded across reset/start on one system bus."""
+    if len(set(units))!=len(units) or any(u not in (*MANAGED,*BACKGROUND,*RADIO,*RECORDING) for u in units):
+        raise WorkerError('Unknown maintenance service')
+    if not units:
+        yield;return
+    import ctypes as C
+    class BusError(C.Structure):
+        _fields_=[('name',C.c_char_p),('message',C.c_char_p),('need_free',C.c_int)]
+    lib=C.CDLL('libsystemd.so.0');bus=C.c_void_p();held=[]
+    lib.sd_bus_open_system.argtypes=[C.POINTER(C.c_void_p)];lib.sd_bus_open_system.restype=C.c_int
+    lib.sd_bus_set_method_call_timeout.argtypes=[C.c_void_p,C.c_uint64];lib.sd_bus_set_method_call_timeout.restype=C.c_int
+    lib.sd_bus_call_method.argtypes=[C.c_void_p,C.c_char_p,C.c_char_p,C.c_char_p,C.c_char_p,C.POINTER(BusError),C.POINTER(C.c_void_p),C.c_char_p]
+    lib.sd_bus_call_method.restype=C.c_int
+    lib.sd_bus_error_free.argtypes=[C.POINTER(BusError)];lib.sd_bus_error_free.restype=None
+    lib.sd_bus_close.argtypes=[C.c_void_p];lib.sd_bus_close.restype=None
+    lib.sd_bus_unref.argtypes=[C.c_void_p];lib.sd_bus_unref.restype=C.c_void_p
+    def call(method,unit):
+        error=BusError()
+        try:
+            result=lib.sd_bus_call_method(bus,b'org.freedesktop.systemd1',b'/org/freedesktop/systemd1',
+                b'org.freedesktop.systemd1.Manager',method,C.byref(error),None,b's',C.c_char_p(unit.encode('ascii')))
+            if result<0:raise WorkerError('Systemd unit reference operation failed')
+        finally:lib.sd_bus_error_free(C.byref(error))
+    try:
+        if lib.sd_bus_open_system(C.byref(bus))<0:raise WorkerError('Systemd reference connection unavailable')
+        if lib.sd_bus_set_method_call_timeout(bus,5000000)<0:raise WorkerError('Systemd reference timeout unavailable')
+        for unit in units:call(b'RefUnit',unit);held.append(unit)
+        yield
+    finally:
+        try:
+            for unit in reversed(held):
+                try:call(b'UnrefUnit',unit)
+                except (OSError,ValueError):logging.warning('Systemd unit reference cleanup deferred to connection close')
+        finally:
+            if bus.value:lib.sd_bus_close(bus);lib.sd_bus_unref(bus)
+
 class SystemdServices:
     """No shell or user-supplied units; systemctl's completed stop kills the cgroup."""
-    def __init__(self, runner=subprocess.run):
-        self.runner = runner
+    def __init__(self, runner=subprocess.run, *, referencer=None):
+        self.runner=runner;self.referencer=referencer or referenced_units
+    def preflight(self):
+        # Verify the existing system-bus dependency before stopping any service.
+        with self.referencer(APPS[:2]):pass
     def _run(self, args):
         result = self.runner(['/usr/bin/systemctl', *args], check=True, capture_output=True,
                              text=True, timeout=40)
@@ -56,14 +102,18 @@ class SystemdServices:
     def stop(self, units):
         self._change('stop', units)
     def start(self, units):
-        # A broken candidate can exhaust systemd's restart allowance. Clear only
-        # the fixed managed units before starting the restored/candidate code.
-        self._change('reset-failed', units)
-        self._change('start', units)
-    def _change(self, verb, units):
-        if not units:return
+        self._validate(units)
+        # Holding RefUnit prevents inactive oneshot garbage collection. This
+        # also allows clearing retained start counters without guessing Result.
+        with self.referencer(units):
+            self._change('reset-failed',units)
+            self._change('start',units)
+    @staticmethod
+    def _validate(units):
         if len(set(units)) != len(units) or any(unit not in (*MANAGED,*BACKGROUND,*RADIO,*RECORDING) for unit in units):raise WorkerError('Unknown maintenance service')
-        self._run([verb, *units])
+    def _change(self, verb, units):
+        self._validate(units)
+        if units:self._run([verb, *units])
     def quiescent(self):
         return not any(self.state(unit) for unit in (*APPS,*BACKGROUND))
     def stable(self,units):
@@ -246,9 +296,11 @@ class RecordingMaintenance:
             if not self.current_supported():raise WorkerError('Current recording interface is unsupported')
         if active:
             status=self.probe();digest=status.get('configuration_digest')
-            if (status.get('ready') is not True or type(status.get('active_writers')) is not int or status['active_writers']!=0
-                or type(status.get('queued_frames')) is not int or status['queued_frames']!=0 or status.get('busy_io') is not False):
-                raise WorkerError('Recording or archive write is busy; wait')
+            if (status.get('ready') is not True or type(status.get('active_writers')) is not int or status['active_writers']<0
+                or type(status.get('queued_frames')) is not int or status['queued_frames']<0 or type(status.get('busy_io')) is not bool):
+                raise WorkerError('Recording readiness is unknown')
+            if status['active_writers'] or status['queued_frames'] or status['busy_io']:
+                raise RecordingBusy('Recording or archive write is busy; wait')
         state={'schema':1,'active':active,'enabled':enabled,'configuration_digest':digest}
         if not self.valid_state(state):raise WorkerError('Recording readiness is unknown')
         return state
@@ -381,6 +433,7 @@ class UpdateWorker:
             if any(self.services.state(unit) for unit in BACKGROUND):raise WorkerError('Wait for the identity update to finish')
             capabilities=self.probe()
             if not coordinated(capabilities):raise WorkerError('Install coordinated maintenance components first')
+            if hasattr(self.services,'preflight'):self.services.preflight()
             record={'schema':1,'id':uuid.uuid4().hex,'stage_id':stage_id,'transaction_id':None,'snapshot_id':None,
                     'sequence':release.manifest['sequence'],'version':release.manifest['version'],'original':original}
             try:
@@ -408,14 +461,19 @@ class UpdateWorker:
                                      'sequence':record['sequence'],'configuration_restored':False})
             except Exception:
                 if not os.path.lexists(self.job):raise
+                logging.exception('Application maintenance failed; attempting durable recovery')
                 # BaseException deliberately models sudden process/power loss;
                 # durable recovery handles it in a separate invocation.
                 try:self._recover(record,boot=False)
-                except Exception:raise WorkerError('Update stopped; durable maintenance recovery is required') from None
+                except Exception:
+                    logging.exception('Application maintenance recovery failed; durable task retained')
+                    raise WorkerError('Update stopped; durable maintenance recovery is required') from None
                 raise WorkerError('Update failed; maintenance recovery completed') from None
     def _recover(self,record,*,boot):
         if boot:self._quiet()
-        else:self._stop()
+        else:
+            if hasattr(self.services,'preflight'):self.services.preflight()
+            self._stop()
         if os.path.lexists(self.tx.pending):
             transaction=self.tx._read_record()
             if transaction['stage_id']!=record['stage_id'] or (record['transaction_id'] is not None and transaction['id']!=record['transaction_id']):raise WorkerError('Application and maintenance journals differ')
@@ -458,6 +516,7 @@ def main():
     try:
         worker=UpdateWorker()
         result=worker.install(args.staged_id) if args.action=='install' else worker.recover(boot=args.boot)
+    except (MaintenanceBusy,RecordingBusy):parser.exit(75,'Application maintenance is temporarily busy; wait and retry.\n')
     except (OSError,ValueError,subprocess.SubprocessError):parser.exit(1,'Application maintenance did not complete; inspect local maintenance state.\n')
     print(json.dumps(result))
 

@@ -169,6 +169,15 @@ class RecordingWorkerTests(unittest.TestCase):
         self.retained()
 
 
+    def test_unknown_status_is_not_a_checked_busy_retry(self):
+        from dmr_dashboard.update_worker import RecordingBusy
+        original=dict(self.live)
+        for key,value in (('ready',False),('active_writers',False),('active_writers',-1),('queued_frames',-1),('busy_io',None)):
+            self.live={**original,key:value}
+            with self.assertRaises(WorkerError) as refused:self.worker.install(self.stage)
+            self.assertNotIsInstance(refused.exception,RecordingBusy)
+            self.assertFalse(self.worker.job.exists());self.assertEqual(self.services.commands,[])
+
 @unittest.skipUnless(sys.platform=='linux','Linux local maintenance protocol')
 class RecordingMaintenanceProtocolTests(unittest.TestCase):
     def test_verified_factory_runtime_advertises_recording_support_and_detects_tampering(self):
@@ -230,3 +239,18 @@ class RecordingMaintenanceProtocolTests(unittest.TestCase):
     def test_unexpected_descriptor_is_rejected_without_leaking_fd(self):
         before=len(os.listdir('/proc/self/fd'));self.rpc(rights=True)
         self.assertEqual(len(os.listdir('/proc/self/fd')),before)
+
+class MaintenanceCLIStatusTests(unittest.TestCase):
+    def test_checked_busy_exit_is_distinct_and_does_not_echo_lock_path(self):
+        import contextlib,io
+        from unittest.mock import Mock
+        from dmr_dashboard import update_worker
+        from dmr_dashboard.maintenance import MaintenanceBusy
+        for error in (MaintenanceBusy('/private/SECRET-path'),update_worker.RecordingBusy('PRIVATE diagnostic')):
+            worker=Mock();worker.install.side_effect=error;stderr=io.StringIO()
+            with (patch.object(sys,'argv',['dmr-app-update','install','a'*32]),
+                  patch.object(update_worker,'UpdateWorker',return_value=worker),contextlib.redirect_stderr(stderr)):
+                with self.assertRaises(SystemExit) as stopped:update_worker.main()
+            self.assertEqual(stopped.exception.code,75)
+            self.assertIn('temporarily busy',stderr.getvalue())
+            self.assertNotIn('PRIVATE',stderr.getvalue());self.assertNotIn('SECRET',stderr.getvalue())

@@ -23,3 +23,7 @@ class VMGuestGuardTests(unittest.TestCase):
         self.reject('recording-nfs-kernel-probe.py')
     def test_queue_reboot_rejects_before_helpers_or_guest_cleanup(self):
         self.reject('recording-nfs-reboot-guest.py')
+    def test_maintenance_rejects_before_helpers_or_poweroff(self):
+        self.reject('recording-maintenance-guest.py')
+    def test_maintenance_runner_rejects_before_qemu_or_writes(self):
+        self.reject('recording-maintenance-runner.py')

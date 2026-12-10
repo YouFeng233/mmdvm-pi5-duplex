@@ -174,10 +174,21 @@ class UpdateWorkerTests(unittest.TestCase):
         self.assertEqual(process.returncode,0,error);self.retained()
         self.assertTrue((self.tx.target/'server.py').exists())
 
+    def test_unavailable_reference_backend_refuses_before_stopping_services(self):
+        def unavailable():raise WorkerError('SYSTEM BUS UNAVAILABLE')
+        self.services.preflight=unavailable
+        with self.assertRaises(WorkerError):self.worker.install(self.stage)
+        self.assertFalse(self.worker.job.exists());self.assertEqual(self.services.commands,[]);self.retained()
+
     def test_real_service_backend_is_unavailable_for_fixture_roots(self):
         with self.assertRaises(WorkerError):UpdateWorker(self.root)
 
 class SystemdServiceValidationTests(unittest.TestCase):
+    @staticmethod
+    def backend(run):
+        from contextlib import nullcontext
+        return SystemdServices(run,referencer=lambda units:nullcontext())
+
     def test_failed_service_without_processes_is_quiescent(self):
         def failed(args,**kwargs):
             return subprocess.CompletedProcess(args,0,'LoadState=loaded\nActiveState=failed\nSubState=failed\nMainPID=0\nControlPID=0\nKillMode=control-group\n')
@@ -189,10 +200,52 @@ class SystemdServiceValidationTests(unittest.TestCase):
     def test_start_clears_restart_limit_for_only_allowlisted_units(self):
         calls=[]
         def run(args,**kwargs):calls.append(args);return subprocess.CompletedProcess(args,0,'')
-        services=SystemdServices(run);services.start((APPS[0],))
+        services=self.backend(run);services.start((APPS[0],))
         self.assertEqual(calls,[['/usr/bin/systemctl','reset-failed',APPS[0]],['/usr/bin/systemctl','start',APPS[0]]])
         with self.assertRaises(WorkerError):services.start(('untrusted.service',))
         self.assertEqual(len(calls),2)
+
+    def test_inactive_oneshot_stays_referenced_until_start_completes(self):
+        from contextlib import contextmanager
+        from dmr_dashboard.update_worker import RECORDING
+        calls=[];held=False
+        @contextmanager
+        def reference(units):
+            nonlocal held
+            self.assertEqual(units,(RECORDING[1],));held=True
+            try:yield
+            finally:held=False
+        def run(args,**kwargs):
+            calls.append(args)
+            if not held:raise subprocess.CalledProcessError(1,args,stderr='Unit not loaded')
+            return subprocess.CompletedProcess(args,0,'')
+        SystemdServices(run,referencer=reference).start((RECORDING[1],))
+        self.assertEqual([c[1] for c in calls],['reset-failed','start']);self.assertFalse(held)
+
+    def test_inactive_start_counter_is_cleared_before_first_start(self):
+        limited=True;calls=[]
+        def run(args,**kwargs):
+            nonlocal limited
+            calls.append(args)
+            if args[1]=='reset-failed':limited=False
+            if args[1]=='start' and limited:raise subprocess.CalledProcessError(1,args)
+            return subprocess.CompletedProcess(args,0,'')
+        self.backend(run).start((APPS[0],))
+        self.assertEqual([c[1] for c in calls],['reset-failed','start']);self.assertFalse(limited)
+
+    def test_arbitrary_start_failure_releases_references_without_retry(self):
+        from contextlib import contextmanager
+        calls=[];released=[]
+        @contextmanager
+        def reference(units):
+            try:yield
+            finally:released.append(units)
+        def run(args,**kwargs):
+            calls.append(args)
+            if args[1]=='start':raise subprocess.CalledProcessError(1,args)
+            return subprocess.CompletedProcess(args,0,'')
+        with self.assertRaises(subprocess.CalledProcessError):SystemdServices(run,referencer=reference).start((APPS[0],))
+        self.assertEqual([c[1] for c in calls],['reset-failed','start']);self.assertEqual(released,[(APPS[0],)])
 
     def test_fixed_units_and_cgroup_quiescence_are_required(self):
         calls=[]

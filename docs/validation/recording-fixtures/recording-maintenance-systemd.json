@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "passed": true,
+  "date": "2026-12-10",
+  "scope": "Real ARM64 kernel, systemd frozen entry, synthetic two-slot WAV and unmounted NFS queue; no physical Pi or RF test",
+  "source_identity": {
+    "runtime_integrity": true,
+    "runtime_files": 13,
+    "recording_maintenance_schema": 1,
+    "frozen_worker_sha256": "c89fdebe2ab0432cf96573d23108a6c2e6fbe200ba842a883775e32ced47f695",
+    "guest_script_sha256": "6a207fba768c2be950e564cb85deb359b987754887f85172c38f2326e7633f47",
+    "source_matches": true
+  },
+  "automated_suites": {
+    "maintenance": {
+      "tests": 50,
+      "passed": 50,
+      "skipped": 0
+    },
+    "update_center_admin_and_write_guard": {
+      "tests": 38,
+      "passed": 38,
+      "skipped": 0
+    },
+    "isolated_guest_entry_guards": {
+      "tests": 5,
+      "passed": 5,
+      "skipped": 0
+    },
+    "preparation_shell_syntax": true,
+    "mode": "ARM64 Linux user-mode container; independent from kernel checks"
+  },
+  "kernel_validation": {
+    "qemu_exit_code": 0,
+    "machine": "raspi4b",
+    "memory_gib": 2,
+    "cpus": 4,
+    "architecture": "aarch64",
+    "external_network": false,
+    "modem": "NullController",
+    "entry": "dmr-app-update@.service -> /usr/local/sbin/dmr-app-update -> frozen /usr/lib/dmr-updater",
+    "checks_count": 43,
+    "checks": {
+      "marked_nicless_null_guest": true,
+      "synthetic_admin": true,
+      "enable_authorized_synthetic_channels": true,
+      "two_playable_completed_wav": true,
+      "radio_unchanged_during_recording": true,
+      "frozen_read_only_admission_probe": true,
+      "verified_baseline_core_DMRGateway": true,
+      "verified_baseline_core_MMDVM-Host": true,
+      "complete_baseline_core_pair": true,
+      "frozen_runtime_integrity_before": true,
+      "installation_result": true,
+      "payloads_preserved_1": true,
+      "radio_instances_preserved_1": true,
+      "pause_cleared_1": true,
+      "health_failure_injection_matches": true,
+      "rollback_result": true,
+      "payloads_preserved_2": true,
+      "radio_instances_preserved_2": true,
+      "pause_cleared_2": true,
+      "restored_recorder_archive_paused_during_failed_health_2": true,
+      "restored_successful_application_2": true,
+      "durable_job_before_sigkill": true,
+      "payloads_preserved_3": true,
+      "radio_instances_preserved_3": true,
+      "pause_cleared_3": true,
+      "restored_recorder_archive_paused_during_failed_health_3": true,
+      "restored_successful_application_3": true,
+      "sigkill_recovered_by_real_onfailure_unit": true,
+      "counter_fixture_paths_are_unused": true,
+      "identity_refresh_inactive_before_counter_test": true,
+      "counter_fixture_expected_start_failure": true,
+      "real_start_limit_hit_observed": true,
+      "stopped_counter_unit_has_no_processes": true,
+      "valid_command_still_blocked_by_retained_counter": true,
+      "counter_unit_quiescent_before_fixed_backend": true,
+      "frozen_backend_recovers_retained_counter": true,
+      "real_bus_reference_held_across_reset_and_start": true,
+      "real_bus_reference_released_after_start": true,
+      "counter_unit_succeeds_after_fixed_retry": true,
+      "counter_fixture_override_removed": true,
+      "counter_test_preserves_recordings": true,
+      "counter_test_preserves_radio": true,
+      "frozen_runtime_integrity_after": true
+    }
+  },
+  "recordings": {
+    "segments": 2,
+    "channels": [
+      {
+        "slot": 1,
+        "direction": "RF"
+      },
+      {
+        "slot": 2,
+        "direction": "NET"
+      }
+    ],
+    "source_id": 1000001,
+    "target_tg": 9,
+    "synthetic_authorized_channels_only": true,
+    "pcm_hz": 8000,
+    "pcm_bits": 16,
+    "pcm_channels": 1,
+    "frames_per_segment": 19200,
+    "seconds_per_segment": 2.4,
+    "non_silent": true,
+    "authenticated_wav_http_read": true,
+    "wav_and_json_sha256_unchanged_across_all_transactions": true,
+    "pending_unmounted_nfs_tickets_preserved": 2,
+    "local_synthetic_exports": [
+      {
+        "slot": 2,
+        "direction": "NET",
+        "source_id": 1000001,
+        "target_tg": 9,
+        "seconds": 2.4,
+        "wav": "TS2-NET.wav",
+        "wav_bytes": 38444,
+        "wav_sha256": "f54dda76acb5046d4ccbd7e00f40b33131cc1705fb56b9682a93935f03c7dafb"
+      },
+      {
+        "slot": 1,
+        "direction": "RF",
+        "source_id": 1000001,
+        "target_tg": 9,
+        "seconds": 2.4,
+        "wav": "TS1-RF.wav",
+        "wav_bytes": 38444,
+        "wav_sha256": "3959fe3e09780099065fc34a64898dc7abf3a4904337ddd5d8d9f8e37737ede6"
+      }
+    ],
+    "local_exports_match_metadata_sha256": true
+  },
+  "counter_backend_validation": {
+    "scope": "Separate backend test after all three application transactions; disposable runtime override of identity refresh service only; original recording units remain unchanged",
+    "previous_result_while_rate_limited": "exit-code",
+    "stopped_states": [
+      {
+        "MainPID": "0",
+        "ControlPID": "0",
+        "ActiveState": "failed",
+        "SubState": "failed"
+      },
+      {
+        "MainPID": "0",
+        "ControlPID": "0",
+        "ActiveState": "failed",
+        "SubState": "failed"
+      }
+    ],
+    "proof": "Repeated rejected starts leave prior ExecStart execution status unchanged; valid command still fails before reset; frozen backend reset-failed/start succeeds with actual bus references held and then released",
+    "temporary_override_removed": true
+  },
+  "findings": {
+    "inactive_oneshot_reset_failed_gc_race_fixed": true,
+    "references_span_reset_and_start": true,
+    "system_bus_preflight_before_service_stop": true,
+    "early_boot_recovery_does_not_require_system_bus": true,
+    "checked_busy_cli_exit": 75,
+    "unknown_status_not_auto_retried": true,
+    "service_start_errors_not_blindly_retried": true,
+    "local_exception_journal_retains_failure_and_recovery_details": true
+  },
+  "failure_history": [
+    "Missing QEMU watchdog_disarm=0 caused init reset loops before application testing; runner corrected.",
+    "Synthetic candidate single-quoted version was rejected before tree activation; fixture now emits supported double-quoted version.",
+    "Real recording SH guard contention initially refused admission; exit75 now distinguishes checked activity without stopping services or echoing private diagnostics.",
+    "Real systemd reset-failed on a garbage-collected prepare oneshot blocked restore and rollback; actual local traceback identified it. RefUnit/UnrefUnit now holds only allowlisted services throughout reset/start.",
+    "Additional fixture assumptions were corrected: manager console messages were not in the journal, Result retained exit-code at a rate limit, and stopped failed units remained failed with both PIDs zero. No production predicate was loosened to accept running services.",
+    "An added unit test was initially placed in the wrong fixture class and then corrected; final 50-test suite passed without skips."
+  ],
+  "production": {
+    "physical_hotspot_changed": false,
+    "physical_hotspot_rebooted": false,
+    "modem_firmware_flashed": false,
+    "published_v010_image_changed": false,
+    "release_or_channel_changed": false
+  },
+  "not_verified": [
+    "Live frozen-runtime migration, installation and rollback on the configured Pi",
+    "Physical Pi 5/BI7JTA/E8628i intelligible TS1 and TS2 RF and forwarding loss/resource comparison",
+    "Interactive browser play-button and physical audio listening in this run",
+    "Optional inactive/enabled decoder ABI admission beyond signed ELF/build metadata",
+    "System package maintenance coordination with recording",
+    "Complete Stable/Dev online/local web update flow; to be completed last",
+    "Kernel reboot with an interrupted application maintenance task under the new reference implementation; this run interrupts the process only"
+  ],
+  "test_resource_cleanup": {
+    "temporary_volume_removed": "dmr-recording-maintenance-image-v1",
+    "container_attached_at_cleanup": false,
+    "seed_volumes_preserved": true,
+    "synthetic_wav_metadata_and_logs_saved_locally": true,
+    "temporary_failed_images_deleted": true,
+    "test_private_keys_not_published": true
+  }
+}
