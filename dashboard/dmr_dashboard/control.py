@@ -21,7 +21,7 @@ def request(operation, settings=None, socket_path=SOCKET_PATH):
     if settings is not None:
         payload["settings"] = settings
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(150 if operation=="privacy_apply" else 80 if operation=="wifi_apply" else 40)
+        client.settimeout(150 if operation=="privacy_apply" else 80 if operation=="wifi_apply" else 75 if operation=="recording_apply" else 40)
         client.connect(str(socket_path))
         client.sendall(json.dumps(payload).encode() + b"\n")
         data = b""
@@ -55,7 +55,7 @@ def write_atomic(path, content, mode=0o600):
 
 class Controller:
     configuration_read_operations = frozenset(('maintenance_capabilities', 'privacy_status',
-        'public_preferences', 'wifi_status', 'ids_status', 'diagnostics', 'get', 'update_status'))
+        'public_preferences', 'wifi_status', 'ids_status', 'diagnostics', 'get', 'update_status', 'recording_status'))
     @property
     def maintenance_root(self):
         return self.root.parent.parent
@@ -97,6 +97,18 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation in ('recording_status','recording_apply'):
+            if self.dry_run:
+                if operation=='recording_apply':raise ValueError('模拟控制器不启动录音')
+                from .recording_config import DEFAULTS as recording_defaults
+                return {'ok':True,'installed':False,'ready':False,'configuration':recording_defaults,
+                        'previous_directories':[],'warning':'录音组件尚未安装'}
+            from .recording_manager import Manager
+            manager=Manager(self.maintenance_root,dry_run=self.dry_run)
+            if operation=='recording_status':
+                if message.get('settings'):raise ValueError('录音状态请求无效')
+                return manager.status()
+            return manager.apply(message.get('settings'))
         if isinstance(operation,str) and operation.startswith('power_'):
             if self.dry_run:return {'ok':False,'error':'模拟控制器不执行电源操作'}
             from .power import Power

@@ -67,7 +67,7 @@ def _secure_directory(path):
         raise ValueError('Recording directory must be private and owned by recorder')
 
 @contextmanager
-def shared_write_lock(path):
+def shared_write_lock(path,*,timeout=0):
     path=Path(path);path.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
     if os.geteuid()==0:
         fd=os.open(path,os.O_RDWR|os.O_CREAT|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK,0o640)
@@ -78,13 +78,22 @@ def shared_write_lock(path):
         if (not stat.S_ISREG(info.st_mode) or info.st_uid not in (0,os.geteuid())
             or info.st_nlink!=1 or info.st_mode&0o022):
             raise ValueError('Invalid recording write lock')
-        fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        deadline=time.monotonic()+timeout
+        while True:
+            try:fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB);break
+            except BlockingIOError:
+                if time.monotonic()>=deadline:raise
+                time.sleep(.02)
         yield
     finally:os.close(fd)
 
 class RecordingStore:
-    def __init__(self,directory,write_lock='/run/lock/dmr-recording-writes.lock',wall=time.time):
+    def __init__(self,directory,write_lock='/run/lock/dmr-recording-writes.lock',wall=time.time,*,expected_owner=None,archive_required=False):
         self.directory=Path(directory)
+        if expected_owner is not None and not (self.directory/'.dmr-recordings.json').is_file():
+            raise ValueError('Historical recording root is unavailable')
+        if type(archive_required) is not bool:raise ValueError('Invalid archive requirement')
+        self.archive_required=archive_required
         _secure_directory(self.directory)
         self.identity=(self.directory.stat().st_dev,self.directory.stat().st_ino)
         self.write_lock=Path(write_lock);self.wall=wall
@@ -98,6 +107,7 @@ class RecordingStore:
         if set(owned)!={'format','owner'} or owned['format']!=1 or not _ID.fullmatch(owned['owner']):
             raise ValueError('Invalid recording ownership marker')
         self.owner=owned['owner']
+        if expected_owner is not None and self.owner!=expected_owner:raise ValueError('Recording ownership changed')
         lock=self.directory/'.instance.lock'
         self.instance=os.open(lock,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
         try:
@@ -108,6 +118,8 @@ class RecordingStore:
             self.staging=self.directory/'.staging'
             self.staging.mkdir(mode=0o700,exist_ok=True)
             if self.staging.is_symlink():raise ValueError('Invalid staging directory')
+            self.trash=self.directory/'.trash';self.trash.mkdir(mode=0o700,exist_ok=True)
+            if self.trash.is_symlink():raise ValueError('Invalid recording cleanup directory')
             database=self.directory/'index.sqlite3'
             if os.path.lexists(database):
                 fd=_regular(database,1024**3);os.close(fd)
@@ -143,7 +155,7 @@ class RecordingStore:
             or type(meta.get('format')) is not int or meta['format']!=1
             or type(meta.get('created')) not in (int,float) or not 0<=meta['created']<253402300800
             or type(meta.get('slot')) is not int or meta.get('slot') not in (1,2) or meta.get('direction') not in ('RF','NET')
-            or type(meta.get('private')) is not bool
+            or type(meta.get('private')) is not bool or type(meta.get('archive_required')) is not bool
             or type(meta.get('source_id')) is not int or not 0<meta['source_id']<2**24
             or type(meta.get('target_id')) is not int or not 0<meta['target_id']<2**24):
             raise ValueError('Invalid project recording metadata')
@@ -161,7 +173,7 @@ class RecordingStore:
             meta=self._metadata({'format':1,'owner':self.owner,'id':identifier,
                 'created':self.wall(),'source_id':p.source,'target_id':p.target,
                 'slot':p.slot,'direction':direction,'private':p.private,
-                'state':'writing','archive_required':False},identifier)
+                'state':'writing','archive_required':self.archive_required},identifier)
             _atomic(folder/'metadata.json',_json(meta))
             file=(folder/'audio.wav').open('xb',buffering=16384)
             os.chmod(folder/'audio.wav',0o600)
@@ -272,7 +284,8 @@ class RecordingStore:
         self._alive()
         if self.active:raise ValueError('Cannot recover while recording')
         count=0;self.incomplete=0;self.corrupt=0
-        with shared_write_lock(self.write_lock):
+        with shared_write_lock(self.write_lock,timeout=30):
+            self._recover_trash()
             for folder in self.staging.iterdir():
                 if not _ID.fullmatch(folder.name) or folder.is_symlink() or not folder.is_dir():continue
                 meta=self._metadata(_read_json(folder/'metadata.json'),folder.name)
@@ -301,6 +314,109 @@ class RecordingStore:
                     fd=self._verified_audio(folder,meta);os.close(fd)
                     self._index(folder,meta)
         return count
+
+    def _completed_folder(self,relative,identifier):
+        if not isinstance(relative,str) or not _REL.fullmatch(relative) or relative.split('/')[1]!=identifier:
+            raise ValueError('Invalid completed recording location')
+        folder=self.directory/relative
+        for directory in (folder.parent,folder):
+            info=directory.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid() or info.st_mode&0o077:
+                raise ValueError('Invalid completed recording directory')
+        return folder
+
+    def _clean_trash(self,folder,meta):
+        self._metadata(meta,folder.name)
+        if meta.get('state')!='complete':raise ValueError('Cleanup requires completed recording')
+        if set(item.name for item in folder.iterdir())-_FILES:raise ValueError('Foreign file in cleanup directory')
+        audio=folder/'audio.wav'
+        if os.path.lexists(audio):
+            fd=self._verified_audio(folder,meta);os.close(fd);audio.unlink()
+        metadata=folder/'metadata.json'
+        if os.path.lexists(metadata):
+            actual=_read_json(metadata)
+            if actual!=meta:raise ValueError('Cleanup metadata changed')
+            metadata.unlink()
+        folder.rmdir();_sync(self.trash)
+
+    def _recover_trash(self):
+        for folder in self.trash.iterdir():
+            if not _ID.fullmatch(folder.name) or folder.is_symlink() or not folder.is_dir():continue
+            if not list(folder.iterdir()):
+                folder.rmdir();_sync(self.trash);continue
+            meta=self._metadata(_read_json(folder/'metadata.json'),folder.name)
+            with self.mutex:
+                row=self.db.execute('SELECT relative,metadata,archive FROM recordings WHERE id=?',(folder.name,)).fetchone()
+                if row is not None:
+                    relative,serialized,archive=row
+                    if not _REL.fullmatch(relative) or relative.split('/')[1]!=folder.name:raise ValueError('Invalid cleanup journal path')
+                    if serialized!=_json(meta).decode():raise ValueError('Cleanup journal differs from index')
+                    fd=self._verified_audio(folder,meta);os.close(fd)
+                    if archive=='pending' or (meta.get('archive_required') is True and archive!='archived'):
+                        # A conflicting pending archive is restored, never
+                        # silently deleted by interrupted local maintenance.
+                        target=self.directory/relative
+                        if os.path.lexists(target):raise ValueError('Conflicting cleanup recovery')
+                        target.parent.mkdir(mode=0o700,exist_ok=True)
+                        os.rename(folder,target);_sync(target.parent);_sync(self.trash)
+                        continue
+                    self.db.execute('DELETE FROM recordings WHERE id=?',(folder.name,));self.db.commit()
+            self._clean_trash(folder,meta)
+
+    def candidates(self,*,expired_before=None,limit=32):
+        self._alive()
+        if type(limit) is not int or not 1<=limit<=128:raise ValueError('Invalid cleanup batch')
+        where="(archive='archived' OR (archive='disabled' AND json_extract(metadata,'$.archive_required')=0))"
+        params=[]
+        if expired_before is not None:where+=' AND created<?';params.append(expired_before)
+        with self.mutex:
+            rows=self.db.execute('SELECT id,created,bytes FROM recordings WHERE '+where+
+                                 ' ORDER BY created,id LIMIT ?',params+[limit]).fetchall()
+        return [dict(id=row[0],created=row[1],bytes=row[2]) for row in rows]
+
+    def delete_completed(self,identifier):
+        """Delete only an indexed, completed owned pair eligible for cleanup."""
+        self._alive()
+        if not isinstance(identifier,str) or not _ID.fullmatch(identifier):raise ValueError('Invalid cleanup identity')
+        with shared_write_lock(self.write_lock),self.mutex:
+            row=self.db.execute('SELECT relative,metadata,archive FROM recordings WHERE id=?',(identifier,)).fetchone()
+            if row is None:return False
+            relative,serialized,archive=row;meta=self._metadata(json.loads(serialized),identifier)
+            if archive not in ('disabled','archived') or (meta.get('archive_required') is True and archive!='archived'):
+                return False
+            folder=self._completed_folder(relative,identifier)
+            if set(item.name for item in folder.iterdir())!=_FILES:raise ValueError('Recording has foreign files')
+            if _read_json(folder/'metadata.json')!=meta:raise ValueError('Recording metadata changed')
+            fd=self._verified_audio(folder,meta);os.close(fd)
+            target=self.trash/identifier
+            if os.path.lexists(target):raise ValueError('Existing cleanup journal requires recovery')
+            os.rename(folder,target);_sync(folder.parent);_sync(self.trash)
+            self.db.execute('DELETE FROM recordings WHERE id=?',(identifier,));self.db.commit()
+            self._clean_trash(target,meta)
+        return True
+
+    def usage(self):
+        """Actual completed bytes plus bounded active/incomplete local data."""
+        self._alive()
+        with self.mutex:
+            completed=self.db.execute('SELECT COALESCE(sum(bytes),0) FROM recordings').fetchone()[0]
+            active=sum(h['bytes']+44+len(_json(h['meta'])) for h in self.active.values())
+            active_count=len(self.active)
+        incomplete=0
+        # A crash/failure after index deletion can leave a cleanup journal.
+        # Keep those bytes charged until recovery actually removes them.
+        # Counting a still-indexed journal twice is deliberately conservative.
+        for parent in (self.staging,self.trash):
+            for folder in parent.iterdir():
+                if (parent==self.staging and folder.name in self.active) or not _ID.fullmatch(folder.name) or folder.is_symlink() or not folder.is_dir():continue
+                for name in _FILES:
+                    path=folder/name
+                    if os.path.lexists(path):
+                        fd=_regular(path,_MAX_PCM+16384)
+                        try:incomplete+=os.fstat(fd).st_size
+                        finally:os.close(fd)
+        return dict(completed_bytes=completed,active_bytes=active,incomplete_bytes=incomplete,
+                    active_reservations=active_count*(_MAX_PCM+16384))
 
     def listing(self,*,start=None,end=None,slot=None,target=None,limit=50,before=None):
         self._alive()
@@ -360,8 +476,7 @@ class RecordingStore:
         relative,serialized=row
         if not _REL.fullmatch(relative) or relative.split('/')[1]!=identifier:
             raise ValueError('Invalid recording index')
-        folder=self.directory/relative
-        if folder.parent.is_symlink() or folder.is_symlink():raise ValueError('Invalid recording location')
+        folder=self._completed_folder(relative,identifier)
         meta=self._metadata(_read_json(folder/'metadata.json'),identifier)
         if meta!=json.loads(serialized) or meta.get('state')!='complete':raise ValueError('Recording metadata changed')
         return self._verified_audio(folder,meta),meta['wav_bytes']

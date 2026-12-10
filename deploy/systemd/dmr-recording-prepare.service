@@ -1,0 +1,20 @@
+[Unit]
+Description=Prepare the explicitly configured local DMR recording directory
+After=local-fs.target
+
+[Service]
+Type=oneshot
+Group=dmr-dashboard
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -B -m dmr_dashboard.recording_service prepare
+ExecStartPost=/usr/bin/systemctl --no-block start dmr-recording.service
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER
+RestrictAddressFamilies=AF_UNIX

@@ -1,0 +1,42 @@
+import importlib.util
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import types
+import unittest
+from dmr_dashboard.recording_component import EXPECTED,installed
+spec=importlib.util.spec_from_file_location('recording_installer',Path(__file__).parent.parent/'scripts/install-recording-component.py')
+installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
+
+class InstallerTest(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
+        self.commands=[]
+        self.account=types.SimpleNamespace(pw_uid=os.geteuid(),pw_gid=os.getegid())
+    def tearDown(self):self.temp.cleanup()
+    def command(self,command,**kwargs):
+        self.commands.append(command)
+        return subprocess.CompletedProcess(command,0,'','')
+    def test_same_inode_write_lock_and_no_radio_or_reboot_command(self):
+        path=self.root/'run/lock/dmr-recording-writes.lock';path.parent.mkdir(parents=True)
+        path.write_bytes(b'');path.chmod(0o600);before=path.stat().st_ino
+        result=installer.install(self.root,runner=self.command,account=self.account)
+        self.assertTrue(installed(self.root));self.assertTrue(result['recording_setting_unchanged'])
+        self.assertEqual(path.stat().st_ino,before);self.assertEqual(path.stat().st_mode&0o777,0o640)
+        self.assertEqual(self.commands,[
+            ['/usr/bin/systemctl','daemon-reload'],
+            ['/usr/bin/systemctl','start','dmr-recording-prepare.service'],
+            ['/usr/bin/systemctl','enable','dmr-recording.service']])
+        self.assertFalse(result['radio_restarted']);self.assertFalse(result['rebooted'])
+    def test_unknown_component_file_refused_before_other_unit_writes(self):
+        bad=self.root/'etc/systemd/system/dmr-recording.service';bad.parent.mkdir(parents=True);bad.write_text('foreign')
+        with self.assertRaises(ValueError):installer.install(self.root,runner=self.command,account=self.account)
+        self.assertEqual(bad.read_text(),'foreign');self.assertEqual(self.commands,[])
+        self.assertFalse((self.root/'etc/systemd/system/dmr-recording-prepare.service').exists())
+    def test_idempotent_installer_preserves_existing_configuration(self):
+        config=self.root/'etc/mmdvm-dmr/recording.json';config.parent.mkdir(parents=True);config.write_text('sentinel')
+        installer.install(self.root,runner=self.command,account=self.account)
+        installer.install(self.root,runner=self.command,account=self.account)
+        self.assertEqual(config.read_text(),'sentinel')
+        self.assertTrue(installed(self.root))

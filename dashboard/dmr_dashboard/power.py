@@ -105,7 +105,7 @@ class Power:
             any(not re.fullmatch('[0-9a-f]{64}',str(value[k])) for k in ('confirmation_digest','receipt_digest')) or
             not isinstance(value['expected_services'],list) or not set(BASE_SERVICES)<=set(value['expected_services']) or
             len(value['expected_services'])!=len(set(value['expected_services'])) or
-            any(x not in (*BASE_SERVICES,'dmr-oled.service','netdata.service') for x in value['expected_services'])):
+            any(x not in (*BASE_SERVICES,'dmr-oled.service','netdata.service','dmr-recording.service') for x in value['expected_services'])):
             raise ValueError('重启任务状态需要检查')
         return value
 
@@ -204,6 +204,7 @@ class Power:
             self.admission()
             confirmation=secrets.token_urlsafe(32);receipt=secrets.token_urlsafe(32)
             expected=list(BASE_SERVICES)
+            if (self.root/'etc/mmdvm-dmr/recording.json').exists():expected.append('dmr-recording.service')
             for unit in ('dmr-oled.service','netdata.service'):
                 result=self.run(['is-enabled',unit])
                 if result.returncode==0 and result.stdout.strip() in ('enabled','enabled-runtime'):expected.append(unit)
@@ -267,6 +268,9 @@ class Power:
                 restored['radio_ready']=(live.get('demo') is False and type(live.get('now')) in (int,float) and -3<=self.clock()-live['now']<=3 and live.get('broker') is True and live.get('services')=={'host':'active','gateway':'active'} and live.get('modem',{}).get('open') is True)
             except (OSError,ValueError,http.client.HTTPException):restored['radio_ready']=False
             if 'netdata.service' in record['expected_services']:restored['monitor_http_ready']=self.monitor_probe() is True
+            if 'dmr-recording.service' in record['expected_services']:
+                from .recording import component_healthy
+                restored['recording_ready']=component_healthy(self.root) is True
             return {'ok':True,'phase':'recovered' if all(restored.values()) else 'starting','boot_changed':True,'services_restored':all(restored.values())}
         expired=self.uptime()>=record['expires_uptime']
         return {'ok':True,'phase':'failed' if record['phase']=='failed' or (changed and record['phase']!='rebooting') or (not changed and expired and record['phase']!='rebooting') else record['phase'],

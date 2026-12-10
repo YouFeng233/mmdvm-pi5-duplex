@@ -199,11 +199,11 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     "setup_required": auth.needs_setup(),
                     "lan_setup_enabled": bool(allow_lan_admin),
                     "csrf": session["csrf"] if session else ""})
-            if path in ("/api/wifi", "/api/contacts", "/api/privacy", "/api/updates", "/api/power"):
+            if path in ("/api/wifi", "/api/contacts", "/api/privacy", "/api/updates", "/api/power", "/api/recording/settings"):
                 if auth is None or not auth.session(self.cookie_token()):
                     return self.json_response({"error":"请先登录"},401)
                 try:
-                    result=controller({"/api/wifi":"wifi_status","/api/contacts":"ids_status","/api/privacy":"privacy_status","/api/updates":"update_status","/api/power":"power_status"}[path]) if controller else {"ok":False,"error":"配置服务未启动"}
+                    result=controller({"/api/wifi":"wifi_status","/api/contacts":"ids_status","/api/privacy":"privacy_status","/api/updates":"update_status","/api/power":"power_status","/api/recording/settings":"recording_status"}[path]) if controller else {"ok":False,"error":"配置服务未启动"}
                     return self.json_response(result,200 if result.get("ok") else 503)
                 except (OSError,ValueError):return self.json_response({"error":"本机服务不可用"},503)
             if path == "/api/masters":
@@ -238,13 +238,16 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 file=STATIC/path.lstrip("/")
                 if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
                 self.send_error(404);return
+            if path in ('/settings/recording','/settings/recording/'):
+                page=localize_page((STATIC/'recording-settings.html').read_text(encoding='utf-8'),controller)
+                return self.send_data(page.encode(),'text/html; charset=utf-8')
             if path in ('/recordings','/recordings/'):
                 page=localize_page((STATIC/'recordings.html').read_text(encoding='utf-8'),controller)
                 return self.send_data(page.encode(),'text/html; charset=utf-8')
             if path in ('/settings/power','/settings/power/'):
                 page=localize_page((STATIC/'power.html').read_text(encoding='utf-8'),controller)
                 return self.send_data(page.encode(),'text/html; charset=utf-8')
-            assets = {"/recordings.js":"recordings.js","/recordings.css":"recordings.css","/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
+            assets = {"/recording-settings.js":"recording-settings.js","/recordings.js":"recordings.js","/recordings.css":"recordings.css","/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return
@@ -293,7 +296,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                     return self.json_response({"error": "请先登录"}, 401)
                 if not hmac.compare_digest(self.headers.get("X-DMR-CSRF", ""), session["csrf"]):
                     return self.json_response({"error": "验证已过期，请重新打开设置"}, 403)
-                operations={**{"/api/power/"+action:"power_"+action for action in ("prepare","reboot")},**{"/api/updates/upload/"+action:"update_upload_"+action for action in ("begin","chunk","finish","cancel")},**{"/api/updates/system/"+action:"update_system_"+action for action in ("plan","install","reboot")},"/api/updates/fetch":"update_fetch","/api/updates/install":"update_install","/api/privacy":"privacy_apply","/api/wifi/enable":"wifi_enable","/api/wifi/scan":"wifi_scan","/api/wifi":"wifi_apply","/api/contacts/update":"ids_update"}
+                operations={"/api/recording/settings":"recording_apply",**{"/api/power/"+action:"power_"+action for action in ("prepare","reboot")},**{"/api/updates/upload/"+action:"update_upload_"+action for action in ("begin","chunk","finish","cancel")},**{"/api/updates/system/"+action:"update_system_"+action for action in ("plan","install","reboot")},"/api/updates/fetch":"update_fetch","/api/updates/install":"update_install","/api/privacy":"privacy_apply","/api/wifi/enable":"wifi_enable","/api/wifi/scan":"wifi_scan","/api/wifi":"wifi_apply","/api/contacts/update":"ids_update"}
                 if path in operations:
                     try:
                         result=controller(operations[path],data) if controller else {"ok":False,"error":"配置服务未启动"}

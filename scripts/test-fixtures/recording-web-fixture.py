@@ -16,6 +16,8 @@ from dmr_dashboard.recording_rpc import Server,request
 from dmr_dashboard.server import handler
 from dmr_dashboard.state import State
 from dmr_dashboard.auth import Auth
+from dmr_dashboard.recording_config import DEFAULTS,validate
+import copy
 from test_recording_dmr import packet
 root=Path(tempfile.mkdtemp(prefix='recording-ui-fixture-'))
 clock=[1700000000.]
@@ -37,7 +39,18 @@ threading.Thread(target=rpc.serve_forever,daemon=True).start()
 read=lambda operation,filters=None:request(operation,filters,socket_path=root/'service.sock',expected_uid=os.geteuid())
 state=State(root/'calls.sqlite',demo=True)
 auth=Auth(root/'auth.sqlite');auth.bootstrap('synthetic-admin','SyntheticTestOnly-829')
-backend_http=ThreadingHTTPServer(('127.0.0.1',0),handler(state,auth,allow_lan_admin=True,recordings=read))
+fixture_configuration=copy.deepcopy(DEFAULTS)
+def controller(operation,data=None):
+ global fixture_configuration
+ if operation=='public_preferences':return {'ui_language':'zh-CN'}
+ if operation=='recording_status':return {'ok':True,'installed':True,'ready':True,'can_apply':True,
+     'starting':False,'active_writers':0,'queued_frames':0,'configuration':fixture_configuration,'previous_directories':[],'warning':''}
+ if operation=='recording_apply':
+  changes=validate(data,partial=True);fixture_configuration=validate({**fixture_configuration,**changes})
+  return {'ok':True,'ready':True,'starting':False,'radio_restarted':False}
+ if operation=='power_status':return {'ok':False,'error':'配置服务未启动'}
+ raise ValueError('unsupported synthetic operation')
+backend_http=ThreadingHTTPServer(('127.0.0.1',0),handler(state,auth,allow_lan_admin=True,recordings=read,controller=controller))
 threading.Thread(target=backend_http.serve_forever,daemon=True).start()
 class Proxy(BaseHTTPRequestHandler):
  def forward(self):
@@ -49,7 +62,7 @@ class Proxy(BaseHTTPRequestHandler):
   connection.request(self.command,self.path,body=body,headers=headers)
   response=connection.getresponse();data=response.read()
   changed=False
-  if self.command=='GET' and response.status==200 and self.path.split('?')[0]=='/recordings':
+  if self.command=='GET' and response.status==200 and self.path.split('?')[0] in ('/recordings','/settings/recording'):
    data=data.replace(b'<div class="settings-page recordings-page">',b'<div class="settings-page recordings-page"><p>SYNTHETIC UI TEST - no radio connected</p>',1);changed=True
   self.send_response(response.status)
   for name,value in response.getheaders():

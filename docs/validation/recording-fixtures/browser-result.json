@@ -10,11 +10,17 @@
     "seek_supported": true,
     "small_screen_no_page_overflow": true,
     "english_labels_and_rows": true,
-    "power_dynamic_error_english": true
+    "power_dynamic_error_english": true,
+    "recording_default_off_no_channels": true,
+    "cannot_enable_without_explicit_channels": true,
+    "fifty_gb_retention_off_and_direction_saved": true,
+    "lost_save_response_follows_state_without_duplicate_post": true,
+    "polling_preserves_unsaved_edits": true,
+    "busy_recording_disables_configuration_save": true
   },
   "audio": {
     "duration": 2.4,
-    "time": 0.359223,
+    "time": 0.356172,
     "paused": false,
     "error": null,
     "ready": 4

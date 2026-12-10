@@ -46,3 +46,5 @@ vendor/mbelib/provenance.json text eol=lf
 vendor/mbelib/README.md -whitespace
 native/recording/GPL-2.0.txt text eol=lf
 scripts/test-fixtures/recording-signal-encoder.cpp text eol=lf
+
+*.tmpfiles text eol=lf

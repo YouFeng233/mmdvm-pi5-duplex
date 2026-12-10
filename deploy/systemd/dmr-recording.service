@@ -1,0 +1,40 @@
+[Unit]
+Description=Optional local DMR recording and playback service
+Requires=dmr-app-recover.service
+After=dmr-app-recover.service systemd-tmpfiles-setup.service local-fs.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=dmr-recorder
+Group=dmr-recorder
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -B -m dmr_dashboard.recording_service serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+UMask=0077
+Nice=10
+CPUQuota=50%
+CPUWeight=25
+IOWeight=10
+MemoryHigh=96M
+MemoryMax=128M
+TasksMax=24
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_PACKET
+ReadOnlyPaths=/run/lock
+
+[Install]
+WantedBy=multi-user.target

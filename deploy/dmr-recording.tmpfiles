@@ -1,0 +1,2 @@
+f /run/lock/dmr-recording-writes.lock 0640 root dmr-recorder -
+d /run/dmr-recording 2750 dmr-recorder dmr-dashboard -
