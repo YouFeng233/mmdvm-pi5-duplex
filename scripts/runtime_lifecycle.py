@@ -24,6 +24,8 @@ MANAGED=('dmr-control.service','dmr-dashboard.service')
 RADIO=('mmdvm-dmr-host.service','mmdvm-dmr-gateway.service')
 WARM=('dmr-app-recover.service','mosquitto.service')
 STATIC_DEPENDENCIES=('sysinit.target','system.slice','-.mount','tmp.mount')
+POWER_UNIT='dmr-system-reboot.service'
+POWER_PROPERTIES=('Id','LoadState','ActiveState','SubState','MainPID','ControlPID','NeedDaemonReload','Job')
 DEFINITIONS={'dmr-control.service':'b8049953a314ec57fc8b42b58834110682f9864c3c1e92db327718450130b694',
              'dmr-dashboard.service':'7638cd73496fbb1b84414026e6cc78593ac891830d5358e3ee287941fc982662'}
 PROPERTIES=('Id','LoadState','ActiveState','SubState','MainPID','ControlPID','NRestarts','InvocationID','KillMode','FragmentPath','DropInPaths','NeedDaemonReload','Job','RequiredBy','BoundBy','ConsistsOf','PropagatesStopTo','UpheldBy','TriggeredBy','OnFailure','OnSuccess','RefuseManualStop','Requires','Wants','BindsTo','Requisite','Upholds','Conflicts','ConflictedBy')
@@ -92,6 +94,17 @@ class SystemdManagement:
         raw=self._run(['show','--no-pager','--property=Id,LoadState,ActiveState,NeedDaemonReload,Job','--',unit])
         values=dict(line.split('=',1) for line in raw.splitlines() if '=' in line)
         if set(values)!={'Id','LoadState','ActiveState','NeedDaemonReload','Job'}:raise LifecycleError('Incomplete start dependency state')
+        return values
+    def power_state(self):
+        # Query only: absent units are valid, but errors/incomplete state are not.
+        result=self.runner(['/usr/bin/systemctl','show','--no-pager','--property='+','.join(POWER_PROPERTIES),'--',POWER_UNIT],check=False,capture_output=True,text=True,timeout=5,env={'PATH':'/usr/bin:/bin','LANG':'C'})
+        if result.returncode not in (0,1) or len(result.stdout)>4096:raise LifecycleError('Power task state is unavailable')
+        values={}
+        for line in result.stdout.splitlines():
+            key,separator,value=line.partition('=')
+            if not separator or key in values:raise LifecycleError('Invalid power task state')
+            values[key]=value
+        if set(values)!=set(POWER_PROPERTIES) or result.returncode and values.get('LoadState')!='not-found':raise LifecycleError('Incomplete power task state')
         return values
     def stop(self,unit):
         if unit not in MANAGED:raise LifecycleError('Only management services may be stopped')
@@ -238,6 +251,38 @@ class RuntimeLifecycle:
             quiet=0 if busy else quiet+1
             if time.monotonic()>=deadline:raise LifecycleError('Old maintenance workers have not drained')
             if quiet<2:time.sleep(0.1)
+    def power_idle(self):
+        # The global update/config locks are already held. A submitted reboot
+        # may outlive its confirmation deadline, so queued/rebooting requests
+        # from this boot always require inspection, never an automatic retry.
+        state=self.backend.power_state()
+        if (set(state)!=set(POWER_PROPERTIES) or state['Id']!=POWER_UNIT
+            or state['LoadState'] not in ('loaded','not-found')
+            or (state['ActiveState'],state['SubState']) not in (('inactive','dead'),('failed','failed'))
+            or state['MainPID']!='0' or state['ControlPID']!='0'
+            or state['NeedDaemonReload']!='no' or state['Job'] not in ('','0')):
+            raise LifecycleError('Power task is active or its state is unknown')
+        self.store.path('var/lib/dmr-updates')
+        path=self.root/'var/lib/dmr-updates/power-request.json'
+        if not os.path.lexists(path):return
+        try:value=strict_json(regular(path,8192,trusted=True,secret=True))
+        except ValueError:raise LifecycleError('Power request requires inspection') from None
+        fields={'schema','id','phase','boot_id','created','expires_uptime','confirmation_digest','receipt_digest','expected_services'}
+        base=(*MANAGED,*RADIO)
+        if (not isinstance(value,dict) or set(value)!=fields or type(value['schema']) is not int or value['schema']!=1
+            or not isinstance(value['id'],str) or not re.fullmatch('[0-9a-f]{32}',value['id'])
+            or value['phase'] not in ('prepared','queued','rebooting','failed')
+            or not isinstance(value['boot_id'],str) or not re.fullmatch('[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}',value['boot_id'])
+            or any(type(value[k]) not in (int,float) or not 0<=value[k]<1e12 for k in ('created','expires_uptime'))
+            or any(not isinstance(value[k],str) or not re.fullmatch('[0-9a-f]{64}',value[k]) for k in ('confirmation_digest','receipt_digest'))
+            or not isinstance(value['expected_services'],list) or any(not isinstance(v,str) for v in value['expected_services'])
+            or not set(base)<=set(value['expected_services']) or len(value['expected_services'])!=len(set(value['expected_services']))
+            or set(value['expected_services'])-set((*base,'dmr-oled.service','netdata.service','dmr-recording.service'))):
+            raise LifecycleError('Power request requires inspection')
+        boot=(self.root/'proc/sys/kernel/random/boot_id').read_text().strip()
+        if not re.fullmatch('[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}',boot):raise LifecycleError('Boot identity unavailable')
+        if value['boot_id']==boot and (value['phase'] in ('queued','rebooting') or value['phase']=='prepared' and time.monotonic()<value['expires_uptime']):
+            raise LifecycleError('Administrator reboot request is pending')
     def health(self,phase,tree):
         expected=self.store.inspect(tree)['metadata'].get('recording_maintenance_schema',0)
         return self.backend.fresh(tree,preflight=True)==expected
@@ -269,6 +314,7 @@ class RuntimeLifecycle:
             try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise LifecycleError('Configuration is busy') from None
             state=self.store.state();self.store._admit({**state,'job':None} if self.recovery else state)
+            self.power_idle()
             old=self.load()
             if old is not None and not self.recovery:raise LifecycleError('Interrupted management pause requires recovery')
             values,identity=self.snapshot()
@@ -305,6 +351,7 @@ class RuntimeLifecycle:
                     # On unknown state leave management paused and journal intact.
                     # An explicit recovery can retry, while voice is never restarted.
                     if self.store.state()['job'] is not None:raise LifecycleError('Runtime recovery is still required')
+                    self.power_idle()
                     _,current_radio=self.snapshot()
                     if current_radio!=journal['radio']:raise LifecycleError('Voice instance changed; management pause retained')
                     if journal['protected'] is not None and self.fingerprints()!=journal['protected']:raise LifecycleError('Protected configuration differs; management pause retained')

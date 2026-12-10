@@ -54,3 +54,8 @@ class VMGuestGuardTests(unittest.TestCase):
 
     def test_runtime_continuation_rejects_before_power_action(self):
         self.reject('runtime-continuation-guest.py')
+
+    def test_production_guest_rejects_before_unit_override_or_poweroff(self):
+        self.reject('runtime-production-guest.py')
+    def test_production_runner_rejects_before_image_creation(self):
+        self.reject('runtime-production-runner.py')

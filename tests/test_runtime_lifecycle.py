@@ -29,6 +29,7 @@ class Manager:
         self.states[lifecycle.WARM[0]].update(SubState='exited',MainPID='0')
     def state(self,unit):return copy.deepcopy(self.states[unit])
     def common(self,unit):return dict(Id=unit,LoadState='loaded',ActiveState='active',NeedDaemonReload='no',Job='')
+    def power_state(self):return dict(Id=lifecycle.POWER_UNIT,LoadState='loaded',ActiveState='inactive',SubState='dead',MainPID='0',ControlPID='0',NeedDaemonReload='no',Job='')
     def stop(self,unit):
         assert self.held and unit in lifecycle.MANAGED
         self.calls.append(('stop',unit));self.states[unit].update(ActiveState='inactive',SubState='dead',MainPID='0')
@@ -100,6 +101,55 @@ class RuntimeLifecycleTests(RuntimeBundleFixture):
                 self.assertFalse(self.backend.calls)
                 self.assertFalse(self.life.journal.exists());self.assert_radio()
                 path.unlink()
+
+    def power_record(self,phase='prepared',expires=100,boot=None):
+        value={'schema':1,'id':'a'*32,'phase':phase,'boot_id':boot or (self.root/'proc/sys/kernel/random/boot_id').read_text().strip(),'created':1,'expires_uptime':expires,'confirmation_digest':'b'*64,'receipt_digest':'c'*64,'expected_services':list((*lifecycle.MANAGED,*lifecycle.RADIO))}
+        path=self.root/'var/lib/dmr-updates/power-request.json'
+        path.write_text(json.dumps(value));path.chmod(0o600);return path
+    def assert_power_refused_before_pause(self):
+        before=self.store.state()
+        with self.assertRaises(lifecycle.LifecycleError):self.install()
+        self.assertEqual(self.store.state(),before);self.assertFalse(self.backend.calls)
+        self.assertFalse(self.life.journal.exists());self.assert_radio()
+    def test_live_confirmation_and_even_expired_submitted_reboot_block_migration(self):
+        for phase,expiry in (('prepared',200),('queued',1),('rebooting',1)):
+            with self.subTest(phase=phase):
+                self.power_record(phase,expiry)
+                with patch.object(lifecycle.time,'monotonic',return_value=100):self.assert_power_refused_before_pause()
+    def test_historical_power_receipts_are_preserved_without_blocking(self):
+        for phase,expiry,boot in (('prepared',1,None),('failed',200,None),('queued',200,'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')):
+            with self.subTest(phase=phase):
+                path=self.power_record(phase,expiry,boot);raw=path.read_bytes()
+                with patch.object(lifecycle.time,'monotonic',return_value=100):self.life.power_idle()
+                self.assertEqual(path.read_bytes(),raw)
+    def test_active_or_unknown_power_unit_blocks_even_without_request_file(self):
+        original=self.backend.power_state
+        for change in ({'ActiveState':'activating'},{'Job':'7'},{'ControlPID':'12'},{'NeedDaemonReload':'yes'},{'LoadState':'masked'}):
+            with self.subTest(change=change):
+                self.backend.power_state=lambda:{**original(),**change}
+                self.assert_power_refused_before_pause()
+    def test_absent_power_unit_is_safe_only_with_complete_inactive_state(self):
+        original=self.backend.power_state
+        self.backend.power_state=lambda:{**original(),'LoadState':'not-found'}
+        self.life.power_idle()
+        self.backend.power_state=lambda:{'LoadState':'not-found'}
+        self.assert_power_refused_before_pause()
+    def test_malformed_private_or_symlink_power_record_is_never_ignored(self):
+        path=self.power_record();value=json.loads(path.read_text())
+        for change in ({'schema':True},{'expected_services':[{}]},{'phase':'unknown'},{'expires_uptime':float('nan')}):
+            with self.subTest(change=change):
+                path.write_text(json.dumps({**value,**change}));self.assert_power_refused_before_pause()
+        path.write_text(json.dumps(value));path.chmod(0o644)
+        with self.assertRaises(storage.RuntimeBundleError):self.install()
+        path.unlink();path.symlink_to('absent-power-request')
+        with self.assertRaises(OSError):self.install()
+        self.assertFalse(self.backend.calls);self.assertFalse(self.life.journal.exists());self.assert_radio()
+    def test_power_query_preserves_option_separator_and_checks_missing_unit_exit(self):
+        def runner(args,**kwargs):
+            self.assertEqual(args[-2:],['--',lifecycle.POWER_UNIT])
+            value=self.backend.power_state();value['LoadState']='not-found'
+            return subprocess.CompletedProcess(args,1,''.join(k+'='+v+'\n' for k,v in value.items()))
+        self.assertEqual(lifecycle.SystemdManagement(runner).power_state()['LoadState'],'not-found')
 
     def test_success_restores_management_under_references_and_keeps_radio(self):
         protected=self.life.fingerprints();self.install()
