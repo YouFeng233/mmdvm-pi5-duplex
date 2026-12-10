@@ -1,0 +1,4 @@
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends python3 gcc libc6-dev nfs-ganesha nfs-ganesha-vfs nfs-common rpcbind util-linux mount && rm -rf /var/lib/apt/lists/*
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/src/dashboard:/src/tests
+WORKDIR /src
