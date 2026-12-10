@@ -2,7 +2,11 @@
 # Disposable source-overlay experiment; never a published image or live card.
 set -eu
 [ "$DMR_TEST_APP_OVERLAY" = 1 ]
-/bin/sh /project/scripts/prepare-gui-test-image.sh
+case "$1" in
+ --fresh) /bin/sh /project/scripts/prepare-gui-test-image.sh ;;
+ --resume-component) [ -f /output/dmr-pi5-dev.img ] && [ ! -b /output/dmr-pi5-dev.img ] ;;
+ *) echo 'Choose --fresh or --resume-component for this disposable test only' >&2; exit 1;;
+esac
 image=/output/dmr-pi5-dev.img
 set -- $(python3 -c 'import struct; b=open("/output/dmr-pi5-dev.img","rb").read(512); p=struct.unpack_from("<II",b,470); print(p[0]*512,p[1]*512)')
 root=$(mktemp -d)
@@ -34,9 +38,9 @@ chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-power-test-source
 chroot "$root" /usr/bin/env PYTHONPATH=/opt/dmr-dashboard python3 -B - <<'PY'
 from pathlib import Path
 import grp,json,os
-from dmr_dashboard.settings import DEFAULTS,render
+from dmr_dashboard.settings import DEFAULTS,render,oled_config
 root=Path('/etc/mmdvm-dmr')
-settings={**DEFAULTS,'callsign':'N0CALL','dmr_id':1,'network_enabled':False,'oled_enabled':False,'hotspot_password':''}
+settings={**DEFAULTS,'callsign':'N0CALL','dmr_id':1,'network_enabled':False,'oled_model':'off','hotspot_password':''}
 files=render(settings)
 for name in ('Host.ini','Gateway.ini'):
  text=files[name]
@@ -46,7 +50,7 @@ for name in ('Host.ini','Gateway.ini'):
  p=root/name;p.write_text(text);p.chmod(0o640);os.chown(p,0,grp.getgrnam('mmdvm').gr_gid)
 (root/'settings.json').write_text(json.dumps(settings));(root/'settings.json').chmod(0o600)
 (root/'configured').touch()
-(root/'OLED.json').write_text('{"enabled":false}');(root/'OLED.json').chmod(0o640);os.chown(root/'OLED.json',0,grp.getgrnam('dmr-oled').gr_gid)
+(root/'OLED.json').write_text(json.dumps(oled_config(settings)));(root/'OLED.json').chmod(0o640);os.chown(root/'OLED.json',0,grp.getgrnam('dmr-oled').gr_gid)
 PY
 chroot "$root" systemctl enable mmdvm-dmr-gateway.service mmdvm-dmr-host.service netdata.service
 chroot "$root" systemctl disable dmr-ids-update.timer dmr-oled.service
