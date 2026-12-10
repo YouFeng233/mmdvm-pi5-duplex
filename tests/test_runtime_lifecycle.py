@@ -86,6 +86,21 @@ class RuntimeLifecycleTests(RuntimeBundleFixture):
         guard=lifecycle.RuntimeLifecycle(self.store,recovery=True,backend=self.backend)
         return self.store.recover(guard=guard)
 
+    def test_pending_privacy_recovery_rejected_before_management_probe_or_stop(self):
+        path=self.root/'etc/mmdvm-dmr/.RFPrivacy.pending'
+        # A broken symlink is still an unresolved transaction, never absent.
+        for linked in (False,True):
+            with self.subTest(linked=linked):
+                if linked:path.symlink_to('missing-private-journal')
+                else:path.write_bytes(b'unknown-private-journal')
+                before=self.store.state()
+                with self.assertRaisesRegex(storage.RuntimeStoreError,'Privacy configuration recovery'):
+                    self.install()
+                self.assertEqual(self.store.state(),before)
+                self.assertFalse(self.backend.calls)
+                self.assertFalse(self.life.journal.exists());self.assert_radio()
+                path.unlink()
+
     def test_success_restores_management_under_references_and_keeps_radio(self):
         protected=self.life.fingerprints();self.install()
         self.assert_radio();self.assertEqual(self.life.fingerprints(),protected);self.assertFalse(self.life.journal.exists())

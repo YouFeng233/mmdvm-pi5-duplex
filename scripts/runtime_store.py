@@ -181,6 +181,7 @@ class RuntimeStore:
         if capacity and (len(value['snapshots'])>=32 or len(list(self.parent.glob('.dmr-runtime-*')))>=32):raise RuntimeStoreError('Runtime snapshot retention limit reached; no files removed')
         for name in ('job.json','pending.json','system-job.json'):
             if os.path.lexists(self.root/'var/lib/dmr-updates'/name):raise RuntimeStoreError('Application or system maintenance is pending')
+        if os.path.lexists(self.root/'etc/mmdvm-dmr/.RFPrivacy.pending'):raise RuntimeStoreError('Privacy configuration recovery is pending')
         # First migration deliberately excludes installed recording components.
         if any(os.path.lexists(self.root/name) for name in ('etc/systemd/system/dmr-recording.service','etc/systemd/system/dmr-recording-prepare.service','run/systemd/system/dmr-recording.service','usr/lib/systemd/system/dmr-recording.service','lib/systemd/system/dmr-recording.service','usr/lib/tmpfiles.d/dmr-recording.conf','run/dmr-recording/service.sock')):raise RuntimeStoreError('Recording component must be absent for this migration')
 
