@@ -27,11 +27,12 @@ class Archiver:
     by closing descriptors: LOCK_UN would also unlock a still-running child.
     No database or recording instance descriptor is inherited by the child.
     """
-    def __init__(self,stores,lease,*,enabled=False):
+    def __init__(self,stores,lease,*,enabled=False,maintenance_pause=None):
         self.queues=tuple(ArchiveQueue(store,wall=store.wall) for store in stores)
         self.lease=Path(lease);self.enabled=enabled;self.cursor=0
+        self.maintenance_pause=Path(maintenance_pause) if maintenance_pause is not None else None
         self.job=None;self.closed=False;self.lock=threading.Lock()
-        self.state={'busy':False,'foreign_worker':False,'warning':'','completed':0,'failed':0}
+        self.state={'busy':False,'foreign_worker':False,'paused':False,'warning':'','completed':0,'failed':0}
 
     def _state(self,**changes):
         with self.lock:self.state.update(changes)
@@ -39,6 +40,16 @@ class Archiver:
     def status(self):
         with self.lock:return dict(self.state)
 
+    def _paused(self):
+        path=self.maintenance_pause
+        if path is None:return False
+        try:info=path.lstat()
+        except FileNotFoundError:return False
+        # Only root creates/removes this marker under /run/lock. No JSON read or
+        # NAS access is needed by the unprivileged recorder to honor the pause.
+        if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
+            raise ValueError('Unsafe recording maintenance pause')
+        return True
     def _lease(self):
         parent=os.open(self.lease.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:
@@ -133,8 +144,12 @@ class Archiver:
         try:
             try:lease=self._lease()
             except BlockingIOError:
-                self._state(busy=True,foreign_worker=True,warning='前一归档进程仍在处理，等待完成');return
-            self._state(busy=False,foreign_worker=False)
+                self._state(busy=True,foreign_worker=True,paused=False,warning='前一归档进程仍在处理，等待完成');return
+            paused=self._paused()
+            self._state(busy=False,foreign_worker=False,paused=paused)
+            if paused:
+                self._state(warning='归档已暂停，待传录音保留');return
+            if self.status()['warning']=='归档已暂停，待传录音保留':self._state(warning='')
             if not self.enabled or not self.queues:return
             for offset in range(len(self.queues)):
                 index=(self.cursor+offset)%len(self.queues);queue=self.queues[index]

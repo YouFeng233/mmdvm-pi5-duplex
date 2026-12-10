@@ -14,6 +14,7 @@ from recording_build import read,digest,verify_build
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'dashboard'))
 from dmr_dashboard.update_bundle import _path,MAX_FILES,MAX_TOTAL
 from dmr_dashboard.recording_component import EXPECTED
+from dmr_dashboard.update_worker import recording_interface
 
 COMPONENT_FILES={
     "install-recording-component.py":"scripts/install-recording-component.py",
@@ -41,7 +42,8 @@ def prepare(project,decoder,output):
             raise ValueError('Recording data or local configuration refused')
         _path('dmr_dashboard/'+relative.as_posix())
         contents[relative.as_posix()]=read(path)
-    if not {'__init__.py','server.py','control.py','recording_audio.py','recording_component.py','recording_service.py'}<=contents.keys():raise ValueError('Incomplete recording application')
+    if not {'__init__.py','server.py','control.py','recording_audio.py','recording_component.py','recording_service.py','recording-interface.json'}<=contents.keys():raise ValueError('Incomplete recording application')
+    if not recording_interface(json.loads(contents['recording-interface.json'])):raise ValueError('Recording maintenance interface differs')
     component={name:read(project/path) for name,path in COMPONENT_FILES.items()}
     for name,expected in EXPECTED.items():
         if component[Path(name).name]!=expected:raise ValueError('Component definitions differ from installer policy')

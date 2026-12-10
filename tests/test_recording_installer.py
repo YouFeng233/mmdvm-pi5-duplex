@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import types
 import unittest
+from unittest.mock import patch
 from dmr_dashboard.recording_component import EXPECTED,installed
 spec=importlib.util.spec_from_file_location('recording_installer',Path(__file__).parent.parent/'scripts/install-recording-component.py')
 installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
@@ -14,10 +15,22 @@ class InstallerTest(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
         self.commands=[]
         self.account=types.SimpleNamespace(pw_uid=os.geteuid(),pw_gid=os.getegid())
-    def tearDown(self):self.temp.cleanup()
+        interface=self.root/'opt/dmr-dashboard/dmr_dashboard/recording-interface.json';interface.parent.mkdir(parents=True)
+        interface.write_text('{"schema":1,"rpc_schema":1,"local_store_schema":1,"decoder_abi":1,"archive_pause_schema":1}')
+        self.runtime=patch('dmr_dashboard.recording_component.maintenance_ready',return_value=True);self.runtime.start()
+    def tearDown(self):self.runtime.stop();self.temp.cleanup()
     def command(self,command,**kwargs):
         self.commands.append(command)
         return subprocess.CompletedProcess(command,0,'','')
+    def test_legacy_runtime_refused_before_component_or_service_changes(self):
+        with patch('dmr_dashboard.recording_component.maintenance_ready',return_value=False):
+            with self.assertRaises(ValueError):installer.install(self.root,runner=self.command,account=self.account)
+        self.assertFalse((self.root/'etc/systemd/system/dmr-recording.service').exists())
+        self.assertEqual(self.commands,[])
+    def test_unsupported_application_refused_before_component_changes(self):
+        (self.root/'opt/dmr-dashboard/dmr_dashboard/recording-interface.json').unlink()
+        with self.assertRaises(ValueError):installer.install(self.root,runner=self.command,account=self.account)
+        self.assertFalse((self.root/'etc/systemd/system/dmr-recording.service').exists());self.assertEqual(self.commands,[])
     def test_deploy_units_match_root_installer_trust_bytes(self):
         repo=Path(__file__).parent.parent
         for name,expected in EXPECTED.items():

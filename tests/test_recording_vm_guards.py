@@ -12,6 +12,13 @@ class VMGuestGuardTests(unittest.TestCase):
               patch.object(Path,'write_text',side_effect=AssertionError('No guest writes allowed'))):
             with self.assertRaises(SystemExit) as rejected:runpy.run_path(str(path),run_name='__main__')
         self.assertIn('explicitly marked disposable',str(rejected.exception))
+    def test_runtime_refresh_rejects_live_root_before_any_writes(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/refresh-recording-runtime.py'
+        spec=importlib.util.spec_from_file_location('rejected_recording_runtime_fixture',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.refresh(Path('/'))
     def test_kernel_prerequisite_rejects_before_guest_cleanup(self):
         self.reject('recording-nfs-kernel-probe.py')
     def test_queue_reboot_rejects_before_helpers_or_guest_cleanup(self):

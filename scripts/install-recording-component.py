@@ -14,11 +14,13 @@ def install(root=Path('/'),*,runner=None,account=None):
     if root!=Path('/') and (runner is None or account is None):
         raise ValueError('Fixture installation requires simulated commands and account')
     sys.path.insert(0,str(root/'opt/dmr-dashboard'))
-    from dmr_dashboard.recording_component import EXPECTED
+    from dmr_dashboard.recording_component import EXPECTED,maintenance_ready,application_ready
     from dmr_dashboard import update_bundle as bundles
     from dmr_dashboard.maintenance import configuration_write,configuration_lock
     run=runner or subprocess.run
     with configuration_write(root),configuration_lock(root/'run/lock/dmr-recording-writes.lock',timeout=.2):
+        if not maintenance_ready(root):raise ValueError('Install verified recording-aware maintenance runtime before the recorder')
+        if not application_ready(root):raise ValueError('Install a compatible recording application before the recorder')
         for name,value in EXPECTED.items():
             target=bundles._under(root,name)
             if os.path.lexists(target) and bundles._read_regular(target,16384,trusted=True)!=value:

@@ -35,7 +35,7 @@ class RecordingPackageTests(unittest.TestCase):
         for name in packager.COMPONENT_FILES.values():
             p=self.project/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/name).read_bytes())
         self.app=self.project/'dashboard/dmr_dashboard';self.app.mkdir(parents=True)
-        for name in ('__init__.py','server.py','control.py','recording_audio.py','recording_component.py','recording_service.py'):(self.app/name).write_bytes((ROOT/'dashboard/dmr_dashboard'/name).read_bytes())
+        for name in ('__init__.py','server.py','control.py','recording_audio.py','recording_component.py','recording_service.py','recording-interface.json'):(self.app/name).write_bytes((ROOT/'dashboard/dmr_dashboard'/name).read_bytes())
         self.decoder=self.root/'build';self.decoder.mkdir()
         for name in ('libdmr-audio.so','build-result.json'):shutil.copyfile(self.build/name,self.decoder/name)
         self.output=self.root/'application'
@@ -68,6 +68,8 @@ class RecordingPackageTests(unittest.TestCase):
         self.meta(lambda v:v.update(sha256=digest(data)));self.rejected()
     def test_linked_source_or_decoder_directory_refused(self):
         p=self.project/'native/recording/decoder.c';p.unlink();p.symlink_to(ROOT/'native/recording/decoder.c');self.rejected()
+    def test_missing_maintenance_interface_refused_before_output(self):
+        (self.app/'recording-interface.json').unlink();self.rejected()
     def test_unknown_component_unit_refused_before_output(self):
         p=self.project/'deploy/systemd/dmr-recording.service';p.write_bytes(b'foreign unit')
         self.rejected()

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "passed": true,
+  "scope": "ARM64 user-mode Python, real signed application directory transactions, actual SQLite/WAV files, flock and Unix peer/FD protocol; systemd lifecycle is simulated. Not a real systemd maintenance update, physical RF or live deployment acceptance.",
+  "recording_and_package_regressions": {
+    "tests": 127,
+    "passed": 127,
+    "skipped": 0
+  },
+  "related_regressions": {
+    "tests": 106,
+    "initial_passed": 105,
+    "initial_failed": 1,
+    "failed_case": "test_update_worker.FrozenRuntimeTests.test_factory_shell_scripts_parse",
+    "failure_cause": "prepare-gui-test-image.sh working tree was CRLF while Git index and gitattributes require LF",
+    "after_fix_failed_case_passed": true,
+    "separate_recheck_tests": 4,
+    "separate_recheck_passed": 4,
+    "note": "Recheck includes the one failed shell parse and three VM guest guards; do not double-count guards as new coverage."
+  },
+  "recording_coordinator_tests": 21,
+  "checks": {
+    "busy_recording_or_foreign_archive_lock_rejected_before_job_and_stop": true,
+    "candidate_interface_and_decoder_header_checked": true,
+    "recorder_stopped_before_application_switch": true,
+    "configuration_digest_checked_before_commit": true,
+    "pending_sqlite_wav_metadata_retained_on_success_rollback_and_process_loss": true,
+    "original_active_and_enabled_policy_preserved": true,
+    "boot_recovery_does_not_start_before_sysinit": true,
+    "archive_pause_retained_across_supervisor_restart": true,
+    "pause_after_job_removal_requires_matching_durable_completion": true,
+    "unknown_pause_not_deleted": true,
+    "unix_peer_and_unexpected_fds_checked": true,
+    "old_base_capability_refuses_uncoordinated_recording": true,
+    "installer_refuses_old_runtime_or_unsupported_application": true,
+    "frozen_module_file_list_unchanged": true,
+    "root_owned_sticky_lock_directory_supported": true,
+    "nonsticky_writable_lock_directory_rejected": true
+  },
+  "prepared_image": {
+    "passed": true,
+    "runtime_files": 13,
+    "recording_maintenance_schema": 1,
+    "archive_pause_schema": 1,
+    "frozen_worker_matches_source": true,
+    "all_frozen_file_hashes_verified": true,
+    "source_worker_sha256": "04ffcd31c73132463ff47e75a7c940bf15c2ba8325cf69c413ba28d2ef945cf1",
+    "scope": "Read-only mounted loop clone preparation, not a kernel boot or real systemd update transaction"
+  },
+  "source_sha256": {
+    "dashboard/dmr_dashboard/update_worker.py": "04ffcd31c73132463ff47e75a7c940bf15c2ba8325cf69c413ba28d2ef945cf1",
+    "dashboard/dmr_dashboard/control.py": "e2a61afce9eda109258f26db017bcc8ffb39c048656112c89945e16b89212d37",
+    "dashboard/dmr_dashboard/recording_component.py": "0de7ca31274ee9b4dc7ea019062801b2cd6aba99580b682970604ff19a43371e",
+    "dashboard/dmr_dashboard/recording_archiver.py": "a81133181f21e6ca8f08f2d2824613d0ecd365e342a49c665035baffc1f417d4",
+    "dashboard/dmr_dashboard/recording_service.py": "7542d95bb9e4474c2a4ffbf0b0fae474352e9011763e741194cf6ae9bc1750bd",
+    "dashboard/dmr_dashboard/recording-interface.json": "ed9252c72ef886e0e2784d2eb364f9891870d8ce0c4e27b14ba1550aa0b67cab",
+    "scripts/install-recording-component.py": "91087527829b3e1de5715d5f7b492e77b7ec1df65eb8422022036d4f8b17abb1",
+    "scripts/install-update-runtime.py": "dbc49b3cbbb940a51583532f086d3df2a650be77bb6f928f03270f3e7ff057ad",
+    "scripts/prepare-recording-test-image.sh": "b31c9e8ffca47d55fdc23f8da8aae5864f610557e4783cf2546b6d6997b8058a",
+    "scripts/prepare-recording-application.py": "a9bc41fdc162cb328480834f63ce6a17f700a4a71b786cc8dc387bfee55e094d",
+    "scripts/test-fixtures/refresh-recording-runtime.py": "c7eff5e8ce50856773256e2831fbf61ddff182e8eaaad34bbd99dc3be8ad9525",
+    "dashboard/tests/test_recording_update_worker.py": "33d4c5532d0d339b56e41da1b3fef536a4f80a522e0f13f177c2e265bb3b4eef",
+    "tests/test_recording_archiver.py": "05336de10f3a279f3f91f4e906b372e0b256da7e599739a801f3e954270d81cd",
+    "tests/test_recording_installer.py": "236867efdf4020f471199ed268e659a88b4cc4c9b12a8a7ee4afee4b1318f55b",
+    "tests/test_recording_vm_guards.py": "7a556c2abdd2396c8703fa81f85f08eb4a95d70ac288275c5e85dd793fd8b14d",
+    "tests/test_recording_package.py": "90f2c1c40b0ab2d87d2204aed0bf514266477ff8bdd6e51097bc6e7d3a02de64"
+  },
+  "real_systemd_update_tested": false,
+  "physical_hotspot_changed": false,
+  "release_key_used": false,
+  "release_published": false,
+  "worker_recheck_after_sticky_directory_fix": {
+    "tests": 44,
+    "passed": 44,
+    "skipped": 0,
+    "scope": "Entire existing update_worker module plus recorder maintenance module, including root-owned 1777 success and nonsticky 0777 rejection."
+  },
+  "system_package_maintenance_recording_integration_tested": false,
+  "notes": [
+    "The 127-test recording run and initial related run preceded the sticky-directory policy adjustment; all affected worker tests were rerun afterwards (44 pass).",
+    "An early container lacked OpenSSL and skipped 16 tests; those were executed successfully in the ARM64 image and are not counted as skipped passes.",
+    "The single shell parse failure was a working-tree CRLF mismatch against the existing LF Git policy; normalization had no semantic Git change.",
+    "All real systemd update/rollback and physical RF claims remain unverified."
+  ]
+}

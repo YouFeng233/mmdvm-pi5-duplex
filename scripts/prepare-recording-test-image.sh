@@ -34,5 +34,6 @@ install -m 755 /project/scripts/recording-boot-selftest.py "$root/usr/local/sbin
 for name in dmr-control dmr-dashboard dmr-system-reboot; do
  install -m 644 "/project/deploy/systemd/$name.service" "$root/etc/systemd/system/$name.service"
 done
+python3 -B /project/scripts/test-fixtures/refresh-recording-runtime.py "$root"
 touch "$root/etc/dmr-recording-selftest-image"
 sync

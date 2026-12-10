@@ -125,7 +125,9 @@ class Controller:
             raise ValueError('电源请求字段无效')
         if operation == "maintenance_capabilities":
             from .remote import RemoteConfig
-            return {"ok": True, "configuration_lock_schema": 1, "update_write_guard_schema": 1,
+            from .recording_component import maintenance_guard
+            recording_safe=maintenance_guard(self.maintenance_root)
+            return {"ok": True, "configuration_lock_schema": 1, "update_write_guard_schema": 1 if recording_safe else 0,
                     "remote_configuration_lock_schema": RemoteConfig.configuration_lock_schema,
                     "remote_write_guard_schema": RemoteConfig.update_write_guard_schema,
                     "application_version": __version__}

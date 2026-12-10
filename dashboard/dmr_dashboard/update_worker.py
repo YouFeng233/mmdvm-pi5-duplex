@@ -1,5 +1,11 @@
 """Independent application maintenance coordinator; fixed services and paths only."""
 import argparse
+import array
+from contextlib import contextmanager
+import io
+import struct
+import stat
+import zipfile
 from http.client import HTTPConnection, HTTPException
 import json
 import os
@@ -18,6 +24,10 @@ TIMER = 'dmr-ids-update.timer'
 RADIO = ('mmdvm-dmr-gateway.service','mmdvm-dmr-host.service')
 BACKGROUND = ('dmr-ids-update.service', 'dmr-ids-refresh.service')
 MANAGED = (*APPS, TIMER)
+RECORDING_MAINTENANCE_SCHEMA = 1
+RECORDING = ('dmr-recording.service','dmr-recording-prepare.service')
+RECORDING_INTERFACE = {'schema':1,'rpc_schema':1,'local_store_schema':1,'decoder_abi':1,'archive_pause_schema':1}
+RECORDING_DEFINITIONS = {'etc/systemd/system/dmr-recording.service': b'[Unit]\nDescription=Optional local DMR recording and playback service\nRequires=dmr-app-recover.service\nAfter=dmr-app-recover.service systemd-tmpfiles-setup.service local-fs.target\nStartLimitIntervalSec=120\nStartLimitBurst=5\n\n[Service]\nType=simple\nUser=dmr-recorder\nGroup=dmr-recorder\nEnvironment=PYTHONPATH=/opt/dmr-dashboard\nExecStart=/usr/bin/python3 -B -m dmr_dashboard.recording_service serve\nRestart=on-failure\nRestartSec=5\nTimeoutStopSec=25\nUMask=0077\nNice=10\nCPUQuota=50%\nCPUWeight=25\nIOWeight=10\nMemoryHigh=96M\nMemoryMax=128M\nTasksMax=24\nAmbientCapabilities=CAP_NET_RAW\nCapabilityBoundingSet=CAP_NET_RAW\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=full\nProtectHome=true\nProtectKernelTunables=true\nProtectKernelModules=true\nProtectControlGroups=true\nRestrictSUIDSGID=true\nLockPersonality=true\nRestrictAddressFamilies=AF_UNIX AF_PACKET\nReadOnlyPaths=/run/lock\n\n[Install]\nWantedBy=multi-user.target\n', 'etc/systemd/system/dmr-recording-prepare.service': b'[Unit]\nDescription=Prepare the explicitly configured local DMR recording directory\nAfter=local-fs.target\n\n[Service]\nType=oneshot\nGroup=dmr-dashboard\nEnvironment=PYTHONPATH=/opt/dmr-dashboard\nExecStart=/usr/bin/python3 -B -m dmr_dashboard.recording_service prepare\nExecStartPost=/usr/bin/systemctl --no-block start dmr-recording.service\nUMask=0077\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=full\nProtectHome=true\nProtectKernelTunables=true\nProtectControlGroups=true\n# This fixed root preparer must set SGID on the RPC directory.\n# The non-root recorder retains RestrictSUIDSGID=true.\nRestrictSUIDSGID=false\nCapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER\nRestrictAddressFamilies=AF_UNIX\n', 'usr/lib/tmpfiles.d/dmr-recording.conf': b'f /run/lock/dmr-recording-writes.lock 0640 root dmr-recorder -\nd /run/dmr-recording 2750 dmr-recorder dmr-dashboard -\n'}
 
 class WorkerError(ValueError):
     pass
@@ -31,7 +41,7 @@ class SystemdServices:
                              text=True, timeout=40)
         return result.stdout
     def state(self, unit):
-        if unit not in (*MANAGED, *BACKGROUND, *RADIO):raise WorkerError('Unknown maintenance service')
+        if unit not in (*MANAGED, *BACKGROUND, *RADIO, *RECORDING):raise WorkerError('Unknown maintenance service')
         output = self._run(['show', unit, '--property=LoadState,ActiveState,SubState,MainPID,ControlPID,KillMode'])
         values = dict(line.split('=',1) for line in output.splitlines() if '=' in line)
         if values.get('LoadState') != 'loaded':raise WorkerError('Maintenance service is unavailable')
@@ -52,7 +62,7 @@ class SystemdServices:
         self._change('start', units)
     def _change(self, verb, units):
         if not units:return
-        if len(set(units)) != len(units) or any(unit not in (*MANAGED,*BACKGROUND,*RADIO) for unit in units):raise WorkerError('Unknown maintenance service')
+        if len(set(units)) != len(units) or any(unit not in (*MANAGED,*BACKGROUND,*RADIO,*RECORDING) for unit in units):raise WorkerError('Unknown maintenance service')
         self._run([verb, *units])
     def quiescent(self):
         return not any(self.state(unit) for unit in (*APPS,*BACKGROUND))
@@ -113,8 +123,185 @@ def application_health(version, attempts=15):
     return False
 
 
+def recording_interface(value):
+    return value==RECORDING_INTERFACE and all(type(v) is int for v in value.values())
+
+
+def recording_status(root):
+    """Read only fixed status RPC, with peer UID and descriptor validation."""
+    import pwd
+    received=[]
+    try:
+        with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
+            client.settimeout(3);client.connect(str(Path(root)/'run/dmr-recording/service.sock'))
+            _,uid,_=struct.unpack('3i',client.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
+            if uid!=pwd.getpwnam('dmr-recorder').pw_uid:raise WorkerError('Recorder identity changed')
+            client.sendall(b'{"operation":"status","filters":{}}\n');client.shutdown(socket.SHUT_WR)
+            data,ancillary,flags,_=client.recvmsg(65537,socket.CMSG_SPACE(4))
+            for level,kind,value in ancillary:
+                if level==socket.SOL_SOCKET and kind==socket.SCM_RIGHTS:
+                    descriptors=array.array('i');descriptors.frombytes(value[:len(value)-len(value)%descriptors.itemsize]);received.extend(descriptors)
+            if received or flags&(socket.MSG_TRUNC|socket.MSG_CTRUNC):raise WorkerError('Unexpected recorder status descriptors')
+            while b'\n' not in data and len(data)<=65536:
+                part=client.recv(8192)
+                if not part:break
+                data+=part
+            if not data.endswith(b'\n') or len(data)>65536:raise WorkerError('Invalid recorder status')
+            result=bundles._json(data)
+            if not isinstance(result,dict) or result.get('ok') is not True:raise WorkerError('Recorder status unavailable')
+            return result
+    finally:
+        for fd in received:os.close(fd)
+
+
+class RecordingMaintenance:
+    """Optional recorder lifecycle; no local/NAS data or configuration migrations."""
+    def __init__(self,root,services,*,probe=None):
+        self.root=Path(root);self.services=services
+        self.probe=probe or (lambda:recording_status(self.root))
+    def pause_path(self):
+        # /run/lock is commonly root-owned 1777. Sticky mode protects this
+        # root-owned marker from other users; ordinary writable dirs do not.
+        parent=self.root
+        for name in ('run','lock'):
+            parent=parent/name;info=parent.lstat()
+            writable=bool(info.st_mode&0o022)
+            if (not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid()
+                or (writable and not (name=='lock' and info.st_mode&stat.S_ISVTX))):
+                raise WorkerError('Unsafe recording maintenance lock directory')
+        return parent/'dmr-recording-maintenance.json'
+    def pause_id(self):
+        path=self.pause_path()
+        if not os.path.lexists(path):return None
+        value=bundles._json(bundles._read_regular(path,1024,trusted=True,secret=True))
+        if (not isinstance(value,dict) or set(value)!={'schema','maintenance_id'} or type(value['schema']) is not int
+            or value['schema']!=1):raise WorkerError('Invalid recording maintenance pause')
+        return _identifier(value['maintenance_id'])
+    def pause(self,identifier):
+        current=self.pause_id()
+        if current is not None and current!=identifier:raise WorkerError('Another recording maintenance pause exists')
+        _atomic_json(self.pause_path(),{'schema':1,'maintenance_id':_identifier(identifier)})
+    def unpause(self,identifier):
+        current=self.pause_id()
+        if current is None:return
+        if current!=identifier:raise WorkerError('Recording maintenance pause identity differs')
+        path=self.pause_path();path.unlink();bundles._sync_directory(path.parent)
+    def clear_completed_pause(self,base):
+        current=self.pause_id()
+        if current is None:return False
+        value=bundles._json(bundles._read_regular(Path(base)/'last-result.json',4096,trusted=True))
+        if (not isinstance(value,dict) or type(value.get('schema')) is not int or value['schema']!=1
+            or value.get('ok') is not True or value.get('maintenance_id')!=current
+            or ((value.get('installed') is True)==(value.get('recovered') is True))):
+            raise WorkerError('Recording pause has no durable completed maintenance result')
+        self.unpause(current);return True
+    def present(self):
+        paths=[bundles._under(self.root,name) for name in RECORDING_DEFINITIONS]
+        found=[os.path.lexists(path) for path in paths]
+        if not any(found):
+            if os.path.lexists(self.root/'run/dmr-recording/service.sock'):raise WorkerError('Unmanaged recording service')
+            return False
+        if not all(found):raise WorkerError('Incomplete recording component installation')
+        for name,data in RECORDING_DEFINITIONS.items():
+            if bundles._read_regular(bundles._under(self.root,name),16384,trusted=True)!=data:raise WorkerError('Unknown recording unit definition')
+        for unit,user in zip(RECORDING,('dmr-recorder','')):
+            values=self.describe(unit)
+            action='serve' if user else 'prepare'
+            command='argv[]=/usr/bin/python3 -B -m dmr_dashboard.recording_service '+action
+            post='argv[]=/usr/bin/systemctl --no-block start dmr-recording.service'
+            if (values.get('FragmentPath')!=str(self.root/'etc/systemd/system'/unit)
+                or values.get('DropInPaths') or values.get('NeedDaemonReload')!='no'
+                or values.get('User','') not in (user,'root' if not user else user)
+                or command not in [p.strip(' {}') for p in values.get('ExecStart','').split(';')]
+                or (post not in [p.strip(' {}') for p in values.get('ExecStartPost','').split(';')] if not user else bool(values.get('ExecStartPost')))):
+                raise WorkerError('Recording service overrides or stale commands')
+        return True
+    def describe(self,unit):
+        raw=self.services._run(['show',unit,'--property=FragmentPath,DropInPaths,NeedDaemonReload,ExecStart,ExecStartPost,User'])
+        return dict(line.split('=',1) for line in raw.splitlines() if '=' in line)
+    def enabled(self):
+        # is-enabled exits nonzero for a valid disabled unit; use show instead.
+        state=self.services._run(['show',RECORDING[0],'--property=UnitFileState']).strip()
+        if state not in ('UnitFileState=enabled','UnitFileState=enabled-runtime','UnitFileState=disabled'):raise WorkerError('Unknown recording boot policy')
+        return state!='UnitFileState=disabled'
+    def current_supported(self):
+        path=bundles._under(self.root,'opt/dmr-dashboard/dmr_dashboard/recording-interface.json')
+        try:return recording_interface(bundles._json(bundles._read_regular(path,4096,trusted=True)))
+        except (OSError,ValueError):return False
+    @staticmethod
+    def valid_state(state):
+        return (isinstance(state,dict) and set(state)=={'schema','active','enabled','configuration_digest'}
+                and type(state['schema']) is int and state['schema']==1 and type(state['active']) is bool
+                and type(state['enabled']) is bool and
+                ((isinstance(state['configuration_digest'],str) and len(state['configuration_digest'])==64
+                  and all(c in '0123456789abcdef' for c in state['configuration_digest'])) if state['active'] else state['configuration_digest'] is None))
+    @contextmanager
+    def guard(self,timeout=.2):
+        with configuration_lock(self.root/'run/lock/dmr-recording-writes.lock',timeout=timeout):yield
+    def snapshot(self):
+        if not self.present():return None
+        if self.services.state(RECORDING[1]):raise WorkerError('Recording preparation is running; wait')
+        active=self.services.state(RECORDING[0]);enabled=self.enabled();digest=None
+        if active or enabled:
+            if not self.current_supported():raise WorkerError('Current recording interface is unsupported')
+        if active:
+            status=self.probe();digest=status.get('configuration_digest')
+            if (status.get('ready') is not True or type(status.get('active_writers')) is not int or status['active_writers']!=0
+                or type(status.get('queued_frames')) is not int or status['queued_frames']!=0 or status.get('busy_io') is not False):
+                raise WorkerError('Recording or archive write is busy; wait')
+        state={'schema':1,'active':active,'enabled':enabled,'configuration_digest':digest}
+        if not self.valid_state(state):raise WorkerError('Recording readiness is unknown')
+        return state
+    def preflight(self,release,state):
+        if state is None or not (state['active'] or state['enabled']):return
+        files=release.manifest['files'];base='dmr_dashboard/'
+        names=[base+'recording-interface.json',base+'recording_service.py',base+'recording_audio.py',base+'vocoder/libdmr-audio.so',base+'vocoder/build-result.json']
+        if not set(names)<=files.keys():raise WorkerError('Candidate does not support the installed recorder')
+        with zipfile.ZipFile(io.BytesIO(release._archive)) as archive:
+            interface=bundles._json(archive.read('payload/'+names[0]));meta=bundles._json(archive.read('payload/'+names[4]))
+            header=archive.read('payload/'+names[3])[:64]
+        if (not recording_interface(interface) or not isinstance(meta,dict) or type(meta.get('schema')) is not int or meta['schema']!=1
+            or type(meta.get('abi')) is not int or meta['abi']!=1 or meta.get('architecture')!='aarch64' or meta.get('native_abi_probe') is not True
+            or meta.get('sha256')!=files[names[3]]['sha256'] or len(header)<64 or header[:7]!=b'\x7fELF\x02\x01\x01'
+            or struct.unpack_from('<HH',header,16)!=(3,183)):
+            raise WorkerError('Candidate recording decoder or interface is incompatible')
+    def quiescent(self,state):
+        if state is None:return True
+        with self.guard():return not any(self.services.state(unit) for unit in RECORDING)
+    def stop(self,state):
+        if state is None:return
+        # A surviving archive child retains SH until the actual NAS write ends.
+        # Recovery waits boundedly; it never kills a writer to force the lock.
+        with self.guard(timeout=180):
+            self.services.stop(tuple(reversed(RECORDING)))
+            if not self.quiescent(state):raise WorkerError('Recording processes remain after stop')
+    def restore(self,state):
+        if state is None:return
+        if not self.present() or self.enabled()!=state['enabled']:raise WorkerError('Recording boot policy changed')
+        if state['active']:
+            if not self.current_supported():raise WorkerError('Restored application cannot run the recorder')
+            # The root preparer does not acquire the updater lock. Its fixed
+            # command prepares permissions and queues the non-root recorder.
+            if not self.services.state(RECORDING[0]):self.services.start((RECORDING[1],))
+        else:self.services.stop(tuple(reversed(RECORDING)))
+    def healthy(self,state):
+        if state is None:return True
+        try:
+            if self.enabled()!=state['enabled']:return False
+            if not state['active']:return self.quiescent(state)
+            if not self.services.state(RECORDING[0]):return False
+            status=self.probe()
+            return status.get('ready') is True and status.get('configuration_digest')==state['configuration_digest']
+        except (OSError,ValueError,subprocess.SubprocessError):return False
+    def wait_ready(self,state,attempts=30):
+        for attempt in range(attempts):
+            if self.healthy(state):return True
+            if attempt+1<attempts:time.sleep(.5)
+        return False
+
+
 class UpdateWorker:
-    def __init__(self, root=Path('/'), *, services=None, probe=None, health=None):
+    def __init__(self, root=Path('/'), *, services=None, probe=None, health=None, recording=None):
         self.root=bundles._device_root(root)
         if self.root==Path('/') and os.geteuid()!=0:raise WorkerError('System administrator required')
         if services is None and self.root!=Path('/'):raise WorkerError('Fixture roots require simulated services')
@@ -122,6 +309,8 @@ class UpdateWorker:
         self.probe=probe or controller_capabilities
         self.health=health or application_health
         self.core=False
+        self.recording=recording or RecordingMaintenance(self.root,self.services)
+        self.recording_state=None
         self.tx=ApplicationTransaction(self.root,self._quiescent)
         self.base=bundles._under(self.root,'var/lib/dmr-updates')
         self.job=self.base/'job.json'
@@ -130,7 +319,10 @@ class UpdateWorker:
     def _read(self):
         value=bundles._json(bundles._read_regular(self.job,16384,trusted=True))
         fields={'schema','id','stage_id','transaction_id','snapshot_id','sequence','version','original'}
-        if not isinstance(value,dict) or set(value)!=fields or type(value['schema']) is not int or value['schema']!=1:raise WorkerError('Invalid maintenance journal')
+        if not isinstance(value,dict) or set(value) not in (fields,fields|{'recording'}) or type(value['schema']) is not int or value['schema']!=1:raise WorkerError('Invalid maintenance journal')
+        self.recording_state=value.get('recording')
+        if 'recording' in value and not self.recording.valid_state(self.recording_state):raise WorkerError('Invalid recording maintenance state')
+        if 'recording' not in value and self.recording.present():raise WorkerError('Recording component absent from legacy maintenance journal')
         for name in ('id','stage_id'):_identifier(value[name])
         for name in ('transaction_id','snapshot_id'):
             if value[name] is not None:_identifier(value[name])
@@ -140,10 +332,11 @@ class UpdateWorker:
         return value
     def _save(self,record):_atomic_json(self.job,record)
     def _quiescent(self):
-        return self.services.quiescent() is True and (not self.core or not any(self.services.state(u) for u in RADIO))
+        return self.services.quiescent() is True and (not self.core or not any(self.services.state(u) for u in RADIO)) and self.recording.quiescent(self.recording_state)
     def _quiet(self):
         if not self._quiescent():raise WorkerError('Software services are not stopped')
     def _stop(self):
+        self.recording.stop(self.recording_state)
         self.services.stop((TIMER,))
         self.services.stop((*reversed(APPS),*BACKGROUND,*(tuple(reversed(RADIO)) if self.core else ())))
         self._quiet()
@@ -155,20 +348,24 @@ class UpdateWorker:
         on=tuple(unit for unit in units if desired[unit])
         self.services.stop(off);self.services.start(on)
         if any(self.services.state(unit) is not desired[unit] for unit in units):raise WorkerError('Original service state was not restored')
+        self.recording.restore(self.recording_state)
+        if not self.recording.wait_ready(self.recording_state):raise WorkerError('Recording service was not restored')
     def _radio_health(self,original):
         if not self.core:return True
         if any(self.services.state(u)!=original[u] for u in RADIO):return False
         return not hasattr(self.services,'stable') or self.services.stable(tuple(u for u in RADIO if original[u]))
     def _finish(self,result):
         record=self._read()
-        result.update(staged_id=record['stage_id'],version=record['version'])
+        result.update(staged_id=record['stage_id'],version=record['version'],maintenance_id=record['id'])
         _atomic_json(self.base/'last-result.json',result)
         self.job.unlink();bundles._sync_directory(self.base)
+        self.recording.unpause(record['id'])
         return result
     def install(self,stage_id):
         _identifier(stage_id)
         with self._lock():
             if os.path.lexists(self.job) or os.path.lexists(self.tx.pending):raise WorkerError('Recover the interrupted maintenance job first')
+            self.recording.clear_completed_pause(self.base)
             from .system_updates import busy_or_dirty
             if busy_or_dirty(self.root):raise WorkerError('Recover system maintenance first')
             release=self.tx._verified_stage(stage_id)
@@ -186,10 +383,15 @@ class UpdateWorker:
             if not coordinated(capabilities):raise WorkerError('Install coordinated maintenance components first')
             record={'schema':1,'id':uuid.uuid4().hex,'stage_id':stage_id,'transaction_id':None,'snapshot_id':None,
                     'sequence':release.manifest['sequence'],'version':release.manifest['version'],'original':original}
-            _atomic_json(self.base/'request.json',{'schema':1,'staged_id':stage_id})
-            self._save(record)
             try:
-                self._stop()
+                with self.recording.guard():
+                    self.recording_state=self.recording.snapshot()
+                    self.recording.preflight(release,self.recording_state)
+                    if self.recording_state is not None:record['recording']=self.recording_state
+                    _atomic_json(self.base/'request.json',{'schema':1,'staged_id':stage_id})
+                    self._save(record)
+                    if self.recording_state is not None:self.recording.pause(record['id'])
+                    self._stop()
                 snapshot=create_snapshot(self.root,capability_probe=lambda:capabilities)
                 record['snapshot_id']=snapshot['snapshot_id'];self._save(record)
                 identifier=self.tx.prepare(stage_id,record['snapshot_id'])['transaction_id']
@@ -205,6 +407,7 @@ class UpdateWorker:
                 return self._finish({'schema':1,'ok':True,'installed':True,'version':record['version'],
                                      'sequence':record['sequence'],'configuration_restored':False})
             except Exception:
+                if not os.path.lexists(self.job):raise
                 # BaseException deliberately models sudden process/power loss;
                 # durable recovery handles it in a separate invocation.
                 try:self._recover(record,boot=False)
@@ -241,7 +444,8 @@ class UpdateWorker:
         with self._lock():
             if not os.path.lexists(self.job):
                 if os.path.lexists(self.tx.pending):raise WorkerError('Orphan application transaction needs administrator recovery')
-                return {'schema':1,'ok':True,'recovered':False}
+                cleared=self.recording.clear_completed_pause(self.base)
+                return {'schema':1,'ok':True,'recovered':False,'recording_pause_cleared':cleared}
             return self._recover(self._read(),boot=boot)
 
 

@@ -79,3 +79,13 @@ library, and the packaged library decodes the same synthetic WAV. A throwaway-ke
 bundle covers all payload hashes; decoder tampering is rejected. No production
 key, service installation, update worker rollback or real RF acceptance is claimed.
 See ../../recording-packaging.md.
+
+
+recording-maintenance-arm64.json records 127 passing ARM64 recording/package
+checks, a related 106-test group, and the one shell-CRLF failure followed by
+a passing targeted recheck. The later 44-test worker recheck includes all 21
+recorder coordinator checks and the sticky-directory cases. Actual signed
+files, SQLite/WAV data, flock and Unix peer/FD checks are exercised; systemd
+service lifecycle is simulated. A prepared loop clone's 13 frozen runtime files
+were independently checked. This does not establish real systemd update or
+physical RF acceptance. See ../../recording-maintenance.md.

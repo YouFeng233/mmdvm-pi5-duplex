@@ -32,7 +32,8 @@ class Runtime:
         archive_path=catalog.root/'run/dmr-recording/archive.lock'
         archive_path.parent.mkdir(mode=0o750,parents=True,exist_ok=True)
         self.archiver=Archiver([store for _,store in catalog.stores],archive_path,
-                               enabled=catalog.config['nfs_enabled'])
+                               enabled=catalog.config['nfs_enabled'],
+                               maintenance_pause=catalog.root/'run/lock/dmr-recording-maintenance.json')
         from .recording_segments import Segments
         self.segments=Segments(catalog,catalog.authorized,decoder_factory)
 

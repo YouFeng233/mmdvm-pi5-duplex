@@ -156,7 +156,8 @@ def install(root,source,deploy):
         path.write_bytes(content);path.chmod(mode)
     for name in ('var/lib/dmr-updates','var/backups/dmr-updates'):
         path=safe(root,name);path.mkdir(parents=True,exist_ok=True,mode=0o700);path.chmod(0o700)
-    metadata={'schema':1,'application_self_update':False,'release_trust':install_trust(root,trust),'files_sha256':{name:hashlib.sha256(content).hexdigest() for name,(content,mode) in payload.items()}}
+    recording_schema=1 if b'\nRECORDING_MAINTENANCE_SCHEMA = 1\n' in payload['usr/lib/dmr-updater/dmr_dashboard/update_worker.py'][0] else 0
+    metadata={'schema':1,'recording_maintenance_schema':recording_schema,'application_self_update':False,'release_trust':install_trust(root,trust),'files_sha256':{name:hashlib.sha256(content).hexdigest() for name,(content,mode) in payload.items()}}
     path=safe(root,'usr/lib/dmr-updater/runtime.json');path.write_text(json.dumps(metadata,sort_keys=True)+'\n');path.chmod(0o644)
     return metadata
 
