@@ -9,37 +9,15 @@ import wave
 from dmr_dashboard.recording_capture import Capture
 from dmr_dashboard.recording_audio import Decoder
 from dmr_dashboard.recording_segments import Segments
+from dmr_dashboard.recording_store import RecordingStore
 from test_recording_dmr import packet, FIXTURES
-
-class WavSink:
-    def __init__(self,root):
-        self.root=root;self.finished=[];self.aborted=[]
-    def start(self,p,direction,now):
-        name='ts'+str(p.slot)+'-'+direction.lower()
-        path=self.root/(name+'.wav')
-        file=path.open('xb')
-        audio=wave.open(file,'wb')
-        audio.setnchannels(1);audio.setsampwidth(2);audio.setframerate(8000)
-        return dict(path=path,file=file,audio=audio,metadata={
-            'scope':'Synthetic isolated pipeline; not a real RF transmission',
-            'source_id':p.source,'target_id':p.target,'slot':p.slot,
-            'direction':direction,'private':p.private})
-    def write(self,h,pcm):h['audio'].writeframesraw(pcm)
-    def finish(self,h,meta):
-        h['audio'].close();h['file'].close()
-        h['metadata'].update(meta)
-        h['path'].with_suffix('.json').write_text(json.dumps(h['metadata'],indent=2))
-        self.finished.append(h)
-    def abort(self,h,reason):
-        h['audio'].close();h['file'].close();h['path'].unlink()
-        self.aborted.append(reason)
 
 @unittest.skipUnless(os.environ.get('DMR_CAPTURE_TEST')=='isolated' and os.environ.get('DMR_AUDIO_LIBRARY'),
                      'requires isolated network namespace, CAP_NET_RAW and native decoder')
 class PipelineTest(unittest.TestCase):
     def test_two_slots_real_decoder_wav_metadata_and_no_duplicate(self):
         with tempfile.TemporaryDirectory(prefix='dmr-recording-pipeline-') as directory:
-            root=Path(directory);sink=WavSink(root)
+            root=Path(directory);sink=RecordingStore(root/'recordings',root/'writes.lock',wall=lambda:1700000000)
             recorder=Segments(sink,[(1,9,False,'RF'),(2,9,False,'NET')],
                               lambda:Decoder(os.environ['DMR_AUDIO_LIBRARY']))
             frames=Path(os.environ['DMR_AUDIO_VECTORS']).read_bytes()
@@ -79,11 +57,16 @@ class PipelineTest(unittest.TestCase):
                         self.assertEqual(stats['received_packets'],84)
                         self.assertEqual(stats['dropped_packets'],0)
             recorder.close(2.5)
-            self.assertEqual(len(sink.finished),2);self.assertEqual(sink.aborted,[])
-            for h in sink.finished:
-                with wave.open(str(h['path']),'rb') as audio:
+            self.assertEqual(sink.status()['recordings'],2)
+            self.assertEqual(sink.status()['active_writers'],0)
+            self.assertEqual(list(sink.staging.iterdir()),[])
+            items=sink.listing()['items']
+            for item in items:
+                fd,size=sink.open_audio(item['id'])
+                with os.fdopen(fd,'rb') as file,wave.open(file,'rb') as audio:
                     self.assertEqual((audio.getnchannels(),audio.getsampwidth(),audio.getframerate(),audio.getnframes()),(1,2,8000,19200))
                     self.assertNotEqual(audio.readframes(19200),bytes(38400))
-                meta=json.loads(h['path'].with_suffix('.json').read_text())
-                self.assertEqual((meta['audio_seconds'],meta['packets'],meta['missing_packets']),(2.4,40,0))
-            self.assertEqual({(h['metadata']['slot'],h['metadata']['direction']) for h in sink.finished},{(1,'RF'),(2,'NET')})
+                    self.assertEqual(size,38444)
+                self.assertEqual((item['audio_seconds'],item['missing_packets']),(2.4,0))
+            self.assertEqual({(item['slot'],item['direction']) for item in items},{(1,'RF'),(2,'NET')})
+            sink.close()

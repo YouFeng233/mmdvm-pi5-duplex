@@ -1,0 +1,22 @@
+{
+  "scope": "Synthetic isolated fixture, not real RF or production recorder acceptance",
+  "checks": {
+    "anonymous_no_records": true,
+    "authenticated_page_50": true,
+    "no_horizontal_page_overflow": true,
+    "pagination_52_no_duplicate": true,
+    "slot_target_filter": true,
+    "real_wav_playback": true,
+    "seek_supported": true,
+    "small_screen_no_page_overflow": true,
+    "english_labels_and_rows": true,
+    "power_dynamic_error_english": true
+  },
+  "audio": {
+    "duration": 2.4,
+    "time": 0.359223,
+    "paused": false,
+    "error": null,
+    "ready": 4
+  }
+}

@@ -145,7 +145,7 @@ def localize_page(page, controller):
     return page.replace('<html lang="zh-CN">', '<html lang="'+language+'" data-default-language="'+language+'">', 1)
 
 
-def handler(state, auth=None, public_origin=None, controller=None, allow_lan_admin=False, masters=None):
+def handler(state, auth=None, public_origin=None, controller=None, allow_lan_admin=False, masters=None, recordings=None):
     trusted_origins = {public_origin} if isinstance(public_origin, str) else set(public_origin or [])
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -183,6 +183,9 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                         self.headers.get("X-Forwarded-Proto") == "https")
         def do_GET(self):
             path = urlsplit(self.path).path
+            from .recording_web import handles as recording_handles,serve as recording_serve
+            if recording_handles(path):
+                return recording_serve(self,auth,recordings)
             if path == "/api/health":
                 return self.json_response({"status":"ready", "application_version":__version__})
             from .monitor_proxy import handles,serve
@@ -235,15 +238,22 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 file=STATIC/path.lstrip("/")
                 if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
                 self.send_error(404);return
+            if path in ('/recordings','/recordings/'):
+                page=localize_page((STATIC/'recordings.html').read_text(encoding='utf-8'),controller)
+                return self.send_data(page.encode(),'text/html; charset=utf-8')
             if path in ('/settings/power','/settings/power/'):
                 page=localize_page((STATIC/'power.html').read_text(encoding='utf-8'),controller)
                 return self.send_data(page.encode(),'text/html; charset=utf-8')
-            assets = {"/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
+            assets = {"/recordings.js":"recordings.js","/recordings.css":"recordings.css","/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return
             file = STATIC / assets[path]
             self.send_data(file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
+        def do_HEAD(self):
+            from .recording_web import handles,serve
+            if handles(urlsplit(self.path).path):return serve(self,auth,recordings,head=True)
+            self.send_error(405)
         def do_POST(self):
             if auth is None:
                 return self.json_response({"error": "认证服务未配置"}, 503)

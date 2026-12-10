@@ -1,5 +1,5 @@
 (()=>{
- const $=id=>document.getElementById(id),t=s=>window.DMRI18n?.t(s)||s;
+ const $=id=>document.getElementById(id),t=s=>window.DMRi18n?.t(s)||s;
  let receiptMemory='',csrf='',confirmation='',busy=false,finished=false,timer;
  const key='dmr_power_receipt';
  function saved(){try{return sessionStorage.getItem(key)||receiptMemory;}catch{return receiptMemory;}}
