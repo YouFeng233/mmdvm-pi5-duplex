@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "scope": "Actual Pi read-only preflight, signed runtime plan and refused installation; no physical reboot or radio test",
+  "candidate": {
+    "kind": "frozen-runtime",
+    "version": "0.1.2-dev.5",
+    "sequence": 2,
+    "archive_sha256": "1aa576b44a400a1ab8e0626979a9f97ca7846774000c10390fe56522822d2ad5",
+    "key_id": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+    "source_commit": "38701def398e0f1c24c5bf01d666715384f0a472e50e5c52c7309604a4bf4880",
+    "payload_count": 13,
+    "signed": true,
+    "installed": false,
+    "application_sequence_unchanged": true,
+    "private_key_on_host_disk": false
+  },
+  "planned": true,
+  "installed": false,
+  "refusal": "Outside updater launchers must remain byte-identical",
+  "legacy_system_launcher_crlf_lines": 2,
+  "lf_normalized_matches_candidate": true,
+  "runtime_floor_after": 1,
+  "system_recording_capability_after": false,
+  "web_version_after": "0.1.2-dev.3",
+  "web_recovered_ready": true,
+  "management_instance_changed": true,
+  "preserved": {
+    "boot": true,
+    "radio": true,
+    "version": true,
+    "accounts_sha256": true,
+    "protected": true,
+    "runtime_identity": true,
+    "runtime_floor": true,
+    "auxiliary": true
+  },
+  "recording_component_installed": false,
+  "runtime_package_and_baseline_retained_privately": true,
+  "next_step": "Validate a transactional legacy-launcher compatibility path; do not loosen byte identity checks or hand-edit bound frozen metadata."
+}
