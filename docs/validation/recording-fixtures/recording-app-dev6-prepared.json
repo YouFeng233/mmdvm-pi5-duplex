@@ -1,0 +1,17 @@
+{
+  "prepared": true,
+  "scope": "Offline ARM64 prepared dev.6 application and throwaway signature, no production signing or installation",
+  "version": "0.1.2-dev.6",
+  "source_files_match": 329,
+  "manifest_files": 360,
+  "decoder_sha256": "a44b122f6b775a4417769fd29bbcb7cab7cfcd43f73423a7b1d7fcafc497b8a2",
+  "source_license_files": 21,
+  "interfaces_valid": true,
+  "recording_disabled": true,
+  "channels_empty": true,
+  "nfs_disabled": true,
+  "limit_bytes": 256000000,
+  "no_radio_binaries_included": true,
+  "throwaway_signature_verified": true,
+  "python_sources_compile": true
+}

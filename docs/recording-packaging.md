@@ -53,3 +53,8 @@ fixture 要求显式 opt-in、ARM64 和仅 loopback 网络；不执行系统安�
 ## 后续现役前置验证
 
 [系统录音协调运行时序号2已安装](validation/runtime-system-coordinator-live-installed.md)，并完成[实际 Pi 的非 root 原生解码兼容检查](validation/recording-pi-decoder-preflight.md)：合成120帧产生的 WAV 与 ARM64 参考完全一致，服务实例保持。此结果覆盖前文“现役运行时方案尚未提供”的历史状态；应用仍0.1.2-dev.3，录音组件尚未安装，真实 E8628i 语音和回放验收仍未完成。
+
+
+## dev.6 配套应用准备
+
+应用源码版本更新为0.1.2-dev.6，独立准备目录包含329份与当前管理应用源码逐字节一致的文件、解码库和21份对应源码／许可输入；测试签名清单共360文件。接口、Python语法及临时测试密钥验签通过，默认录音关闭、授权为空、NFS关闭、容量256 MB，包不含Host／Gateway二进制。[准备检查](validation/recording-fixtures/recording-app-dev6-prepared.json)。这一步未消费正式应用序号、未签生产包或替换现役应用；现役仍dev.3，后续正式签名与热更新必须另验。
