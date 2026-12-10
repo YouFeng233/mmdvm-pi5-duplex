@@ -20,9 +20,11 @@ production manager and installer have separate transaction/file-lock tests with
 simulated systemctl calls. A separate real non-root ARM64 process test checks
 CAP_NET_RAW-only capture, denial of configuration writes/admin-control access,
 and web-UID read-only RPC playback. A separate real ARM64 kernel/systemd VM has completed actual installation,
-restricted capture, two WAVs and recorder stop/start isolation. The latest
-finished attempt did not pass power preparation; systemd-progress.json reports
-that failure explicitly. Full reboot recovery, NFS and handset speech acceptance
+restricted capture, two WAVs and recorder stop/start isolation. A subsequent attempt failed power preparation, and the latest attempt ended both
+segments at 2.1 seconds with timeout (35 of 40 expected voice bursts).
+systemd-progress.json separates those failures from earlier passed milestones;
+emitter timing and capture diagnostics are being added rather than relaxing
+the test. Full reboot recovery, NFS and handset speech acceptance
 remain pending.
 
 ![Synthetic recording configuration](recording-settings-synthetic.png)

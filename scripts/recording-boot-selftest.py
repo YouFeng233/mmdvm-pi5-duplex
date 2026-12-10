@@ -27,6 +27,7 @@ def audio(identifier,credentials):
         r=c.getresponse();data=r.read(50000)
         require('authenticated_wav_response',r.status==200)
         with wave.open(io.BytesIO(data)) as w:
+            print('DMR_RECORDING_VM_WAV_HEADER='+json.dumps({'channels':w.getnchannels(),'width':w.getsampwidth(),'rate':w.getframerate(),'frames':w.getnframes()}),flush=True)
             require('wav_pcm_8k_mono_2point4_seconds',(w.getnchannels(),w.getsampwidth(),w.getframerate(),w.getnframes())==(1,2,8000,19200))
             require('wav_non_silent',w.readframes(19200)!=bytes(38400))
         return hashlib.sha256(data).hexdigest()
@@ -36,6 +37,7 @@ def send_synthetic():
     signals=json.loads(Path('/usr/local/lib/dmr-recording-test-data/recording-signals.json').read_text())['cases']
     frames=Path('/usr/local/lib/dmr-recording-test-data/synthetic-voice.ambe').read_bytes()
     require('synthetic_vectors_only',len(frames)==1080)
+    emission={'packets':0,'maximum_send_gap_seconds':0.,'previous':None}
     with socket.socket(socket.AF_INET,socket.SOCK_RAW,socket.IPPROTO_RAW) as sock:
         def send(slot,n,kind,voice=None):
             flags=(128 if slot==2 else 0)|{'header':33,'end':34,'voice':1}[kind]
@@ -44,7 +46,12 @@ def send_synthetic():
             ports=(62032,62031) if slot==1 else (62031,62032)
             udp=struct.pack('!HHHH',*ports,8+len(data),0)+data
             ip=struct.pack('!BBHHHBBH4s4s',0x45,0,20+len(udp),0,0,64,17,0,socket.inet_aton('127.0.0.1'),socket.inet_aton('127.0.0.1'))
+            now=time.monotonic()
+            if emission['previous'] is not None:
+                emission['maximum_send_gap_seconds']=max(emission['maximum_send_gap_seconds'],now-emission['previous'])
+            emission['previous']=now
             sock.sendto(ip+udp,('127.0.0.1',ports[1]))
+            emission['packets']+=1
         for slot in (1,2):send(slot,0,'header')
         time.sleep(.1)
         for n in range(40):
@@ -56,6 +63,8 @@ def send_synthetic():
             for slot in (1,2):send(slot,n+1,'voice',voice)
             time.sleep(.06)
         for slot in (1,2):send(slot,41,'end')
+    emission.pop('previous')
+    print('DMR_RECORDING_VM_EMITTER='+json.dumps(emission),flush=True)
 def main():
     require('marked_disposable_vm_only',os.geteuid()==0 and all(Path('/etc/'+x).is_file() for x in ('dmr-ui-selftest-image','dmr-power-selftest-image','dmr-recording-selftest-image')))
     require('no_physical_uart_or_external_network','Protocol=null' in Path('/etc/mmdvm-dmr/Host.ini').read_text() and set(os.listdir('/sys/class/net'))=={'lo'})
@@ -104,8 +113,10 @@ def main():
         return body['items'] if status==200 and len(body.get('items',[]))==2 else None
     rows=wait(completed)
     require('slot_direction_not_mixed_or_duplicated',{(x['slot'],x['direction']) for x in rows}=={(1,'RF'),(2,'NET')})
-    hashes={row['id']:audio(row['id'],credentials) for row in rows}
     status,_,stats=api('/api/recordings/status',credentials=credentials)
+    print('DMR_RECORDING_VM_CAPTURE_STATS='+json.dumps({key:stats.get(key) for key in ('ready','active_writers','queued_frames','busy_io','application_queue_drops','kernel_packet_statistics','warning')}),flush=True)
+    print('DMR_RECORDING_VM_SEGMENTS='+json.dumps([{key:row.get(key) for key in ('slot','direction','audio_seconds','ended_reason','missing_packets')} for row in rows]),flush=True)
+    hashes={row['id']:audio(row['id'],credentials) for row in rows}
     require('real_kernel_packet_statistics_available',status==200 and isinstance(stats.get('kernel_packet_statistics'),dict))
     require('recording_path_no_queue_or_kernel_drops',stats['application_queue_drops']==0 and stats['kernel_packet_statistics']['dropped_packets']==0)
     require('recording_preserves_core_instances',cores()==original)
