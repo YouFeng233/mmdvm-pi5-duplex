@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": {
+    "anonymous_reboot_disabled": true,
+    "synthetic_admin_login": true,
+    "first_click_only_prepares": true,
+    "cancel_does_not_queue": true,
+    "second_confirmation_queues": true,
+    "recovery_survives_invalidated_login": true,
+    "receipt_removed_after_proven_recovery": true,
+    "no_systemctl_in_browser_fixture": true,
+    "english_power_page_available": true
+  },
+  "scope": "Synthetic reboot response sequence, no real device reboot"
+}

@@ -1,0 +1,29 @@
+test_active_call_and_confirmation_race_never_reboot (test_power.PowerTests.test_active_call_and_confirmation_race_never_reboot) ... ok
+test_alias_cannot_masquerade_as_startup_marker (test_power.PowerTests.test_alias_cannot_masquerade_as_startup_marker) ... ok
+test_component_install_only_reloads_units_and_keeps_backup (test_power.PowerTests.test_component_install_only_reloads_units_and_keeps_backup) ... ok
+test_component_install_refuses_unknown_unit_and_restores_on_reload_failure (test_power.PowerTests.test_component_install_refuses_unknown_unit_and_restores_on_reload_failure) ... ok
+test_confirmation_expires_and_cannot_cross_boot (test_power.PowerTests.test_confirmation_expires_and_cannot_cross_boot) ... ok
+test_confirmation_queue_and_worker_are_one_use (test_power.PowerTests.test_confirmation_queue_and_worker_are_one_use) ... ok
+test_failures_do_not_report_success (test_power.PowerTests.test_failures_do_not_report_success) ... ok
+test_finished_voice_and_data_are_idle_after_grace (test_power.PowerTests.test_finished_voice_and_data_are_idle_after_grace) ... ok
+test_insufficient_journal_log_level_and_idle_grace_refuse (test_power.PowerTests.test_insufficient_journal_log_level_and_idle_grace_refuse) ... ok
+test_missing_start_in_dashboard_is_caught_by_current_host_journal (test_power.PowerTests.test_missing_start_in_dashboard_is_caught_by_current_host_journal) ... ok
+test_new_call_after_queue_is_rechecked_in_worker (test_power.PowerTests.test_new_call_after_queue_is_rechecked_in_worker) ... ok
+test_prepare_is_not_reboot_and_protected_record_contains_only_token_digests (test_power.PowerTests.test_prepare_is_not_reboot_and_protected_record_contains_only_token_digests) ... ok
+test_protected_record_tampering_refuses (test_power.PowerTests.test_protected_record_tampering_refuses) ... ok
+test_queued_job_expiry_refuses_reboot (test_power.PowerTests.test_queued_job_expiry_refuses_reboot) ... ok
+test_ready_requires_guarded_unit_not_old_direct_reboot (test_power.PowerTests.test_ready_requires_guarded_unit_not_old_direct_reboot) ... ok
+test_reboot_command_timeout_waits_for_boot_proof (test_power.PowerTests.test_reboot_command_timeout_waits_for_boot_proof) ... ok
+test_recording_shared_write_lock_prevents_prepare (test_power.PowerTests.test_recording_shared_write_lock_prevents_prepare) ... ok
+test_recovery_requires_boot_change_and_actual_service_readiness (test_power.PowerTests.test_recovery_requires_boot_change_and_actual_service_readiness) ... ok
+test_submission_timeout_revokes_request_before_worker_can_execute (test_power.PowerTests.test_submission_timeout_revokes_request_before_worker_can_execute) ... ok
+test_unexecuted_confirmation_does_not_claim_success_after_external_boot (test_power.PowerTests.test_unexecuted_confirmation_does_not_claim_success_after_external_boot) ... ok
+test_unknown_slot_status_refuses (test_power.PowerTests.test_unknown_slot_status_refuses) ... ok
+test_unknown_stale_demo_and_nan_telemetry_refuse (test_power.PowerTests.test_unknown_stale_demo_and_nan_telemetry_refuse) ... ok
+test_update_or_upload_activity_prevents_prepare (test_power.PowerTests.test_update_or_upload_activity_prevents_prepare) ... ok
+test_world_readable_host_configuration_refuses (test_power.PowerTests.test_world_readable_host_configuration_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.108s
+
+OK
