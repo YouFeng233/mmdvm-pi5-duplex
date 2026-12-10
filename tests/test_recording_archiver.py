@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 from dmr_dashboard.recording_archiver import Archiver
 from dmr_dashboard.recording_store import RecordingStore
 from dmr_dashboard.recording_dmr import parse
@@ -85,6 +86,19 @@ print(json.dumps(r),flush=True)
         self.assertEqual(r.status()['failed'],1);self.assertIsNone(r.queues[0].claim())
         self.assertFalse(self.store.delete_completed(identifier))
         self.assertTrue(self.exclusive_available(self.store.write_lock))
+    def test_exclusive_power_guard_defers_without_claim_or_queue_warning(self):
+        self.record();r=self.runner('success')
+        guard=os.open(self.store.write_lock,os.O_RDONLY)
+        try:
+            fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            with mock.patch.object(r.queues[0],'claim') as claim, mock.patch('dmr_dashboard.recording_archiver.logging.exception') as log:
+                r.tick();claim.assert_not_called();log.assert_not_called()
+            self.assertIsNone(r.job);self.assertFalse(r.status()['busy'])
+            self.assertEqual(r.status()['warning'],'')
+            self.assertTrue(self.exclusive_available(self.lease))
+        finally:os.close(guard)
+        self.completed(r)
+        self.assertEqual(r.status()['completed'],1)
     def test_forged_receipt_is_rejected_with_recording_protected(self):
         identifier=self.record();r=self.runner('forged');self.completed(r)
         self.assertFalse(self.store.delete_completed(identifier));self.assertEqual(r.status()['failed'],1)

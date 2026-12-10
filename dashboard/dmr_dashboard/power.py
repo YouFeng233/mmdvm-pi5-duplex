@@ -1,10 +1,11 @@
 """Administrator-confirmed reboot using the existing fixed systemd unit."""
-from contextlib import contextmanager
+from contextlib import contextmanager,ExitStack
 import argparse
 import hashlib
 import hmac
 import http.client
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ import time
 import uuid
 from . import update_bundle as bundles
 from .app_transaction import _atomic_json
-from .maintenance import configuration_write, configuration_lock
+from .maintenance import configuration_write, configuration_lock, MaintenanceBusy
 
 UNIT='dmr-system-reboot.service'
 EXPECTED_UNIT=b"""[Unit]
@@ -64,6 +65,30 @@ def recording_write_guard(root):
     with configuration_lock(Path(root)/'run/lock/dmr-recording-writes.lock',timeout=.1):
         yield
 
+
+@contextmanager
+def execution_guard(root,timeout=5):
+    """Retry checked lock entry contention before submitting any command.
+
+    A queued worker can start before the submitting controller releases locks.
+    Retry entry contention only, never admission or a submitted reboot.
+    """
+    deadline=time.monotonic()+timeout
+    while True:
+        stack=ExitStack()
+        try:
+            stack.enter_context(configuration_write(root))
+            stack.enter_context(recording_write_guard(root))
+        except MaintenanceBusy:
+            stack.close()
+            if time.monotonic()>=deadline:raise
+            time.sleep(.1)
+            continue
+        except BaseException:
+            stack.close();raise
+        try:yield
+        finally:stack.close()
+        return
 
 class ReceiptError(ValueError):
     """Only a proved invalid/expired bearer receipt may invalidate the UI token."""
@@ -175,6 +200,14 @@ class Power:
         if (not isinstance(value,dict) or value.get('demo') is not False or value.get('broker') is not True or
             type(value.get('now')) not in (int,float) or not -3<=now-value['now']<=3 or
             value.get('services')!={'host':'active','gateway':'active'} or value.get('modem',{}).get('open') is not True):
+            if own_unit:
+                detail={'reply_type':type(value).__name__}
+                if isinstance(value,dict):
+                    stamp=value.get('now')
+                    detail.update(demo=value.get('demo'),broker=value.get('broker'),
+                                  age=now-stamp if type(stamp) in (int,float) else None,
+                                  services=value.get('services'),modem_open=value.get('modem',{}).get('open'))
+                logging.error('Reboot preflight radio checks=%s',json.dumps(detail,ensure_ascii=False))
             raise ValueError('无法确认电台空闲，请等待连接恢复')
         slots=value.get('slots')
         if not isinstance(slots,dict) or set(slots)!={'1','2'}:raise ValueError('无法确认双时隙状态')
@@ -240,7 +273,7 @@ class Power:
             return {'ok':True,'accepted':True}
 
     def execute(self):
-        with configuration_write(self.root),recording_write_guard(self.root):
+        with execution_guard(self.root):
             record=self.record()
             if not record or record['phase']!='queued' or record['boot_id']!=self.boot() or self.uptime()>=record['expires_uptime']:
                 raise ValueError('没有有效的管理员重启确认')
@@ -313,7 +346,9 @@ class Power:
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('execute',));parser.parse_args()
     try:result=Power().execute()
-    except (OSError,ValueError,subprocess.SubprocessError):raise SystemExit('Power request did not complete; inspect administrator recovery status.') from None
+    except (OSError,ValueError,subprocess.SubprocessError) as error:
+        logging.error('Confirmed reboot was not executed (%s, lock=%s): %s',type(error).__name__,getattr(error,'lock_name','none'),error)
+        raise SystemExit('Power request did not complete; inspect administrator recovery status.') from None
     print(json.dumps(result))
 
 if __name__=='__main__':main()

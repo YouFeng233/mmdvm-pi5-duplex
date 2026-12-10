@@ -21,6 +21,7 @@ from dmr_dashboard.control import Controller,main
 root=Path(sys.argv[1]);sys.argv=sys.argv[1:]
 original=Controller.execute
 def execute(self,message):
+ if message.get('operation')=='synthetic_unexpected_error':raise RuntimeError('synthetic-controller-failure')
  if message.get('operation')=='synthetic_slow_write':
   (root/'started').write_text('started')
   while not (root/'release').exists():time.sleep(.01)
@@ -64,6 +65,10 @@ main()
         self.wait(lambda:(self.root/'applied').exists())
         self.check_live();self.check_live()
         self.assertEqual((self.root/'applied').read_text(),'1')
+    def test_unexpected_operation_error_is_sanitized_and_controller_survives(self):
+        result=request('synthetic_unexpected_error',socket_path=self.path)
+        self.assertEqual(result,{'ok':False,'error':'控制服务发生错误'})
+        self.check_live()
     def test_duplicate_daemon_probe_preserves_existing_controller(self):
         duplicate=subprocess.run([sys.executable,'-B','-m','dmr_dashboard.control','--dry-run',
                                   '--root',str(self.root/'other-config'),'--socket',str(self.path)],

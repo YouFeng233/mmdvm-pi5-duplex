@@ -11,6 +11,12 @@ try:
 except ImportError:
     fcntl = None
 
+class MaintenanceBusy(OSError):
+    """A checked lock is temporarily held, not an invalid lock or update state."""
+    def __init__(self,path):
+        super().__init__('Configuration maintenance is busy')
+        self.lock_name=Path(path).name
+
 CONFIG_LOCK = Path('/run/lock/dmr-config.lock')
 _threads = threading.RLock()
 _held = {}
@@ -22,7 +28,7 @@ def configuration_lock(path=None, timeout=10):
         raise OSError('Configuration maintenance requires Linux')
     path = Path(path or CONFIG_LOCK)
     if not _threads.acquire(timeout=timeout):
-        raise OSError('Configuration maintenance is busy')
+        raise MaintenanceBusy(path)
     entered = False
     try:
         if path not in _held:
@@ -39,7 +45,7 @@ def configuration_lock(path=None, timeout=10):
                         break
                     except BlockingIOError:
                         if time.monotonic() >= deadline:
-                            raise OSError('Configuration maintenance is busy') from None
+                            raise MaintenanceBusy(path) from None
                         time.sleep(0.02)
             except BaseException:
                 os.close(fd)

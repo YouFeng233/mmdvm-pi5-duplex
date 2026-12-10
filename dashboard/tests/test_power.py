@@ -74,6 +74,52 @@ class PowerTests(unittest.TestCase):
         self.snapshot['slots']['1']=None;token=self.power.prepare();self.snapshot['slots']['2']={'status':'active'}
         with self.assertRaises(ValueError):self.power.queue(token['confirmation'])
         self.assertFalse(self.reboots())
+    def test_worker_waits_for_real_short_archive_lock_then_submits_only_once(self):
+        import threading,time
+        self.queued();path=self.root/'run/lock/dmr-recording-writes.lock'
+        fd=os.open(path,os.O_RDONLY);fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        timer=threading.Timer(.35,lambda:os.close(fd));timer.start()
+        try:
+            before=time.monotonic();self.assertTrue(self.power.execute()['reboot_requested'])
+            self.assertGreaterEqual(time.monotonic()-before,.3);self.assertEqual(len(self.reboots()),1)
+        finally:timer.join()
+    def test_worker_waits_for_submission_update_lock_then_submits_once(self):
+        import threading
+        self.queued();path=self.root/'run/lock/dmr-updates.lock'
+        fd=os.open(path,os.O_RDONLY);fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        timer=threading.Timer(.35,lambda:os.close(fd));timer.start()
+        try:
+            self.assertTrue(self.power.execute()['reboot_requested'])
+            self.assertEqual(len(self.reboots()),1)
+        finally:timer.join()
+    def test_worker_rechecks_new_call_after_waiting_for_archive_lock(self):
+        import threading
+        self.queued();path=self.root/'run/lock/dmr-recording-writes.lock'
+        fd=os.open(path,os.O_RDONLY);fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        def release():
+            self.snapshot['slots']['1']={'status':'active'};os.close(fd)
+        timer=threading.Timer(.35,release);timer.start()
+        try:
+            with self.assertRaises(ValueError):self.power.execute()
+            self.assertFalse(self.reboots());self.assertEqual(self.power.record()['phase'],'failed')
+        finally:timer.join()
+    def test_worker_lock_wait_is_bounded_without_entering_action(self):
+        from dmr_dashboard.power import execution_guard
+        from dmr_dashboard.maintenance import MaintenanceBusy
+        self.queued();path=self.root/'run/lock/dmr-recording-writes.lock'
+        fd=os.open(path,os.O_RDONLY);fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        try:
+            with self.assertRaises(MaintenanceBusy):
+                with execution_guard(self.root,timeout=.15):self.fail('Busy guard must not enter action')
+            self.assertFalse(self.reboots())
+        finally:os.close(fd)
+    def test_worker_does_not_retry_an_invalid_lock(self):
+        import time
+        self.queued();path=self.root/'run/lock/dmr-recording-writes.lock';path.chmod(0o622)
+        before=time.monotonic()
+        with self.assertRaises(OSError):self.power.execute()
+        self.assertLess(time.monotonic()-before,.5);self.assertFalse(self.reboots())
+
     def test_new_call_after_queue_is_rechecked_in_worker(self):
         self.queued();self.snapshot['slots']['1']={'status':'active'}
         with self.assertRaises(ValueError):self.power.execute()

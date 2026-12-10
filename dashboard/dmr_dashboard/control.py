@@ -5,6 +5,7 @@ try:
 except ImportError:  # Windows preview only; production controller runs on Linux.
     grp = None
 import json
+import logging
 import os
 from pathlib import Path
 import socket
@@ -281,6 +282,7 @@ def main():
                 except (ValueError, OSError) as exc:
                     result = {"ok": False, "error": str(exc)}
                 except Exception:
+                    logging.exception("Local controller operation failed")
                     result = {"ok": False, "error": "控制服务发生错误"}
                 try:connection.sendall(json.dumps(result, ensure_ascii=False).encode() + b"\n")
                 except OSError:

@@ -139,7 +139,11 @@ class Archiver:
             for offset in range(len(self.queues)):
                 index=(self.cursor+offset)%len(self.queues);queue=self.queues[index]
                 try:
-                    guard=self._guard(queue.store)
+                    try:guard=self._guard(queue.store)
+                    except BlockingIOError:
+                        # A power/configuration check owns the exclusive guard.
+                        # This is normal contention, not a damaged local queue.
+                        return
                     queue.discover()
                     if queue.status()['invalid']:
                         self._state(warning='有归档元数据异常的录音，保留本地文件，请检查队列')
