@@ -10,7 +10,7 @@ The browser actually decoded and played a 2.4-second, 8 kHz mono PCM WAV,
 advanced its playback clock, and sought within it. This proves the browser
 container format and playback path, not intelligible human speech or RF quality.
 
-All 26 browser assertions passed. 107 ARM64 recording tests, 2 language-build
+At the UI validation stage, all 26 browser assertions passed. 107 ARM64 recording tests, 2 language-build
 tests, 17 HTTP tests and 30 power tests passed separately.
 ARM64 user-mode QEMU cannot report PACKET_STATISTICS; its unknown counter was
 not reported as zero drops.
@@ -69,3 +69,13 @@ post-shutdown local/NAS byte verification. Exact deployed hashes are retained.
 This is a synthetic ARM64 VM result, not physical Pi5 RF or intelligible speech.
 See ../../nfs-reboot-validation.md for failures, resource counters and limits.
 recording-power-regression.json records 168 passing regression tests separately.
+
+
+recording-package-arm64.json records 10 offline package integration checks and
+121 passing ARM64 recording/package regressions. The actual prepared application
+includes the decoder, its complete corresponding sources/licenses, and matching
+component installer/units. Rebuilding the included sources produces an identical
+library, and the packaged library decodes the same synthetic WAV. A throwaway-key
+bundle covers all payload hashes; decoder tampering is rejected. No production
+key, service installation, update worker rollback or real RF acceptance is claimed.
+See ../../recording-packaging.md.

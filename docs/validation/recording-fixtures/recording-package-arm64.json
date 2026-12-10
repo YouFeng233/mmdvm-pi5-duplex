@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "passed": true,
+  "checks": {
+    "real_application_with_component_installer_prepared": true,
+    "real_aarch64_elf_and_native_abi_probe": true,
+    "packaged_library_decodes_exact_synthetic_pcm_wav": true,
+    "complete_corresponding_source_hashes_match": true,
+    "gpl_isc_mit_notices_included": true,
+    "bundled_source_rebuilds_byte_identical_shared_library": true,
+    "test_signature_and_all_payload_hashes_verified": true,
+    "signed_manifest_covers_decoder_source_license_and_installer": true,
+    "changed_decoder_rejected_before_staging": true,
+    "no_installed_configuration_or_capture_authorization_created": true
+  },
+  "prepared": {
+    "prepared": true,
+    "architecture": "aarch64",
+    "decoder_abi": 1,
+    "decoder_sha256": "a44b122f6b775a4417769fd29bbcb7cab7cfcd43f73423a7b1d7fcafc497b8a2",
+    "source_files": 21,
+    "files": 357,
+    "component_installer": "recording-component/install-recording-component.py",
+    "installed": false,
+    "recording_enabled": false
+  },
+  "decoder_sha256": "a44b122f6b775a4417769fd29bbcb7cab7cfcd43f73423a7b1d7fcafc497b8a2",
+  "synthetic_wav_sha256": "1b4453661bad579013adc15c83cc768749e1114ef6f7706bd180dbd553138c3d",
+  "build_source_sha256": {
+    "native/recording/decoder.c": "befc6ea2cf6b1388fc131643da4a50c65e1732eafb54ed5ee47ca4964d67ead3",
+    "native/recording/README.md": "9b78e2f7907f3bde4a1fe694fa1f0295fa78f66d5d2f9ca7563a64a98caa78ee",
+    "native/recording/GPL-2.0.txt": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "scripts/build-recording-decoder.py": "02a00a2b679c2a9a3c4664825875fe507f2c9b2b053ebee5956ab1f8e40f9941",
+    "scripts/recording_build.py": "8cbf7ae10ecbcff9c30b9c9f8b2b1e43b8b55afb55933d4a488a4ab18497e61e",
+    "vendor/mbelib/provenance.json": "e462089c6ba3bfc1e66d870c0c920e5c578800b96d77ea559e0eaf742efaaefc",
+    "vendor/radiofoundry-ambe/provenance.json": "ce4eeba3e77ec2882a2c1af8dde74dcfa3b8e059a029b9e158f1060cc4d5a216",
+    "vendor/radiofoundry-ambe/AUTHORS": "5a154798f7da71c7d43f90183912439bc62df2dd4c7a0d88322a86a1e7813695",
+    "vendor/radiofoundry-ambe/README.md": "980f75d61ef5fb8b9cdc6b2092105503fe8cf49ef3fc8d0ebc1def379d9a221d",
+    "vendor/mbelib/COPYRIGHT": "59df7c481fca54d6ccab5ef36fe1ae6a8217b7f5e13ee4d18f63684a29871b8b",
+    "vendor/mbelib/README.md": "41a181b300e6fc6c784a03095a1be23c4eaaaf603b330ad16de48ae12187882e",
+    "vendor/mbelib/mbelib.h": "be480617bb4750d2a6ed493b24a80c9e958c60ff3dd58c928fc348b5a46d312e",
+    "vendor/mbelib/mbelib.c": "f51242d7d23693870af503c7614a886ed6f119c5f215a1841fa81714b7f425ed",
+    "vendor/mbelib/mbelib_const.h": "656718c330e5170b2fa5979d9b28bfb96f970f5af7211f29b450481afbe4d07d",
+    "vendor/mbelib/ecc.c": "ea2dfd7d7b2f00ac640e2b0b215ddcf97425c4a822b74811120c7ae7a7fef88a",
+    "vendor/mbelib/ecc_const.h": "8bd6b61dce5684e92dfbe3f5e4ddfce522dc5be3e3387a99361e645f9e60f153",
+    "vendor/mbelib/ambe3600x2450.c": "677f1542021011d91e79b5ee7dfe2579e6f02fd173dbbfb4e69c6eba859465e0",
+    "vendor/mbelib/ambe3600x2450_const.h": "cb02e200baa88e7cda37b9dc57085fd942a9f2911e9707e5c5f998de57f2361a",
+    "vendor/radiofoundry-ambe/LICENSE": "9988da23b503eebd9b627eca5bea80742257eec657c2a6916a705a301de42f67",
+    "vendor/radiofoundry-ambe/ambeFec.c": "2484f243377f3fc63e1f9ad90f92e4aa24e5ef2f67a3fd51747dae1f70098079",
+    "vendor/radiofoundry-ambe/ambeFec.h": "21b3a8cab5377e0bdea5f4598bb1a9c204134ee969d6b7497fa61e445bf49947"
+  },
+  "signed_manifest_files": 358,
+  "scope": "Isolated ARM64 user-mode compilation, actual prepared application, source rebuild, synthetic PCM and throwaway-key signature. No systemd installation, live update, rollback, physical RF or intelligible handset speech acceptance.",
+  "release_key_used": false,
+  "release_published": false,
+  "physical_hotspot_changed": false,
+  "regression": {
+    "arm64_recording_and_package_tests": 121,
+    "passed": 121,
+    "skipped": 0,
+    "native_package_tests": 11,
+    "scope": "All recording tests with isolated capture, privilege, NFS and native-build opt-ins; includes 11 actual ARM64 package tests."
+  },
+  "tool_source_sha256": {
+    "scripts/build-recording-decoder.py": "02a00a2b679c2a9a3c4664825875fe507f2c9b2b053ebee5956ab1f8e40f9941",
+    "scripts/recording_build.py": "8cbf7ae10ecbcff9c30b9c9f8b2b1e43b8b55afb55933d4a488a4ab18497e61e",
+    "scripts/prepare-recording-application.py": "0318d26b4b5516f70f697ccfeafcfeef731daa6a25c9d769e2345ca8fad038be",
+    "scripts/test-fixtures/recording-package-selftest.py": "02227d37a6d359fe9ab85f29d743be9fc4fb0e401dd0976870146b4983c8827b",
+    "tests/test_recording_package.py": "836d5bc05ad0a47d29771adb4f935548adac34eea27fe769dbb23dda8757b2e3"
+  }
+}
