@@ -15,7 +15,7 @@ import time
 from .recording_audio import Decoder
 from .recording_capture import Capture
 from .recording_catalog import Catalog,RecordingPaused
-from .recording_config import load,prepare
+from .recording_config import load,prepare,require_system_ready
 from .recording_rpc import Server
 from .recording_archiver import Archiver
 
@@ -149,6 +149,7 @@ def main():
     if args.action=='prepare':print(json.dumps(prepare(args.root)));return
     expected=os.geteuid() if fixture else pwd.getpwnam('dmr-recorder').pw_uid
     if (not fixture and expected==0) or os.geteuid()!=expected:raise SystemExit('Run as the dedicated non-root recorder account')
+    require_system_ready(args.root)
     catalog=Catalog(load(args.root),root=args.root)
     runtime=Runtime(catalog,capture_factory=lambda:Capture(args.host_port,args.gateway_port),
                     decoder_factory=lambda:Decoder(os.environ.get('DMR_AUDIO_LIBRARY') if fixture else None))

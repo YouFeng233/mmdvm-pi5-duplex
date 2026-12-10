@@ -239,6 +239,11 @@ class RecordingMaintenance:
     def clear_completed_pause(self,base):
         current=self.pause_id()
         if current is None:return False
+        from .system_updates import read_job
+        system=read_job(self.root)
+        if (system and system.get('schema')==2 and system['plan_id']==current and system['phase']=='succeeded'
+            and system['packages_complete'] and system['recording_restored']):
+            self.unpause(current);return True
         value=bundles._json(bundles._read_regular(Path(base)/'last-result.json',4096,trusted=True))
         if (not isinstance(value,dict) or type(value.get('schema')) is not int or value['schema']!=1
             or value.get('ok') is not True or value.get('maintenance_id')!=current

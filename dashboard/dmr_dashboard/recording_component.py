@@ -37,7 +37,8 @@ def maintenance_ready(root=Path('/')):
     try:
         metadata=_json(_read_regular(_under(Path(root),'usr/lib/dmr-updater/runtime.json'),131072,trusted=True))
         return (isinstance(metadata,dict) and type(metadata.get('recording_maintenance_schema')) is int
-                and metadata['recording_maintenance_schema']==1 and runtime_ready(root))
+                and metadata['recording_maintenance_schema']==1 and runtime_ready(root)
+                and b'\nRECORDING_SYSTEM_MAINTENANCE_SCHEMA = 1\n' in _read_regular(_under(Path(root),'usr/lib/dmr-updater/dmr_dashboard/system_updates.py'),1024*1024,trusted=True))
     except (OSError,ValueError):return False
 
 
@@ -55,5 +56,9 @@ def application_ready(root=Path('/')):
     from .update_worker import recording_interface
     try:
         path=_under(Path(root),'opt/dmr-dashboard/dmr_dashboard/recording-interface.json')
-        return recording_interface(_json(_read_regular(path,4096,trusted=True)))
+        system=_under(Path(root),'opt/dmr-dashboard/dmr_dashboard/recording-system-interface.json')
+        value=_json(_read_regular(system,4096,trusted=True))
+        return (recording_interface(_json(_read_regular(path,4096,trusted=True)))
+                and isinstance(value,dict) and set(value)=={'schema','persistent_system_fence_schema'}
+                and all(type(v) is int and v==1 for v in value.values()))
     except (OSError,ValueError):return False

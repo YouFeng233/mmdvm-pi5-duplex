@@ -120,6 +120,7 @@ def prepare(root=Path('/'),*,account=None,dashboard_gid=None,mountinfo=Path('/pr
     """Fixed root helper. Never starts radio services or adopts foreign files."""
     root=Path(root)
     if os.geteuid()!=0:raise ValueError('Recording preparation requires root')
+    require_system_ready(root)
     import pwd,grp
     user=account or pwd.getpwnam('dmr-recorder')
     if account is None and user.pw_uid==0:raise ValueError('Recorder account must not be root')
@@ -158,3 +159,20 @@ def prepare(root=Path('/'),*,account=None,dashboard_gid=None,mountinfo=Path('/pr
     # without membership in the privileged controller's dashboard group.
     os.chown(runtime,user.pw_uid,dashboard_gid);os.chmod(runtime,0o2750)
     return {'prepared':True,'enabled':config['enabled']}
+
+
+def require_system_ready(root=Path('/')):
+    """Read-only non-root startup guard; the root fence survives /run loss."""
+    path=Path(root)
+    for part in ('var','lib','dmr-recording-maintenance'):
+        path=path/part
+        try:info=path.lstat()
+        except FileNotFoundError:return
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=0 or info.st_mode&0o022:
+            raise ValueError('录音系统维护标记路径无效')
+    marker=path/'system.json'
+    try:info=marker.lstat()
+    except FileNotFoundError:return
+    if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
+        raise ValueError('录音系统维护标记无效')
+    raise ValueError('系统软件维护尚未完成，录音保持暂停；热点继续运行')

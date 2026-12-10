@@ -59,3 +59,6 @@ class VMGuestGuardTests(unittest.TestCase):
         self.reject('runtime-production-guest.py')
     def test_production_runner_rejects_before_image_creation(self):
         self.reject('runtime-production-runner.py')
+
+    def test_system_apt_repo_builder_refuses_before_keys_packages_or_output(self):
+        self.reject('build-system-recording-repo.py')

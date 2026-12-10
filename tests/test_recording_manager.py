@@ -77,6 +77,12 @@ class ManagerTest(unittest.TestCase):
         self.assertEqual((self.root/'etc/mmdvm-dmr/recording.json').stat().st_mode&0o777,0o640)
         self.assertTrue(self.manager.status()['ready'])
         self.assertFalse(any('mmdvm' in str(command) or 'reboot' in str(command) for command in self.commands.commands))
+    def test_persistent_system_fence_blocks_config_before_any_service_change(self):
+        marker=self.root/'var/lib/dmr-recording-maintenance/system.json';marker.parent.mkdir(mode=0o755);marker.write_text('pending')
+        before=load(self.root)
+        with self.assertRaisesRegex(ValueError,'系统软件维护尚未完成'):self.manager.apply({'retention_days':0})
+        self.assertEqual(load(self.root),before)
+        self.assertFalse(any(command[1]=='stop' for command in self.commands.commands))
     def test_invalid_authorization_and_busy_writer_do_not_stop_service(self):
         with self.assertRaises(ValueError):self.manager.apply({'enabled':True})
         h=self.commands.catalog.current.start(parse(packet()),'RF',0)

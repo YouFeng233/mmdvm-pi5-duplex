@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "scope": "New system-update recording coordination in ARM64 userspace containers; APT/systemd are simulated here. Real ARM64 native decoder/package and localhost UDP capture are separately identified. No real kernel reboot or physical RF acceptance.",
+  "source_sha256": {
+    "dashboard/dmr_dashboard/system_updates.py": "f660ff5e9e30526973794f923cf6b67f222c65241a636d7d34dcbeb953de6677",
+    "dashboard/dmr_dashboard/update_worker.py": "4528e53809bea65d0054946815d1a835732e6e83a6b53e958b7b7b0f3f4d626c",
+    "dashboard/dmr_dashboard/recording_component.py": "2058adad0e7d2cd2c633edb81fa6699b19708423105fb940f819d1ffd0caddba",
+    "dashboard/dmr_dashboard/recording_config.py": "29924b28d2f6ad44004f9165b3994b56084624d13add2c53507ce22069bd38d1",
+    "dashboard/dmr_dashboard/recording_manager.py": "1c52590538e9d6d6c3da7b8d68d645040a2bb074da4855bf9c957359fa96a1ef",
+    "dashboard/dmr_dashboard/recording_service.py": "fad8df27f00dcb94e2d75a20c58b12d4309ee6eeb00114e59b4e52830bd5e77f",
+    "dashboard/dmr_dashboard/recording-system-interface.json": "c47bd4517e8da84d941696bdb609394320cb7fcb981220b238c962e269f69996",
+    "scripts/prepare-recording-application.py": "e8d74a414b801e812a958772dbf4d5f5bb8b3e342771f6882b49e93210430b8f"
+  },
+  "groups": {
+    "coordinator": {
+      "case": "coordinator",
+      "exit_code": 0,
+      "tests": 55,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    },
+    "service": {
+      "case": "service",
+      "exit_code": 0,
+      "tests": 26,
+      "skipped": 1,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    },
+    "package": {
+      "case": "package",
+      "exit_code": 0,
+      "tests": 12,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    },
+    "runtime": {
+      "case": "runtime",
+      "exit_code": 0,
+      "tests": 103,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    },
+    "capture": {
+      "case": "capture",
+      "exit_code": 0,
+      "tests": 1,
+      "skipped": 0,
+      "scope": "ARM64 userspace containers; simulated APT/systemd except native package/library builds"
+    }
+  },
+  "system_recording_case_count": 20,
+  "system_recording_cases": [
+    "test_busy_capture_queue_or_archive_returns_to_reviewed_plan_without_stop_or_backup",
+    "test_capability_schema_rejects_boolean_or_unknown_fields",
+    "test_cli_busy_exit_is_retryable_and_does_not_expose_private_errors",
+    "test_completed_empty_plan_is_idempotent_without_stopping_recording",
+    "test_completed_package_phase_before_boot_does_not_request_another_reboot",
+    "test_different_job_cannot_remove_or_reassign_fence",
+    "test_legacy_interrupted_job_with_installed_recorder_is_not_guessed",
+    "test_loss_after_package_commit_restores_recorder_without_replaying_package_install",
+    "test_missing_application_fence_capability_rejected_before_apt_write_or_stop",
+    "test_nonroot_serve_refuses_before_catalog_or_decoder_initialization",
+    "test_nonroot_startup_guard_observes_private_fence_without_reading_its_contents",
+    "test_original_inactive_recorder_is_never_started",
+    "test_package_arch_alias_duplicates_rejected_before_recording_or_package_writes",
+    "test_package_failure_keeps_persistent_fence_and_original_state_for_explicit_resume",
+    "test_restore_failure_refences_and_retry_does_not_reinstall_verified_packages",
+    "test_runtime_run_loss_does_not_clear_durable_startup_block",
+    "test_success_pauses_only_recorder_and_preserves_pending_wav_json_queue",
+    "test_terminal_success_cleanup_can_be_recovered_by_either_updater",
+    "test_unsafe_fence_path_blocks_only_recorder_without_changing_recordings",
+    "test_wrong_installed_version_does_not_unblock_recording"
+  ],
+  "resolved_skip": {
+    "test": "test_recording_service.RuntimeTest.test_real_capture_worker_two_slots_persist_and_close_cleanly",
+    "initial_group": "service",
+    "separate_group": "capture",
+    "passed": true,
+    "source_verified_arm64_decoder": true,
+    "data": "Synthetic AMBE frames over isolated loopback UDP",
+    "wav_count": 2,
+    "seconds_each": 2.4,
+    "wav_bytes_each": 38444,
+    "application_queue_drops": 0,
+    "real_handset_test": false
+  },
+  "host_fixture_rejection_tests": 15,
+  "power_and_boot_simulation": "Python BaseException and synthetic boot_id files, not SIGKILL, power removal or actual reboot",
+  "prepared_kernel_prerequisites": {
+    "signed_synthetic_apt_repo": true,
+    "repository_signature_verified_by_gpg": true,
+    "test_key_export": "Public key only; private key stayed on no-network container tmpfs",
+    "fake_linux_package_only": true,
+    "real_kernel_or_firmware_package": false,
+    "gnupg_tools_image": "dmr-system-recording-tools:v1",
+    "prepared_application": true,
+    "installed": false
+  },
+  "limitations": [
+    "Real APT/dpkg with actual recorder/systemd and across kernel reboot still to be tested",
+    "No deployment of this system-recording coordination to the physical Pi",
+    "The physical Pi still has the previous schema1 frozen runtime, no recorder component; a later higher-sequence runtime package and compatible application are required",
+    "No E8628i RF intelligibility, browser listening, recording resource or forwarding-loss proof",
+    "Partial system-package failure retains needs_attention and a recorder startup fence; no automatic Debian major upgrade or OS rollback"
+  ],
+  "public_data": "Source hashes, synthetic test names and outcomes only; no raw device report, real account rows, private signing keys, waveforms or real conversations"
+}

@@ -17,6 +17,7 @@ class InstallerTest(unittest.TestCase):
         self.account=types.SimpleNamespace(pw_uid=os.geteuid(),pw_gid=os.getegid())
         interface=self.root/'opt/dmr-dashboard/dmr_dashboard/recording-interface.json';interface.parent.mkdir(parents=True)
         interface.write_text('{"schema":1,"rpc_schema":1,"local_store_schema":1,"decoder_abi":1,"archive_pause_schema":1}')
+        (interface.parent/'recording-system-interface.json').write_text('{"schema":1,"persistent_system_fence_schema":1}')
         self.runtime=patch('dmr_dashboard.recording_component.maintenance_ready',return_value=True);self.runtime.start()
     def tearDown(self):self.runtime.stop();self.temp.cleanup()
     def command(self,command,**kwargs):
@@ -27,6 +28,21 @@ class InstallerTest(unittest.TestCase):
             with self.assertRaises(ValueError):installer.install(self.root,runner=self.command,account=self.account)
         self.assertFalse((self.root/'etc/systemd/system/dmr-recording.service').exists())
         self.assertEqual(self.commands,[])
+    def test_generic_runtime_recording_flag_does_not_replace_system_update_support(self):
+        self.runtime.stop()
+        from dmr_dashboard.recording_component import maintenance_ready
+        folder=self.root/'usr/lib/dmr-updater';folder.mkdir(parents=True)
+        (folder/'runtime.json').write_text('{"recording_maintenance_schema":1}')
+        module=folder/'dmr_dashboard/system_updates.py';module.parent.mkdir()
+        module.write_text('# Legacy system updater without recorder coordination\n')
+        with patch('dmr_dashboard.update_admin.runtime_ready',return_value=True):
+            self.assertFalse(maintenance_ready(self.root))
+            module.write_text('\nRECORDING_SYSTEM_MAINTENANCE_SCHEMA = 1\n')
+            self.assertTrue(maintenance_ready(self.root))
+    def test_system_fence_capability_required_before_component_changes(self):
+        (self.root/'opt/dmr-dashboard/dmr_dashboard/recording-system-interface.json').unlink()
+        with self.assertRaises(ValueError):installer.install(self.root,runner=self.command,account=self.account)
+        self.assertFalse((self.root/'etc/systemd/system/dmr-recording.service').exists());self.assertEqual(self.commands,[])
     def test_unsupported_application_refused_before_component_changes(self):
         (self.root/'opt/dmr-dashboard/dmr_dashboard/recording-interface.json').unlink()
         with self.assertRaises(ValueError):installer.install(self.root,runner=self.command,account=self.account)

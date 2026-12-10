@@ -9,7 +9,7 @@ import stat
 import subprocess
 import time
 import uuid
-from .recording_config import DEFAULTS,EDITABLE,load,validate,require_local
+from .recording_config import DEFAULTS,EDITABLE,load,validate,require_local,require_system_ready
 from .recording_component import installed,effective
 from .maintenance import configuration_write,configuration_lock
 from .recording_service import configuration_digest
@@ -93,6 +93,7 @@ class Manager:
         if not installed(self.root) or not effective(self.root,self.runner):raise ValueError('请先完成录音组件安装')
         patch=validate(patch,partial=True)
         with configuration_write(self.root):
+            require_system_ready(self.root)
             old=load(self.root);config=validate({**old,**patch})
             try:live=self.telemetry()
             except (OSError,ValueError,KeyError):live=None

@@ -162,7 +162,8 @@ class SystemMaintenanceTests(unittest.TestCase):
     def tearDown(self):self.temp.cleanup()
     def runner(self,args,**kwargs):
         self.calls.append(args)
-        if args[0].endswith('dpkg-query'):output='test\t1.0\tarm64\tii \n'
+        if args[0].endswith('dpkg-query') and args[2]=='-f=${binary:Package}\t${Version}\n':output=''.join(p['package']+'\t'+p['version']+'\n' for p in system.parse_changes(self.simulation))
+        elif args[0].endswith('dpkg-query'):output='test\t1.0\tarm64\tii \n'
         elif '--simulate' in args:output=self.simulation
         elif '--no-download' in args and self.failed:raise subprocess.CalledProcessError(1,args,stderr='SYNTHETIC PRIVATE OUTPUT')
         else:output=''
