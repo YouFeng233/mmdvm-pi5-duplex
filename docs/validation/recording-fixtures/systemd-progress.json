@@ -1,0 +1,42 @@
+{
+  "passed": false,
+  "checks": {
+    "marked_disposable_vm_only": true,
+    "no_physical_uart_or_external_network": true,
+    "bootstrap_synthetic_admin": true,
+    "administrator_login": true,
+    "real_installer_runs": true,
+    "default_off_daemon_ready": true,
+    "installation_preserves_core_instances": true,
+    "anonymous_recordings_denied": true,
+    "csrf_required": true,
+    "empty_authorization_rejected": true,
+    "real_admin_configuration_accepted": true,
+    "capture_enabled_and_ready": true,
+    "dedicated_nonroot_uid": true,
+    "effective_capability_only_net_raw": true,
+    "not_in_privileged_web_group": true,
+    "synthetic_vectors_only": true,
+    "slot_direction_not_mixed_or_duplicated": true,
+    "authenticated_wav_response": true,
+    "wav_pcm_8k_mono_2point4_seconds": true,
+    "wav_non_silent": true,
+    "real_kernel_packet_statistics_available": true,
+    "recording_path_no_queue_or_kernel_drops": true,
+    "recording_preserves_core_instances": true,
+    "recorder_offline_web_and_radio_healthy": true,
+    "recorder_returns_with_index": true,
+    "real_guard_admits_idle": true,
+    "prepare_confirmation_before_reboot": false
+  },
+  "error": "RuntimeError: prepare_confirmation_before_reboot",
+  "scope": "Synthetic NIC-less ARM64 QEMU raspi4b, real kernel/systemd, native NullController; not physical RF or intelligible handset speech",
+  "physical_hotspot_changed": false,
+  "nfs_queue_test": false,
+  "full_reboot_test": "Not passed; power preparation rejected, reason diagnosis continues",
+  "host_exit_zero_does_not_mean_pass": true,
+  "corrected_prior_findings": [
+    "preparer SGID syscall denied by RestrictSUIDSGID",
+    "removed RPC socket incorrectly mapped to missing recording 404"
+  ]
+}

@@ -10,7 +10,7 @@ The browser actually decoded and played a 2.4-second, 8 kHz mono PCM WAV,
 advanced its playback clock, and sought within it. This proves the browser
 container format and playback path, not intelligible human speech or RF quality.
 
-All 16 browser assertions passed. 75 ARM64 recording tests, 2 language-build
+All 16 browser assertions passed. 76 ARM64 recording tests, 2 language-build
 tests, 16 existing HTTP tests and 26 existing power tests passed separately.
 ARM64 user-mode QEMU cannot report PACKET_STATISTICS; its unknown counter was
 not reported as zero drops.
@@ -19,8 +19,11 @@ The browser configuration backend is a synthetic in-memory controller. The
 production manager and installer have separate transaction/file-lock tests with
 simulated systemctl calls. A separate real non-root ARM64 process test checks
 CAP_NET_RAW-only capture, denial of configuration writes/admin-control access,
-and web-UID read-only RPC playback. Actual systemd boot/reboot, NFS and handset
-speech acceptance remain pending.
+and web-UID read-only RPC playback. A separate real ARM64 kernel/systemd VM has completed actual installation,
+restricted capture, two WAVs and recorder stop/start isolation. The latest
+finished attempt did not pass power preparation; systemd-progress.json reports
+that failure explicitly. Full reboot recovery, NFS and handset speech acceptance
+remain pending.
 
 ![Synthetic recording configuration](recording-settings-synthetic.png)
 

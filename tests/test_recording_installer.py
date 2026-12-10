@@ -18,6 +18,11 @@ class InstallerTest(unittest.TestCase):
     def command(self,command,**kwargs):
         self.commands.append(command)
         return subprocess.CompletedProcess(command,0,'','')
+    def test_deploy_units_match_root_installer_trust_bytes(self):
+        repo=Path(__file__).parent.parent
+        for name,expected in EXPECTED.items():
+            source=repo/('deploy/dmr-recording.tmpfiles' if name.endswith('.conf') else 'deploy/systemd/'+Path(name).name)
+            self.assertEqual(source.read_text(encoding='utf-8').encode(),expected)
     def test_same_inode_write_lock_and_no_radio_or_reboot_command(self):
         path=self.root/'run/lock/dmr-recording-writes.lock';path.parent.mkdir(parents=True)
         path.write_bytes(b'');path.chmod(0o600);before=path.stat().st_ino

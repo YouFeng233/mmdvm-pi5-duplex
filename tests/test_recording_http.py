@@ -82,6 +82,9 @@ class RecordingHTTPTest(unittest.TestCase):
         self.assertEqual((status,json.loads(body)['recordings']),(200,2))
         self.rpc.shutdown();self.rpc.server_close();self.rpc_thread.join()
         self.assertEqual(self.get('/api/recordings/status')[0],503)
+        self.rpc_path.unlink() # Production daemon removes its socket on stop.
+        for path in ('/api/recordings','/api/recordings/status','/api/recordings/'+self.identifier+'/audio.wav'):
+            self.assertEqual(self.get(path)[0],503)
         self.assertEqual(self.get('/api/health')[0],200)
         self.assertEqual(self.get('/api/state')[0],200)
     def test_rpc_rejects_wrong_peer_identity_and_non_read_operation(self):

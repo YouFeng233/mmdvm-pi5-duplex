@@ -20,7 +20,11 @@ def request(operation,filters=None,*,socket_path=SOCKET,expected_uid=None):
     received=[]
     try:
         with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
-            client.settimeout(3);client.connect(str(socket_path))
+            client.settimeout(3)
+            try:client.connect(str(socket_path))
+            except FileNotFoundError:
+                # A removed daemon socket is an outage, not a missing WAV.
+                raise ConnectionError('Recording service socket is unavailable') from None
             _,uid,_=struct.unpack('3i',client.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
             if uid!=expected_uid:raise ValueError('Recording service identity changed')
             body=json.dumps({'operation':operation,'filters':filters or {}},allow_nan=False).encode()+b'\n'
