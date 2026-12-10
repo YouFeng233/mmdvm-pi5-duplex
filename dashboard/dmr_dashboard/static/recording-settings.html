@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>录音设置 · DMR Desk</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css"><link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/recordings.css"><script defer src="/i18n.js"></script><script defer src="/recording-settings.js"></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>录音设置 · DMR Desk</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css"><link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/recordings.css"><script defer src="/i18n.js"></script><script defer src="/recording-archive.js"></script><script defer src="/recording-settings.js"></script></head>
 <body class="settings-view"><header><a class="brand" href="/dashboard">DMR DESK</a><a class="view-switch" href="/recordings">通话记录</a><label class="language-control"><span>语言 / Language</span><select id="language-select"><option value="zh-CN">简体中文</option><option value="en">English</option></select></label></header>
 <main><div class="settings-page recordings-page"><section class="diagnostics"><h1>录音设置</h1><p>默认关闭。只添加已获录音授权的信道；组呼与私呼、两个时隙和收发方向分别配置。不尝试解密。</p><p id="recording-config-status" role="status" aria-live="polite">正在读取录音配置…</p><p id="recording-config-error" role="alert"></p><p><a href="/settings">登录 / 管理设置</a> · <a href="/recordings">录音回放</a> · <a href="/settings/updates">软件更新</a></p></section>
 <form id="recording-config-form"><fieldset id="recording-config-fields" disabled><legend>本地录音</legend>
@@ -10,5 +10,12 @@
 <p>可用空间过低会暂停新录音，热点继续收发。关闭录音后，保留期与容量管理仍适用于已完成录音。</p>
 <h2>授权信道</h2><div class="recording-table"><table><thead><tr><th>时隙</th><th>方向</th><th>目标 ID / TG</th><th>类型</th><th>操作</th></tr></thead><tbody id="recording-channel-rows"></tbody></table></div>
 <button id="recording-add-channel" type="button">添加授权信道</button>
-<p id="recording-history"></p><p>NFS 归档尚在开发，当前保持关闭。</p><button id="recording-config-save" class="primary" type="submit">保存录音设置</button>
+<p id="recording-history"></p>
+<h2>NFS 归档（可选）</h2>
+<label class="checks"><input id="recording-nfs-enabled" type="checkbox">启用 NFS 后台归档</label>
+<p id="recording-archive-status" role="status" aria-live="polite">归档状态待确认</p>
+<label>已挂载的 NFS 目录<input id="recording-nfs-directory" type="text" maxlength="512" required></label>
+<label>预期挂载来源<input id="recording-nfs-source" type="text" maxlength="1024" placeholder="nas:/export" autocomplete="off" spellcheck="false"></label>
+<p>默认关闭。请先挂载 NAS，再填写实际目录和来源；网页不会自动挂载。NAS 离线时继续本地录音与回放，恢复后自动补传。</p>
+<p>启用后仅为新录音创建归档任务。更改目的地只影响新录音；旧待传任务仍使用原目的地。关闭归档会暂停传输，待传录音继续保留；NAS 上的文件不自动清理。</p><button id="recording-config-save" class="primary" type="submit">保存录音设置</button>
 </fieldset></form></div></main></body></html>

@@ -21,11 +21,11 @@ class Commands:
     def __init__(self,root):
         self.root=root;self.commands=[];self.catalog=Catalog(DEFAULTS,root=root,wall=lambda:1700000000)
         self.state='active';self.queue=0;self.io=False;self.prepare_fail=False;self.prepare_timeout=False
-        self.thread=None;self.background_error=None
+        self.thread=None;self.background_error=None;self.archive_worker={'busy':False,'foreign_worker':False,'warning':''}
     def status(self):
         if self.catalog is None:raise OSError('specific component still starting')
         return {**self.catalog.status(),'ready':True,'queued_frames':self.queue,'busy_io':self.io,
-                'configuration_digest':configuration_digest(self.catalog.config)}
+                'configuration_digest':configuration_digest(self.catalog.config),'archive_worker':self.archive_worker}
     def start(self):
         self.catalog=Catalog(load(self.root),root=self.root,wall=lambda:1700000000);self.state='active'
     def prepared_start(self):
@@ -120,3 +120,36 @@ class ManagerTest(unittest.TestCase):
         unit=self.root/'etc/systemd/system/dmr-recording.service';unit.write_text('ExecStart=/bin/false')
         with self.assertRaises(ValueError):self.manager.apply({'retention_days':0})
         self.assertEqual(self.commands.commands,[])
+
+
+    def test_nfs_destination_changes_and_disable_never_retarget_or_delete_pending(self):
+        import json
+        self.manager.apply({'enabled':True,'channels':[{'slot':1,'target':9,'private':False,'direction':'RF'}],
+                            'nfs_enabled':True,'nfs_source':'first:/archive','nfs_directory':'/mnt/first/recordings'})
+        def record():
+            catalog=self.commands.catalog
+            h=catalog.start(parse(packet()),'RF',0);catalog.write(h,bytes([1,0])*480)
+            catalog.finish(h,{'ended_reason':'ptt_release'});return h['id']
+        first=record()
+        self.manager.apply({'nfs_source':'second:/archive','nfs_directory':'/mnt/second/recordings'})
+        second=record()
+        self.manager.apply({'nfs_enabled':False})
+        third=record();store=self.commands.catalog.current
+        rows={identifier:json.loads(meta) for identifier,meta in store.db.execute('SELECT id,metadata FROM recordings')}
+        self.assertEqual(rows[first]['archive_target'],{'directory':'/mnt/first/recordings','source':'first:/archive'})
+        self.assertEqual(rows[second]['archive_target'],{'directory':'/mnt/second/recordings','source':'second:/archive'})
+        self.assertFalse(rows[third]['archive_required']);self.assertNotIn('archive_target',rows[third])
+        self.assertEqual(self.manager.status()['pending_archive'],2)
+        self.assertFalse(store.delete_completed(first));self.assertFalse(store.delete_completed(second))
+    def test_archive_shared_guard_prevents_root_reconfiguration_before_stop(self):
+        from dmr_dashboard.recording_store import shared_write_lock
+        with shared_write_lock(self.root/'run/lock/dmr-recording-writes.lock'):
+            with self.assertRaises(OSError):self.manager.apply({'nfs_enabled':True,'nfs_source':'synthetic:/archive'})
+        self.assertFalse(any(cmd[1]=='stop' for cmd in self.commands.commands))
+    def test_archive_busy_and_pending_state_are_forwarded_to_admin_ui(self):
+        self.commands.io=True
+        self.commands.archive_worker={'busy':True,'foreign_worker':True,'warning':'前一归档进程仍在处理，等待完成'}
+        value=self.manager.status()
+        self.assertFalse(value['can_apply']);self.assertTrue(value['busy_io'])
+        self.assertEqual(value['archive_worker'],self.commands.archive_worker)
+        self.assertEqual(value['pending_archive'],0)

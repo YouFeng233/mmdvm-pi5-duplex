@@ -33,7 +33,7 @@ for n in range(52):
 class Backend:
  def listing(self,**options):return store.listing(**options)
  def open_audio(self,identifier):return store.open_audio(identifier)
- def status(self):return dict(store.status(),enabled=False,free_bytes=12*1024**3,total_bytes=int(29.7*1024**3))
+ def status(self):return dict(store.status(),enabled=False,nfs_enabled=fixture_configuration['nfs_enabled'],archive_worker={'busy':False,'foreign_worker':False,'warning':''},free_bytes=12*1024**3,total_bytes=int(29.7*1024**3))
 rpc=Server(root/'service.sock',Backend(),{os.geteuid()})
 threading.Thread(target=rpc.serve_forever,daemon=True).start()
 read=lambda operation,filters=None:request(operation,filters,socket_path=root/'service.sock',expected_uid=os.geteuid())
@@ -44,7 +44,7 @@ def controller(operation,data=None):
  global fixture_configuration
  if operation=='public_preferences':return {'ui_language':'zh-CN'}
  if operation=='recording_status':return {'ok':True,'installed':True,'ready':True,'can_apply':True,
-     'starting':False,'active_writers':0,'queued_frames':0,'configuration':fixture_configuration,'previous_directories':[],'warning':''}
+     'starting':False,'active_writers':0,'queued_frames':0,'busy_io':False,'pending_archive':0,'archive_worker':{'busy':False,'foreign_worker':False,'warning':''},'configuration':fixture_configuration,'previous_directories':[],'warning':''}
  if operation=='recording_apply':
   changes=validate(data,partial=True);fixture_configuration=validate({**fixture_configuration,**changes})
   return {'ok':True,'ready':True,'starting':False,'radio_restarted':False}
@@ -63,7 +63,9 @@ class Proxy(BaseHTTPRequestHandler):
   response=connection.getresponse();data=response.read()
   changed=False
   if self.command=='GET' and response.status==200 and self.path.split('?')[0] in ('/recordings','/settings/recording'):
-   data=data.replace(b'<div class="settings-page recordings-page">',b'<div class="settings-page recordings-page"><p>SYNTHETIC UI TEST - no radio connected</p>',1);changed=True
+   data=data.replace(b'<div class="settings-page recordings-page">',b'<div class="settings-page recordings-page"><p>SYNTHETIC UI TEST - no radio connected</p><p class="synthetic-fixture-tag">SYNTHETIC UI TEST</p>' ,1);changed=True
+  if self.command=='GET' and response.status==200 and self.path.split('?')[0]=='/recordings.css':
+   data+=b'.synthetic-fixture-tag{position:fixed;bottom:8px;right:8px;z-index:10;padding:3px 7px!important;margin:0!important;font:12px sans-serif!important;background:#2e363f;color:#ffd59a!important;border:1px solid #59616a;pointer-events:none}';changed=True
   self.send_response(response.status)
   for name,value in response.getheaders():
    if name.lower() not in ('server','date','connection','transfer-encoding') and not (changed and name.lower()=='content-length'):self.send_header(name,value)

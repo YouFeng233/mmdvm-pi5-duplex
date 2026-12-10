@@ -626,5 +626,19 @@
   "有归档元数据异常的录音，保留本地文件，请检查队列": "Some archive metadata is invalid. Local files are retained; check the queue.",
   "NFS 来源无效": "Invalid NFS source.",
   "NFS 归档与本地录音目录不能重叠": "NFS archive and local recording directories must not overlap.",
-  "启用 NFS 归档前请填写预期挂载来源": "Enter the expected mount source before enabling NFS archiving."
+  "启用 NFS 归档前请填写预期挂载来源": "Enter the expected mount source before enabling NFS archiving.",
+  "NFS 归档（可选）": "NFS archive (optional)",
+  "启用 NFS 后台归档": "Enable background NFS archiving",
+  "已挂载的 NFS 目录": "Mounted NFS directory",
+  "预期挂载来源": "Expected mount source",
+  "默认关闭。请先挂载 NAS，再填写实际目录和来源；网页不会自动挂载。NAS 离线时继续本地录音与回放，恢复后自动补传。": "Disabled by default. Mount the NAS first, then enter its directory and source; this page does not mount it. Local recording and playback continue offline, and uploads resume when it returns.",
+  "启用后仅为新录音创建归档任务。更改目的地只影响新录音；旧待传任务仍使用原目的地。关闭归档会暂停传输，待传录音继续保留；NAS 上的文件不自动清理。": "Only new recordings receive archive jobs. Destination changes apply to new recordings; pending jobs keep their original destination. Disabling archiving pauses transfers and retains pending recordings. NAS files are not automatically deleted.",
+  "归档状态待确认": "Archive status is unknown",
+  "正在等待先前归档进程": "Waiting for the previous archive process",
+  "正在归档": "Archiving",
+  "归档已暂停，待传录音保留": "Archiving paused; pending recordings retained",
+  "NFS 归档已关闭": "NFS archiving disabled",
+  "等待归档": "Waiting to archive",
+  "归档队列空闲": "Archive queue idle",
+  "待传：": "Pending: "
 }

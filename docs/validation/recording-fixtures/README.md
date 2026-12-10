@@ -10,7 +10,7 @@ The browser actually decoded and played a 2.4-second, 8 kHz mono PCM WAV,
 advanced its playback clock, and sought within it. This proves the browser
 container format and playback path, not intelligible human speech or RF quality.
 
-All 16 browser assertions passed. 76 ARM64 recording tests, 2 language-build
+All 26 browser assertions passed. 107 ARM64 recording tests, 2 language-build
 tests, 17 HTTP tests and 30 power tests passed separately.
 ARM64 user-mode QEMU cannot report PACKET_STATISTICS; its unknown counter was
 not reported as zero drops.
@@ -31,13 +31,25 @@ Pi RF/speech acceptance. NFS queue reboot is explicitly not covered.
 systemd-progress.json retains an earlier run that ended at 2.1 seconds
 (35 of 40 expected voice bursts). Its cause is still unproven; the subsequent
 two diagnostic runs recorded two complete 2.4-second segments, without relaxing
-the timeout or acceptance threshold. Physical load/speech and NFS acceptance
-remain pending.
+the timeout or acceptance threshold. Physical load/speech and ARM64 kernel NFS queue reboot acceptance
+remain pending. The separate NFS report covers 62 native x86_64 kernel checks,
+including automatic retry, actual supervisor SIGKILL and full recording Runtime;
+it does not establish physical Pi RF acceptance.
 
 ![Synthetic recording configuration](recording-settings-synthetic.png)
+
+![Synthetic NFS settings at 800 by 480](recording-settings-nfs-800x480-synthetic.png)
 
 ![Synthetic desktop recording view](recordings-desktop-synthetic.png)
 ![Synthetic 800 by 480 recording view](recordings-800x480-synthetic.png)
 
 See ../../recording-development.md for remaining work and exact acceptance
 boundaries. This is not a production recorder release.
+
+The NFS settings UI checks default-off/empty source, explicit destination save,
+disable with destination retained, paused/foreign/error/unknown states, and
+archive-busy save protection. The small-screen settings fieldset needed
+min-width:0 to keep its channel table from widening the page; the latest browser
+measured a 785-pixel page in an 800-pixel viewport and font-weight 600 for the
+NFS source input. The fixture watermark stays visible while scrolling. These
+are synthetic UI states, not claims about actual NAS or DMR connectivity.

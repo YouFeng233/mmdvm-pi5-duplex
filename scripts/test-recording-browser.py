@@ -81,6 +81,7 @@ try:
  navigate(args.url+'/settings/recording?lang=en')
  wait("document.querySelector('h1').textContent==='Recording settings'&&!document.getElementById('recording-config-fields').disabled")
  checks['recording_default_off_no_channels']=client.evaluate("!document.getElementById('recording-enabled').checked&&document.getElementById('recording-channel-rows').children.length===0")
+ checks['nfs_default_off_empty_source']=client.evaluate("!document.getElementById('recording-nfs-enabled').checked&&document.getElementById('recording-nfs-source').value===''&&document.getElementById('recording-nfs-directory').value==='/mnt/nas/dmr-recordings'")
  client.evaluate("document.getElementById('recording-enabled').checked=true;document.getElementById('recording-config-form').requestSubmit()")
  wait("document.getElementById('recording-config-error').textContent.includes('authorized channels')")
  checks['cannot_enable_without_explicit_channels']=client.evaluate("fetch('/api/recording/settings').then(r=>r.json()).then(v=>!v.configuration.enabled&&v.configuration.channels.length===0)")
@@ -97,6 +98,19 @@ try:
  wait("fetch('/api/recording/settings').then(r=>r.json()).then(v=>v.configuration.limit_bytes===50000000000&&v.configuration.directory==='/srv/ui-authorized-recordings')")
  checks['fifty_gb_retention_off_and_direction_saved']=client.evaluate("fetch('/api/recording/settings').then(r=>r.json()).then(v=>v.configuration.retention_days===0&&v.configuration.channels[0].slot===2&&v.configuration.channels[0].direction==='NET'&&v.configuration.channels[0].private===true&&!v.configuration.enabled)")
  wait("!document.getElementById('recording-config-fields').disabled")
+ client.evaluate("document.getElementById('recording-nfs-enabled').checked=true;document.getElementById('recording-config-form').requestSubmit()")
+ wait("document.getElementById('recording-config-error').textContent.includes('expected mount source')")
+ checks['nfs_source_required_before_post']=client.evaluate("fetch('/api/recording/settings').then(r=>r.json()).then(v=>!v.configuration.nfs_enabled)")
+ client.evaluate("""document.getElementById('recording-nfs-source').value='synthetic-nas:/archive';
+ document.getElementById('recording-nfs-directory').value='/mnt/synthetic-ui-archive';
+ document.getElementById('recording-config-form').requestSubmit();""")
+ wait("fetch('/api/recording/settings').then(r=>r.json()).then(v=>v.configuration.nfs_enabled&&v.configuration.nfs_source==='synthetic-nas:/archive')")
+ wait("!document.getElementById('recording-config-fields').disabled&&document.getElementById('recording-archive-status').textContent.includes('queue idle')")
+ checks['nfs_explicit_destination_saved']=client.evaluate("document.getElementById('recording-nfs-directory').value==='/mnt/synthetic-ui-archive'")
+ client.evaluate("document.getElementById('recording-nfs-enabled').checked=false;document.getElementById('recording-config-form').requestSubmit()")
+ wait("fetch('/api/recording/settings').then(r=>r.json()).then(v=>!v.configuration.nfs_enabled&&v.configuration.nfs_source==='synthetic-nas:/archive')")
+ wait("!document.getElementById('recording-config-fields').disabled")
+ checks['nfs_disable_retains_destination']=client.evaluate("document.getElementById('recording-nfs-source').value==='synthetic-nas:/archive'")
  client.evaluate("""window.fixturePostCount=0;window.fixtureSavedFetch=window.fetch;
  window.fetch=async (...args)=>{
   if(args[0]==='/api/recording/settings'&&args[1]?.method==='POST'){
@@ -112,9 +126,9 @@ try:
  wait("!document.getElementById('recording-config-fields').disabled&&document.getElementById('recording-config-error').textContent===''")
  checks['lost_save_response_follows_state_without_duplicate_post']=client.evaluate("window.fixturePostCount===1")
  client.evaluate("window.fetch=window.fixtureSavedFetch;delete window.fixtureSavedFetch")
- client.evaluate("document.querySelector('[data-field=target]').value='12345';document.querySelector('[data-field=target]').dispatchEvent(new Event('input',{bubbles:true}));document.dispatchEvent(new Event('visibilitychange'))")
+ client.evaluate("document.querySelector('[data-field=target]').value='12345';document.querySelector('[data-field=target]').dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('recording-nfs-source').value='unsaved-nas:/archive';document.dispatchEvent(new Event('visibilitychange'))")
  wait("document.getElementById('recording-config-status').textContent.includes('unsaved')")
- checks['polling_preserves_unsaved_edits']=client.evaluate("document.querySelector('[data-field=target]').value==='12345'")
+ checks['polling_preserves_unsaved_edits']=client.evaluate("document.querySelector('[data-field=target]').value==='12345'&&document.getElementById('recording-nfs-source').value==='unsaved-nas:/archive'")
  client.evaluate("""window.fixtureOriginalFetch=window.fetch;
  window.fetch=async (...args)=>{
   if(args[0]==='/api/recording/settings'&&(!args[1]||args[1].method==='GET')){
@@ -127,15 +141,57 @@ try:
  wait("document.getElementById('recording-config-save').disabled")
  checks['busy_recording_disables_configuration_save']=True
  client.evaluate("window.fetch=window.fixtureOriginalFetch;delete window.fixtureOriginalFetch")
+ client.evaluate("""window.fixtureArchiveFetch=window.fetch;
+ window.fetch=async (...args)=>{
+  if(args[0]==='/api/recording/settings'&&(!args[1]||args[1].method==='GET')){
+   const v=await (await window.fixtureArchiveFetch(...args)).json();
+   v.can_apply=false;v.busy_io=true;v.active_writers=0;v.queued_frames=0;v.pending_archive=3;
+   v.archive_worker={busy:true,foreign_worker:false,warning:''};
+   return new Response(JSON.stringify(v),{status:200,headers:{'Content-Type':'application/json'}});
+  }return window.fixtureArchiveFetch(...args);
+ };document.dispatchEvent(new Event('visibilitychange'));""")
+ wait("document.getElementById('recording-config-save').disabled&&document.getElementById('recording-archive-status').textContent.includes('Archiving')")
+ checks['busy_archive_disables_save_and_preserves_edits']=client.evaluate("document.getElementById('recording-nfs-source').value==='unsaved-nas:/archive'")
+ client.evaluate("window.fetch=window.fixtureArchiveFetch;delete window.fixtureArchiveFetch")
+ navigate(args.url+'/recordings?lang=en')
+ wait("document.getElementById('recording-rows').children.length===50")
+ client.evaluate("""window.fixtureArchiveBase=window.fetch;
+ window.fixtureArchiveValue={nfs_enabled:false,pending_archive:3,archive_worker:{busy:false,foreign_worker:false,warning:''}};
+ window.fetch=async (...args)=>{
+  if(args[0]==='/api/recordings/status'){
+   const v=await (await window.fixtureArchiveBase(...args)).json();
+   return new Response(JSON.stringify({...v,...window.fixtureArchiveValue}),{status:200,headers:{'Content-Type':'application/json'}});
+  }return window.fixtureArchiveBase(...args);
+ };document.dispatchEvent(new Event('visibilitychange'));""")
+ wait("document.getElementById('recording-archive-status').textContent==='Archiving paused; pending recordings retained · Pending: 3'")
+ checks['paused_archive_pending_visible_in_english']=True
+ client.evaluate("window.fixtureArchiveValue={nfs_enabled:true,pending_archive:3,archive_worker:{busy:true,foreign_worker:true,warning:''}};document.dispatchEvent(new Event('visibilitychange'))")
+ wait("document.getElementById('recording-archive-status').textContent.includes('previous archive process')")
+ checks['foreign_archive_wait_displayed']=True
+ client.evaluate("window.fixtureArchiveValue={nfs_enabled:true,pending_archive:3,archive_worker:{busy:false,foreign_worker:false,warning:'归档未完成，保留本地录音并稍后重试'}};document.dispatchEvent(new Event('visibilitychange'))")
+ wait("document.getElementById('recording-archive-status').textContent.includes('retained for retry')")
+ checks['archive_failure_keeps_playback_controls']=client.evaluate("document.querySelector('#recording-rows button').disabled===false")
+ client.evaluate("window.fixtureArchiveValue={nfs_enabled:true,pending_archive:3,archive_worker:null};document.dispatchEvent(new Event('visibilitychange'))")
+ wait("document.getElementById('recording-archive-status').textContent.includes('status is unknown')")
+ checks['unknown_worker_never_shows_idle']=True
+ client.evaluate("window.fetch=window.fixtureArchiveBase;delete window.fixtureArchiveBase")
+
  navigate(args.url+'/settings/recording?lang=zh-CN')
  wait("document.querySelector('h1').textContent==='录音设置'&&!document.getElementById('recording-config-fields').disabled")
+ client.call('Emulation.setDeviceMetricsOverride',{'width':800,'height':480,'deviceScaleFactor':1,'mobile':False})
+ nfs_layout=client.evaluate("({width:document.documentElement.scrollWidth,viewport:innerWidth,font:Number(getComputedStyle(document.getElementById('recording-nfs-source')).fontWeight)})")
+ checks['nfs_settings_800px_no_overflow_and_bold']=nfs_layout['width']<=nfs_layout['viewport'] and nfs_layout['font']>=600
+ client.evaluate("document.getElementById('recording-nfs-source').scrollIntoView({block:'center'})")
+ small=client.call('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
+ (root/'recording-settings-nfs-800x480-synthetic.png').write_bytes(base64.b64decode(small['data']))
+ client.evaluate("document.documentElement.scrollTop=0")
  client.call('Emulation.setDeviceMetricsOverride',{'width':1280,'height':900,'deviceScaleFactor':1,'mobile':False})
  metrics=client.call('Page.getLayoutMetrics')
  height=metrics.get('cssContentSize',metrics['contentSize'])['height']
  screenshot=client.call('Page.captureScreenshot',{'format':'png','captureBeyondViewport':True,
      'clip':{'x':0,'y':0,'width':1280,'height':min(height,2500),'scale':1}})
  (root/'recording-settings-synthetic.png').write_bytes(base64.b64decode(screenshot['data']))
- report={'scope':'Synthetic isolated fixture, not real RF or production recorder acceptance','checks':checks,'audio':audio}
+ report={'scope':'Synthetic isolated fixture, not real RF or production recorder acceptance','checks':checks,'audio':audio,'nfs_layout':nfs_layout}
  (root/'browser-result.json').write_text(json.dumps(report,indent=2))
  assert all(checks.values()),checks
  print(json.dumps(report))

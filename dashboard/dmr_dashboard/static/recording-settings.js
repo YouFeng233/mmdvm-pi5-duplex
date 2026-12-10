@@ -29,6 +29,9 @@ function channel(item={slot:1,direction:'RF',target:'',private:false}){
 }
 function populate(config){
  $('recording-enabled').checked=config.enabled;
+ $('recording-nfs-enabled').checked=config.nfs_enabled;
+ $('recording-nfs-directory').value=config.nfs_directory;
+ $('recording-nfs-source').value=config.nfs_source||'';
  $('recording-directory').value=config.directory;
  $('recording-limit').value=String(config.limit_bytes/1e9);
  $('recording-days').value=String(config.retention_days);
@@ -42,7 +45,9 @@ function settings(){
   return {slot:Number(read('slot')),target:Number(read('target')),direction:read('direction'),private:read('private')==='1'};
  });
  if($('recording-enabled').checked&&!channels.length)throw new Error(t('启用录音前请明确添加授权信道'));
+ if($('recording-nfs-enabled').checked&&!$('recording-nfs-source').value)throw new Error(t('启用 NFS 归档前请填写预期挂载来源'));
  return {enabled:$('recording-enabled').checked,directory:$('recording-directory').value,
+         nfs_enabled:$('recording-nfs-enabled').checked,nfs_directory:$('recording-nfs-directory').value,nfs_source:$('recording-nfs-source').value,
          limit_bytes:Math.round(Number($('recording-limit').value)*1e9),retention_days:Number($('recording-days').value),
          min_free_bytes:Math.round(Number($('recording-free').value)*1024**2),channels};
 }
@@ -62,10 +67,15 @@ async function refresh(){
   $('recording-config-fields').disabled=!installed||busy;
   if(!dirty&&!busy)populate(value.configuration);
   $('recording-history').textContent=(value.previous_directories||[]).length?t('历史目录继续保留：')+value.previous_directories.join(' · '):'';
-  const active=Number(value.active_writers||0)>0||Number(value.queued_frames||0)>0;
+  $('recording-archive-status').textContent=window.DMRArchive.describe({...value,nfs_enabled:value.configuration.nfs_enabled});
+  const active=value.busy_io===true||Number(value.active_writers||0)>0||Number(value.queued_frames||0)>0;
   $('recording-config-save').disabled=busy||active||value.starting===true||value.can_apply!==true||pending!==null;
   message('recording-config-status',value.warning||(active?'录音或维护正在进行，请等待当前段落完成':!installed?'录音组件尚未安装':value.starting?'录音服务正在启动或恢复':dirty?'录音设置尚未保存':value.configuration.enabled?'录音已启用':'录音已关闭'));
- }catch(error){message('recording-config-status',error.name==='AbortError'?'录音服务响应超时':error.message);}
+ }catch(error){
+  $('recording-config-save').disabled=true;
+  $('recording-archive-status').textContent=window.DMRArchive.describe();
+  message('recording-config-status',error.name==='AbortError'?'录音服务响应超时':error.message);
+ }
  finally{if(!document.hidden&&!busy)timer=setTimeout(refresh,5000);}
 }
 $('recording-config-form').addEventListener('input',()=>{dirty=true;});

@@ -49,7 +49,9 @@ class Manager:
             result.update(ready=live.get('ready') is True and live.get('configuration_digest')==configuration_digest(config),
                           starting=live.get('configuration_digest')==configuration_digest(config) and live.get('ready') is not True,
                           warning=live.get('warning',''),capture_ready=live.get('capture_ready') is True,
-                          active_writers=live.get('active_writers'),queued_frames=live.get('queued_frames'))
+                          active_writers=live.get('active_writers'),queued_frames=live.get('queued_frames'),
+                          busy_io=live.get('busy_io'),pending_archive=live.get('pending_archive'),
+                          archive_worker=live.get('archive_worker') if isinstance(live.get('archive_worker'),dict) else None)
             result['can_apply']=(result['ready'] and type(live.get('active_writers')) is int and live['active_writers']==0
                                  and type(live.get('queued_frames')) is int and live['queued_frames']==0 and live.get('busy_io') is False)
         except (OSError,ValueError,KeyError):

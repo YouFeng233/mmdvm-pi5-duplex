@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>通话记录 · DMR Desk</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css"><link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/recordings.css">
-<script defer src="/i18n.js"></script><script defer src="/recordings.js"></script></head>
+<script defer src="/i18n.js"></script><script defer src="/recording-archive.js"></script><script defer src="/recordings.js"></script></head>
 <body class="settings-view"><header><a class="brand" href="/dashboard">DMR DESK</a><a class="view-switch" href="/settings">管理设置</a><label class="language-control"><span>语言 / Language</span><select id="language-select"><option value="zh-CN">简体中文</option><option value="en">English</option></select></label></header>
 <main><div class="settings-page recordings-page"><section class="diagnostics"><h1>通话记录</h1><p>仅显示已完成、明确启用信道的录音。录音默认关闭，不尝试解密。</p>
 <p id="recording-status" role="status" aria-live="polite">正在检查录音服务…</p>
 <dl id="recording-summary" hidden><div><dt>本地录音</dt><dd id="recording-count">—</dd></div><div><dt>可用空间</dt><dd id="recording-space">—</dd></div><div><dt>归档队列</dt><dd id="recording-archive">—</dd></div></dl>
+<p id="recording-archive-status" role="status" aria-live="polite">归档状态待确认</p>
 <p><a href="/settings/recording">录音设置</a> · <a href="/settings">登录 / 管理设置</a> · <a href="/dashboard">返回仪表盘</a></p>
 </section><section class="diagnostics"><h2>录音回放</h2>
 <form id="recording-filters" class="form-grid">

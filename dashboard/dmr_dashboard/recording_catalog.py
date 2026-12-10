@@ -137,7 +137,7 @@ class Catalog:
             for name in ('recordings','completed_bytes','pending_archive','active_writers','incomplete_segments','corrupt_segments'):
                 summary[name]+=values[name]
         return {**summary,'enabled':self.config['enabled'],'limit_bytes':self.config['limit_bytes'],
-                'retention_days':self.config['retention_days'],'min_free_bytes':self.config['min_free_bytes'],
+                'nfs_enabled':self.config['nfs_enabled'],'retention_days':self.config['retention_days'],'min_free_bytes':self.config['min_free_bytes'],
                 'warning':self.warning,'missing_roots':len(self.missing),'primary_owner':self.current.owner,
                 'registered_roots':[{'directory':name,'owner':store.owner} for name,store in self.stores]}
 

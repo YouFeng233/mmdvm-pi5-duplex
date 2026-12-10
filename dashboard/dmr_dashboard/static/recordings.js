@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),t=text=>window.DMRi18n?.t(text)||text;
-let cursor=null,version=0,loading=false;
+let cursor=null,version=0,loading=false,statusTimer=null;
 function text(id,value){$(id).textContent=value;}
 function amount(value){return !Number.isFinite(value)?'—':value<1024**3?(value/1024**2).toFixed(1)+' MiB':(value/1024**3).toFixed(2)+' GiB';}
 async function api(url){
@@ -52,6 +52,7 @@ async function refresh(append=false){
  finally{if(current===version){loading=false;$('recording-more').disabled=false;}}
 }
 async function status(){
+ clearTimeout(statusTimer);
  try{
   const value=await api('/api/recordings/status');
   text('recording-status',t(typeof value.enabled==='boolean'?(value.enabled?'录音已启用':'录音已关闭'):'录音服务就绪，采集状态待确认'));
@@ -60,12 +61,19 @@ async function status(){
   text('recording-count',String(value.recordings||0)+' · '+amount(value.completed_bytes));
   text('recording-space',amount(value.free_bytes)+' / '+amount(value.total_bytes));
   text('recording-archive',String(value.pending_archive||0));
+  text('recording-archive-status',window.DMRArchive.describe(value));
   $('recording-summary').hidden=false;
- }catch(error){text('recording-status',error.name==='AbortError'?t('录音服务响应超时'):error.message);}
+ }catch(error){
+  text('recording-status',error.name==='AbortError'?t('录音服务响应超时'):error.message);
+  text('recording-archive-status',window.DMRArchive.describe());
+ }finally{if(!document.hidden)statusTimer=setTimeout(status,5000);}
 }
 $('recording-filters').addEventListener('submit',event=>{event.preventDefault();cursor=null;refresh();});
 $('recording-refresh').addEventListener('click',()=>{status();cursor=null;refresh();});
 $('recording-more').addEventListener('click',()=>{if(!loading)refresh(true);});
 $('recording-audio').addEventListener('error',()=>text('recording-error',t('无法播放，请检查登录或录音是否已清理。')));
+document.addEventListener('visibilitychange',()=>{
+ clearTimeout(statusTimer);if(!document.hidden)status();
+});
 status();refresh();
 })();
