@@ -21,8 +21,10 @@ class RuntimeStoreTests(RuntimeBundleFixture):
     def setUp(self):
         super().setUp();self.root=self.work/'device';shutil.copytree(self.factory,self.root)
         (self.root/'run/lock').mkdir(parents=True)
+        (self.root/'run/lock').chmod(0o1777)
         # An explicitly configured synthetic device must never use factory install.
         self.protected={
+            'usr/lib/dmr-updater/factory-application.json':json.dumps({'schema':1,'version':'0.1.0','sequence':17,'key_id':'a'*64,'archive_sha256':'b'*64,'files':{'dmr_dashboard/example.py':{'bytes':1,'sha256':'c'*64}}}).encode(),
             'etc/mmdvm-dmr/configured':b'yes\n',
             'etc/mmdvm-dmr/settings.json':b'{"synthetic":true}\n',
             'var/lib/dmr-dashboard/auth.sqlite':b'synthetic-auth-marker',
@@ -119,7 +121,7 @@ class RuntimeStoreTests(RuntimeBundleFixture):
         finally:path.write_bytes(old)
 
     def test_installed_recorder_or_application_job_refused(self):
-        for name in ('etc/systemd/system/dmr-recording.service','var/lib/dmr-updates/job.json','var/lib/dmr-updates/system-job.json'):
+        for name in ('etc/systemd/system/dmr-recording.service','etc/systemd/system/dmr-recording-prepare.service','run/systemd/system/dmr-recording.service','usr/lib/systemd/system/dmr-recording.service','var/lib/dmr-updates/job.json','var/lib/dmr-updates/system-job.json'):
             with self.subTest(name=name):
                 path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'synthetic')
                 try:
@@ -213,6 +215,47 @@ class RuntimeStoreTests(RuntimeBundleFixture):
         with self.assertRaises(store.RuntimeStoreError):self.runtime.state()
         value['floor']=0;value['job']={'slot':'../../private','before':'a'*64,'after':'b'*64,'action':'install'};self.runtime.save(value)
         with self.assertRaises(store.RuntimeStoreError):self.runtime.recover(guard=self.guard)
+
+    def test_factory_record_exact_bytes_and_group_survive_install_and_rollback(self):
+        path=self.runtime.library/'factory-application.json';data=path.read_bytes()
+        if os.geteuid()==0:os.chown(path,-1,1)
+        group=path.stat().st_gid;before=self.runtime.inspect()['identity']
+        self.install();self.assertEqual(path.read_bytes(),data);self.assertEqual(path.stat().st_gid,group)
+        self.runtime.rollback(guard=self.guard,health=self.health)
+        self.assertEqual(self.runtime.inspect()['identity'],before)
+        self.assertEqual(path.read_bytes(),data);self.assertEqual(path.stat().st_gid,group)
+
+    def test_factory_record_corruption_is_rejected_without_removal(self):
+        path=self.runtime.library/'factory-application.json';data=path.read_bytes();path.write_bytes(b'{"schema":true}')
+        try:
+            with self.assertRaises(store.RuntimeStoreError):self.install()
+            self.assertEqual(path.read_bytes(),b'{"schema":true}')
+        finally:path.write_bytes(data)
+
+    def test_factory_record_change_in_backup_refuses_rollback(self):
+        self.install();value=self.runtime.state();path=self.runtime.parent/value['rollback']['slot']/'factory-application.json'
+        data=json.loads(path.read_text());data['version']='9.0.0';path.write_text(json.dumps(data))
+        with self.assertRaises(store.RuntimeStoreError):self.runtime.rollback(guard=self.guard,health=self.health)
+        self.assertTrue(path.exists());self.assertIsNone(self.runtime.state()['job'])
+
+    def test_nonsticky_writable_lock_directory_is_rejected(self):
+        path=self.root/'run/lock';path.chmod(0o777)
+        try:
+            with self.assertRaises(store.RuntimeStoreError):self.install()
+            self.assertFalse(self.events)
+        finally:path.chmod(0o1777)
+
+    def test_shared_directory_exception_never_applies_to_state_directory(self):
+        path=self.runtime.state_dir;path.chmod(0o1777)
+        try:
+            with self.assertRaises(store.RuntimeStoreError):store.RuntimeStore(self.root)
+        finally:path.chmod(0o700)
+
+    @unittest.skipUnless(getattr(os,'geteuid',lambda:-1)()==0,'Root required for foreign-owner lock test')
+    def test_sticky_directory_does_not_allow_foreign_owned_lock_file(self):
+        path=self.root/'run/lock/dmr-updates.lock';path.touch(mode=0o600);os.chown(path,65534,-1)
+        with self.assertRaises((OSError,store.RuntimeStoreError)):self.install()
+        self.assertFalse(self.events)
 
     def test_snapshot_limit_blocks_install_but_allows_rollback(self):
         self.install()

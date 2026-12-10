@@ -2,8 +2,6 @@
 """Explicit disposable QEMU USB-NFS prerequisite probe, not a Pi installer."""
 import json,os,platform,socket,subprocess,sys,time
 from pathlib import Path
-sys.path.insert(0,'/opt/dmr-dashboard')
-from dmr_dashboard.recording_nfs import mounted_nfs,_nfs_fd
 checks={}
 def require(name,value):
  checks[name]=bool(value)
@@ -72,11 +70,13 @@ def main():
          'archive_queue_reboot_tested':False,'netdata_masked_for_prerequisite_probe':True,'physical_hotspot_changed':False}
 # Refuse before failure diagnostics, result writes or poweroff. Rejected
 # unmarked machines must not enter guest-only cleanup.
-if not (os.geteuid()==0 and platform.machine()=='aarch64'
+if not (os.name=='posix' and os.geteuid()==0 and platform.machine()=='aarch64'
  and 'dmr.nfs_probe=1' in Path('/proc/cmdline').read_text()
  and all(Path('/etc/'+x).is_file() for x in ('dmr-ui-selftest-image','dmr-power-selftest-image','dmr-recording-selftest-image','dmr-nfs-probe-image'))
  and 'Protocol=null' in Path('/etc/mmdvm-dmr/Host.ini').read_text()):
  raise SystemExit('Requires an explicitly marked disposable ARM64 NFS prerequisite guest')
+sys.path.insert(0,'/opt/dmr-dashboard')
+from dmr_dashboard.recording_nfs import mounted_nfs,_nfs_fd
 try:report=main()
 except Exception as error:
  report={'passed':False,'checks':checks,'error':type(error).__name__+': '+str(error)}

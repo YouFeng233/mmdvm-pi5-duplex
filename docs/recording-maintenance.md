@@ -72,4 +72,4 @@ scripts/prepare-recording-test-image.sh 仍只接受一次性 NullController 种
 
 ## 已配置设备迁移的独立进度
 
-[冻结组件迁移说明](runtime-migration.md)记录了签名包与目录事务原语的 45 项 ARM64 用户态测试。它尚无现役安装入口或 systemd 维护 guard，不改变本页的部署限制，也不替代已有的真实应用维护／归档队列验收。
+[冻结组件迁移说明](runtime-migration.md)记录了签名包与目录事务原语的 45 项 ARM64 用户态测试。随后已加入真实 systemd 生命周期保护及独立恢复验证，详见迁移说明；它仍无现役安装入口，不改变本页的部署限制，也不替代已有的真实应用维护／归档队列验收。

@@ -27,3 +27,30 @@ class VMGuestGuardTests(unittest.TestCase):
         self.reject('recording-maintenance-guest.py')
     def test_maintenance_runner_rejects_before_qemu_or_writes(self):
         self.reject('recording-maintenance-runner.py')
+
+    def test_runtime_migration_guest_rejects_before_diagnostics_or_poweroff(self):
+        self.reject('runtime-migration-guest.py')
+    def test_runtime_migration_runner_rejects_before_image_creation(self):
+        self.reject('runtime-migration-runner.py')
+    def test_runtime_migration_preparer_refuses_live_root(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/prepare-runtime-migration-root.py'
+        spec=importlib.util.spec_from_file_location('rejected_runtime_prepare',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.prepare(Path('/'))
+
+    def test_runtime_recovery_guest_rejects_before_any_power_action(self):
+        self.reject('runtime-recovery-guest.py')
+    def test_runtime_recovery_runner_rejects_before_image_creation(self):
+        self.reject('runtime-recovery-runner.py')
+    def test_runtime_recovery_preparer_refuses_live_root(self):
+        import importlib.util
+        path=Path(__file__).parent.parent/'scripts/test-fixtures/prepare-runtime-recovery-root.py'
+        spec=importlib.util.spec_from_file_location('rejected_recovery_prepare',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        with patch.object(Path,'write_text',side_effect=AssertionError('No writes')):
+            with self.assertRaises(ValueError):module.prepare(Path('/'),Path('/'))
+
+    def test_runtime_continuation_rejects_before_power_action(self):
+        self.reject('runtime-continuation-guest.py')

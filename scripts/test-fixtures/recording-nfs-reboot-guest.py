@@ -1,14 +1,15 @@
 #!/usr/bin/python3
 """Actual recorder/NFS/Web reboot, explicit disposable ARM64 TAP guest only."""
-import hashlib,http.client,io,json,os,platform,pwd,runpy,socket,sqlite3,struct,subprocess,sys,time,wave
+import hashlib,http.client,io,json,os,platform,runpy,socket,sqlite3,struct,subprocess,sys,time,wave
 from pathlib import Path
 sys.path.insert(0,'/opt/dmr-dashboard')
 def authorized_guest():
- return (os.geteuid()==0 and platform.machine()=='aarch64' and 'dmr.nfs_queue_test=1' in Path('/proc/cmdline').read_text()
+ return (os.name=='posix' and os.geteuid()==0 and platform.machine()=='aarch64' and 'dmr.nfs_queue_test=1' in Path('/proc/cmdline').read_text()
   and all(Path('/etc/'+name).is_file() for name in ('dmr-ui-selftest-image','dmr-power-selftest-image','dmr-recording-selftest-image','dmr-nfs-probe-image','dmr-nfs-queue-selftest-image'))
   and 'Protocol=null' in Path('/etc/mmdvm-dmr/Host.ini').read_text())
 if __name__=='__main__' and not authorized_guest():
  raise SystemExit('Requires an explicitly marked disposable ARM64 NFS queue guest')
+import pwd
 helpers=runpy.run_path('/usr/local/lib/dmr-power-boot-helpers.py',run_name='helpers')
 api=helpers['api'];wait=helpers['wait'];health=helpers['health'];checks={}
 ROOT=Path('/var/lib/dmr-nfs-queue-selftest');NAS=Path('/mnt/nas/dmr-recordings')

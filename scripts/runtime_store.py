@@ -21,6 +21,7 @@ from runtime_bundle import LIBRARY, LAUNCHERS, PATHS, MAX_FILE, digest, integer,
 class RuntimeStoreError(RuntimeBundleError):pass
 
 FILES=frozenset(n[len(LIBRARY):] for n in PATHS if n.startswith(LIBRARY))
+PRESERVED=frozenset(('factory-application.json',))
 SLOT=re.compile(r'\.dmr-runtime-[0-9a-f]{32}')
 HEX=re.compile('[0-9a-f]{64}')
 
@@ -56,9 +57,10 @@ class RuntimeStore:
         self.state_dir=self.path('var/lib/dmr-runtime-updates',create=True,mode=0o700)
         self.state_path=self.state_dir/'state.json'
 
-    def _directory(self,path):
+    def _directory(self,path,*,shared_lock=False):
         info=path.lstat()
-        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid() or info.st_mode&0o022:raise RuntimeStoreError('Unsafe runtime directory')
+        shared=(shared_lock and path==self.root/'run/lock' and bool(info.st_mode&stat.S_ISVTX))
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid() or info.st_mode&0o022 and not shared:raise RuntimeStoreError('Unsafe runtime directory')
 
     def path(self,name,create=False,mode=0o755):
         path=self.root
@@ -75,7 +77,9 @@ class RuntimeStore:
 
     @contextmanager
     def lock(self):
-        directory=self.path('run/lock')
+        # Debian's root-owned /run/lock is intentionally sticky and shared.
+        # The fixed lock itself must still be root-owned, regular and private.
+        directory=self.path('run')/'lock';self._directory(directory,shared_lock=True)
         fd=os.open(directory/'dmr-updates.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,0o600)
         try:
             info=os.fstat(fd)
@@ -88,7 +92,8 @@ class RuntimeStore:
     def inspect(self,tree=None):
         tree=Path(tree or self.library);self._directory(tree)
         entries={str(p.relative_to(tree)):p for p in tree.rglob('*')}
-        if set(entries)!=(set(FILES)|{'runtime.json','dmr_dashboard'}):raise RuntimeStoreError('Unexpected frozen library contents')
+        required=set(FILES)|{'runtime.json','dmr_dashboard'}
+        if not required<=set(entries) or set(entries)-required-PRESERVED:raise RuntimeStoreError('Unexpected frozen library contents')
         self._directory(tree/'dmr_dashboard')
         raw=self._file(tree/'runtime.json',131072);meta=strict_json(raw)
         if (not isinstance(meta,dict) or type(meta.get('schema')) is not int or meta['schema']!=1
@@ -107,8 +112,18 @@ class RuntimeStore:
             hashes[name]=digest(data)
         release=meta.get('runtime_release')
         if release is not None and (not isinstance(release,dict) or set(release)!={'sequence','version','archive_sha256'} or not integer(release['sequence']) or not isinstance(release['version'],str) or not isinstance(release['archive_sha256'],str) or not HEX.fullmatch(release['archive_sha256'])):raise RuntimeStoreError('Invalid installed runtime release')
-        identity=digest(json.dumps({'metadata':digest(raw),'files':hashes},sort_keys=True,separators=(',',':')).encode())
-        return {'identity':identity,'metadata':meta,'floor':release['sequence'] if release else 0}
+        preserved={};identity_data={'metadata':digest(raw),'files':hashes}
+        for name in sorted(PRESERVED&set(entries)):
+            data=self._file(tree/name,1024*1024);info=(tree/name).stat();record=strict_json(data)
+            if (not isinstance(record,dict) or set(record)!={'schema','version','sequence','key_id','archive_sha256','files'}
+                or type(record['schema']) is not int or record['schema']!=1 or not integer(record['sequence'])
+                or not isinstance(record['version'],str) or not 1<=len(record['version'])<=128
+                or any(not isinstance(record[k],str) or not HEX.fullmatch(record[k]) for k in ('key_id','archive_sha256'))
+                or not isinstance(record['files'],dict) or not 1<=len(record['files'])<=4096 or stat.S_IMODE(info.st_mode)!=0o644):raise RuntimeStoreError('Invalid preserved factory application record')
+            preserved[name]={'data':data,'gid':info.st_gid,'mode':stat.S_IMODE(info.st_mode)}
+        if preserved:identity_data['preserved_metadata']={name:{'sha256':digest(v['data']),'gid':v['gid'],'mode':v['mode']} for name,v in preserved.items()}
+        identity=digest(json.dumps(identity_data,sort_keys=True,separators=(',',':')).encode())
+        return {'identity':identity,'metadata':meta,'floor':release['sequence'] if release else 0,'preserved':preserved}
 
     def state(self):
         if not os.path.lexists(self.state_path):return {'schema':1,'floor':0,'job':None,'snapshots':[],'rollback':None}
@@ -145,6 +160,12 @@ class RuntimeStore:
                 fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)
                 with os.fdopen(fd,'wb') as stream:
                     stream.write(data);os.fchmod(stream.fileno(),0o644);stream.flush();os.fsync(stream.fileno())
+        # Historical signed-application baseline is local immutable data, never
+        # replaceable from the runtime package. Keep exact bytes/group/mode.
+        for name,item in old['preserved'].items():
+            fd=os.open(tree/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)
+            with os.fdopen(fd,'wb') as stream:
+                stream.write(item['data']);os.fchown(stream.fileno(),-1,item['gid']);os.fchmod(stream.fileno(),item['mode']);stream.flush();os.fsync(stream.fileno())
         meta={'schema':1,'recording_maintenance_schema':1,'application_self_update':False,
               'release_trust':old['metadata']['release_trust'],'files_sha256':{name:digest(data) for name,data in verified.payload.items()},
               'runtime_release':{k:verified.manifest[k] for k in ('sequence','version')}}
@@ -161,7 +182,7 @@ class RuntimeStore:
         for name in ('job.json','pending.json','system-job.json'):
             if os.path.lexists(self.root/'var/lib/dmr-updates'/name):raise RuntimeStoreError('Application or system maintenance is pending')
         # First migration deliberately excludes installed recording components.
-        if any(os.path.lexists(self.root/name) for name in ('etc/systemd/system/dmr-recording.service','usr/lib/tmpfiles.d/dmr-recording.conf','run/dmr-recording/service.sock')):raise RuntimeStoreError('Recording component must be absent for this migration')
+        if any(os.path.lexists(self.root/name) for name in ('etc/systemd/system/dmr-recording.service','etc/systemd/system/dmr-recording-prepare.service','run/systemd/system/dmr-recording.service','usr/lib/systemd/system/dmr-recording.service','lib/systemd/system/dmr-recording.service','usr/lib/tmpfiles.d/dmr-recording.conf','run/dmr-recording/service.sock')):raise RuntimeStoreError('Recording component must be absent for this migration')
 
     def install(self,package,public_key,*,guard,health,hook=lambda _:None):
         with self.lock(),guard():
@@ -180,16 +201,20 @@ class RuntimeStore:
 
     def recover(self,*,guard):
         with self.lock(),guard():
-            value=self.state();job=value['job']
-            if job is None:return {'recovered':False,'floor':value['floor']}
-            self._admit({**value,'job':None})
-            live=self.inspect()['identity'];other=self.inspect(self.parent/job['slot'])['identity']
-            if (live,other)==(job['after'],job['before']):exchange(self.parent,self.library.name,job['slot'])
-            elif (live,other)!=(job['before'],job['after']):raise RuntimeStoreError('Interrupted runtime tree identities differ; preserved for inspection')
-            if self.inspect()['identity']!=job['before']:raise RuntimeStoreError('Runtime recovery validation failed')
-            if job['action']=='install':value['snapshots'].append({'slot':job['slot'],'identity':job['after'],'status':'aborted'})
-            value['job']=None;self.save(value)
-            return {'recovered':True,'floor':value['floor']}
+            return self._recover_locked()
+
+    def _recover_locked(self):
+        # Only the lifecycle guard may call this while the store lock is held.
+        value=self.state();job=value['job']
+        if job is None:return {'recovered':False,'floor':value['floor']}
+        self._admit({**value,'job':None})
+        live=self.inspect()['identity'];other=self.inspect(self.parent/job['slot'])['identity']
+        if (live,other)==(job['after'],job['before']):exchange(self.parent,self.library.name,job['slot'])
+        elif (live,other)!=(job['before'],job['after']):raise RuntimeStoreError('Interrupted runtime tree identities differ; preserved for inspection')
+        if self.inspect()['identity']!=job['before']:raise RuntimeStoreError('Runtime recovery validation failed')
+        if job['action']=='install':value['snapshots'].append({'slot':job['slot'],'identity':job['after'],'status':'aborted'})
+        value['job']=None;self.save(value)
+        return {'recovered':True,'floor':value['floor']}
 
     def rollback(self,*,guard,health,hook=lambda _:None):
         with self.lock(),guard():
