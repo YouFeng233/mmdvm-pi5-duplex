@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "scope": "Actual Pi5 live frozen runtime migration; no physical reboot, APT, recorder installation or RF speech acceptance",
+  "tools_source_commit": "cdefa5e",
+  "tool_upgrade": {
+    "atomic": true,
+    "live_instances_preserved": true,
+    "old_cohort_verified": true,
+    "installed_sha256": {
+      "runtime_bundle.py": "874936d921b509513739f0748945001288f4d022178b98a0213ec0849aaf7ddb",
+      "runtime_store.py": "4e902ddac0a29126e6837c7e61c75ff3c021bdc9016dc9ac1736b92fb3854fb9",
+      "runtime_device.py": "6955dff192700841347d253d08999a1580180f56dc7f18452234f13ec56a0491",
+      "runtime_lifecycle.py": "e52e9b935a083547b891a2e06eb8256be9898f9cf8d84cf446413cc1b00d22bf",
+      "runtime_migrate.py": "250e96026799ee0e6c4f7d1df78e386fca2451a44cda6a83fe33607b561a3f47"
+    }
+  },
+  "preliminary_audit_incident": {
+    "before_file_replacement": true,
+    "cause": "Private operator initially queried controller capabilities while holding configuration lock. Timed-out client hit old controller BrokenPipeError and systemd restarted that controller once. Corrected to existing lifecycle admission order; all protected baseline differences were refused until a fresh baseline was recorded.",
+    "controller_auto_restart_delta": 1,
+    "radio_preserved": true,
+    "web_dashboard_instance_preserved": true,
+    "boot_accounts_config_auxiliary_preserved": true
+  },
+  "plan": {
+    "archive_sha256": "1aa576b44a400a1ab8e0626979a9f97ca7846774000c10390fe56522822d2ad5",
+    "device": {
+      "architecture": "arm64",
+      "compatible": [
+        "raspberrypi,5-model-b",
+        "brcm,bcm2712"
+      ],
+      "model": "Raspberry Pi 5 Model B Rev 1.0",
+      "os_id": "debian",
+      "os_major": "13"
+    },
+    "installed": false,
+    "planned": true,
+    "sequence": 2,
+    "system_launcher_eol_repair": true,
+    "version": "0.1.2-dev.5"
+  },
+  "install": {
+    "exit_code": 0,
+    "result": {
+      "floor": 2,
+      "installed": true,
+      "library_sha256": "a7fbdf4c66394dc9cd5286cbad070202427b221c5543caa25e3c00a6e37dbc4f"
+    },
+    "preserved": {
+      "boot": true,
+      "radio": true,
+      "version": true,
+      "accounts_sha256": true,
+      "protected": true,
+      "auxiliary": true
+    },
+    "management_restarted_and_restored": true,
+    "system_recording_capability": true,
+    "recorder_restart_limit_fix": true,
+    "system_launcher_executes": true
+  },
+  "independent_read_only_audit": {
+    "read_only": true,
+    "physical_13_match_original_signed_candidate": true,
+    "tools_match_current_source": true,
+    "old_tool_backup_verified": true,
+    "history_identities": [
+      true,
+      true
+    ],
+    "journals_clear": true,
+    "runtime_floor": 2,
+    "state_schema": 2,
+    "runtime_release": {
+      "archive_sha256": "1aa576b44a400a1ab8e0626979a9f97ca7846774000c10390fe56522822d2ad5",
+      "sequence": 2,
+      "version": "0.1.2-dev.5"
+    },
+    "web_version": "0.1.2-dev.3",
+    "radio_and_management_instances_stable_after_install": true,
+    "accounts_config_trust_monitor_oled_preserved": true
+  },
+  "limitations": [
+    "Application remains 0.1.2-dev.3; runtime package version 0.1.2-dev.5 is separate.",
+    "No application update, recorder install/enable, reboot, APT or board firmware write performed.",
+    "No physical RF speech, browser audio, storage expiry, NFS or performance acceptance in this live migration.",
+    "Legacy controller disconnected-client fix exists in source but is not yet deployed as part of the application."
+  ]
+}

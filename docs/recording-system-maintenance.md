@@ -1,6 +1,6 @@
 # 系统小更新与录音的持久维护协调
 
-状态：已完成真实签名 APT／dpkg、ARM64 内核与 systemd 的两次启动验证，共30项检查通过，并修复录音恢复遇到的启动限流问题。尚未部署现役。现役只完成了[此前的冻结更新器迁移](validation/runtime-migration-live.md)，录音组件仍未安装。本阶段不执行 Debian 大版本升级、不自动重启或刷写板载固件。
+状态：真实签名 APT／dpkg、ARM64 内核与 systemd 两次启动的30项检查通过，录音启动限流修复已补。此后[序号2运行时已部署现役并独立审计](validation/runtime-system-coordinator-live-installed.md)，新系统录音协调能力已就位；应用仍0.1.2-dev.3，录音组件尚未安装。本阶段不执行 Debian 大版本升级、不自动重启或刷写板载固件。
 
 ## 维护流程
 
@@ -51,3 +51,8 @@ APT／dpkg 出错时保留 `needs_attention` 和持久阻断，WAV、JSON 及归
 ## 旧启动器兼容的隔离验证
 
 已补受保护的精确 CRLF→LF 事务、恢复与回退，以及跨启动认证库布局变化的窄范围核对。33项真实隔离内核检查、126项用户态回归和27项宿主拒绝检查通过，停机只读审计确认实际13文件及历史快照一致。此结果尚未改变现役序号1状态；部署与真实录音继续单独验收。[兼容验证与操作边界](validation/runtime-launcher-compatibility.md)。
+
+
+## 现役运行时安装完成
+
+精确旧启动器兼容验证后，已原子升级现役五工具，并通过固定 CLI 安装原签名序号2包；物理13文件、历史身份、旧工具备份与事务清理均独立核对通过。账户配置、无线、OLED、Netdata及启动标识保持；管理服务按流程恢复。前置审计曾触发旧控制器一次 BrokenPipeError 自动重启，该事件和修正未隐去。以[最新安装记录](validation/runtime-system-coordinator-live-installed.md)为准；前文序号1与拒绝状态保留为历史，不代表当前状态。

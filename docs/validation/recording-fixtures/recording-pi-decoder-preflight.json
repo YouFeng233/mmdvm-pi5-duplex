@@ -1,0 +1,31 @@
+{
+  "scope": "Actual Pi5 non-root decoding of offline synthetic AMBE+2 vectors, not RF, intelligible handset speech or recorder performance",
+  "abi": 1,
+  "architecture": "aarch64",
+  "non_root": true,
+  "decoded_frames": 120,
+  "seconds": 2.4,
+  "wav_bytes": 38444,
+  "wav_sha256": "1b4453661bad579013adc15c83cc768749e1114ef6f7706bd180dbd553138c3d",
+  "decode_wall_seconds": 0.03194551599153783,
+  "decode_cpu_seconds": 0.031946536000000005,
+  "process_peak_rss_kib": 17376,
+  "traffic_capture_enabled": false,
+  "service_instances_and_boot_preserved": true,
+  "input_sha256": {
+    "libdmr-audio.so": "a44b122f6b775a4417769fd29bbcb7cab7cfcd43f73423a7b1d7fcafc497b8a2",
+    "recording_audio.py": "1bc1d049a7b8f5e71d245caa5929324cc8512549e5b138b1e9515a3f04ade6b8",
+    "synthetic-voice.ambe": "31778d38259bce0d3114ecb3e5a8dfca745b7b98b28d05a8ee3ed2acb08db8b8",
+    "probe.py": "499acfb32d51f80b315d8d6cf612575a966fbf774c21e61ebf5f55cb7cb89ea0"
+  },
+  "process_uid": 1000,
+  "library_source_verified": true,
+  "reference_wav_sha256": "1b4453661bad579013adc15c83cc768749e1114ef6f7706bd180dbd553138c3d",
+  "wav_matches_arm64_reference": true,
+  "temporary_inputs_removed": true,
+  "limitations": [
+    "Synthetic voiced parameters; not intelligible E8628i speech or RF acceptance.",
+    "Standalone one-shot decoder timing and process RSS; not full recorder overhead or packet-loss measurement.",
+    "No capture enable, application replacement, component installation, service restart, APT or reboot."
+  ]
+}
