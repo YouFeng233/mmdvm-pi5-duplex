@@ -1,11 +1,13 @@
 {
-  "backend_power_checks": 24,
+  "backend_power_checks": 26,
   "http_checks": 16,
   "update_center_checks": 12,
   "worker_and_boot_order_checks": 23,
-  "browser_checks": 9,
+  "browser_checks": 10,
   "screenshots_visually_inspected": 2,
   "systemctl_calls": "Simulated in these fixtures; actual VM outcome recorded separately",
   "physical_radio_or_reboot_claimed": false,
-  "recording_queue_acceptance": false
+  "recording_queue_acceptance": false,
+  "actual_vm_guest_checks": 17,
+  "actual_vm_host_checks": 6
 }

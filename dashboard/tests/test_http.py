@@ -219,7 +219,7 @@ class HTTPTests(unittest.TestCase):
 
     def test_public_pages_expose_only_the_default_language(self):
         self.controller.execute({"operation":"apply","settings":{"callsign":"TEST1","dmr_id":1000001,"hotspot_password":"private-language-test-secret","ui_language":"en","rf_whitelist_enabled":True,"rf_whitelist_ids":[1000001]}})
-        for path in ("/dashboard","/screen","/settings","/setup","/settings/updates"):
+        for path in ("/dashboard","/screen","/settings","/setup","/settings/updates","/settings/power","/settings/power/"):
             status,_,body=self.request("GET",path)
             self.assertEqual(status,200)
             self.assertIn(b'lang="en" data-default-language="en"',body)

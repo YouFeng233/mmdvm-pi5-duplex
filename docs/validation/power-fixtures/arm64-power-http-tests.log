@@ -1,0 +1,47 @@
+test_active_call_and_confirmation_race_never_reboot (test_power.PowerTests.test_active_call_and_confirmation_race_never_reboot) ... ok
+test_alias_cannot_masquerade_as_startup_marker (test_power.PowerTests.test_alias_cannot_masquerade_as_startup_marker) ... ok
+test_component_install_only_reloads_units_and_keeps_backup (test_power.PowerTests.test_component_install_only_reloads_units_and_keeps_backup) ... ok
+test_component_install_refuses_unknown_unit_and_restores_on_reload_failure (test_power.PowerTests.test_component_install_refuses_unknown_unit_and_restores_on_reload_failure) ... ok
+test_confirmation_expires_and_cannot_cross_boot (test_power.PowerTests.test_confirmation_expires_and_cannot_cross_boot) ... ok
+test_confirmation_queue_and_worker_are_one_use (test_power.PowerTests.test_confirmation_queue_and_worker_are_one_use) ... ok
+test_failures_do_not_report_success (test_power.PowerTests.test_failures_do_not_report_success) ... ok
+test_finished_voice_and_data_are_idle_after_grace (test_power.PowerTests.test_finished_voice_and_data_are_idle_after_grace) ... ok
+test_host_invocation_change_during_idle_check_refuses (test_power.PowerTests.test_host_invocation_change_during_idle_check_refuses) ... ok
+test_insufficient_journal_log_level_and_idle_grace_refuse (test_power.PowerTests.test_insufficient_journal_log_level_and_idle_grace_refuse) ... ok
+test_legacy_update_reboot_cannot_bypass_confirmation (test_power.PowerTests.test_legacy_update_reboot_cannot_bypass_confirmation) ... ok
+test_missing_start_in_dashboard_is_caught_by_current_host_journal (test_power.PowerTests.test_missing_start_in_dashboard_is_caught_by_current_host_journal) ... ok
+test_new_call_after_queue_is_rechecked_in_worker (test_power.PowerTests.test_new_call_after_queue_is_rechecked_in_worker) ... ok
+test_prepare_is_not_reboot_and_protected_record_contains_only_token_digests (test_power.PowerTests.test_prepare_is_not_reboot_and_protected_record_contains_only_token_digests) ... ok
+test_protected_record_tampering_refuses (test_power.PowerTests.test_protected_record_tampering_refuses) ... ok
+test_queued_job_expiry_refuses_reboot (test_power.PowerTests.test_queued_job_expiry_refuses_reboot) ... ok
+test_ready_requires_guarded_unit_not_old_direct_reboot (test_power.PowerTests.test_ready_requires_guarded_unit_not_old_direct_reboot) ... ok
+test_reboot_command_timeout_waits_for_boot_proof (test_power.PowerTests.test_reboot_command_timeout_waits_for_boot_proof) ... ok
+test_recording_shared_write_lock_prevents_prepare (test_power.PowerTests.test_recording_shared_write_lock_prevents_prepare) ... ok
+test_recovery_requires_boot_change_and_actual_service_readiness (test_power.PowerTests.test_recovery_requires_boot_change_and_actual_service_readiness) ... ok
+test_submission_timeout_revokes_request_before_worker_can_execute (test_power.PowerTests.test_submission_timeout_revokes_request_before_worker_can_execute) ... ok
+test_unexecuted_confirmation_does_not_claim_success_after_external_boot (test_power.PowerTests.test_unexecuted_confirmation_does_not_claim_success_after_external_boot) ... ok
+test_unknown_slot_status_refuses (test_power.PowerTests.test_unknown_slot_status_refuses) ... ok
+test_unknown_stale_demo_and_nan_telemetry_refuse (test_power.PowerTests.test_unknown_stale_demo_and_nan_telemetry_refuse) ... ok
+test_update_or_upload_activity_prevents_prepare (test_power.PowerTests.test_update_or_upload_activity_prevents_prepare) ... ok
+test_world_readable_host_configuration_refuses (test_power.PowerTests.test_world_readable_host_configuration_refuses) ... ok
+test_authenticated_settings_persist_without_exposing_secret (test_http.HTTPTests.test_authenticated_settings_persist_without_exposing_secret) ... ok
+test_bootstrap_login_cookie_csrf_and_logout (test_http.HTTPTests.test_bootstrap_login_cookie_csrf_and_logout) ... ok
+test_cross_origin_and_dns_rebinding_rejected (test_http.HTTPTests.test_cross_origin_and_dns_rebinding_rejected) ... ok
+test_display_routes_share_data_but_have_distinct_presentations (test_http.HTTPTests.test_display_routes_share_data_but_have_distinct_presentations) ... ok
+test_download_submission_requires_login_csrf_origin_and_fixed_operation (test_http.HTTPTests.test_download_submission_requires_login_csrf_origin_and_fixed_operation) ... ok
+test_health_identifies_running_application (test_http.HTTPTests.test_health_identifies_running_application) ... ok
+test_power_requires_admin_csrf_and_trusted_origin (test_http.HTTPTests.test_power_requires_admin_csrf_and_trusted_origin) ... ok
+test_privacy_requires_login_csrf_and_never_returns_key (test_http.HTTPTests.test_privacy_requires_login_csrf_and_never_returns_key) ... ok
+test_public_pages_expose_only_the_default_language (test_http.HTTPTests.test_public_pages_expose_only_the_default_language) ... ok
+test_public_state_and_unauthorized_writes (test_http.HTTPTests.test_public_state_and_unauthorized_writes) ... ok
+test_settings_is_separate_page_and_master_directory_requires_login (test_http.HTTPTests.test_settings_is_separate_page_and_master_directory_requires_login) ... ok
+test_update_upload_and_system_routes_require_administrator_and_csrf (test_http.HTTPTests.test_update_upload_and_system_routes_require_administrator_and_csrf) ... ok
+test_updates_page_is_separate_and_details_require_admin (test_http.HTTPTests.test_updates_page_is_separate_and_details_require_admin) ... ok
+test_updates_submission_requires_cookie_csrf_and_trusted_origin (test_http.HTTPTests.test_updates_submission_requires_cookie_csrf_and_trusted_origin) ... ok
+test_wifi_contacts_and_flags_have_expected_access (test_http.HTTPTests.test_wifi_contacts_and_flags_have_expected_access) ... ok
+test_worker_health_uses_actual_http_and_matching_controller_version (test_http.HTTPTests.test_worker_health_uses_actual_http_and_matching_controller_version) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 13.500s
+
+OK

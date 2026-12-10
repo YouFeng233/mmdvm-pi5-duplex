@@ -235,8 +235,9 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 file=STATIC/path.lstrip("/")
                 if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
                 self.send_error(404);return
-            if path == '/settings/power':
-                return self.send_data((STATIC/'power.html').read_bytes(),'text/html; charset=utf-8')
+            if path in ('/settings/power','/settings/power/'):
+                page=localize_page((STATIC/'power.html').read_text(encoding='utf-8'),controller)
+                return self.send_data(page.encode(),'text/html; charset=utf-8')
             assets = {"/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)

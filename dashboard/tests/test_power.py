@@ -208,3 +208,22 @@ class PowerTests(unittest.TestCase):
             return subprocess.CompletedProcess(args,0,'','')
         with self.assertRaises(subprocess.CalledProcessError):module.install(self.root,source,runner=runner)
         self.assertEqual(target.read_bytes(),module.OLD_UNIT);self.assertEqual(len(calls),2)
+
+    def test_legacy_update_reboot_cannot_bypass_confirmation(self):
+        from dmr_dashboard.update_admin import queue_system
+        info={'maintenance_ready':True,'system_service_ready':True,'system_maintenance':{'supported':True,'job':{'phase':'succeeded','reboot_required':True}},'system_task_active':False,'upload_active':False}
+        with patch('dmr_dashboard.update_admin.status',return_value=info),self.assertRaises(ValueError):
+            queue_system(self.root,'reboot',{},runner=self.run_command)
+        self.assertFalse(any(x[1]=='start' for x in self.commands if x[0]=='/usr/bin/systemctl'));self.assertFalse(self.reboots())
+    def test_host_invocation_change_during_idle_check_refuses(self):
+        runner=self.power.runner;calls=0
+        def changed(args,**kwargs):
+            nonlocal calls
+            result=runner(args,**kwargs)
+            if args[0]=='/usr/bin/systemctl' and args[1]=='show' and args[2]=='mmdvm-dmr-host.service':
+                calls+=1
+                if calls==2:result.stdout=result.stdout.replace('b'*32,'c'*32)
+            return result
+        self.power.runner=changed
+        with self.assertRaises(ValueError):self.power.prepare()
+        self.assertFalse(self.reboots())
