@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "source_commit": "5b3b5da",
+  "scope": "Actual Pi5 component installed but disabled; 5-second idle baseline, no capture or RF speech acceptance",
+  "installation": {
+    "result": {
+      "installed": true,
+      "recording_setting_unchanged": true,
+      "radio_restarted": false,
+      "rebooted": false,
+      "note": "Prepared local storage and queued the component; capture follows the saved explicit authorization."
+    },
+    "recording_setting_unchanged": true,
+    "configuration_file_created": false,
+    "protected_except_metadata_order": {
+      "boot": true,
+      "radio": true,
+      "version": true,
+      "accounts_sha256": true,
+      "protected": true,
+      "runtime_identity": true,
+      "runtime_floor": true,
+      "application_floor": true,
+      "auxiliary": true
+    },
+    "raw_metadata_comparison_flagged": true,
+    "metadata_differences_verified": {
+      "dmr-control.service": [
+        "Requires",
+        "Wants"
+      ],
+      "dmr-dashboard.service": [
+        "Requires",
+        "Wants"
+      ],
+      "mmdvm-dmr-host.service": [
+        "Requires"
+      ],
+      "mmdvm-dmr-gateway.service": [
+        "Requires"
+      ],
+      "dmr-app-recover.service": [
+        "RequiredBy",
+        "Wants"
+      ]
+    },
+    "existing_service_instances_and_boot_preserved": true
+  },
+  "service": {
+    "NRestarts": "0",
+    "MemoryCurrent": "[not set]",
+    "CPUUsageNSec": "233566000",
+    "TasksCurrent": "4",
+    "CPUWeight": "25",
+    "CPUQuotaPerSecUSec": "500ms",
+    "IOWeight": "10",
+    "MemoryHigh": "100663296",
+    "MemoryMax": "134217728",
+    "TasksMax": "24",
+    "Nice": "10",
+    "CapabilityBoundingSet": "cap_net_raw",
+    "AmbientCapabilities": "cap_net_raw",
+    "User": "dmr-recorder",
+    "Group": "dmr-recorder",
+    "NoNewPrivileges": "yes",
+    "RestrictAddressFamilies": "AF_PACKET AF_UNIX",
+    "ActiveState": "active",
+    "SubState": "running",
+    "UnitFileState": "enabled"
+  },
+  "nonroot_and_net_raw_only": true,
+  "packet_sockets_open": 0,
+  "decoder_loaded_while_disabled": false,
+  "configuration": {
+    "format": 1,
+    "enabled": false,
+    "directory": "/var/lib/dmr-recordings",
+    "previous": [],
+    "limit_bytes": 256000000,
+    "retention_days": 7,
+    "min_free_bytes": 268435456,
+    "channels": [],
+    "nfs_enabled": false,
+    "nfs_directory": "/mnt/nas/dmr-recordings",
+    "nfs_source": ""
+  },
+  "status": {
+    "ok": true,
+    "recordings": 0,
+    "completed_bytes": 0,
+    "free_bytes": 21059268608,
+    "total_bytes": 30804398080,
+    "pending_archive": 0,
+    "active_writers": 0,
+    "incomplete_segments": 0,
+    "corrupt_segments": 0,
+    "enabled": false,
+    "limit_bytes": 256000000,
+    "nfs_enabled": false,
+    "retention_days": 7,
+    "min_free_bytes": 268435456,
+    "warning": "",
+    "missing_roots": 0,
+    "ready": true,
+    "capture_ready": false,
+    "queued_frames": 0,
+    "busy_io": false,
+    "archive_worker": {
+      "busy": false,
+      "foreign_worker": false,
+      "paused": false,
+      "warning": "",
+      "completed": 0,
+      "failed": 0
+    },
+    "application_queue_drops": 0,
+    "kernel_packet_statistics": null
+  },
+  "web_uid_rpc_ok": true,
+  "manager_ready": true,
+  "manager_can_apply": true,
+  "unauthenticated_http": {
+    "GET /api/recordings": {
+      "status": 401,
+      "unauthenticated_denied": true
+    },
+    "GET /api/recording/settings": {
+      "status": 401,
+      "unauthenticated_denied": true
+    },
+    "POST /api/recording/settings": {
+      "status": 401,
+      "unauthenticated_denied": true
+    }
+  },
+  "idle_baseline": {
+    "sample_seconds": 5.000266795992502,
+    "cpu_percent_one_core": 0.020358913664684515,
+    "logical_cpus": 4,
+    "memory": {
+      "Rss_kib": 29616,
+      "Pss_kib": 18235,
+      "Private_Clean_kib": 32,
+      "Private_Dirty_kib": 16752
+    },
+    "cgroup_controllers": "cpuset cpu io pids",
+    "cpu_max": "50000 100000",
+    "memory_max": null,
+    "memory_high": null,
+    "memory_current": null,
+    "pids_max": "24",
+    "free_local_bytes": 21059268608,
+    "temperatures_millidegrees": {
+      "/sys/class/thermal/thermal_zone0/temp": "43000"
+    },
+    "fan_rpm": {
+      "/sys/class/hwmon/hwmon2/fan1_input": "10653"
+    }
+  },
+  "actual_kernel_limits": {
+    "cpu_max": "50000 100000",
+    "tasks_max": "24",
+    "memory_controller_present": false,
+    "memory_limit_enforced": false
+  },
+  "outage_restore": {
+    "rpc_unavailable_when_stopped": true,
+    "manager_reports_not_ready": true,
+    "manager_warning_present": true,
+    "web_health_during_outage": true,
+    "existing_instances_preserved_during_outage": true,
+    "restored_ready": true,
+    "configuration_still_disabled": true,
+    "capture_still_disabled": true,
+    "zero_completed_recordings": true,
+    "project_identity_preserved": true,
+    "existing_instances_and_boot_preserved": true,
+    "web_health_after_restore": true
+  },
+  "limitations": [
+    "Five-second disabled-component idle sample, not enabled recorder overhead or RF packet-loss measurement.",
+    "MemoryHigh/MemoryMax configured but no memory cgroup controller/files on this boot. No boot parameter change or reboot.",
+    "Static recording page shells return 200; recording/config data API unauthorized requests return 401. Logged-in browser rendering and audio listening not verified here.",
+    "No authorized channel enabled, no packet capture, completed WAV or NAS archive created in this component test.",
+    "No physical Pi reboot, Host/Gateway stop or board firmware write.",
+    "Actual E8628i TS1/TS2 intelligible speech, full resource comparison, storage expiry and NFS acceptance remain separate."
+  ]
+}
