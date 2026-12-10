@@ -40,7 +40,7 @@ from pathlib import Path
 import grp,json,os
 from dmr_dashboard.settings import DEFAULTS,render,oled_config
 root=Path('/etc/mmdvm-dmr')
-settings={**DEFAULTS,'callsign':'N0CALL','dmr_id':1,'network_enabled':False,'oled_model':'off','hotspot_password':''}
+settings={**DEFAULTS,'callsign':'N0CALL','dmr_id':1000001,'network_enabled':False,'oled_model':'off','hotspot_password':''}
 files=render(settings)
 for name in ('Host.ini','Gateway.ini'):
  text=files[name]
