@@ -51,11 +51,11 @@ class RecordingWorkerTests(unittest.TestCase):
         from dmr_dashboard.recording_store import RecordingStore
         from dmr_dashboard.recording_archive import ArchiveQueue
         from dmr_dashboard.recording_dmr import parse
-        from test_recording_dmr import packet
         store=RecordingStore(self.root/'var/lib/dmr-recordings',self.root/'run/lock/dmr-recording-writes.lock',wall=lambda:1700000000,
             archive_required=True,archive_target={'directory':'/mnt/nas/dmr-recordings','source':'synthetic:/dmr'})
         for slot,direction in ((1,'RF'),(2,'NET')):
-            h=store.start(parse(packet(slot=slot)),direction,0);store.write(h,bytes([1,0])*480);store.finish(h,{'ended_reason':'ptt_release'})
+            frame=b'DMRD'+bytes([1])+int(1000001).to_bytes(3,'big')+int(9).to_bytes(3,'big')+bytes(4)+bytes([16|(128 if slot==2 else 0)])+int(1).to_bytes(4,'big')+bytes(35)
+            h=store.start(parse(frame),direction,0);store.write(h,bytes([1,0])*480);store.finish(h,{'ended_reason':'ptt_release'})
         ArchiveQueue(store).discover();store.close()
         self.data=self.data_hashes()
         self.build_candidate()

@@ -59,7 +59,7 @@
     "scripts/prepare-recording-test-image.sh": "b31c9e8ffca47d55fdc23f8da8aae5864f610557e4783cf2546b6d6997b8058a",
     "scripts/prepare-recording-application.py": "a9bc41fdc162cb328480834f63ce6a17f700a4a71b786cc8dc387bfee55e094d",
     "scripts/test-fixtures/refresh-recording-runtime.py": "c7eff5e8ce50856773256e2831fbf61ddff182e8eaaad34bbd99dc3be8ad9525",
-    "dashboard/tests/test_recording_update_worker.py": "33d4c5532d0d339b56e41da1b3fef536a4f80a522e0f13f177c2e265bb3b4eef",
+    "dashboard/tests/test_recording_update_worker.py": "6f9ba99f7ddee27615cf16be5424e0b004800e36f11b135a5b8259e181acb02d",
     "tests/test_recording_archiver.py": "05336de10f3a279f3f91f4e906b372e0b256da7e599739a801f3e954270d81cd",
     "tests/test_recording_installer.py": "236867efdf4020f471199ed268e659a88b4cc4c9b12a8a7ee4afee4b1318f55b",
     "tests/test_recording_vm_guards.py": "7a556c2abdd2396c8703fa81f85f08eb4a95d70ac288275c5e85dd793fd8b14d",
@@ -81,5 +81,11 @@
     "An early container lacked OpenSSL and skipped 16 tests; those were executed successfully in the ARM64 image and are not counted as skipped passes.",
     "The single shell parse failure was a working-tree CRLF mismatch against the existing LF Git policy; normalization had no semantic Git change.",
     "All real systemd update/rollback and physical RF claims remain unverified."
-  ]
+  ],
+  "standard_dashboard_discovery": {
+    "tests": 21,
+    "passed": 21,
+    "skipped": 0,
+    "command": "PYTHONPATH=dashboard python3 -B -m unittest discover -s dashboard/tests -p test_recording_update_worker.py -q"
+  }
 }
