@@ -95,7 +95,7 @@
         "docs/validation/recording-pi-decoder-preflight.md",
         "docs/validation/all-talkgroups-pi-live.md"
       ],
-      "status": "actual_pi_synthetic_and_real_network_wav_format_verified_human_listening_missing"
+      "status": "actual_pi_real_network_wav_browser_playback_verified_user_reports_clear_network_audio_rf_missing"
     },
     {
       "id": "ptt-slots-direction-metadata-no-duplicates-no-decryption",
@@ -106,9 +106,10 @@
       "id": "web-recordings-filter-playback-space-archive",
       "evidence": [
         "docs/validation/recording-fixtures/browser-result.json",
-        "docs/validation/recording-component-pi-live.md"
+        "docs/validation/recording-component-pi-live.md",
+        "docs/validation/recording-contacts-pi-live.md"
       ],
-      "status": "synthetic_browser_verified_actual_rpc_and_auth_denial_verified_actual_speech_playback_missing"
+      "status": "actual_authenticated_browser_net_playback_both_slots_and_slot_tg_filter_verified_rf_and_time_seek_not_verified"
     },
     {
       "id": "quota-50gb-retention-disabled-low-disk-cleanup",
@@ -136,7 +137,7 @@
     "memory_controller_missing_this_boot": true,
     "boot_configuration_changed": false
   },
-  "remaining_manual_gate": "User explicitly authorized all Talkgroups; group authorization is now enabled. Actual E8628i TS1/TS2 PTT, human listening and matched RF forwarding/resource comparison remain.",
+  "remaining_manual_gate": "E8628i TS1/TS2 RF PTT and matched forwarding/resource comparison remain; user explicitly deferred transmitter tests. User confirmed network-downlink recordings sound clear.",
   "excluded_work_unchanged": [
     "speech-to-text",
     "cloud upload",
@@ -150,6 +151,33 @@
     "reference": "docs/validation/recording-contacts-pi-live.md",
     "local_batch_enrichment_verified": true,
     "compact_playback_scope": true,
-    "actual_browser_visual_verified": false
+    "actual_browser_visual_verified": true
+  },
+  "actual_browser_recording_check": {
+    "date": "2026-12-12",
+    "authenticated_list": true,
+    "network_slot1": {
+      "duration": 14.82,
+      "progress_observed": 3.70387,
+      "ended": true,
+      "error": null
+    },
+    "network_slot2": {
+      "duration": 13.68,
+      "progress_observed": [
+        0.191195,
+        6.051887
+      ],
+      "ended": true,
+      "error": null
+    },
+    "slot_and_tg_filter_visible_rows": 50,
+    "all_rows_match": true,
+    "user_network_audio_clear": true,
+    "user_separate_confirmation_for_each_sample": false,
+    "rf_test_deferred_by_user": true,
+    "seek_verified": false,
+    "time_filter_verified": false,
+    "private_media_published": false
   }
 }
