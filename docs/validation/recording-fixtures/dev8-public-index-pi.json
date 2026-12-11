@@ -1,0 +1,13 @@
+{
+  "public_index_downloaded": true,
+  "production_verifier_passed": true,
+  "index_sequence": 11,
+  "installed_floor": 11,
+  "same_sequence_no_new_version": true,
+  "channel_configuration_preserved": true,
+  "service_instances_preserved": true,
+  "boot_preserved": true,
+  "capture_ready": true,
+  "install_submitted": false,
+  "index_ledger_modified": false
+}
