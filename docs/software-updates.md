@@ -1,6 +1,6 @@
 # Web 软件更新与系统维护
 
-[v0.1.0 正式版已发布为 Latest](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0)。保留 Stable 正式与 Preview/DEV 两个独立渠道；新镜像默认 Stable，旧 Preview 索引及旧设备不自动迁移。新更新器协议2及原生目录布局需要先刷一次新基础镜像；现机9-dev本轮没有生产安装。
+当前正式Latest为[v0.1.1](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.1)，开发渠道已推进到[v0.1.2-dev.8](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.2-dev.8)。Stable与Preview/DEV独立，新镜像默认Stable，不自动切换现有设备渠道。现役为dev.8应用序号11、独立更新运行时序号2/schema2；只读公开开发索引验签通过。旧设备需先核对兼容运行时，不能绕过协议检查。[现役操作与回退说明](recording-operations.md)。
 
 ## 使用方式
 

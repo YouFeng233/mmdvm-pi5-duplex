@@ -8,7 +8,7 @@
 
 旧设备需要先有对应应用，再运行 sudo python3 scripts/install-power-component.py。安装器只接受已知旧单元或相同新单元，备份后替换并daemon-reload，不启动、不启用重启任务。组件缺失时网页保持不可操作。已在隔离ARM64 QEMU完成一次真实内核重启及服务恢复；现役热点未为此重启。
 
-录音与归档写入需要共享 /run/lock/dmr-recording-writes.lock，电源操作独占此锁；真实录音组件尚待接入，当前锁测试不能代表录音队列已完成。后续仍要验证实际归档队列重启恢复。
+录音与归档写入需要共享 /run/lock/dmr-recording-writes.lock，电源操作独占此锁；真实录音组件现已接入；录音/归档队列与启用Netdata的重启恢复已在隔离ARM64内核完成组合验收，见[NFS重启验证](nfs-reboot-validation.md)。现役Pi仍未重启。
 
 隔离测试包括模拟systemctl和合成当前Host日志、HTTP管理员/CSRF/Origin检查、合成浏览器确认/取消/恢复流程。prepare-power-test-image.sh 与 power-boot-selftest.py 用于一次性QEMU副本的实际重启；可信原始卷只读，使用上游NullController、无外部NIC，不代表Pi5物理空口或真实板卡验收。实际虚拟机结果须另行检查，不以这些脚本存在当成通过。
 

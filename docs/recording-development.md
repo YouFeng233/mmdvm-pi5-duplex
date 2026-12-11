@@ -1,6 +1,6 @@
 # 本地录音开发进度
 
-当前是尚未发布的录音开发代码。离线解码、PTT 分段、持久 WAV/JSON、索引和管理员网页回放已在隔离环境联通；独立采集服务、配置入口和容量清理已实现源代码及隔离测试；真实 ARM64 systemd 安装、受限采集、停启回放和一次完整整机重启恢复已通过；NFS 真实队列跨内核重启及断线补传已在隔离 ARM64 环境验证；签名更新集成和实机空口仍未完成。没有在现役 Pi 启用抓包或录音，默认没有授权信道。
+当前录音与回放已进入公开dev.8应用并热更新现役Pi：实际网络下行WAV、管理员浏览器筛选/回放、联系人显示及自然容量清理已验证，用户试听确认网络录音清晰。真实E8628i双时隙RF/PTT仍由用户延后；NFS关闭，隔离真实NFS/重启证据保持原范围。操作见[配置、启停与回退](recording-operations.md)，最新范围见[验收核对表](validation/goal-acceptance-status.md)。下文历史阶段报告保留原验证范围，不把旧“未启用/未发布”描述当作现状。
 
 ## 数据链路与明文边界
 
@@ -28,7 +28,7 @@ RecordingStore 只采用专属、私有、受控父目录下的目录；非空�
 
 管理员单独页面 /settings/recording 沿用管理员会话、CSRF 和 Origin 校验。默认关闭、授权列表为空，必须精确添加信道。配置变更持维护锁和录音独占锁；正在录音、队列未清空或状态未知时拒绝变更。只准备/重启录音组件，不重启 MMDVM 或 Gateway。保存结果未知时跟踪实际状态，不自动重复提交；轮询保留未保存编辑。
 
-默认配置文件 /etc/mmdvm-dmr/recording.json 为 root:dmr-recorder 0640。当前配置：
+配置文件 /etc/mmdvm-dmr/recording.json 为 root:dmr-recorder 0640。以下为出厂默认值，不是现役已启用的配置：
 
 | 字段 | 默认值／语义 |
 | --- | --- |
@@ -38,7 +38,7 @@ RecordingStore 只采用专属、私有、受控父目录下的目录；非空�
 | retention_days | 7；0 关闭按天清理 |
 | min_free_bytes | 268435456，保留 256 MiB 可用空间 |
 | channels | []；每项指定 slot、target、private、direction |
-| nfs_enabled | false；开发后端可显式启用，尚未正式交付 |
+| nfs_enabled | false；可选功能，现役保持关闭 |
 | nfs_directory | /mnt/nas/dmr-recordings；须为预先挂载的 NFS 目录 |
 | nfs_source | 空；启用前填写实际挂载的预期来源 |
 | previous | 内部注册的历史目录与项目身份，网页不能自行填写 |
@@ -164,4 +164,4 @@ NFS 独立复制层已通过 62 项真实内核挂载/断线、队列、后台�
 回放页正文／表格采用约15px，呼号16px、姓名或联系人别名14px、DMR ID12px；修改仅作用于回放页，不改变Caller屏幕和其他设置页。来源栏和播放器标题显示本地联系人资料中的呼号及姓名／别名，数字ID始终保留。资料在管理员读取列表时批量查本地只读数据库，不改WAV或原始元数据；联系人库离线或查无资料时继续使用ID。最多100项／单次连接、短查询超时，录音和音频路径不做联系人查询。[19项ARM64和模拟DOM检查](validation/recording-fixtures/recording-contacts-arm64.json)覆盖认证、更新替换、缺失回退、原有Range和纯文本显示；不是实际浏览器视觉验收。
 
 
-上述dev.8已实际热更新；50条实录样本中49条解析出本地呼号及联系人姓名／别名，数字ID保留，未知资料回退ID。362签名文件、实际新资源和原录音配置已核对，浏览器视觉仍待登录后检查。[现役记录](validation/recording-contacts-pi-live.md)。
+上述dev.8已实际热更新；50条实录样本中49条解析出本地呼号及联系人姓名／别名，数字ID保留，未知资料回退ID。362签名文件、实际新资源和原录音配置已核对，实际浏览器视觉、筛选、播放及用户网络试听已在后续验证。[现役记录](validation/recording-contacts-pi-live.md)。
