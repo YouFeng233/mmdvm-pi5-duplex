@@ -49,7 +49,31 @@ def _range(value,size):
     if start>=size or end<start:raise ValueError('Invalid byte range')
     return start,end,True
 
-def serve(handler,auth,reader=None,head=False):
+def with_contacts(result, identities):
+    """Decorate only authenticated lists; never mutate stored WAV/metadata."""
+    items=result.get('items',[])
+    ids={item['source_id'] for item in items}
+    contacts={}
+    if identities is not None:
+        try:
+            if hasattr(identities,'get_many'):
+                contacts=identities.get_many(ids)
+            else:
+                contacts={value:identities.get(str(value),{}) for value in ids}
+        except (OSError,ValueError,TypeError):
+            contacts={}
+    if not isinstance(contacts,dict):contacts={}
+    def text(value):return value.strip()[:100] if isinstance(value,str) else ''
+    enriched=[]
+    for item in items:
+        identity=contacts.get(item['source_id']) or {}
+        if not isinstance(identity,dict):identity={}
+        name=text(identity.get('name'))
+        enriched.append({**item,'source_callsign':text(identity.get('callsign')),
+                         'source_name':name,'source_alias':text(identity.get('alias')) or name})
+    return {**result,'items':enriched}
+
+def serve(handler,auth,reader=None,head=False,*,identities=None):
     if auth is None or not auth.session(handler.cookie_token()):
         return handler.json_response({'error':'请先登录'},401)
     if reader is None:
@@ -64,7 +88,7 @@ def serve(handler,auth,reader=None,head=False):
         if path=='/api/recordings/status' and not parsed.query:
             return handler.json_response(reader('status'))
         if path=='/api/recordings':
-            return handler.json_response(reader('list',_filters(parsed.query)))
+            return handler.json_response(with_contacts(reader('list',_filters(parsed.query)),identities))
         match=_AUDIO.fullmatch(path)
         if match is None or parsed.query:return handler.json_response({'error':'录音不存在'},404)
         if not _STREAMS.acquire(blocking=False):

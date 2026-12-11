@@ -22,17 +22,31 @@ function filters(){
  if($('recording-target').value)query.set('tg',$('recording-target').value);
  return query;
 }
+function contactAlias(item){return item.source_alias||item.source_name||'';}
+function sourceLabel(item){
+ const primary=item.source_callsign?item.source_callsign+' (DMR ID '+item.source_id+')':'DMR ID '+item.source_id;
+ return [primary,contactAlias(item)].filter(Boolean).join(' · ');
+}
 function row(item){
  const tr=document.createElement('tr');
  const labels={disabled:'本地',pending:'待归档',archived:'已归档'};
  const at=new Date(item.created*1000).toLocaleString(document.documentElement.lang||'zh-CN',{hour12:false});
  const values=[at,'TS'+item.slot+' · '+(item.direction==='RF'?t('本地 RF'):t('网络 NET')),String(item.source_id),(item.private?t('私呼'):'TG')+' '+item.target_id,Number(item.audio_seconds).toFixed(1)+' s',t(labels[item.archive]||'状态未知')];
- for(const value of values){const cell=document.createElement('td');cell.textContent=value;tr.append(cell);}
+ for(const [index,value] of values.entries()){
+  const cell=document.createElement('td');
+  if(index===2){
+   cell.className='recording-source';
+   const callsign=document.createElement('strong');callsign.className='recording-callsign';callsign.textContent=item.source_callsign||'DMR ID '+item.source_id;cell.append(callsign);
+   if(contactAlias(item)){const alias=document.createElement('span');alias.className='recording-contact';alias.textContent=contactAlias(item);cell.append(alias);}
+   if(item.source_callsign){const id=document.createElement('small');id.className='recording-source-id';id.textContent='DMR ID '+item.source_id;cell.append(id);}
+  }else cell.textContent=value;
+  tr.append(cell);
+ }
  const cell=document.createElement('td'),play=document.createElement('button');play.type='button';play.textContent=t('播放');
  play.addEventListener('click',()=>{
   const audio=$('recording-audio');document.querySelector('.recording-player').hidden=false;
   audio.pause();audio.src='/api/recordings/'+encodeURIComponent(item.id)+'/audio.wav';
-  text('recording-playing',at+' · TS'+item.slot+' · '+item.source_id+' → '+(item.private?t('私呼'):'TG')+' '+item.target_id);
+  text('recording-playing',at+' · TS'+item.slot+' · '+sourceLabel(item)+' → '+(item.private?t('私呼'):'TG')+' '+item.target_id);
   audio.play().catch(()=>text('recording-error',t('无法播放，请检查登录或录音是否已清理。')));
  });
  cell.append(play);tr.append(cell);return tr;

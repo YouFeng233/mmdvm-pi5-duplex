@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "scope": "Isolated ARM64 authenticated recording HTTP/RPC and local identity lookup, plus Node simulated DOM; not browser visual acceptance",
+  "arm64_tests": 19,
+  "arm64_skipped": 0,
+  "identity_fixture_closing_fix_recheck_tests": 3,
+  "node_safe_text_rendering": true,
+  "node_javascript_syntax": true,
+  "features": [
+    "One bounded local read-only identity batch per page",
+    "Contact changes reflected without editing stored recordings",
+    "Offline/missing/corrupt identity data preserves numeric source ID and WAV playback",
+    "Anonymous requests do not query contact data",
+    "Contact strings rendered as text; source ID retained in row and player label",
+    "Compact CSS scoped to playback page only"
+  ],
+  "source_sha256": {
+    "dashboard/dmr_dashboard/identities.py": "bb7aab27a61b04549b457d8a9e1789916f38f3d3a38e56e104127947b4e393b6",
+    "dashboard/dmr_dashboard/recording_web.py": "5dad25ce229fc96f418710c47e0daca13fb4f7baabd484b4e2fa1b046e305f8a",
+    "dashboard/dmr_dashboard/server.py": "34369268bb4ed4162db6a3768977a481d2c2567233bc993653507140104f0b6a",
+    "dashboard/dmr_dashboard/static/recordings.js": "cb9eaacc9149c0992bb987fd60885a7a657488b4334674ba19d639871eeb1cb9",
+    "dashboard/dmr_dashboard/static/recordings.css": "ffcf51b09cf5dd50745d3f45f66dfe167ad0b8074ad7dfe40bd3d8e6711f88e6"
+  }
+}

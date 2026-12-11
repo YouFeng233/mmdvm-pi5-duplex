@@ -1,2 +1,2 @@
 """DMR Desk application."""
-__version__ = "0.1.2-dev.7"
+__version__ = "0.1.2-dev.8"

@@ -44,6 +44,37 @@ class RecordingHTTPTest(unittest.TestCase):
         connection.request(method,path,headers=values);response=connection.getresponse()
         status=response.status;head=dict(response.getheaders());body=response.read();connection.close()
         return status,head,body
+    def test_authenticated_list_enriches_contacts_without_changing_recordings(self):
+        before=self.store.listing()['items']
+        self.state.identities={'1000001':{'callsign':'TEST1','name':'Synthetic Name','alias':'Desk Alias'}}
+        status,_,body=self.get('/api/recordings')
+        items=json.loads(body)['items']
+        self.assertEqual(status,200)
+        self.assertTrue(all((x['source_callsign'],x['source_name'],x['source_alias'],x['source_id'])==
+                            ('TEST1','Synthetic Name','Desk Alias',1000001) for x in items))
+        self.assertEqual(self.store.listing()['items'],before)
+        self.state.identities['1000001']={'callsign':'TEST2','name':'Updated Name'}
+        items=json.loads(self.get('/api/recordings')[2])['items']
+        self.assertTrue(all(x['source_callsign']=='TEST2' and x['source_alias']=='Updated Name' for x in items))
+
+    def test_contacts_missing_offline_and_untrusted_text_do_not_break_replay(self):
+        self.state.identities={'1000001':{'callsign':'<img src=x onerror=alert(1)>','name':'x'*200}}
+        item=json.loads(self.get('/api/recordings')[2])['items'][0]
+        self.assertEqual(item['source_callsign'],'<img src=x onerror=alert(1)>')
+        self.assertEqual(len(item['source_alias']),100)
+        class Offline:
+            def get_many(self,ids):raise OSError('synthetic offline contacts')
+        self.state.identities=Offline()
+        item=json.loads(self.get('/api/recordings')[2])['items'][0]
+        self.assertEqual((item['source_callsign'],item['source_alias'],item['source_id']),('','',1000001))
+        self.assertEqual(self.get('/api/recordings/'+self.identifier+'/audio.wav')[0],200)
+
+    def test_anonymous_requests_never_query_contacts(self):
+        class NoQuery:
+            def get_many(self,ids):raise AssertionError('Unauthenticated lookup')
+        self.state.identities=NoQuery()
+        self.assertEqual(self.get('/api/recordings',authenticated=False)[0],401)
+
     def test_original_admin_auth_gates_list_status_and_audio(self):
         for path in ('/api/recordings','/api/recordings/status','/api/recordings/'+self.identifier+'/audio.wav'):
             self.assertEqual(self.get(path,authenticated=False)[0],401)

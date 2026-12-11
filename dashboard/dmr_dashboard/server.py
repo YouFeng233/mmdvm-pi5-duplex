@@ -185,7 +185,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
             path = urlsplit(self.path).path
             from .recording_web import handles as recording_handles,serve as recording_serve
             if recording_handles(path):
-                return recording_serve(self,auth,recordings)
+                return recording_serve(self,auth,recordings,identities=state.identities)
             if path == "/api/health":
                 return self.json_response({"status":"ready", "application_version":__version__})
             from .monitor_proxy import handles,serve
@@ -255,7 +255,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
             self.send_data(file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
         def do_HEAD(self):
             from .recording_web import handles,serve
-            if handles(urlsplit(self.path).path):return serve(self,auth,recordings,head=True)
+            if handles(urlsplit(self.path).path):return serve(self,auth,recordings,head=True,identities=state.identities)
             self.send_error(405)
         def do_POST(self):
             if auth is None:
