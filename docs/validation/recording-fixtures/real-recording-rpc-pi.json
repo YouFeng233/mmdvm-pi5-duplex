@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "source_commit": "4104156",
+  "scope": "Actual authorized ambient group traffic, 15-second enabled sample; not handset RF or browser audio listening",
+  "real_recording_summary": {
+    "scope": "Actual authorized ambient group traffic, 15-second enabled sample; not handset RF or browser audio listening",
+    "checks": {
+      "slot_1_filter_correct": true,
+      "slot_1_target_filter_correct": true,
+      "slot_1_wav_format": true,
+      "slot_2_filter_correct": true,
+      "slot_2_target_filter_correct": true,
+      "slot_2_wav_format": true,
+      "recorder_instance_steady": true
+    },
+    "wav_checks": [
+      {
+        "slot": 1,
+        "direction": "NET",
+        "seconds": 32.46,
+        "bytes": 519404,
+        "pcm_nonzero": true
+      },
+      {
+        "slot": 2,
+        "direction": "NET",
+        "seconds": 15.84,
+        "bytes": 253484,
+        "pcm_nonzero": true
+      }
+    ],
+    "sample_seconds": 15.000067239976488,
+    "cpu_percent_one_core": 4.932051224599441,
+    "memory": {
+      "Rss_kib": 37536,
+      "Pss_kib": 26037
+    },
+    "completed_recordings": 1175,
+    "completed_bytes": 246288270,
+    "free_bytes": 20738568192,
+    "active_writers": 2,
+    "queued_frames": 0,
+    "application_queue_drops": 0,
+    "kernel_packet_statistics": {
+      "received_packets": 494524,
+      "dropped_packets": 0
+    },
+    "warning": "",
+    "nfs_enabled": false,
+    "human_listening": false
+  },
+  "passive_quota_observation": {
+    "scope": "Read-only observation of existing authorized capture near natural 256MB quota; no forced deletion, expiry change or synthetic data",
+    "window_seconds": 20,
+    "completed_bytes_before": 246669940,
+    "completed_bytes_after": 246982487,
+    "completed_count_before": 1162,
+    "completed_count_after": 1163,
+    "oldest_unexpired_record_removed_from_index": false,
+    "oldest_completed_directory_removed": false,
+    "new_oldest_is_later": false,
+    "completed_bytes_under_limit": true,
+    "project_identity_preserved": true,
+    "capture_ready_after": true,
+    "queue_drops_before": 0,
+    "queue_drops_after": 0,
+    "warning_after": "",
+    "nfs_enabled": false,
+    "inspector_deleted_files": false,
+    "configuration_changed": false
+  },
+  "browser_observation": {
+    "browser": "Existing in-app browser",
+    "recordings_page_shell_loaded": true,
+    "authenticated_data_displayed": false,
+    "visible_message": "请先登录",
+    "administrator_login_form_reached": true,
+    "credentials_entered_by_agent": false,
+    "test_account_created": false,
+    "temporary_session_created": false,
+    "actual_audio_playback_verified": false
+  },
+  "limitations": [
+    "No caller names, source IDs, full metadata, screenshots or actual audio uploaded.",
+    "Browser requires existing Web administrator login before actual list/render/playback acceptance.",
+    "Both observed real WAV samples are NET direction; actual E8628i RF test is separate.",
+    "Capture counters are not end-to-end RF forwarding-loss measurements.",
+    "Twenty-second quota observation did not witness removal of its initially oldest item. It only confirms bytes below configured limit, identity unchanged, no inspector deletion and capture continuing.",
+    "Resource sample is ambient authorized traffic, not a matched controlled handset benchmark."
+  ]
+}
