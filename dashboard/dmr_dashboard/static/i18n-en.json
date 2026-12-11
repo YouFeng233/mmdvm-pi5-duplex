@@ -640,5 +640,6 @@
   "NFS 归档已关闭": "NFS archiving disabled",
   "等待归档": "Waiting to archive",
   "归档队列空闲": "Archive queue idle",
-  "待传：": "Pending: "
+  "待传：": "Pending: ",
+  "目标填 * 可授权该时隙和方向的所有组呼 TG；私呼仍须填写具体 ID。": "Use * to authorize all group-call TGs for this slot and direction; private calls still require a specific ID."
 }

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "tests": 47,
+  "skipped": 0,
+  "scope": "Isolated ARM64: all-talkgroup authorization, full segment/privacy cases, capacity and manager transaction regression",
+  "source_sha256": {
+    "tests/test_recording_all_talkgroups.py": "34c5fd65b068fb99feb76641c5356b638cd1a799e9f2e54fc8706bc62e1b94ef",
+    "dashboard/dmr_dashboard/recording_config.py": "e0edac8b5f3ee5a418735ab79217baf399210682fd572ddc39fe82d05abb1fd8",
+    "dashboard/dmr_dashboard/recording_catalog.py": "fa226465eec2e6b13a663d1a1cc8ec45f9e550aee2a6ec86f3bafd7dee820174",
+    "dashboard/dmr_dashboard/recording_segments.py": "7f5c44ee32cbe089c2040e266d62fa66afb3530c6d247a40d1e0b696c90f2c0e"
+  }
+}

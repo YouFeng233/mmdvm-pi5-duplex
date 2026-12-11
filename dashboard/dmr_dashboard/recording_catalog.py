@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import threading
 import time
-from .recording_config import require_local,validate
+from .recording_config import require_local,validate,channel_authorized
 from .recording_store import RecordingStore
 
 RESERVATION=8000*2*300+16384
@@ -62,7 +62,7 @@ class Catalog:
         return True
 
     def start(self,packet,direction,now):
-        if not self.config['enabled'] or (packet.slot,packet.target,packet.private,direction) not in self.authorized:
+        if not self.config['enabled'] or not channel_authorized(self.authorized,(packet.slot,packet.target,packet.private,direction)):
             raise RecordingPaused('该信道没有启用录音授权')
         with self.mutex:
             try:self.admission()

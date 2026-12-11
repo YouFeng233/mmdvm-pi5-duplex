@@ -21,7 +21,7 @@ function channel(item={slot:1,direction:'RF',target:'',private:false}){
  const row=document.createElement('tr');
  const slot=select([['1','TS1'],['2','TS2']],item.slot);slot.dataset.field='slot';
  const direction=select([['RF','RF 上行'],['NET','网络下行 NET']],item.direction);direction.dataset.field='direction';
- const target=document.createElement('input');target.type='number';target.min='1';target.max='16777215';target.step='1';target.required=true;target.value=item.target;target.dataset.field='target';target.setAttribute('aria-label',t('目标 ID / TG'));
+ const target=document.createElement('input');target.type='text';target.inputMode='text';target.pattern='(?:[1-9][0-9]{0,7}|\\*)';target.maxLength=8;target.placeholder='* / TG';target.required=true;target.value=item.target;target.dataset.field='target';target.setAttribute('aria-label',t('目标 ID / TG'));
  const kind=select([['0','组呼'],['1','私呼']],item.private?'1':'0');kind.dataset.field='private';
  const remove=document.createElement('button');remove.type='button';remove.textContent=t('移除');remove.addEventListener('click',()=>{row.remove();dirty=true;});
  for(const element of [slot,direction,target,kind,remove]){const cell=document.createElement('td');cell.append(element);row.append(cell);}
@@ -42,7 +42,7 @@ function populate(config){
 function settings(){
  const channels=[...$('recording-channel-rows').children].map(row=>{
   const read=name=>row.querySelector('[data-field="'+name+'"]').value;
-  return {slot:Number(read('slot')),target:Number(read('target')),direction:read('direction'),private:read('private')==='1'};
+  return {slot:Number(read('slot')),target:read('target').trim()==='*'?'*':Number(read('target')),direction:read('direction'),private:read('private')==='1'};
  });
  if($('recording-enabled').checked&&!channels.length)throw new Error(t('启用录音前请明确添加授权信道'));
  if($('recording-nfs-enabled').checked&&!$('recording-nfs-source').value)throw new Error(t('启用 NFS 归档前请填写预期挂载来源'));

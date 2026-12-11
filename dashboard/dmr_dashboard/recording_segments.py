@@ -4,6 +4,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from .recording_audio import Decoder, split_burst
 from .recording_dmr import clear_emb, clear_lc, parse
+from .recording_config import valid_channel_target,channel_authorized
 
 @dataclass
 class _Call:
@@ -22,8 +23,8 @@ class _Call:
 class Segments:
     """Single consumer, at most four decoders; sink I/O never in radio thread.
 
-    Authorized entries are exact (slot, target_id, private, RF/NET) tuples.
-    There is no wildcard or default public talkgroup. The caller supplies a
+    Entries explicitly select slot, target ID and RF/NET; target '*' permits
+    all group calls only. Empty authorization still records nothing. A
     monotonic clock; start timestamps for metadata are resolved by the sink.
     """
     def __init__(self, sink, authorized=(), decoder_factory=Decoder):
@@ -31,7 +32,7 @@ class Segments:
         self.authorized=frozenset(authorized)
         for entry in self.authorized:
             if (len(entry)!=4 or type(entry[0]) is not int or entry[0] not in (1,2)
-                or type(entry[1]) is not int or not 0<entry[1]<2**24
+                or not valid_channel_target(entry[1],entry[2])
                 or type(entry[2]) is not bool or entry[3] not in ('RF','NET')):
                 raise ValueError('Invalid authorized recording channel')
         self.decoder_factory=decoder_factory
@@ -78,7 +79,7 @@ class Segments:
         identity=self._identity(p,direction);key=(p.slot,direction)
         if identity in self.closed:return
         authorization=(p.slot,p.target,p.private,direction)
-        if authorization not in self.authorized:return
+        if not channel_authorized(self.authorized,authorization):return
         call=self.calls.get(key)
         same=call is not None and self._identity(call.packet,direction)==identity
         if p.kind=='header':

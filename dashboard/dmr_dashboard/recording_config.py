@@ -33,6 +33,16 @@ def archive_target(value):
         raise ValueError('Invalid NFS mount source')
     return dict(value)
 
+def valid_channel_target(target,private):
+    return (type(target) is int and 0<target<2**24) or (target=='*' and private is False)
+
+def channel_authorized(channels,entry):
+    slot,target,private,direction=entry
+    if (type(slot) is not int or slot not in (1,2) or type(target) is not int
+        or not 0<target<2**24 or type(private) is not bool or direction not in ('RF','NET')):
+        return False
+    return entry in channels or (private is False and (slot,'*',False,direction) in channels)
+
 def validate(value,*,partial=False):
     if not isinstance(value,dict) or set(value)-(EDITABLE if partial else set(DEFAULTS)):
         raise ValueError('录音配置字段无效')
@@ -58,7 +68,7 @@ def validate(value,*,partial=False):
         for item in channels:
             if (not isinstance(item,dict) or set(item)!={'slot','target','private','direction'}
                 or type(item['slot']) is not int or item['slot'] not in (1,2)
-                or type(item['target']) is not int or not 0<item['target']<2**24
+                or not valid_channel_target(item['target'],item['private'])
                 or type(item['private']) is not bool or item['direction'] not in ('RF','NET')):
                 raise ValueError('每项授权需指定时隙、目标、组呼或私呼及方向')
             identity=tuple(item[k] for k in ('slot','target','private','direction'))
