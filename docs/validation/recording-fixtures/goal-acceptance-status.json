@@ -63,7 +63,15 @@
       "range_minutes": 15,
       "actual_cpu_chart_visually_present": true,
       "current_font_network_requests_rechecked": false
-    }
+    },
+    "actual_recent_numeric_metric_coverage": [
+      "system.cpu",
+      "system.ram",
+      "system.io",
+      "disk_space./",
+      "dmr.temperature",
+      "dmr.fan"
+    ]
   },
   "power_read_only_now": {
     "guarded_unit_matches": true,
@@ -125,7 +133,8 @@
     {
       "id": "quota-50gb-retention-disabled-low-disk-cleanup",
       "evidence": "docs/recording-development.md",
-      "status": "isolated_verified_actual_pi_256mb_defaults_only"
+      "status": "isolated_policy_verified_actual_pi_natural_unexpired_oldest_index_and_directory_removal_observed_under_256mb",
+      "actual_pi_reference": "docs/validation/pi-natural-quota-and-monitor.md"
     },
     {
       "id": "optional-nfs-mounted-only-atomic-copy-durable-queue",
@@ -197,5 +206,6 @@
       "2026-12-12T01:35"
     ],
     "time_filter_matching_rows": 13
-  }
+  },
+  "actual_natural_quota_reference": "docs/validation/pi-natural-quota-and-monitor.md"
 }

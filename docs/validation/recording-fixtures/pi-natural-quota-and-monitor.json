@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "natural_quota": {
+    "scope": "Read-only observation of existing authorized capture near natural 256MB quota; no forced deletion, expiry change or synthetic data",
+    "window_seconds": 90.32,
+    "completed_bytes_before": 246176988,
+    "completed_bytes_after": 246294644,
+    "completed_count_before": 1826,
+    "completed_count_after": 1827,
+    "oldest_unexpired_record_removed_from_index": true,
+    "oldest_completed_directory_removed": true,
+    "new_oldest_is_later": true,
+    "completed_bytes_under_limit": true,
+    "project_identity_preserved": true,
+    "capture_ready_after": true,
+    "queue_drops_before": 0,
+    "queue_drops_after": 0,
+    "warning_after": "",
+    "nfs_enabled": false,
+    "inspector_deleted_files": false,
+    "configuration_changed": false
+  },
+  "monitor_coverage": [
+    {
+      "chart": "system.cpu",
+      "recent_numeric_points": true
+    },
+    {
+      "chart": "system.ram",
+      "recent_numeric_points": true
+    },
+    {
+      "chart": "system.io",
+      "recent_numeric_points": true
+    },
+    {
+      "chart": "disk_space./",
+      "recent_numeric_points": true
+    },
+    {
+      "chart": "dmr.temperature",
+      "recent_numeric_points": true
+    },
+    {
+      "chart": "dmr.fan",
+      "recent_numeric_points": true
+    }
+  ],
+  "onsite_identifiers_or_audio_published": false,
+  "expired_deletion_on_actual_pi_verified": false,
+  "low_disk_pause_on_actual_pi_forced": false,
+  "rf_forwarding_loss_proven": false
+}
