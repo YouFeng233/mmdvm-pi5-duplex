@@ -3,13 +3,38 @@
   "overall_goal_complete": false,
   "scope": "Requirement-by-requirement evidence audit; historical isolated tests and actual Pi checks are kept separate",
   "baseline": {
-    "application": "0.1.2-dev.6",
-    "application_sequence": 9,
+    "application": "0.1.2-dev.7",
+    "application_sequence": 10,
     "runtime_sequence": 2,
     "runtime_state_schema": 2,
     "recorder_component_installed": true,
-    "capture_enabled": false,
-    "authorized_channels": [],
+    "capture_enabled": true,
+    "authorized_channels": [
+      {
+        "slot": 1,
+        "target": "*",
+        "private": false,
+        "direction": "RF"
+      },
+      {
+        "slot": 1,
+        "target": "*",
+        "private": false,
+        "direction": "NET"
+      },
+      {
+        "slot": 2,
+        "target": "*",
+        "private": false,
+        "direction": "RF"
+      },
+      {
+        "slot": 2,
+        "target": "*",
+        "private": false,
+        "direction": "NET"
+      }
+    ],
     "nfs_enabled": false,
     "physical_card_origin_v010_confirmed": false
   },
@@ -47,7 +72,8 @@
       "restarted": false,
       "changed_log_settings": false
     },
-    "cause_of_missing_journal_evidence_confirmed": false
+    "cause_of_missing_journal_evidence_confirmed": false,
+    "historical_observation_before_dev7_update": true
   },
   "requirements": [
     {
@@ -65,8 +91,11 @@
     },
     {
       "id": "ambe2-wav-arm64",
-      "evidence": "docs/validation/recording-pi-decoder-preflight.md",
-      "status": "actual_pi_synthetic_wav_verified_real_speech_missing"
+      "evidence": [
+        "docs/validation/recording-pi-decoder-preflight.md",
+        "docs/validation/all-talkgroups-pi-live.md"
+      ],
+      "status": "actual_pi_synthetic_and_real_network_wav_format_verified_human_listening_missing"
     },
     {
       "id": "ptt-slots-direction-metadata-no-duplicates-no-decryption",
@@ -97,7 +126,7 @@
     {
       "id": "pi-resource-baseline-and-recording-loss-comparison",
       "evidence": "docs/validation/recording-component-pi-live.md",
-      "status": "actual_pi_idle_baseline_verified_enabled_comparison_missing"
+      "status": "actual_pi_idle_and_short_enabled_capture_samples_verified_matched_e8628i_rf_comparison_missing"
     }
   ],
   "current_limits": {
@@ -107,7 +136,7 @@
     "memory_controller_missing_this_boot": true,
     "boot_configuration_changed": false
   },
-  "remaining_manual_gate": "Exact authorized channels and actual E8628i TS1/TS2 PTT, followed by browser listening and same-scope resource/forwarding-loss comparison. Prior unanswered authorization question remains pending.",
+  "remaining_manual_gate": "User explicitly authorized all Talkgroups; group authorization is now enabled. Actual E8628i TS1/TS2 PTT, human listening and matched RF forwarding/resource comparison remain.",
   "excluded_work_unchanged": [
     "speech-to-text",
     "cloud upload",
@@ -115,5 +144,6 @@
     "Radio Check",
     "GPS"
   ],
-  "release_update_acceptance": "Retained as final work per user instruction; no new GitHub release/index publication in this audit."
+  "release_update_acceptance": "Retained as final work per user instruction; no new GitHub release/index publication in this audit.",
+  "latest_authorized_recording_evidence": "docs/validation/all-talkgroups-pi-live.md"
 }
