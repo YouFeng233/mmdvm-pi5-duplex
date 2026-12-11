@@ -4,11 +4,11 @@
 
 | 原始要求 | 直接证据及范围 | 仍缺或受限 |
 | --- | --- | --- |
-| Pi Netdata、本地认证、v3时间与字体 | [Netdata](../netdata.md)早期实际Pi验收：CPU点、推进时间窗、字体及视觉、掉线503隔离 | 最新应用后的监控浏览器复验未做；Mac结果不替代Pi |
+| Pi Netdata、本地认证、v3时间与字体 | [Netdata](../netdata.md)早期实际Pi验收：CPU点、推进时间窗、字体及视觉、掉线503隔离 | dev.8已复验登录访问、真实CPU图表和时间05:11:52→05:12:00；本轮未重测字体网络请求，Mac结果不替代Pi |
 | 管理员二次确认整机重启、忙时等待、启动后恢复 | [电源守卫](../power-management.md)、[隔离内核与NFS队列组合](../nfs-reboot-validation.md) | 现役未重启；先前只读准入因缺板卡日志证据拒绝，非当前板卡故障结论 |
 | AMBE+2变可播放WAV | [Pi解码](recording-pi-decoder-preflight.md)、[真实网络WAV](real-recording-rpc-pi.md)、[实际浏览器](recording-contacts-pi-live.md) | 用户已试听确认网络下行清晰；E8628i RF语音未验 |
 | 每PTT分段、两时隙、方向/ID/TG、去重、不解密 | [链路与隔离测试](../recording-development.md)，实际双时隙NET文件 | E8628i厂商头、RF/PTT仍需实测，用户已推迟发射测试 |
-| 网页筛选、回放、空间与归档状态 | 实际管理员列表、紧凑联系人显示、TS1/TS2 NET播放至结尾无错误；时隙与TG组合筛选50行匹配 | 本轮未验真实时间筛选、拖动进度条、RF回放；不把NET当RF |
+| 网页筛选、回放、空间与归档状态 | 实际管理员列表、紧凑联系人显示、TS1/TS2 NET播放至结尾无错误；时隙与TG组合筛选50行匹配 | 时间筛选13行匹配；点击进度条定位成功，未验连续拖动或RF回放；不把NET当RF |
 | 50GB逻辑上限、7天或关闭按天、低空间暂停、只清理完成文件 | [隔离存储验证](../recording-development.md)，现役256MB额度附近自然观察 | 未把32GB卡填满；自然观察未见起始最旧样本被删除，不冒称实机清理已验 |
 | 可选NFS、原子WAV+JSON、断线补传及跨启动队列 | [真实隔离NFS](../nfs-kernel-validation.md)、[重启组合](../nfs-reboot-validation.md) | 现役NFS关闭，没有接入真实NAS或清理NAS |
 | 录音前后资源及转发丢帧 | [Pi基线](recording-component-pi-live.md)、[短时启用采样](real-recording-rpc-pi.md) | 匹配E8628i真实RF启用前后比较仍缺；捕获零丢包不等于RF零丢帧 |
@@ -22,3 +22,7 @@
 实际CPU半核配额和24任务上限生效；当前启动缺memory控制器，96/128MiB仅配置，内存硬限额未生效。没有改启动参数。配置、启停、回退方法见阶段文档。语音转文字、云端上传、短信、Radio Check及GPS均不在本轮范围。
 
 [机器可读核对表](recording-fixtures/goal-acceptance-status.json)与[最新回放验证](recording-contacts-pi-live.md)不含现场身份、音频、截图、账户或会话凭据。早期文档中的“未授权、采集关闭、尚需登录”属于历史，不能当作现状。
+
+## 当前更新页检查
+
+实际管理员页面显示Pi5/ARM64、Debian13、内核6.18.65+rpt-rpi-2712、应用dev.8及已完成安装，提供在线获取和本地签名ZIP上传、独立安装与系统维护入口。未点击安装、系统更新或重启。公开preview索引仍指dev.3／序号7；本次GitHub查询dev.8标签返回404。现役开发包与公开下载渠道尚未衔接，不能因本地热更新成功就宣称网页能获取dev.8。Stable保持原样；发布和索引链路仍是后续工作。

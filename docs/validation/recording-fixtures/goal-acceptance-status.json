@@ -50,9 +50,20 @@
       "signed_application_and_radio_integrity": true,
       "bm_link_and_modem_preserved": true
     },
-    "current_application_login_browser_retest": false,
+    "current_application_login_browser_retest": true,
     "public_reference": "docs/netdata.md",
-    "private_screenshots_not_published": true
+    "private_screenshots_not_published": true,
+    "current_browser_observation": {
+      "date": "2026-12-12",
+      "cpu_latest_local": [
+        "05:11:52",
+        "05:12:00"
+      ],
+      "timezone": "GMT+8",
+      "range_minutes": 15,
+      "actual_cpu_chart_visually_present": true,
+      "current_font_network_requests_rechecked": false
+    }
   },
   "power_read_only_now": {
     "guarded_unit_matches": true,
@@ -79,7 +90,7 @@
     {
       "id": "monitor-local-auth-v3-fonts-time",
       "evidence": "Historical actual Pi Netdata acceptance plus docs/netdata.md; current Netdata instance preserved through app/recorder changes",
-      "status": "historical_actual_pi_verified_latest_browser_not_retested"
+      "status": "historical_actual_pi_verified_current_dev8_browser_access_cpu_chart_and_time_progress_rechecked"
     },
     {
       "id": "web-reboot-admin-confirm-busy-recovery",
@@ -109,7 +120,7 @@
         "docs/validation/recording-component-pi-live.md",
         "docs/validation/recording-contacts-pi-live.md"
       ],
-      "status": "actual_authenticated_browser_net_playback_both_slots_and_slot_tg_filter_verified_rf_and_time_seek_not_verified"
+      "status": "actual_authenticated_browser_net_playback_both_slots_and_time_slot_tg_filters_and_seek_verified_rf_missing"
     },
     {
       "id": "quota-50gb-retention-disabled-low-disk-cleanup",
@@ -145,7 +156,7 @@
     "Radio Check",
     "GPS"
   ],
-  "release_update_acceptance": "Retained as final work per user instruction; no new GitHub release/index publication in this audit.",
+  "release_update_acceptance": "Actual updates page shows device/kernel/dev8, signed online/local upload controls and completed install. Public preview index still dev3/sequence7; dev8 release tag absent at current lookup. No publication or install triggered in this check.",
   "latest_authorized_recording_evidence": "docs/validation/all-talkgroups-pi-live.md",
   "recording_contact_display": {
     "reference": "docs/validation/recording-contacts-pi-live.md",
@@ -176,8 +187,15 @@
     "user_network_audio_clear": true,
     "user_separate_confirmation_for_each_sample": false,
     "rf_test_deferred_by_user": true,
-    "seek_verified": false,
-    "time_filter_verified": false,
-    "private_media_published": false
+    "seek_verified": true,
+    "time_filter_verified": true,
+    "private_media_published": false,
+    "seek_from_ended_to_seconds": 4.37592,
+    "seek_error": null,
+    "time_filter_window_local": [
+      "2026-12-12T01:33",
+      "2026-12-12T01:35"
+    ],
+    "time_filter_matching_rows": 13
   }
 }
