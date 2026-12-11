@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "source_commit": "58876f7",
+  "user_authorization": "User explicitly allowed recording all Talkgroups. This overrides earlier empty/unspecified group authorization; private calls are not implicitly authorized.",
+  "installed_version": "0.1.2-dev.7",
+  "application_sequence": 10,
+  "runtime_sequence": 2,
+  "signed_archive_sha256": "c351d721b613665522f480d25c9c692dd7628ef4333e663acce4022bf93e9ba9",
+  "signed_files_verified": 362,
+  "configuration": {
+    "enabled": true,
+    "channels": [
+      {
+        "slot": 1,
+        "target": "*",
+        "private": false,
+        "direction": "RF"
+      },
+      {
+        "slot": 1,
+        "target": "*",
+        "private": false,
+        "direction": "NET"
+      },
+      {
+        "slot": 2,
+        "target": "*",
+        "private": false,
+        "direction": "RF"
+      },
+      {
+        "slot": 2,
+        "target": "*",
+        "private": false,
+        "direction": "NET"
+      }
+    ],
+    "limit_bytes": 256000000,
+    "retention_days": 7,
+    "nfs_enabled": false
+  },
+  "live_observation_deidentified": {
+    "recording_enabled": true,
+    "nfs_enabled": false,
+    "capture_ready": true,
+    "completed_recordings": 1,
+    "active_writers": 1,
+    "completed_bytes": 20708,
+    "queue_drops": 0,
+    "kernel_packet_statistics": {
+      "received_packets": 876,
+      "dropped_packets": 0
+    },
+    "warning": "",
+    "sample_seconds": 2.0095963639905676,
+    "cpu_percent_one_core": 2.128835460024787,
+    "memory": {
+      "Rss_kib": 30112,
+      "Pss_kib": 18663
+    },
+    "recorder_nrestarts": "0",
+    "radio_accounts_boot_preserved": true,
+    "source": "Actual authorized ambient group calls; not injected synthetic traffic",
+    "intelligible_audio_listened": false,
+    "e8628i_rf_acceptance": false,
+    "wav_checks": [
+      {
+        "slot": 2,
+        "direction": "NET",
+        "wav_bytes": 20204,
+        "frames": 10080,
+        "seconds": 1.26,
+        "pcm_nonzero": true,
+        "format_valid": true
+      }
+    ]
+  },
+  "reboot_submitted": false,
+  "radio_binaries_changed": false,
+  "radio_and_boot_preserved": true,
+  "netdata_preserved": true,
+  "accounts_preserved": true,
+  "regression_tests": 47,
+  "limits": [
+    "Real recorded audio remains on the Pi; no actual WAV, caller identity or full metadata was uploaded to GitHub.",
+    "WAV format and nonzero PCM verified through read-only RPC. Human intelligibility/browser listening not yet verified.",
+    "Short sample and capture counters do not establish zero RF forwarding loss or matched handset before/after performance.",
+    "Encrypted/protected/unsupported signaling still rejected; no decryption or wildcard private-call authorization.",
+    "Memory cgroup controller remains unavailable; configured memory limit is not enforced."
+  ]
+}
