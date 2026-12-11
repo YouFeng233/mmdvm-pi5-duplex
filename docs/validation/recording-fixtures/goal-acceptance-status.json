@@ -156,7 +156,7 @@
     "Radio Check",
     "GPS"
   ],
-  "release_update_acceptance": "Actual updates page shows device/kernel/dev8, signed online/local upload controls and completed install. Public preview index still dev3/sequence7; dev8 release tag absent at current lookup. No publication or install triggered in this check.",
+  "release_update_acceptance": "dev8 prerelease assets publicly downloaded and hashes match; preview index updated to sequence11. Stable/latest remains v0.1.1. Actual Pi same-version index verification pending; no reinstall.",
   "latest_authorized_recording_evidence": "docs/validation/all-talkgroups-pi-live.md",
   "recording_contact_display": {
     "reference": "docs/validation/recording-contacts-pi-live.md",

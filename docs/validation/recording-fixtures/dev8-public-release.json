@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "tag": "v0.1.2-dev.8",
+  "prerelease": true,
+  "stable_latest": "v0.1.1",
+  "application_sequence": 11,
+  "minimum_updater_schema": 2,
+  "signed_bundle_rebuilt": false,
+  "assets": [
+    {
+      "name": "application.zip",
+      "bytes": 7780433,
+      "sha256": "9ecabc2f6a224a372f3a343063bd9ef7b682e8a74e2043bb8281995621640f09",
+      "public_download_matches": true
+    },
+    {
+      "name": "index.json",
+      "bytes": 746,
+      "sha256": "e8a154c57e4ac41e2bcec2507d05c21eb2c43db19c391c65e9c502030e88ad4d",
+      "public_download_matches": true
+    },
+    {
+      "name": "project-source.zip",
+      "bytes": 7045215,
+      "sha256": "4be329ff794c98ae55c2242102871edd16515e7d4d97bb07b7d40dec790d378e",
+      "public_download_matches": true
+    },
+    {
+      "name": "README-dev8.md",
+      "bytes": 2478,
+      "sha256": "16b1f5da98c5bf6b7a5e47af30bda2780a5afe5478e4d26bbd1ac36c0945f5b0",
+      "public_download_matches": true
+    },
+    {
+      "name": "release-ed25519.der",
+      "bytes": 44,
+      "sha256": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+      "public_download_matches": true
+    },
+    {
+      "name": "release.json",
+      "bytes": 687,
+      "sha256": "28519b3ce4c9d7b305817f9d8e40b03907772c4e71d856643ffb5d12c6e53d4e",
+      "public_download_matches": true
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 490,
+      "sha256": "fd13a861645201c0a2024cc67ed0146dadd5b1d9908b935f7468ed1bce663e25",
+      "public_download_matches": true
+    }
+  ]
+}
