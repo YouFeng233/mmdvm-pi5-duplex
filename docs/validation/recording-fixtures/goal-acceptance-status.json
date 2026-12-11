@@ -3,8 +3,8 @@
   "overall_goal_complete": false,
   "scope": "Requirement-by-requirement evidence audit; historical isolated tests and actual Pi checks are kept separate",
   "baseline": {
-    "application": "0.1.2-dev.7",
-    "application_sequence": 10,
+    "application": "0.1.2-dev.8",
+    "application_sequence": 11,
     "runtime_sequence": 2,
     "runtime_state_schema": 2,
     "recorder_component_installed": true,
@@ -145,5 +145,11 @@
     "GPS"
   ],
   "release_update_acceptance": "Retained as final work per user instruction; no new GitHub release/index publication in this audit.",
-  "latest_authorized_recording_evidence": "docs/validation/all-talkgroups-pi-live.md"
+  "latest_authorized_recording_evidence": "docs/validation/all-talkgroups-pi-live.md",
+  "recording_contact_display": {
+    "reference": "docs/validation/recording-contacts-pi-live.md",
+    "local_batch_enrichment_verified": true,
+    "compact_playback_scope": true,
+    "actual_browser_visual_verified": false
+  }
 }

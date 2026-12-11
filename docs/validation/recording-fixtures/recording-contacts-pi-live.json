@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "source_commit": "b2d429c",
+  "scope": "Actual Pi signed application and served asset/contact-enrichment check; not authenticated browser visual acceptance",
+  "summary": {
+    "installed_version": "0.1.2-dev.8",
+    "application_sequence": 11,
+    "signed_files_verified": 362,
+    "preserved": {
+      "radio": true,
+      "boot": true,
+      "accounts": true,
+      "runtime_identity": true,
+      "runtime_floor": true,
+      "recording_configuration": true,
+      "netdata_instance": true,
+      "oled_active": true
+    },
+    "recording_ready": true,
+    "capture_ready": true,
+    "authorized_channel_count": 4,
+    "completed_recordings": 1358,
+    "contact_rows_checked": 50,
+    "rows_with_callsign": 49,
+    "rows_with_contact_alias_or_name": 49,
+    "source_ids_preserved": true,
+    "new_assets_served": {
+      "/recordings": true,
+      "/recordings.js": true,
+      "/recordings.css": true
+    },
+    "journals_clear": true,
+    "actual_browser_visual_verified": false,
+    "lookup_source": "Existing local RadioID contact database, batched read-only; contact name used as alias if no separate alias exists"
+  },
+  "archive_sha256": "9ecabc2f6a224a372f3a343063bd9ef7b682e8a74e2043bb8281995621640f09",
+  "runtime_sequence": 2,
+  "update_admission": {
+    "idle_wait_seconds": 14.807353518990567,
+    "busy_checks": 15,
+    "submitted_once": true,
+    "radio_update": false,
+    "reboot_submitted": false
+  },
+  "typography_css_pixels": {
+    "table": 15,
+    "callsign": 16,
+    "contact_alias_or_name": 14,
+    "source_id": 12,
+    "scope": "recording-playback body only"
+  },
+  "tests": {
+    "arm64": 19,
+    "identity_fixture_recheck": 3,
+    "javascript_syntax": true,
+    "simulated_dom_text_rendering": true
+  },
+  "privacy": "Actual contact sample remains in local private result only; no caller names/IDs/WAV uploaded.",
+  "limitations": [
+    "Contact alias is taken from existing local contact data; registered contact name is displayed if no separate alias exists.",
+    "Existing recordings are enriched on authenticated list reads; no stored WAV or metadata rewrite.",
+    "Missing/unavailable contact database falls back to numeric DMR ID; playback remains available.",
+    "Actual browser visual check remains pending existing administrator login/control return.",
+    "Existing recorder authorization and quotas preserved; no RF or whole-device restart performed."
+  ]
+}
