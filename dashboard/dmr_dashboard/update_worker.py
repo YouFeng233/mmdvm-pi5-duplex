@@ -38,6 +38,35 @@ class RecordingBusy(WorkerError):
     pass
 
 @contextmanager
+def sip_idle(root):
+    """Exclude a linked SIP arm throughout install, including service stops."""
+    import fcntl
+    runtime = root/"run/dmr-sip-line"
+    paired = os.path.lexists(root/"etc/mmdvm-dmr/sip-policy")
+    try:
+        fd = os.open(runtime,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    except FileNotFoundError:
+        if paired:
+            raise WorkerError("Cannot verify SIP standby")
+        yield
+        return
+    try:
+        try:
+            fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise WorkerError("Disarm the SIP bridge before updating") from None
+        try:
+            state = bundles._read_regular(runtime/"state",32,trusted=False).strip()
+        except (OSError,ValueError) as exc:
+            raise WorkerError("Cannot verify SIP standby") from exc
+        if state not in (b"offline",b"standby"):
+            raise WorkerError("Finish SIP calls and disarm before updating")
+        yield
+    finally:
+        os.close(fd)
+
+
+@contextmanager
 def referenced_units(units):
     """Keep only allowlisted units loaded across reset/start on one system bus."""
     if len(set(units))!=len(units) or any(u not in (*MANAGED,*BACKGROUND,*RADIO,*RECORDING) for u in units):
@@ -423,7 +452,7 @@ class UpdateWorker:
         return result
     def install(self,stage_id):
         _identifier(stage_id)
-        with self._lock():
+        with self._lock(), sip_idle(self.root):
             if os.path.lexists(self.job) or os.path.lexists(self.tx.pending):raise WorkerError('Recover the interrupted maintenance job first')
             self.recording.clear_completed_pause(self.base)
             from .system_updates import busy_or_dirty

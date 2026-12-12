@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from dmr_dashboard.sip_panel import line_status, presets
+from dmr_dashboard.sip_plan import fingerprint
 
 
 class SipPanelTest(unittest.TestCase):
@@ -49,7 +50,7 @@ class SipPanelTest(unittest.TestCase):
         self.assertEqual(read()["mode"],"off")
         policy.write_text("trial-v1\n")
         self.assertIsNone(read()["active"])
-        base = dict(ms=11000,mode="trial-v1",tag="f"*64,linked=True,until=20000)
+        base = dict(plan=fingerprint(),ms=11000,mode="trial-v1",tag="f"*64,linked=True,until=20000)
         line = self.line/"voice.json"
         radio = guard/"voice.json"
         line.write_text(json.dumps(dict(base,state="armed")))
@@ -69,7 +70,7 @@ class SipPanelTest(unittest.TestCase):
             self.assertNotIn(key,json.dumps(result))
         self.assertIsNone(read("offline")["active"])
         self.assertIsNone(read(route="direct")["active"])
-        for change in (dict(ms=7999),dict(ms=12001),dict(until=12000),dict(linked=False),
+        for change in (dict(plan="0"*64),dict(ms=7999),dict(ms=12001),dict(until=12000),dict(linked=False),
                        dict(tag="e"*64),dict(peers=False),dict(mode="presets-v1")):
             radio.write_text(json.dumps({**base,"peers":True,**change}))
             self.assertIsNone(read()["active"])
@@ -84,7 +85,7 @@ class SipPanelTest(unittest.TestCase):
         for mode in ("inbound-v1","presets-v1"):
             policy.write_text(mode)
             for state in ("armed","standby"):
-                current = dict(ms=3000,mode=mode,tag="1"*64,linked=True,until=0)
+                current = dict(plan=fingerprint(),ms=3000,mode=mode,tag="1"*64,linked=True,until=0)
                 (self.line/"voice.json").write_text(json.dumps(dict(current,state=state)))
                 (guard/"voice.json").write_text(json.dumps(dict(current,peers=True)))
                 with patch("dmr_dashboard.sip_panel.time.monotonic_ns",return_value=4000000000):

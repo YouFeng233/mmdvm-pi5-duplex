@@ -14,6 +14,15 @@ EXTENSIONS = ("21","22")
 PRESET_FILE = "sip-presets-v1.json"
 
 
+def fingerprint():
+    """Protocol fields only. Translation changes must not break pairing."""
+    import hashlib
+    import json
+    data = (describe()["version"], BASE, LAST, OLD_RING, END_ALL, HANGUP,
+            DECLINE, REPLY, RING_GROUP, PRESETS, EXTENSIONS, PRESET_FILE)
+    return hashlib.sha256(json.dumps(data,separators=(",",":")).encode()).hexdigest()
+
+
 def local(number):
     return BASE <= number <= LAST
 

@@ -2,6 +2,7 @@
 """Standby SIP owner. A separate explicit arm joins the local voice service."""
 from contextlib import ExitStack
 import os
+import fcntl
 import signal
 import socket
 import sys
@@ -22,6 +23,7 @@ class Link:
         self.wire = None
         self.online = self.confirmed = False
         self.retry = 0
+        self.lease = None
 
     def drop(self):
         wire,self.wire = self.wire,None
@@ -43,11 +45,16 @@ class Link:
                     self.phone.proc.terminate()
                     raise RuntimeError("Unable to release SIP control channel")
         finally:
+            if self.lease is not None:
+                os.close(self.lease)
+                self.lease = None
             self.line.publish("standby" if self.online else "offline")
 
     def connect(self, expires):
         sock = socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET)
         try:
+            self.lease = os.open(self.settings.runtime,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            fcntl.flock(self.lease,fcntl.LOCK_SH|fcntl.LOCK_NB)
             sock.setblocking(False)
             sock.connect(self.settings.address)
             wire = Wire(sock,self.settings)

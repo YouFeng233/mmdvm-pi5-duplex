@@ -9,7 +9,7 @@ import stat
 import struct
 from time import monotonic
 
-from dmr_dashboard.sip_plan import PRESETS
+from dmr_dashboard.sip_plan import PRESETS, fingerprint
 from dmr_dashboard.sip_route import MARKER, bridge_config
 from service_credentials import credential, directories
 
@@ -71,7 +71,8 @@ class Settings:
         self.peer = self.runtime.parent/((RADIO if role==LINE else LINE)+suffix)
         # Linux abstract sockets stay inside the current network namespace.
         self.address = b"\0dmr-voice-v1-" + hashlib.sha256(bytes(self.runtime.parent)).hexdigest()[:24].encode()
-        self.tag = b"DV1" + hashlib.sha256(raw+json.dumps(cfg,sort_keys=True).encode()).digest()
+        self.plan = fingerprint()
+        self.tag = b"DV2" + hashlib.sha256(self.plan.encode()+raw+json.dumps(cfg,sort_keys=True).encode()).digest()
         if role == RADIO:
             require(not any(os.path.lexists(self.source/name)
                             for name in ("sip-line","sip-presets-v1.json")))
@@ -122,7 +123,7 @@ class LiveStatus:
         if self.previous == values and now < self.next_write:
             return
         s = self.settings
-        report = dict(mode=s.mode,tag=s.tag[3:].hex(),ms=int(now*1000),**values)
+        report = dict(plan=s.plan,mode=s.mode,tag=s.tag[3:].hex(),ms=int(now*1000),**values)
         tmp = s.runtime/".voice"
         tmp.write_text(json.dumps(report)+"\n",encoding="ascii")
         tmp.replace(s.runtime/"voice.json")

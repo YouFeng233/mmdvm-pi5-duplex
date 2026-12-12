@@ -67,6 +67,30 @@ class UpdateWorkerTests(unittest.TestCase):
         self.assertTrue(result['installed']);self.assertFalse(self.worker.job.exists())
         self.assertEqual(self.services.values,self.original);self.retained()
         self.assertEqual(json.loads((self.tx.base/'state.json').read_text())['highest_sequence'],18)
+    def test_sip_call_and_concurrent_arm_block_before_service_stop(self):
+        import fcntl
+        from dmr_dashboard.update_worker import sip_idle
+        runtime = self.root/"run/dmr-sip-line"
+        runtime.mkdir(parents=True)
+        for state in ("in-call","armed","arming","invalid"):
+            (runtime/"state").write_text(state)
+            with self.assertRaisesRegex(WorkerError,"SIP"):
+                self.worker.install(self.stage)
+        (runtime/"state").write_text("standby")
+        fd = os.open(runtime,os.O_RDONLY|os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd,fcntl.LOCK_SH)
+            with self.assertRaisesRegex(WorkerError,"SIP"):
+                self.worker.install(self.stage)
+            fcntl.flock(fd,fcntl.LOCK_UN)
+            with sip_idle(self.root):
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+            fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        finally:
+            os.close(fd)
+        self.assertFalse(self.services.commands or self.worker.job.exists())
+
     def test_unhealthy_candidate_rolls_back_with_accounts_retained(self):
         self.worker.health=lambda version:False
         with self.assertRaises(WorkerError):self.worker.install(self.stage)

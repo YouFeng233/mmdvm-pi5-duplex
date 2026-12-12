@@ -35,6 +35,7 @@ class Protocol(unittest.TestCase):
             link.phone.send.side_effect = failures
             link.line = Mock()
             link.online = link.confirmed = True
+            link.lease = None
             link.wire = Mock()
             with self.assertRaises(RuntimeError):
                 link.drop()

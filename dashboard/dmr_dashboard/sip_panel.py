@@ -7,7 +7,7 @@ import stat
 import subprocess
 import time
 
-from .sip_plan import PRESETS, describe, PRESET_FILE
+from .sip_plan import PRESETS, describe, PRESET_FILE, fingerprint
 
 ALIASES = tuple(map(str,PRESETS))
 STATES = {"starting", "standby", "offline", "arming", "armed", "in-call"}
@@ -186,7 +186,7 @@ def bridge_status(line_dir, guard_dir, policy, state, route):
         line,guard = [json.loads(read_file(path,512)) for path in paths]
         now = time.monotonic_ns()//1_000_000
         for doc in (line,guard):
-            if (type(doc) is not dict or doc.get("mode") != mode or type(doc.get("linked")) is not bool
+            if (type(doc) is not dict or doc.get("plan") != fingerprint() or doc.get("mode") != mode or type(doc.get("linked")) is not bool
                     or type(doc.get("ms")) is not int or not 0 <= now-doc["ms"] <= 4000
                     or type(doc.get("until")) is not int or not re.fullmatch("[0-9a-f]{64}",doc.get("tag",""))):
                 return unknown
