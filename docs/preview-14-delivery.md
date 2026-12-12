@@ -7,7 +7,7 @@
 | 参考J-STAR、ARM64 Pi5、只保留DMR | [原镜像研究](dmr-development.md)、DMR专用Host/Gateway及固定源码；成品包含Pi5 2712内核 | 新成品刷卡后复核BI7JTA初始化与真实收发 |
 | ID、呼号、姓名、国家国旗 | 双时隙Caller、最近20次通话、RadioID更新、本地249国旗；实际ARM64 Chromium合成Caller检查 | 用户已确认接收、资料及实机Caller显示，双向语音尚待确认 |
 | 独立管理与首次配置 | `/settings`、`/setup`；Web首次管理员、BM服务器与测速、热点密码留空保留、频率/色码/ESSID、联系人、Wi-Fi手动地区及风扇 | 新卡首次引导后填自己的BM参数；无线地区与网络按部署地选择 |
-| 无显示器部署 | 系统预设`pi-star / raspberry`及SSH，Web管理员独立创建；完整冷启动SSH/引导检查通过 | 路由器查找新IP，不假定仍为192.168.2.60 |
+| 无显示器部署 | 系统预设`pi-star / raspberry`及SSH，Web管理员独立创建；完整冷启动SSH/引导检查通过 | 在路由器查看本次分配的 IP 地址 |
 | OLED | 七种控制器/分辨率配置及常见英寸尺寸，IP/温度/TS1、TS2目标/活动Caller；默认30秒微移 | 现机SH1106 128×64已有用户确认；其他屏幕按具体硬件核对 |
 | 电脑与七英寸 | `/dashboard`、`/screen`，低权限桌面自动登录、Chromium kiosk及崩溃恢复；经典灰色粗字体、局部状态色 | [HDMI/DSI连接准备](display-options.md)，实际七英寸及触摸须等屏幕到位 |
 | RF白名单可开关 | 默认关闭，启用须非空，最多500个ID；12组上行/4组下行的实际Host/Gateway隔离链路检查及网页保存通过 | 用名单内外两台手台分别验证真实射频上行 |

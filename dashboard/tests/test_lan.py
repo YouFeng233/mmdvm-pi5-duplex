@@ -39,8 +39,8 @@ class LANTests(unittest.TestCase):
 
     def request(self, path, data=None, **headers):
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port)
-        defaults = {"Host": "192.168.2.99", "Origin": "http://192.168.2.99",
-                    "X-DMR-LAN-Client": "192.168.2.10", "X-Forwarded-Proto": "http",
+        defaults = {"Host": "192.168.214.99", "Origin": "http://192.168.214.99",
+                    "X-DMR-LAN-Client": "192.168.214.10", "X-Forwarded-Proto": "http",
                     "Content-Type": "application/json"}
         defaults.update(headers)
         connection.request("POST", path, json.dumps(data or {}), defaults)
@@ -69,7 +69,7 @@ class LANTests(unittest.TestCase):
             {"X-DMR-LAN-Client": "192.0.2.3"},
             {"X-DMR-LAN-Client": ""},
             {"Host": "attacker.invalid", "Origin": "http://attacker.invalid"},
-            {"Origin": "http://192.168.2.100"},
+            {"Origin": "http://192.168.214.100"},
             {"X-Forwarded-Proto": "https"},
             {"Host": "localhost", "Origin": "http://localhost", "X-DMR-LAN-Client": "8.8.8.8"},
         ]
@@ -84,11 +84,11 @@ class LANTests(unittest.TestCase):
         self.assertEqual(self.request("/api/bootstrap")[0], 403)
 
     def test_nonlocal_peer_cannot_forge_proxy_headers(self):
-        self.serve(peer="192.168.2.10")
+        self.serve(peer="192.168.214.10")
         self.assertEqual(self.request("/api/bootstrap")[0], 403)
 
     def test_explicit_private_ranges(self):
-        for value in ("192.168.2.31", "100.100.1.2", "::ffff:192.168.1.2", "fe80::1", "fd00::1"):
+        for value in ("192.168.214.31", "100.100.1.2", "::ffff:192.168.1.2", "fe80::1", "fd00::1"):
             self.assertTrue(lan_address(value), value)
         for value in ("8.8.8.8", "192.0.2.1", "2001:db8::1", "0.0.0.0", "bad"):
             self.assertFalse(lan_address(value), value)

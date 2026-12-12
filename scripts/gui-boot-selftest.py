@@ -168,11 +168,11 @@ try:
         checks['ssh_password_login']=probe.returncode==0 and probe.stdout.strip()=='pi-star'
         if not checks['ssh_password_login']:details['ssh_error']=probe.stderr[-1000:]
         ask.unlink()
-        ssh_policy=subprocess.check_output(['sshd','-T','-C','user=pi-star,addr=192.168.2.10,host=dmr-pi5'],text=True)
+        ssh_policy=subprocess.check_output(['sshd','-T','-C','user=pi-star,addr=192.168.214.10,host=dmr-pi5'],text=True)
         checks['ssh_root_login_disabled']='permitrootlogin no' in ssh_policy
         checks['ssh_private_source_policy']='allowusers pi-star@192.168.0.0/16' in ssh_policy
         conn=http.client.HTTPConnection('127.0.0.1',80,timeout=10)
-        conn.request('POST','/api/logout','{}',{'Host':'192.168.2.99','Origin':'http://192.168.2.99','Content-Type':'application/json','X-DMR-LAN-Client':'8.8.8.8'})
+        conn.request('POST','/api/logout','{}',{'Host':'192.168.214.99','Origin':'http://192.168.214.99','Content-Type':'application/json','X-DMR-LAN-Client':'8.8.8.8'})
         response=conn.getresponse();response.read();checks['nginx_lan_proxy_overwrites_spoofed_header']=response.status==401;conn.close()
         os_shadow_before=subprocess.check_output(['getent','shadow','pi-star'])
     else:
