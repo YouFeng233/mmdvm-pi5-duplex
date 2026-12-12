@@ -20,7 +20,7 @@ from peers import CORE, LAB, Endpoint, Registrar, isolated
 from radio import OWNER, OTHER, STATION, Scenario, press, received
 
 
-def run(*,profile_test=False):
+def run(*,profile_test=False,credentials=False):
     isolated()
     with ExitStack() as stack:
         tmp = Path(stack.enter_context(TemporaryDirectory()))
@@ -35,21 +35,31 @@ def run(*,profile_test=False):
         mobile = Endpoint(stack,"mobile",reg,receive_test=True)
         # Deliberately deny the former built-in owner. No synthetic identities
         # or modem control objects are imported by the child process.
-        first, second = 1000021, 1000022
+        first, second = 1000021, STATION if profile_test else 1000022
         station = stack.enter_context(closing(Scenario(
             tmp/"station", CORE, None, LAB/"pty.so", False, sip_route=True)))
         specs = dict(station=STATION, members=[first,second], host=HOST,
                      gateway=GATEWAY, bridge=BRIDGE)
-        (tmp/"bridge.json").write_text(json.dumps(specs))
-        (tmp/PRESET_FILE).write_text(json.dumps({str(PHONE):"0491570006"}))
-        cmd = [sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py")),str(tmp)]
-        if profile_test:
+        cmd = [sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py"))]
+        if credentials:
+            from service_credentials import directories, inputs
+            source,runtime = directories()
+            assert profile_test and inputs(source)==(profile(reg.port),True)
+            assert json.loads((source/"bridge.json").read_bytes())==specs
+            assert json.loads((source/PRESET_FILE).read_bytes())=={str(PHONE):"0491570006"}
+            child = subprocess.Popen([*cmd,"--credentials"],stdin=subprocess.DEVNULL)
+        else:
+            runtime = tmp
+            (tmp/"bridge.json").write_text(json.dumps(specs))
+            (tmp/PRESET_FILE).write_text(json.dumps({str(PHONE):"0491570006"}))
+            cmd.append(str(tmp))
+        if profile_test and not credentials:
             child = subprocess.Popen([*cmd,"--profile"],stdin=subprocess.PIPE)
             with child.stdin:
                 child.stdin.write(profile(reg.port))
-        else:
+        elif not credentials:
             child = subprocess.Popen(cmd)
-        state = tmp/"state"
+        state = runtime/"state"
 
         def until(predicate, timeout=7):
             deadline = monotonic()+timeout
@@ -138,7 +148,7 @@ def run(*,profile_test=False):
         mobile.send("H")
         until(lambda:ready() and "ended" in mobile.events)
         assert not station.uplink and not reg.released
-        assert int((tmp/"renewals").read_text()) > 0
+        assert int((runtime/"renewals").read_text()) > 0
         # Exercise both directions on the unchanged recorder leg after hangup.
         wait(3.5)
         press(station,wait,91,payload=speech,source=first,slot=1,kind="tg")
@@ -195,4 +205,7 @@ def run(*,profile_test=False):
 
 
 if __name__ == "__main__":
-    run()
+    if sys.argv[1:]==["--credentials"]:
+        run(profile_test=True,credentials=True)
+    else:
+        run()

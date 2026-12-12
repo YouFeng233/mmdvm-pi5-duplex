@@ -5,8 +5,8 @@ set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd -P)
 [ "$(id -u)" = 0 ]
 case "${1:-standard}" in
-  standard|dual|faults|private|standby|service|profile|capture) suite=${1:-standard} ;;
-  *) echo 'Use standard, dual, private, standby, service, profile, capture or faults' >&2; exit 2 ;;
+  standard|dual|faults|private|standby|service|profile|credentials|capture) suite=${1:-standard} ;;
+  *) echo 'Use standard, dual, private, standby, service, profile, credentials, capture or faults' >&2; exit 2 ;;
 esac
 cap=
 families="AF_INET AF_UNIX AF_NETLINK"
@@ -14,7 +14,31 @@ if [ "$suite" = capture ]; then
     cap=CAP_NET_RAW
     families="$families AF_PACKET"
 fi
-exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
+set --
+if [ "$suite" = credentials ]; then
+    # Synthetic only. No reading of the installed SIP account, radio ID or book.
+    [ -s /var/lib/systemd/credential.secret ]
+    seal_fixture() {
+        printf '%s\n' "$2" | systemd-creds encrypt --with-key=host --name="$1" - - | tr -d '\n'
+    }
+    line=$(seal_fixture sip-line 'profile-v1
+isolated-test-fixture
+127.0.0.1
+15066
+udp
+radio
+line-auth
+voice.invalid')
+    route=$(seal_fixture sip-route-v1 local-v1)
+    policy=$(seal_fixture sip-policy presets-v1)
+    config=$(seal_fixture bridge.json '{"station":1000999,"members":[1000021,1000999],"host":62034,"bridge":62032,"gateway":62031}')
+    book=$(seal_fixture sip-presets-v1.json '{"16000001":"0491570006"}')
+    set -- -p RuntimeDirectory=dmr-sip-test-credentials -p RuntimeDirectoryMode=0700 \
+        -p "SetCredentialEncrypted=sip-line:$line" -p "SetCredentialEncrypted=sip-route-v1:$route" \
+        -p "SetCredentialEncrypted=sip-policy:$policy" -p "SetCredentialEncrypted=bridge.json:$config" \
+        -p "SetCredentialEncrypted=sip-presets-v1.json:$book"
+fi
+exec systemd-run "$@" --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   -p DynamicUser=yes -p PrivateNetwork=yes -p PrivateDevices=yes \
   -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes \
   -p NoNewPrivileges=yes -p CapabilityBoundingSet="$cap" -p AmbientCapabilities="$cap" -p LimitCORE=0 \
@@ -28,6 +52,11 @@ exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   python3 -B -u labs/sip/test_policy.py
   python3 -B -u labs/sip/test_pickup.py
   python3 -B -u labs/sip/test_link.py
+  if [ "$SIP_SUITE" = credentials ]; then
+      python3 -B -u labs/sip/test_credentials.py
+      python3 -B -u labs/sip/test_service.py
+      exec python3 -B -u labs/sip/check_service.py --credentials
+  fi
   if [ "$SIP_SUITE" = profile ]; then
       python3 -B -u labs/sip/test_profile.py
       python3 -B -u labs/sip/check_profile_tcp.py

@@ -34,8 +34,14 @@ class ServiceConfig(unittest.TestCase):
         self.assertEqual(p.outgoing,{PHONE})
         self.assertEqual(p.contacts[PHONE],book.aliases[PHONE])
 
+    def test_station_membership_must_be_explicit(self):
+        _,_,p = self.load()
+        self.assertNotIn(self.base["station"],p.members)
+        _,_,p = self.load(members=[1000021,self.base["station"]])
+        self.assertEqual(p.members,{1000021,1000999})
+
     def test_collisions(self):
-        for members in ([],[False],[1000021,1000021],[1000999],[RING_GROUP],
+        for members in ([],[False],[1000021,1000021],[1000999,1000999],[RING_GROUP],
                         [1,2,3],[20],["1000021"],[0],[16777215]):
             with self.subTest(members=members), self.assertRaises(ValueError):
                 self.load(members=members)

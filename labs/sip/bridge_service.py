@@ -21,7 +21,7 @@ from presets import Contacts
 from subscriber import Subscriber
 
 
-def config(directory):
+def config(directory, *, allow_presets=True):
     def unique(items):
         if len(items) != len(dict(items)):
             raise ValueError("Duplicate field")
@@ -36,28 +36,42 @@ def config(directory):
     ids = [cfg["station"], *members]
     if any(type(i) is not int or not 1 <= i <= 16776415 or i == OLD_RING or local(i) for i in ids):
         raise ValueError("Invalid station or handset")
-    if len(set(ids)) != len(ids):
-        raise ValueError("Station and handsets must be distinct")
+    # The repeater's HBP station field and a handset's RF source ID are
+    # separate. Sharing them does not grant implicit membership.
+    if len(set(members)) != len(members):
+        raise ValueError("Handset IDs must be distinct")
     ports = [cfg[k] for k in ("host","gateway","bridge")]
     if (any(type(n) is not int or not 1024 <= n <= 65535 or n in (15062,15066,15068)
             for n in ports) or len(set(ports)) != 3):
         raise ValueError("Invalid or overlapping local ports")
-    try:
-        (directory/PRESET_FILE).lstat()
-    except FileNotFoundError:
-        book = None
-    else:
-        book = Contacts.from_panel(directory,reserved=set(ids))
+    book = None
+    if allow_presets:
+        try:
+            (directory/PRESET_FILE).lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            book = Contacts.from_panel(directory,reserved=set(ids))
     policy = Pickup(*members, presets=book.aliases if book else None)
     return cfg, book, policy
 
 
-def run(directory, *, profile=False):
+def run(directory=None, *, profile=False):
     isolated()
     if "radio" in sys.modules:
         raise RuntimeError("Do not run inside the virtual handset process")
     os.umask(0o077)
-    cfg, book, policy = config(directory)
+    service = directory is None
+    if service:
+        from service_credentials import directories, inputs, verify_ports
+        source,directory = directories()
+        account,allow_presets = inputs(source)
+        cfg,book,policy = config(source,allow_presets=allow_presets)
+        verify_ports(cfg)
+        if allow_presets and not book:
+            raise ValueError("Preset permission requires a nonempty snapshot")
+    else:
+        cfg, book, policy = config(directory)
     stop = paused = False
 
     def signal_received(sig, _):
@@ -74,8 +88,9 @@ def run(directory, *, profile=False):
         path.host, path.gateway = (LOCAL,cfg["host"]), (LOCAL,cfg["gateway"])
         # Accept credentials only on a separate explicit path, never via argv,
         # bridge.json or a fallback to the installed subscriber.
-        if profile:
-            account = sys.stdin.buffer.read(2049)
+        if profile or service:
+            if not service:
+                account = sys.stdin.buffer.read(2049)
             if len(account)>2048:
                 raise ValueError("Oversized SIP profile")
             endpoint = Subscriber(stack, standby=True, contacts=book, account=account, profile_bridge=True)
@@ -110,6 +125,9 @@ def run(directory, *, profile=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[2:] not in ([], ["--profile"]) or len(sys.argv)<2:
-        raise SystemExit("Expected private fixture directory and optional --profile")
-    run(Path(sys.argv[1]),profile=len(sys.argv)==3)
+    if sys.argv[1:] == ["--credentials"]:
+        run()
+    elif len(sys.argv)==2 or (len(sys.argv)==3 and sys.argv[2]=="--profile"):
+        run(Path(sys.argv[1]),profile=len(sys.argv)==3)
+    else:
+        raise SystemExit("Expected --credentials or private fixture directory and optional --profile")
