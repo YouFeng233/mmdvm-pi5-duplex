@@ -1,6 +1,6 @@
 # 本地录音开发进度
 
-当前录音与回放已进入公开dev.8应用并热更新现役Pi：实际网络下行WAV、管理员浏览器筛选/回放、联系人显示及自然容量清理已验证，用户试听确认网络录音清晰。用户已确认 TS2 上行和录音正常。TS1 按用户意见暂按正常使用，未实发。详见[手台实测和 Pi 隔离对照](validation/recording-pi-paired.md)。现役 NFS 关闭。操作见[配置、启停与回退](recording-operations.md)，最新范围见[验收核对表](validation/goal-acceptance-status.md)。下文历史阶段报告保留原验证范围，不把旧“未启用/未发布”描述当作现状。
+录音与回放在 dev.8 公开发布时完成下列验收。后续版本见[开发交接](CODEX_HANDOFF.md)。实际网络下行WAV、管理员浏览器筛选/回放、联系人显示及自然容量清理已验证，用户试听确认网络录音清晰。用户已确认 TS2 上行和录音正常。TS1 按用户意见暂按正常使用，未实发。详见[手台实测和 Pi 隔离对照](validation/recording-pi-paired.md)。现役 NFS 关闭。操作见[配置、启停与回退](recording-operations.md)，最新范围见[验收核对表](validation/goal-acceptance-status.md)。下文历史阶段报告保留原验证范围，不把旧“未启用/未发布”描述当作现状。
 
 ## 数据链路与明文边界
 

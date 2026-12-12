@@ -1,6 +1,6 @@
 # 录音、监控与归档操作说明
 
-适用于已安装dev.8应用及更新运行时schema 2的Pi5。2026-12-12现役录音已开启，额度256,000,000字节、保留7天、可用空间下限256MiB、NFS关闭；TS1/TS2 × RF/NET分别明确授权所有组呼。以下是操作说明，本次没有执行停启、改配置、挂载或重启。
+适用于已经安装录音组件和兼容更新器的 Pi 5。原操作验收基于 dev.8，2026-12-12 [交接复核](CODEX_HANDOFF.md)时现役应用为 dev.10、冻结更新器为 dev.5（独立序号 2）。录音已开启，额度 256,000,000 字节、保留 7 天、可用空间下限 256 MiB，NFS 关闭。TS1 / TS2 × RF / NET 分别授权所有组呼。新安装仍默认关闭采集，授权列表为空。
 
 ## 配置与回放
 
@@ -44,7 +44,7 @@
 
 ## 更新、回退与整机电源
 
-/settings/updates提供在线获取或本地上传签名ZIP，先验证再独立安装。dev.8为开发版，正式渠道保持独立；现役已是应用序号11，无需再次安装。旧的较低序号不能当作回退包直接重装，也不能删公钥/序号账本绕过保护。应用安装失败由事务恢复先前程序和服务状态；系统包更新没有整机回退承诺。
+/settings/updates提供在线获取或本地上传签名ZIP，先验证再独立安装。交接时现役已是应用序号 13，保持正式渠道订阅，无需重复安装。旧的较低序号不能当作回退包直接重装，也不能删公钥/序号账本绕过保护。应用安装失败由事务恢复先前程序和服务状态；系统包更新没有整机回退承诺。
 
 成功安装后若需要停用新功能，先关闭录音或独立停止监控，保留WAV/JSON、索引与归档队列；这是功能停用，不声称恢复整个旧版本。需要代码回退时，发布包含修复或已验证旧代码的新递增序号签名包，重新核对数据格式兼容性后按更新流程安装。冻结更新运行时和应用是独立版本，不能互换包或自行下降其序号。
 
@@ -52,4 +52,4 @@
 
 ## 验收证据
 
-[总核对表](validation/goal-acceptance-status.md)、[实际回放及联系人](validation/recording-contacts-pi-live.md)、[自然容量清理及监控覆盖](validation/pi-natural-quota-and-monitor.md)、[隔离NFS/重启组合](nfs-reboot-validation.md)、[公开开发发布](validation/dev8-public-release.md)。[TS2 现场核对与开关录音对照](validation/recording-pi-paired.md)分别记录手台实测和同一台 Pi 上的隔离结果。TS1 暂按正常使用，未做实发。
+[总核对表](validation/goal-acceptance-status.md)、[实际回放及联系人](validation/recording-contacts-pi-live.md)、[自然容量清理及监控覆盖](validation/pi-natural-quota-and-monitor.md)、[隔离NFS/重启组合](nfs-reboot-validation.md)、[dev.8 发布记录](validation/dev8-public-release.md)、[dev.10 实机核验](admin-navigation.md)。[TS2 现场核对与开关录音对照](validation/recording-pi-paired.md)分别记录手台实测和同一台 Pi 上的隔离结果。TS1 暂按正常使用，未做实发。

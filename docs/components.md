@@ -1,5 +1,7 @@
 # DMR 热点组件清单
 
+> 本文保留早期 Lite 方案和依赖研究。已发布的完整镜像采用 Raspberry Pi OS ARM64 桌面版。当前版本与验收边界见[开发交接](CODEX_HANDOFF.md)。
+
 研究日期为 2026-12-02，目标为 Raspberry Pi 5 与购自 BI7JTA 的双工热点板。当前采用 DMR 专用 MMDVM-Host 和 DMRGateway。板型、晶振、屏幕型号和 PoE HAT 型号仍待核实。
 
 ## 最小可用组合

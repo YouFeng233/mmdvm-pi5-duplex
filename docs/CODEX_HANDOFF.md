@@ -1,290 +1,120 @@
-# Raspberry Pi 5 DMR 双工热点项目交接
+# DMR Desk 开发交接
 
-整理日期为 2026-12-02。用于将现有云端会话迁移到用户的本地 Codex 项目。
+**2026-12-12 · Raspberry Pi 5 / BI7JTA 双工板 / BrandMeister · 仅 DMR**
 
-## 给接手 Codex 的首要说明
+代码基线 [`54b3f73`](https://github.com/YouFeng233/mmdvm-pi5-duplex/commit/54b3f7373b9de84edf6c2fa8de4c643ce1eb05f2445fdd5a9a5a1041ae0b71d6) · 渠道索引 [`dd3ac1c`](https://github.com/YouFeng233/mmdvm-pi5-duplex/commit/dd3ac1c12883c2360bf1635aae33e32cbe7b877bedf252c53a2785a73c682e30) · [实机与发布核对数据](validation/dev10-baseline.json)
 
-用户正在研究购自 BI7JTA 的 MMDVM 双工热点板，希望在 Raspberry Pi 5 上进行二次开发，已明确只使用 DMR。
+**接手结论**　现役 Pi 5 已运行 dev.10，用户认可登录后显示的管理菜单和手机布局。监控、电源、本地录音和可选 NFS 已完成[约定范围的验收](validation/goal-acceptance-status.md)。建议先检查两条渠道的索引时效，再用备用卡验证能否复现现役能力。现役卡的出厂镜像来源尚未确认，先保留这张卡继续服务。
 
-当前优先任务为在本地继续深入分析 BI7JTA 原始系统镜像，查清软件组成、启动链路、厂商修改和精简依赖。用户希望利用本地大文件分析能力，解决云端上传及临时文件保留的问题。
+## 1. 先分清镜像、应用和更新器
 
-先核对仓库现状、当地文件路径和工具环境。已有研究及构建记录提供了线索，镜像全量审计和 Pi 5 实机验证尚待完成。
-
-## 仓库与交接范围
-
-项目仓库为 https://github.com/YouFeng233/mmdvm-pi5-duplex ，当前工作分支为 main。
-
-仓库已有研究文档、构建脚本、DMR 专用补丁、配置模板和服务文件。用户已允许将项目文件存放到这个已有仓库。
-
-本文件是对既有对话和交付物的项目摘要，内容聚焦技术事实、用户要求、已完成验证和待办事项。
-
-## 用户明确要求
-
-- 交流和研究文档使用中文。
-- 硬件为 Raspberry Pi 5 与从 BI7JTA 购买的双工热点板。
-- 开发范围为 DMR，其他数字制式及无关功能可研究精简。
-- 板型、丝印、晶振、MCU 和实际连接方式尚未确认，暂按可能的 GPIO UART HAT 研究。
-- 先不要刷写 HAT/MCU 固件。
-- 先不要修改用户实际设备。
-- 先不要创建新的外部仓库，继续使用已经提供的项目仓库。
-- 除已确定的 DMR 范围，具体修改面板、Host、Gateway 或 MCU 的功能目标尚未选定。
-- 本地镜像分析、源码研究和隔离构建可以继续推进，实机操作沿用上述范围限制。
-
-## 已知硬件
-
-| 项目 | 现状 |
-| --- | --- |
-| Raspberry Pi 5 | 已有，README 记载据记忆为 8 GB，需开机核对 |
-| BI7JTA 双工热点板 | 已有，卖家来源确认，具体 PCB 版本和器件未确认 |
-| 带风扇 PoE HAT | README 已记录，型号、Pi 5 兼容性和叠装条件未确认 |
-| 显示屏 | 型号及是否需要保留未确认 |
-| 电源、系统卡、射频附件 | 具体规格未核对 |
-| DMR 手台 | 型号及编程配置未提供 |
-
-Pi 5 的 40 针 GPIO14/15 UART 与独立调试串口需要分别核对。实际 HAT 端口应结合设备树、设备节点和接线确认。早期讨论提到 uart0-pi5 overlay，厂商镜像读取到的实际设置见后文。
-
-## Windows 本地项目安排
-
-用户此前使用“资源管理器”表述本地文件操作。下面采用 Windows 目录举例，实际系统和路径需要在接手时确认。
-
-建议将代码和大镜像分别存放，示例目录如下。
-
-```text
-D:\Projects\mmdvm-pi5-duplex\
-D:\MMDVM-images\BI7JTA\
-```
-
-代码仓库可在本地选择的父目录下克隆。
-
-```powershell
-git clone https://github.com/YouFeng233/mmdvm-pi5-duplex.git
-cd mmdvm-pi5-duplex
-```
-
-将克隆后的目录作为本地 Codex 项目，并让它读取本文件。随后提供镜像压缩包的实际绝对路径，Codex 即可据本地可用工具继续分析。
-
-镜像解压后约为 13.49 GB，压缩包约为 4.35 GB，分析时需同时考虑原文件、解压产物和临时空间。
-
-现有构建脚本面向 Linux。接手时应核对本地是否有合适的 Linux 构建环境，Pi 5 的原生 ARM64 构建另行验收。
-
-仓库用于代码、脱敏配置和分析记录，大镜像放在仓库外的本地目录中。
-
-## 厂商镜像
-
-厂商项目为 J-STAR。
-
-- 项目入口为 https://github.com/JTA-STAR/J-STAR
-- 下载目录为 https://drive.google.com/drive/folders/1H9MXX3Cz0OwgPQ92ZpFnpFLIVNOA1DzP
-- 镜像文件为 https://drive.google.com/file/d/1MV2tUXf5DZ-IfWuc9D3ysKJBpYmjvw0R/view
-- 随附说明为 https://drive.google.com/file/d/1Lrryyg-fsBV4VwUwKCfGGg5f8k4ylKtj/view
-
-已分析压缩包的文件名如下。
-
-```text
-J-STAR+RPi5B4B3B_Bookworm_WaylandDesktop_SDRPlusPlusDsd_SvxlinkRef_v3_build20251225_MerryXms_16G-Shirk.rar
-```
-
-随附说明标注版本为 v3_build20251225_MerryXms，包内镜像为相同主体名称的 .img 文件。
-
-| 项目 | 记录 |
-| --- | --- |
-| 压缩包字节数 | 4351924837 |
-| 镜像字节数 | 13486563840 |
-| 压缩包 SHA-256 | 4a8537a1b8597b57df49b0768f229e6507632aac8edd0901378370174bd4c4dd |
-
-SHA-256 来自此前下载后计算，尚未取得发布者校验值。本地应重新计算并比对，以确认接续分析的是同一个文件。
-
-早期 GitHub README 的 Pi 5 Lite Preview 说明，与这个较新的下载文件存在版本差异。镜像实际内容应结合随附说明和本地提取结果判断。
-
-## 云端工作环境情况
-
-曾使用一台独立的 Linux 云端工作电脑，路径为 /workspace/scratch/4c74bf6e120a。它与用户的 Windows 电脑及树莓派各自独立。
-
-Google Drive 工具能够读取文件清单和说明，但获取压缩包时返回单文件 268435456 字节上限。随后曾通过公开下载入口完整获取压缩包并解压。
-
-当时使用 Python 的 libarchive-c、pyfatfs 和 dissect.extfs 读取镜像，没有启动镜像系统。
-
-工作环境重新连接后，先前下载的镜像、工具和临时报告已不在目录中。后续研究沿用了会话中的提取结果，并将研究文档、构建代码及验证摘要保存到 GitHub。接手时应从本地文件重新建立可复核证据。
-
-此前给用户的云端绝对路径不能在用户的 Windows 资源管理器中直接使用。本地项目使用用户实际选定的目录。
-
-## 已从镜像读取的配置
-
-以下是此前直接从镜像提取的记录，本地可按路径复核。
-
-| 文件或参数 | 读取结果 |
-| --- | --- |
-| /usr/lib/os-release | Raspbian GNU/Linux 12 Bookworm |
-| /usr/local/bin/MMDVMHost | ELF32、ARM |
-| 启动分区 config.txt | enable_uart=1、dtoverlay=disable-bt、dtparam=uart0=on |
-| 启动分区 cmdline.txt | console=tty1，没有指定串口控制台 |
-| /etc/mmdvmhost 的 General | Duplex=1、Display=OLED |
-| Modem | Protocol=uart、Port=/dev/ttyAMA0、UARTPort=/dev/ttyAMA0、UARTSpeed=115200 |
-| DMR | Enable=1、ColorCode=1 |
-| DMR Network | Enable=1、Address=127.0.0.1、Port=62031、Local=62032 |
-| /etc/dmrgateway 的 General | LocalAddress=127.0.0.1、LocalPort=62031、RptAddress=127.0.0.1、RptPort=62032 |
-| mmdvmhost.timer | OnStartupSec=30 |
-
-镜像 Host 中 D-Star、System Fusion、P25、NXDN、M17、FM、POCSAG 等配置为关闭状态，但存在多个额外网关和跨模式程序的服务启动链接。启动链接只能证明配置状态，运行情况还取决于脚本条件。
-
-镜像保留了 2024 年的历史日志，出现过多种 modem 标识。用户实物的晶振和固件版本仍需另行确认。
-
-## 厂商脚本和面板的研究发现
-
-J-STAR 的 .gitmodules 指向 BI7JTA 的下列公开仓库。
-
-- 面板 https://github.com/bi7jta/W0CHP-PiStar-Dash_BPiM2
-- 系统脚本 https://github.com/bi7jta/W0CHP-PiStar-sbin_BPiM2
-- 定制源码 https://github.com/bi7jta/W0CHP-CustomBinaries-Source_BPiM2
-
-这些源码与镜像内全部文件的提交对应关系尚未逐项确认。
-
-已发现的耦合如下。
-
-1. mmdvmhost.service 包装脚本在 Host 启停过程中联动 ircddbgateway。
-2. dmrgateway.service 检查旧式 Host 配置，且根据配置是否包含 DMR Network 3 决定是否使用 DMRGateway_old。直接精简配置段可能影响实际启动程序。
-3. pistar-watchdog 会尝试启动多个制式的网关及跨模式程序。
-4. pistar-services 集中启停大量服务，面板保存配置后调用它。
-5. admin/configure.php 生成多个制式配置，临时 Host 配置替换还有超过 140 行的条件。
-6. 面板、服务、watchdog、更新和恢复配置需要一起追踪，单独调整 Host 的 Enable 字段只能覆盖一部分精简工作。
-
-## 已建立的源码开发基线
-
-最初讨论过 WPSD 镜像作为硬件对照，以及 Raspberry Pi OS Lite 64 位加上游源码作为可维护底座。后来依据用户的厂商来源，优先研究 BI7JTA J-STAR 镜像。
-
-现有源码基线采用以下版本，以仓库 upstream.lock.json 为准。
-
-| 程序 | 仓库 | 固定提交 |
+| 层次 | 交接时的状态 | 接手时怎么判断 |
 | --- | --- | --- |
-| MMDVM-Host | https://github.com/g4klx/MMDVM-Host | 348d65ac138162287d5987a1c2d2d09be1cb081b |
-| DMRGateway | https://github.com/g4klx/DMRGateway | d75d466c4bb4168a67ea6b36b006a05865b87f97 |
+| 整卡镜像 | [v0.1.0](v0.1.0.md)，Raspberry Pi OS 桌面 ARM64，随附应用序号 3 | 新卡用 `.img.xz`，建议 32 GB 或更大。正式版应用另行更新 |
+| 正式应用 | [v0.1.1](v0.1.1.md)，序号 **4**，GitHub Latest | 对应 [stable.json](../updates/stable.json)，新镜像默认订阅 `stable` |
+| 开发应用 | [v0.1.2-dev.10](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.2-dev.10)，序号 **13** | 对应 [preview.json](../updates/preview.json)，网页使用签名 `application.zip` |
+| 现役设备 | Pi 5，4 GB，32 GB TF 卡，Debian 13，`aarch64`，内核 `6.18.65+rpt-rpi-2712` | 已装 **dev.10**，应用序号下限 **13**，订阅仍为 **stable**。旧正式包不会覆盖它 |
+| 独立更新器 | [冻结运行时 dev.5](validation/runtime-system-coordinator-live-installed.md)，独立序号 **2** | 普通应用更新不会替换它。应用包要求更新协议 2，录音组件另查维护能力 |
 
-现有程序链路为 DMR 手台、板载 modem、MMDVM-Host、本机 UDP、DMRGateway、所选 DMR 网络。
+**有期限的工作**　按本次验签的公开索引，Stable 于 **2027-01-09 07:29:14**、Preview 于 **2027-01-11 20:58:09** 到期（珀斯时间，UTC+8）。到期后设备会拒绝该在线索引，已装应用可继续运行。届时先核对设备时间和最新渠道文件，再安排索引签发与验签。不要通过放宽时间或序号校验解决。[离线检查命令](software-updates.md) · [校验逻辑](../dashboard/dmr_dashboard/release_index.py)
 
-上游接口与镜像的差异如下。
+**容易混淆的数字**　签名应用清单的 `minimum_updater_schema=2`、运行时发布序号 2、系统维护状态格式 2 含义各异。现役更新器的 `recording_maintenance_schema=1`，系统录音维护接口也为 1。[录音安装器](../dashboard/dmr_dashboard/recording_component.py)还会检查运行时完整性。判断能否安装录音组件时，需同时检查这两项接口。
 
-| 项目 | 厂商镜像接口 | 锁定上游接口 |
-| --- | --- | --- |
-| Host 程序名 | MMDVMHost | MMDVM-Host |
-| Host 配置 | /etc/mmdvmhost | 默认 /etc/MMDVM-Host.ini，可显式指定 |
-| UART | 同时保留 Port 与 UARTPort | Protocol、UARTPort、UARTSpeed |
-| 网关地址键 | Address | GatewayAddress |
-| 网关端口键 | Port | GatewayPort |
-| Host 本机端口键 | Local | LocalPort，另有 LocalAddress |
-| 日志和显示 | Pi-Star 生态接口 | 显示输出、MQTT，实体显示另有独立程序 |
+## 2. 研究结论与产品取舍
 
-研究时还发现上游 systemd 示例保留了旧可执行文件名，仓库已提供独立的服务模板。
-
-## DMR 专用补丁及验证
-
-patches/host-dmr-only.patch 做了三项调整。
-
-1. Defines.h 只启用 USE_DMR。
-2. Modem.cpp 的 setTXInhibit 按对应制式宏保护队列成员和相关调用，修复其他制式关闭后的未声明成员编译错误。
-3. P25Trellis.cpp 的实现保护条件与头文件 USE_P25 对齐，修复仅启用 DMR 时缺失类声明的问题。
-
-已完成的验证范围如下。
-
-- Debian x86_64、GCC 14.2.0 环境下的完整构建。
-- 构建脚本重新拉取固定提交、应用补丁、编译两个程序和执行版本查询。
-- 两个程序均生成 ELF64 x86-64 产物。
-- Host 中可见 DMR 控制类，未发现其他制式控制类构造函数。
-- 修改源文件的全制式语法检查。
-- 使用 Protocol=null 的虚拟 modem 和本机 UDP，两个进程持续运行 8 秒后正常响应 SIGTERM。
-- Host 初始化本机端口 62032，Gateway 初始化 62031。
-- systemd-analyze verify 返回 0，检查时将二进制路径替换为已构建的本地路径。
-
-测试使用本地静态编译的 Mosquitto 2.0.22 客户端库与 nlohmann/json 3.12.0 头文件。测试库关闭了 TLS 与 SRV。目标 Pi 5 使用发行版库时还需复核。
-
-测试期间 MQTT broker 和 ID 名称表尚未配置，记录了连接重试及名称表加载提示。
-
-ARM64 编译、真实 UART、真实板卡、DMR 服务器注册、语音上下行、双时隙同时使用、BER 和射频双工均未完成验证。
-
-源码构建的结果属于独立开发基线。BI7JTA 原始镜像的完整审计、精简和启动验收仍在后续任务中。
-
-## 已保存的仓库文件
-
-| 路径 | 用途 |
+| 研究来源 | 对当前设计的影响 |
 | --- | --- |
-| README.md | 目标、状态和文档入口 |
-| docs/references.md | 镜像、固件、Host 和面板来源 |
-| docs/pi5-bring-up.md | 分阶段硬件验收步骤 |
-| docs/dmr-development.md | 厂商镜像配置与迁移研究 |
-| docs/dmr-build.md | 构建方法和验证范围 |
-| docs/dmr-build-result.json | 此前 x86_64 产物版本和校验值 |
-| docs/dmr-validation.json | 此前无射频验证结果 |
-| docs/components.md | 硬件、运行、构建、面板与显示组件清单 |
-| upstream.lock.json | 上游提交锁定 |
-| scripts/build-dmr.py | Linux 本机构建脚本 |
-| patches/host-dmr-only.patch | DMR 专用补丁 |
-| config/Host.ini.example | Host 配置模板 |
-| config/Gateway.ini.example | Gateway 配置模板 |
-| deploy/systemd/mmdvm-dmr-host.service | 前台 Host 服务模板 |
-| deploy/systemd/mmdvm-dmr-gateway.service | 前台网关服务模板 |
+| [BI7JTA J-STAR 镜像](dmr-development.md) | Bookworm 样本中 Host 为 32 位 ARM。沿用 UART 双工和本机 UDP 对接方式，基于[锁定的上游源码](../upstream.lock.json)重建 ARM64 Host 与 Gateway。P25 等其他制式暂不投入开发 |
+| [Pi-Star OS Beta](pistar-beta-reference.md) | 隔离样本为 Alpine、armhf。借鉴首次引导、设置分组和字段提示。保留树莓派桌面、无屏启动、独立 Web 管理员，便于后续接七英寸屏 |
+| [旧面板实际来话](classic-theme.md) | 深灰表头、灰底、蓝色大呼号、交替灰色历史行。只让小状态格和时长格显色，NET 红、RF 绿。通话结束保留上次呼号，避免整卡闪烁 |
+| [现场接入排查](live-update-20261207.md) | 早期已修复双工板兼容字段和 Gateway 缺失 `[Info]` 上报问题。主站延迟、认证、板卡初始化及实际收发要分开看。缺少握手日志显示[未知](validation/diagnostics-evidence-unknown/README.md)，避免误清来话 |
+| [录音旁路](recording-development.md) | 在 Host 与 Gateway 之间的本机回环链路采集，按每次按键通话（PTT）分段，不占用板卡串口。只接收获授权且可证明为明文的段落，保留真实 TG，不解密 |
 
-模板中的呼号、ID、频率、服务器和密码待填写，网络默认关闭。服务用户和目标机路径也需要准备。
+**链路**　手台 ↔ 双工板 ↔ UART ↔ MMDVM-Host ↔ 本机 UDP ↔ DMRGateway ↔ BrandMeister。来话面板依靠 MQTT 事件和本地联系人资料。主站已认证、网页显示本地 RF、对端听到语音分别代表不同阶段。
 
-本地克隆后以仓库实际内容为准，重新验证生成文件。历史校验值记录对应当时构建，上游包含编译时间，重新构建的二进制 SHA-256 可能变化。
+关于通话保持时间，[Host 配置样例](../config/Host.ini.example)列出 `CallHang=3` 和 `TXHang=4`。这两个值只来自模板。若继续做网页配置，先核对当前 Host 版本、生成的配置和实机生效值。
 
-## 组件研究结论
+## 3. 已确认的交互约定
 
-DMR 核心需要 Linux 系统、现有板载固件、Host、Gateway、运行库及系统服务。客户端 libmosquitto 参与链接，broker 负责独立的消息转发。
+- **首次使用**　无屏有线启动后在浏览器创建 Web 管理员，`/setup` 独立引导。无线地区手选，主站可选并显示缓存延迟。热点密码保存后不回显，留空保留。首次成功保存后后台检查 RadioID，资料未满三天时跳过，失败保留旧库。[首次联系人](first-setup-contacts.md)
+- **观看与回放**　`/dashboard` 供普通浏览器，`/screen` 供开机全屏。两者保留双时隙、最近 20 次通话、粗体和中英文。国家来自登记资料，未知时保留数字 ID。录音回放字号紧凑，显示呼号、姓名或别名与 ID。[显示入口](display-views.md)
+- **管理页头**　未登录只显示仪表盘和语言选择，服务器不发送六个管理入口。登录后可从通话记录直接切换到其他管理页。监控另开标签页。手机窄屏两行，每行三个。直接访问子页可登录后返回，退出和后退不得恢复旧菜单。管理接口仍逐次验权。[导航验收](admin-navigation.md)
+- **小屏与散热**　OLED 预设标明尺寸、驱动和分辨率，默认每 30 秒微移 1 像素。现有 SH1106 128×64 配置已看到正常信息，风扇已确认可提速。其他驱动、PoE 叠装、七英寸 HDMI / DSI 与触摸需要实物逐项验证。[硬件记录](requirements.md)
 
-加入管理或显示功能时，再研究以下组件。
+| 管理入口 | 路径 | 相关功能 |
+| --- | --- | --- |
+| 管理设置 | `/settings` | 登录、退出、设备与网络设置 |
+| 通话记录 | `/recordings` | 录音筛选与回放 |
+| 录音设置 | `/settings/recording` | 组呼授权、容量、保留期、NFS |
+| 系统监控 | `/monitor/` | 本机 Netdata，复用管理员会话 |
+| 软件更新 | `/settings/updates` | 查看平台、在线获取或上传签名包、系统维护 |
+| 电源管理 | `/settings/power` | 空闲检查、整机重启确认、恢复状态 |
 
-- Mosquitto broker，承接 MQTT 状态及显示消息。
-- MMDVM-Info，提供配置、网卡、进程和 CPU 状态。
-- MMDVM-Display，驱动屏幕，OLED 需要额外显示库及 Pi 5 适配验证。
-- Web 服务和后端，提供页面、配置校验和服务管理。
-- DMR ID 名称表，提供呼号及名称显示。
+## 4. 版本演进与证据
 
-MMDVM-Display 的 HostMQTTName 需要匹配本仓库 Host 模板中的 dmr-host。
+| 阶段 | 关键成果 | 从哪里继续查 |
+| --- | --- | --- |
+| Preview → v0.1.0 | 桌面、双工、Caller、无屏向导、板卡诊断、签名更新和整卡发行。旧 Preview 9 / 13 / 14 升级路径有协议限制 | [镜像复现](rebuild-image.md) · [正式镜像核验](validation/v0.1.0/public-release-verification.json) |
+| v0.1.1 | 首次配置触发联系人更新，七英寸显示加粗。旧设备的定时器和维护组件需另查 | [修复范围](v0.1.1.md) |
+| dev.2 / dev.3 | Netdata 复用管理员会话，重启整机加入空闲检查、二次确认和启动恢复判断 | [监控](netdata.md) · [电源](power-management.md) |
+| 独立运行时 dev.4 / dev.5 | 先引入录音维护，再补系统更新与录音协调。运行时有独立签名和序号 | [首次迁移](validation/runtime-migration-live.md) · [第二次迁移](validation/runtime-system-coordinator-live-installed.md) |
+| dev.6 / dev.7 / dev.8 | 配套解码器和录音组件，明确授权全组呼，紧凑回放及联系人。dev.6 的序号 8 候选缺原生组件被拒，序号 9 完整包通过 | [组件](validation/recording-app-dev6-live.md) · [组呼](validation/all-talkgroups-pi-live.md) · [回放](validation/recording-contacts-pi-live.md) |
+| dev.9 / dev.10 | 共用管理页头，随后改成登录后才渲染，支持跨标签页同步、过期和历史返回 | [实机与浏览器核验](admin-navigation.md) |
 
-面板可研究精简 J-STAR 或自建 DMR 面板，用户尚未选定路线。屏幕和 PoE 的需求及具体硬件也未确认。
+### 现场已经确认
 
-## 镜像尚未研究完成的内容
+- **通话与录音**　两个时隙均有 NET 实际回放，用户确认网络录音清晰、TS2 上行和录音正常。两段 TS2 RF 组呼分别为 2.52 秒、1.80 秒，WAV 与索引一致。用户提供的机型为 XiR E8268i，旧计划中出现过 E8628i，日志无法识别这两次实际使用的手台。[现场记录](validation/recording-pi-paired.md)
+- **录音策略**　TS1 / TS2 × RF / NET 共四条全组呼授权。仅覆盖本机收到且能验证为明文的组呼，不会订阅新组或扩展到私呼。额度 256,000,000 字节，保留 7 天，低空间阈值 256 MiB，NFS 关闭。已观察到容量清理同步移除索引和文件。新装默认关闭采集、授权为空。50 GB 是可配置上限。[操作与回退](recording-operations.md)
+- **监控与负载**　CPU、内存、磁盘 I/O、根分区空间、温度及风扇转速均有实测数据。[录音进程](validation/recording-component-pi-live.md)的半核和 24 任务上限已生效，当时内核未启用 memory 控制器，内存硬限额未生效。[指标与清理](validation/pi-natural-quota-and-monitor.md) · [早期性能短测](pi5-performance-20261207.md)
+- **热更新**　dev.10 的 365 个签名文件均匹配。更新前后整机启动标识、Host、Gateway、Netdata 实例、账号及录音配置保持。此次交接只读复核七项服务均运行，录音和采集就绪。五个管理页均已实测匿名响应，登录与退出使用隔离测试账号验证，手机采用 390 像素视口模拟。
 
-用户曾明确询问“镜像研究透了吗”，前序助手已确认尚未完成全面研究，并纠正此前表述。
+### 还不能下的结论
 
-后续需要核对以下项目。
+- **TS1 暂按正常使用。**用户因频道繁忙免做本轮手台实发。一次 15 分钟观察中，24 条发送队列溢出告警集中在同一通话结束附近，无法推算丢失了多少语音或归因于录音。同机隔离对照中录音关闭、开启两组分别匹配 720/720 个语音突发，开启后录音进程平均增加约 2.93 个百分点的单核占用。[对照方法](validation/recording-pi-paired.md)
+- [NFS 断线补传](nfs-kernel-validation.md)、[跨启动恢复](nfs-reboot-validation.md)、[维护失败恢复](recording-maintenance.md)有隔离环境证据。现役未接真实 NAS，未做硬断电、填满卡或整机重启试验。未确认归档的文件需保留。
+- [射频隐私](rf-privacy-admin.md)默认关闭，实验范围为下行和本地重复，未提供加密手台上行反向解密。三种手台互通、实体白名单边界仍待单独确认。[远程接入](remote-access.md)预留 Tailscale 和 Cloudflare Tunnel 共存，实际绑定与外网可用性另验。Pi 4、香蕉派尚未纳入已验证平台。
 
-1. 全部已安装软件包、CPU 架构、内核、启动文件和分区。
-2. 全部服务、timer、cron、开机脚本及配置触发条件。
-3. 网络、AP、DNS、时间、日志和文件系统读写策略。
-4. 镜像内 Git 元数据、二进制版本、源码对应关系和厂商修改。
-5. 面板保存配置、恢复出厂、备份恢复和自动更新的完整调用链。
-6. OLED、Nextion、GPIO、UART 权限和板卡复位依赖。
-7. 其他制式、跨模式、SVXLink、SDR、桌面和远程桌面组件的依赖。
-8. DMR 精简方案及回退方式。
-9. 镜像精简后的启动、网络恢复及目标硬件验收。
+## 5. 按功能定位源码与测试
 
-## 本地继续工作的顺序
+下表中的程序位于 [dashboard/dmr_dashboard](../dashboard/dmr_dashboard/)。测试分布在 [dashboard/tests](../dashboard/tests/) 和 [tests](../tests/)。先查业务代码，再查部署单元或打包脚本是否也要改。
 
-1. 读取本交接文件和当前仓库，确认本地镜像路径及可用空间。
-2. 计算原始压缩包 SHA-256，对照本文件记录，提取随附说明及分区结构。
-3. 使用本地工具读取镜像文件，保存软件包、服务、定时任务和关键配置的清单。
-4. 追踪关键启动、面板写入、更新与恢复入口，记录文件路径、代码依据和版本。
-5. 将每项拟精简组件的服务、程序、配置、调用者及包依赖对应起来，形成可审核方案。
-6. 根据核查结果更新仓库文档和开发基线，再确定是否制作精简系统。
-7. ARM64 构建和硬件验收结合用户实际设备条件推进。
+| 要改的功能 | 主要代码 | 优先回归 |
+| --- | --- | --- |
+| 会话与导航 | `server.py`、`auth.py`、`static/admin-header.html`、`static/admin-nav.html`、`static/admin-session.js` | `test_http`、`test_auth`、`test_i18n_build` |
+| 首次配置、主站、Wi-Fi | `settings.py`、`control.py`、`masters.py`、`wifi.py`、`static/settings.js` | `test_settings`、`test_masters`、`test_wifi` |
+| Caller、联系人与诊断 | `mqtt.py`、`state.py`、`identities.py`、`update_ids.py`、`diagnostics.py` | `test_state`、`test_initial_contacts`、`test_diagnostics` |
+| 外接屏、OLED、风扇 | `kiosk.py`、`static/screen.css`、`oled.py`、`fan.py` | `test_kiosk`、`test_oled`、`test_fan` |
+| 录音与归档 | `recording_capture.py`、`recording_segments.py`、`recording_store.py`、`recording_web.py`、`recording_nfs.py` | `test_recording_pipeline`、`test_recording_all_talkgroups`、`test_recording_capacity`、`test_recording_nfs` |
+| 监控与重启 | `monitor_proxy.py`、`power.py`、`maintenance.py` | `test_monitor_proxy`、`test_power`、`test_recording_power` |
+| 更新与回退 | `device_profile.py`、`release_index.py`、`update_bundle.py`、`update_worker.py`、`app_transaction.py`、`system_updates.py` | `test_update_center`、`test_app_transaction`、`test_runtime_migrate`、`test_recording_system_updates` |
 
-静态分析阶段着重读取文件和源码。原始镜像保留为后续对照，试验修改使用副本或可追踪的构建输出。用户设备及板载固件的操作范围沿用本文件中的明确要求。
+核心构建从 [build-dmr.py](../scripts/build-dmr.py) 和 [patches](../patches/) 开始。解码器与安装器见[录音打包](recording-packaging.md)。冻结运行时见 [runtime_migrate.py](../scripts/runtime_migrate.py) 与[迁移说明](runtime-migration.md)。
 
-## 可交给新 Codex 的启动任务
+在具备项目依赖的 Linux ARM64 环境，从仓库根目录执行下面这组定向回归。交接时在断网、项目只读挂载的 ARM64 容器中复跑，**40 项通过**。该命令不覆盖硬件、完整镜像及全部更新事务。
 
-```text
-请先阅读 docs/CODEX_HANDOFF.md、README.md 和 docs/dmr-development.md，
-然后检查当前仓库与本地工具环境。
-
-继续研究 BI7JTA J-STAR 原始镜像，优先建立完整的软件包、服务、
-timer/cron、面板配置写入、自动更新和恢复配置的依赖清单，
-为 Raspberry Pi 5 的 DMR 专用开发与精简提供依据。
-
-镜像绝对路径由我提供。请先计算文件校验值并核对版本。
-研究结论保存到现有仓库的文档中，引用具体路径和代码依据。
-沿用会话中的设备与固件操作限制。
+```sh
+PYTHONPATH=dashboard:dashboard/tests:tests python3 -B -m unittest \
+  test_http test_recording_admin_http test_monitor_proxy \
+  test_i18n_build test_recording_http
 ```
 
-## 2026-12-03 后续进展
+## 6. 部署与发布检查
 
-用户明确要求开发更新及时推送到现有 GitHub 仓库，即使是 preview 版本也可以。已推送 ARM64 桌面镜像源码与 `v0.1.0-preview.1` 标签；后续按可验证的里程碑继续同步。当前软件证据与未完成项以 README、preview 文档和 docs/validation 下的实际记录为准。不要将这些检查误写为 Pi 5 / BI7JTA 实机验收通过。
+1. 在 `/settings/updates` 核对机型、硬件修订、架构、Debian 大版本和已安装版本。另查更新器与可选组件是否具备对应能力。没有证据的镜像来源和板卡版本保留未知。
+2. 网页在线获取或上传签名 ZIP 后，验签暂存和确认安装分开。普通应用包不自动安装所有可选系统服务，也不刷写板载 MCU。系统维护仅限同一 Debian 大版本，跨大版本用新卡重建。[网页更新](software-updates.md)
+3. 维护前核对通话、录音写入、归档和任务状态。只有维护器支持且原生核心摘要一致时，才可预期 Host / Gateway 保持运行。更换核心需安排收发中断。维护后核对序号、摘要、服务实例、配置、采集就绪和待恢复任务。
+4. 先核对[签名身份与序号](release-signing.md)，再发布附件，重新下载校验后更新对应索引。开发预发布保留正式 Latest。应用安装失败由事务恢复，已提交版本需要退回旧代码时发布新的递增序号兼容包，保留信任和序号记录。系统包维护没有整机回退保证。
+
+## 7. 下一轮建议与完成条件
+
+以下按交接时的风险排序，尚未安排执行。优先复用已有测试和证据，避免影响现役热点。
+
+| 顺序 | 工作 | 什么结果算完成 |
+| --- | --- | --- |
+| 1 | 查两条渠道的索引时效 | 在到期前核对签发计划。分别验证签名、有效期、渠道、包摘要及低序号拒绝，确认在线检查可用 |
+| 2 | 用备用卡或隔离镜像验证全新安装 | 从公开 v0.1.0 起步，记录运行时迁移、签名应用、Netdata、电源守卫与录音组件的依赖顺序，列明 Web 和独立工具各自能完成的步骤。验证无屏引导、联系人、默认不录音、重启恢复 |
+| 3 | 定位 TS1 队列告警 | 先被动比对结束事件、网络丢包、队列与录音负载，再在隔离环境区分语音帧和结束帧，做同负载开关对照。保留 TS1 免实发决定 |
+| 4 | 固化导航浏览器回归 | 中英文、桌面和 390 像素视口覆盖直达、过期、跨标签退出和后退。访客 0 个管理入口，登录后 6 个，五个共用页头页面各有唯一当前项 |
+| 5 | 有对应设备后补实物验证 | 分开记录 HDMI / DSI 触控、其他 OLED、真实 NAS 断线恢复、整机重启与供电边界。隔离结果保留原适用范围 |
+
+**后续维护**　新进展请记录日期、提交、渠道、序号、设备或模拟环境、实际结果和仍缺的证据。公开记录只保留去标识数据。真实音频、联系人清单、设备配置、会话及私钥留在本地。需要查最初的镜像目录和研究计划时，可回看 [12 月 2–3 日原始交接](https://github.com/YouFeng233/mmdvm-pi5-duplex/blob/dd3ac1c12883c2360bf1635aae33e32cbe7b877bedf252c53a2785a73c682e30/docs/CODEX_HANDOFF.md)。

@@ -1,0 +1,113 @@
+{
+  "as_of": "2026-12-12",
+  "timezone": "Australia/Perth",
+  "scope": "Development handoff. Field verification, isolated regression and release checks are separate. This file is a dated reference, not an update channel.",
+  "code_commit": "54b3f7373b9de84edf6c2fa8de4c643ce1eb05f2445fdd5a9a5a1041ae0b71d6",
+  "index_commit": "dd3ac1c12883c2360bf1635aae33e32cbe7b877bedf252c53a2785a73c682e30",
+  "release_indexes": {
+    "stable": {
+      "version": "0.1.1",
+      "sequence": 4,
+      "archive_sha256": "ef7990ecbeba1651f440b0bab9582def48de9ba207a228c4e03ef3bb9b02275b",
+      "index_sha256": "22a1cc27b6a70541a2ed4644e9ba7772559651901e3549268bab04889044dac5",
+      "index_expires_utc": "2027-01-08T23:29:14Z"
+    },
+    "preview": {
+      "version": "0.1.2-dev.10",
+      "sequence": 13,
+      "archive_sha256": "becfa9e0243443fc2f9f880eea00c9c3d389c0b827483feb4bf4d4b86b332c50",
+      "index_sha256": "5cc733f6dd4eccec7de226602fc564efe0e9e269609dd4be22f74942d4ec8c94",
+      "index_expires_utc": "2027-01-11T12:58:09Z"
+    }
+  },
+  "release_checks": {
+    "signing_key_sha256": "e38cd8eccd2912560b259bc4f6bacf4ee92780d1fdf66bf73e7a53746ef48dab",
+    "verified_index_signatures": [
+      "stable",
+      "preview"
+    ],
+    "verified_preview_manifest": true,
+    "preview_payload_files": 365,
+    "minimum_updater_schema": 2,
+    "public_asset_hashes_matched": 7
+  },
+  "previous_install_verification": {
+    "signed_files_verified": 365,
+    "preserved_checks": {
+      "boot": true,
+      "radio": true,
+      "accounts": true,
+      "runtime_identity": true,
+      "runtime_floor": true,
+      "recording_configuration": true,
+      "netdata_instance": true,
+      "oled_active": true
+    },
+    "maintenance_journals_clear": true,
+    "guest_headers_without_navigation": [
+      "/settings",
+      "/recordings",
+      "/settings/recording",
+      "/settings/updates",
+      "/settings/power"
+    ]
+  },
+  "read_only_pi_check": {
+    "device": "Raspberry Pi 5",
+    "architecture": "aarch64",
+    "os_major": 13,
+    "kernel": "6.18.65+rpt-rpi-2712",
+    "original_image": null,
+    "application": "0.1.2-dev.10",
+    "application_floor": 13,
+    "subscription": "stable",
+    "runtime_release": "0.1.2-dev.5",
+    "runtime_sequence": 2,
+    "recording_maintenance_schema": 1,
+    "recording_system_maintenance_schema": 1,
+    "services_active": [
+      "mmdvm-dmr-host",
+      "mmdvm-dmr-gateway",
+      "dmr-dashboard",
+      "dmr-control",
+      "dmr-oled",
+      "dmr-recording",
+      "netdata"
+    ],
+    "recorder": {
+      "enabled": true,
+      "ready": true,
+      "capture_ready": true,
+      "warning": false,
+      "all_group_call_rules": [
+        "TS1 RF",
+        "TS1 NET",
+        "TS2 RF",
+        "TS2 NET"
+      ],
+      "private_calls_authorized": false,
+      "limit_bytes": 256000000,
+      "retention_days": 7,
+      "min_free_bytes": 268435456,
+      "nfs_enabled": false
+    }
+  },
+  "isolated_regression": {
+    "platform": "linux/arm64",
+    "network": "none",
+    "tests_passed": 40,
+    "suites": [
+      "test_http",
+      "test_recording_admin_http",
+      "test_monitor_proxy",
+      "test_i18n_build",
+      "test_recording_http"
+    ]
+  },
+  "scope_limits": [
+    "No physical reboot or reflash in this handoff",
+    "TS1 on-air uplink waived, not a field pass",
+    "No production NAS test",
+    "Authenticated browser navigation tested with a local test account"
+  ]
+}
