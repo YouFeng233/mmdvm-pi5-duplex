@@ -32,6 +32,48 @@ def incoming(ext):
     return b
 
 
+class PresetTest(unittest.TestCase):
+    def test_mobile_format(self):
+        from presets import mobile
+        self.assertEqual("0491570006",mobile("+61491570006"))
+        for bad in ("000","112","0011","0491570006\n","*21#","sip:0491570006@x",
+                    "0491570006;ext=9","049157000６","0491570006#"," 0491570006",None):
+            with self.assertRaises(ValueError):
+                mobile(bad)
+
+    def test_conflict(self):
+        from presets import Contacts
+        a,b="0491570006","0491570156"
+        for rows in ([],[(CONTACT,a),(CONTACT,b)],[(CONTACT,a),(CONTACT+1,"+61491570006")],
+                     [(OWNER,a)],[(GROUP,a)],[(HANG,a)],[(0,a)],[(2**24,a)],[(True,a)]):
+            with self.assertRaises(ValueError):
+                Contacts(rows,reserved={OWNER,GROUP,HANG})
+
+    def test_no_raw_numbers(self):
+        from presets import Contacts
+        book=Contacts([(CONTACT,"0491570006")],reserved={OWNER,GROUP,HANG})
+        self.assertNotIn("0491570006",repr(book))
+        self.assertEqual(book.selector(book.aliases[CONTACT]),b"P\x00")
+        for raw in (CONTACT,"0491570006","0","contact-99",None,"contact-0\n"):
+            with self.assertRaises(ValueError):
+                book.selector(raw)
+        b=Bridge(OWNER,2,book.aliases,HANG)
+        press(b,1)
+        self.assertNotIn("0491570006",repr(b.events))
+        self.assertIn(("dial",book.aliases[CONTACT]),b.events)
+
+    def test_other_end_cannot_join(self):
+        b=Bridge(OWNER,2,{CONTACT:"first",CONTACT+3:"second"},HANG)
+        press(b,1)
+        b.sip("second","connected",1.3)
+        self.assertEqual("originating",b.state)
+        b.sip("first","connected",1.4)
+        b.pcm("second",LOUD,2)
+        b.sip("second","ended",2.1)
+        self.assertEqual("connected",b.state)
+        self.assertNotIn(("to_dmr",LOUD),b.events)
+
+
 class PolicyTest(unittest.TestCase):
     def test_decline(self):
         b = policy()

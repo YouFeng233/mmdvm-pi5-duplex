@@ -8,12 +8,17 @@ from peers import Endpoint, LAB, Pair, Registrar, isolated
 
 
 class Subscriber(Endpoint):
-    def __init__(self, stack, registrar=None, account=None, standby=False):
+    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None):
         if (registrar is None)==(account is None):
             raise ValueError("Choose exactly one line type")
         if registrar is not None:
             isolated()
             account = b"radio\nisolated-test-fixture\n"
+        if contacts is not None:
+            if registrar is None or standby:
+                raise ValueError("Presets require an isolated registrar")
+            account += contacts.provision()
+        self.contacts = contacts
         self.standby = standby
         self.registrar = registrar
         self.role = "radio"
@@ -27,6 +32,8 @@ class Subscriber(Endpoint):
         with commands, audio:
             fds = (commands.fileno(),audio.fileno())
             mode = "--fixture-media" if registrar else "--receive-media"
+            if contacts is not None:
+                mode = "--fixture-presets"
             if standby:
                 mode = "--fixture-standby" if registrar else "--standby"
             self.proc = subprocess.Popen([str(LAB/"subscriber"),mode,*map(str,fds)],
@@ -34,6 +41,11 @@ class Subscriber(Endpoint):
         stack.callback(self.close)
         self.proc.stdin.write(account)
         self.proc.stdin.close()
+
+    def dial_preset(self, key):
+        if self.contacts is None or self.registrar is None:
+            raise ValueError("No dial access")
+        self.ctl.send(self.contacts.selector(key))
 
     def send(self, cmd):
         if self.standby and cmd in ("E","X"):
@@ -61,8 +73,8 @@ class Subscriber(Endpoint):
 
 class InboundPair(Pair):
     """Use the actual subscriber process and a private test registrar."""
-    def __init__(self,stack,standby=False):
+    def __init__(self,stack,standby=False,contacts=None):
         isolated()
         self.registrar = Registrar(stack,15068)
         self.mobile = Endpoint(stack,"mobile",self.registrar,receive_test=True)
-        self.radio = Subscriber(stack,registrar=self.registrar,standby=standby)
+        self.radio = Subscriber(stack,registrar=self.registrar,standby=standby,contacts=contacts)

@@ -10,7 +10,7 @@ from time import monotonic
 from bridge import Bridge
 from media import Decoder, Encoder, SILENCE, ring, test_tone
 from peers import LAB, Pair, CORE, DECODER
-from radio import ALIAS, HANG, OWNER, OTHER, GROUP, Phone, Scenario, encode, press, received, templates
+from radio import ALIAS, SECOND, HANG, OWNER, OTHER, GROUP, Phone, Scenario, encode, press, received, templates
 
 
 class Lab:
@@ -19,7 +19,9 @@ class Lab:
         self.pair.wait(self.pair.registered)
         self.radio, self.mobile = self.pair.radio, self.pair.mobile
         self.phone = Phone(stack)
-        self.policy = Bridge(OWNER, 2, {ALIAS: "mobile"}, HANG)
+        self.contacts = getattr(self.radio,"contacts",None)
+        self.policy = Bridge(OWNER, 2, self.contacts.aliases if self.contacts else {ALIAS:"mobile"},
+                             HANG, extensions={"21": OWNER, "22": OTHER})
         self.stack = stack
         self.transmitting = False
         self.queue = deque()
@@ -50,8 +52,10 @@ class Lab:
 
     def dispatch(self):
         for action, value in self.policy.events:
-            if action in ("dial", "answer", "release", "reject"):
-                assert value == "mobile"
+            if action=="dial" and self.contacts:
+                self.radio.dial_preset(value)
+            elif action in ("dial", "answer", "release", "reject"):
+                assert value == "mobile" or (self.contacts and value in self.contacts.aliases.values())
                 self.radio.send({"dial":"D", "answer":"A", "release":"H", "reject":"H"}[action])
             elif action in ("silence", "reset_media"):
                 self.flush()
@@ -63,7 +67,7 @@ class Lab:
                     self.radio.feed(test_tone(i, 620))
             elif action == "route":
                 self.flush()
-                self.phone.route(value, False)
+                self.phone.route(value, False, self.policy.alias)
             elif action == "alert":
                 self.flush()
                 self.phone.route(*value)
@@ -99,14 +103,15 @@ class Lab:
         self.phone.pump()
         self.pair.pump()
         now = monotonic()
+        endpoint = self.policy.endpoint if self.contacts else "mobile"
         for ev in self.radio.events:
-            self.policy.sip("mobile", ev, now, busy=not self.phone.up)
+            self.policy.sip(endpoint, ev, now, busy=not self.phone.up)
         self.radio.events.clear()
         for raw in self.phone.uplink:
             self.policy.rf(raw, now)
         self.phone.uplink.clear()
         for pcm in self.radio.samples:
-            self.policy.pcm("mobile", pcm, now)
+            self.policy.pcm(endpoint, pcm, now)
         self.radio.samples.clear()
         self.policy.tick(now)
         self.dispatch()
@@ -140,8 +145,8 @@ class Lab:
         end = monotonic()+seconds
         self.until(lambda: monotonic() >= end, seconds+2)
 
-    def check_downlink(self, name, minimum, target=OWNER, group=False):
-        headers, matches = received(self.station.board, self.phone.audio, target, group)
+    def check_downlink(self, name, minimum, target=OWNER, group=False, source=ALIAS):
+        headers, matches = received(self.station.board, self.phone.audio, target, group, source)
         if not group:
             assert not received(self.station.board, self.phone.audio, GROUP, True)[0]
         print(name, "headers", headers, "matched modem bursts", matches, "of", len(self.phone.audio))
@@ -149,7 +154,7 @@ class Lab:
         self.station.board.clear()
         self.phone.audio.clear()
 
-    def call(self, incoming):
+    def call(self, incoming, alias=ALIAS, caller=OWNER, recipient=None):
         self.mobile.events.clear()
         self.mobile.samples.clear()
         self.station.board.clear()
@@ -162,14 +167,18 @@ class Lab:
             self.check_downlink("local ring before answer", 9)
             press(self.station, self.wait)
         else:
-            press(self.station, self.wait)
+            press(self.station, self.wait, alias, source=caller)
             self.until(lambda: "incoming" in self.mobile.events)
+            if recipient:
+                assert [e for e in self.mobile.events if e.startswith("recipient:")]==["recipient:"+recipient]
+                assert self.policy.selected==caller and self.policy.alias==alias
+                print("SIP request URI verified for",recipient)
             assert not self.mobile.samples and self.policy.state == "originating"
             self.mobile.send("A")
         self.until(lambda: self.policy.state == "connected" and "connected" in self.mobile.events)
         self.wait(.5)
         self.mobile.samples.clear()
-        press(self.station, self.wait, payload=self.speech)
+        press(self.station, self.wait, alias, payload=self.speech, source=caller)
         self.wait(.4)
         count = sum(max(map(abs, struct.unpack("<160h", x))) > 500 for x in self.mobile.samples)
         print("incoming" if incoming else "outgoing", "RF to SIP non-silent 20 ms frames", count)
@@ -180,11 +189,11 @@ class Lab:
             self.mobile.feed(test_tone(i, 730))
             self.wait(.019)
         self.wait(1.6)
-        self.check_downlink("SIP to RF", 12)
+        self.check_downlink("SIP to RF", 12, caller, source=alias)
         if incoming:
             self.mobile.send("H")
         else:
-            press(self.station, self.wait, HANG)
+            press(self.station, self.wait, HANG, source=caller)
         self.until(lambda: "ended" in self.mobile.events and self.policy.state == "idle")
         self.wait(.4)
         assert not self.station.uplink, "unexpected forwarding to the simulated public master"
@@ -257,7 +266,7 @@ class Lab:
         self.phone.offline()
         self.wait(.6)
         for slot in (1, 2):
-            for target in (ALIAS, HANG):
+            for target in (ALIAS, SECOND, HANG):
                 press(self.station, self.wait, target, slot=slot)
             press(self.station, self.wait, GROUP, slot=slot, kind="tg")
         self.wait(.6)
@@ -265,10 +274,28 @@ class Lab:
         print("offline phone master, reserved private traffic on TS1 and TS2 reached master 1: 0")
 
 
+def presets():
+    from presets import Contacts
+    from subscriber import InboundPair
+    # ACMA numbers for creative works, entirely inside the loopback namespace.
+    book = Contacts([(SECOND, "+61491570156"), (ALIAS, "0491570006")],
+                    reserved={OWNER,OTHER,HANG,GROUP})
+    with ExitStack() as stack:
+        lab = Lab(stack, lambda s: InboundPair(s,contacts=book))
+        # Try a group and unauthorized RF source before any valid phone call.
+        press(lab.station,lab.wait,ALIAS,kind="tg")
+        press(lab.station,lab.wait,SECOND,slot=1)
+        press(lab.station,lab.wait,ALIAS,source=1000003)
+        assert lab.policy.state=="idle" and "incoming" not in lab.mobile.events
+        assert not lab.station.uplink
+        print("Wrong type, slot and source rejected, zero reserved frames on master 1")
+        lab.call(False,ALIAS,OWNER,"first")
+        lab.call(False,SECOND,OTHER,"second")
+
+
 if __name__ == "__main__":
     from subscriber import InboundPair
-    with ExitStack() as stack:
-        Lab(stack).call(False)
+    presets()
     with ExitStack() as stack:
         print("Inbound calls via subscriber, no outgoing API")
         Lab(stack, InboundPair).run()

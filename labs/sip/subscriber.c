@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
- * Registration probe and timed inbound-only SIP endpoint. No dialing.
+ * Carrier receives only. A separate loopback mode exercises preset calls.
  * No log callback, account info or server strings in status output.
  */
 #include <pjsua-lib/pjsua.h>
@@ -14,7 +14,10 @@
 
 #include "pcm.h"
 #include <errno.h>
-static int stream, standby, armed, online;
+static int stream, standby, armed, online, test_book;
+static pjsua_acc_id line_id;
+static char book[16][11];
+static unsigned entries;
 static time_t valid_until;
 static int status, registered, released, stopping;
 static void reg(pjsua_acc_id id,pjsua_reg_info *info) {
@@ -55,7 +58,7 @@ static void play(int count, int hz) {
 }
 
 static void incoming(pjsua_acc_id a,pjsua_call_id c,pjsip_rx_data *msg) {
-    if (!ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
+    if (test_book || !ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
         (standby?(!online || !armed):calls>=6)) {
         pjsua_call_answer(c,480,NULL,NULL);
         return;
@@ -190,6 +193,22 @@ static void handle_command(void) {
     char cmd[8];
     ssize_t n=recv(ctl,cmd,sizeof(cmd),MSG_DONTWAIT);
     if (n<0 && (errno==EWOULDBLOCK || errno==EINTR)) return;
+    if (test_book && fixture && n==2 && cmd[0]=='P') {
+        unsigned index=(unsigned char)cmd[1];
+        if (index>=entries || !online || stopping || current!=PJSUA_INVALID_ID) {
+            event("blocked");
+            return;
+        }
+        char uri[64];
+        snprintf(uri,sizeof(uri),"sip:%s@127.0.0.1:15062",book[index]);
+        pj_str_t dst=pj_str(uri);
+        started=time(NULL);
+        if (pjsua_call_make_call(line_id,&dst,NULL,NULL,NULL,&current)!=PJ_SUCCESS) {
+            current=PJSUA_INVALID_ID;
+            event("failed");
+        }
+        return;
+    }
     if (n!=1 || cmd[0]=='Q') {finish=1; return;}
     if (standby && cmd[0]=='X') {armed=0; return;}
     if (standby && cmd[0]=='E' && current==PJSUA_INVALID_ID && online) {
@@ -223,14 +242,15 @@ static int read_value(char *s, size_t size) {
 int main(int argc,char **argv) {
     if (!geteuid() || argc<2) return 1;
     standby=!strcmp(argv[1],"--standby") || !strcmp(argv[1],"--fixture-standby");
-    stream=standby || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--receive-media");
+    test_book=!strcmp(argv[1],"--fixture-presets");
+    stream=test_book || standby || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--receive-media");
     if (argc!=(stream?4:2)) return 1;
     if (stream) {
         ctl=local_pair(argv[2]);
         audio=local_pair(argv[3]);
         if (ctl<0 || audio<0 || ctl==audio) return 1;
     }
-    fixture=!strcmp(argv[1],"--fixture") || !strcmp(argv[1],"--fixture-ivr")
+    fixture=test_book || !strcmp(argv[1],"--fixture") || !strcmp(argv[1],"--fixture-ivr")
              || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--fixture-standby");
     ivr=stream || !strcmp(argv[1],"--receive-test") || !strcmp(argv[1],"--fixture-ivr");
     if (!fixture && !ivr && strcmp(argv[1],"--register-once")) return 1;
@@ -243,6 +263,17 @@ int main(int argc,char **argv) {
     if (fixture) {
         if (strcmp(user,"radio") || strcmp(pass,"isolated-test-fixture")) return 1;
         domain="127.0.0.1:15068";
+        if (test_book) {
+            char item[32];
+            while (read_value(item,sizeof(item))) {
+                if (entries>=16 || strlen(item)!=10 || strncmp(item,"04",2) ||
+                    strspn(item,"0123456789")!=10) return 1;
+                for (unsigned i=0;i<entries;i++)
+                    if (!strcmp(item,book[i])) return 1;
+                memcpy(book[entries++],item,11);
+            }
+            if (!feof(stdin) || !entries) return 1;
+        }
     } else if (strspn(user,"0123456789")!=strlen(user)) return 1;
     snprintf(identity,sizeof(identity),"sip:%s@%s",user,domain);
     snprintf(registrar,sizeof(registrar),"sip:%s",domain);
@@ -316,8 +347,7 @@ int main(int argc,char **argv) {
     ac.cred_info[0].username=pj_str(user);
     ac.cred_info[0].data_type=PJSIP_CRED_DATA_PLAIN_PASSWD;
     ac.cred_info[0].data=pj_str(pass);
-    pjsua_acc_id id;
-    TRY(pjsua_acc_add(&ac,PJ_TRUE,&id));
+    TRY(pjsua_acc_add(&ac,PJ_TRUE,&line_id));
     explicit_bzero(pass,sizeof(pass));
     for(int i=0;i<650 && !registered && status<300;i++) pjsua_handle_events(20);
     printf("register=%d accepted=%d\n",status,registered);
@@ -344,7 +374,7 @@ int main(int argc,char **argv) {
             for (int n=0;n<60 && current!=PJSUA_INVALID_ID;n++) pjsua_handle_events(20);
         }
         status=0;
-        TRY(pjsua_acc_set_registration(id,PJ_FALSE));
+        TRY(pjsua_acc_set_registration(line_id,PJ_FALSE));
         for(int i=0;i<550 && !released && status<300;i++) pjsua_handle_events(20);
         printf("unregister=%d released=%d\n",status,released);
     }

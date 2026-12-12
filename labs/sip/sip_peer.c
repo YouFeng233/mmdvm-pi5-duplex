@@ -51,6 +51,16 @@ static void incoming(pjsua_acc_id aid,pjsua_call_id id,pjsip_rx_data *msg) {
         pjsua_call_answer(id,486,NULL,NULL);
         return;
     }
+    pjsip_uri *target=pjsip_uri_get_uri(msg->msg_info.msg->line.req.uri);
+    if (PJSIP_URI_SCHEME_IS_SIP(target)) {
+        pj_str_t user=((pjsip_sip_uri *)target)->user;
+        // Independent request-URI oracle, only for the two published ACMA examples.
+        if (user.slen==10) {
+            if (!pj_strcmp2(&user,"0491570006")) event("recipient:first");
+            else if (!pj_strcmp2(&user,"0491570156")) event("recipient:second");
+            else { pjsua_call_answer(id,404,NULL,NULL); return; }
+        }
+    }
     active=id;
     OK(pjsua_call_answer(id,180,NULL,NULL));
     event("incoming");
