@@ -191,6 +191,30 @@ class FailureTest(unittest.TestCase):
         self.assertFalse(self.policy.events or self.engine.queue)
         self.assertIsNone(self.policy.retry_at)
 
+    def test_interrupted_speech_protects_next_default_ptt(self):
+        for slot,event in ((1,"ended"),(2,"failed"),(2,None)):
+            with self.subTest(slot=slot,event=event):
+                b = self.policy
+                b.slot, b.selected, b.state = slot,A,"connected"
+                b.endpoint, b.alias = "mobile",REPLY
+                b.ptt, b.last_seen = (7,REPLY,A),1.9
+                b.deadline = 2 if event is None else 50
+                self.path.hold.clear()
+                if event:
+                    self.radio.events.append(event)
+                self.engine.process(2)
+                self.assertEqual(b.state,"idle")
+                self.assertFalse(self.path.forward(next(reply(slot,A,8,91)),True,2.1))
+                self.assertTrue(self.path.forward(next(reply(slot,B,9,91)),True,2.2))
+                self.assertFalse(self.path.forward(next(reply(slot,A,8,91)),True,10.1))
+                self.assertTrue(self.path.forward(next(reply(slot,A,10,91)),True,10.2))
+                self.path.public = PublicVoice()
+
+    def test_normal_remote_hangup_restores_public_immediately(self):
+        self.radio.events.append("ended")
+        self.engine.process(2)
+        self.assertTrue(self.path.forward(next(reply(1,A,8,91)),True,2.1))
+
     def test_public_tail_cannot_follow_fresh_stream(self):
         public = list(reply(1,A,1,91))
         other = list(reply(1,B,2,91))

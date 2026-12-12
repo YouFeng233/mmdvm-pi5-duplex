@@ -130,6 +130,15 @@ class CallEngine:
         self.policy.events.clear()
 
     def process(self, now):
+        # Preserve the speaker before SIP teardown clears selected/ptt.
+        # A new PTT may fall back to the public contact while the handset
+        # user still thinks the call is live. Leave normal releases alone.
+        b = self.policy
+        if (self.dual and b.state == "connected" and b.ptt and
+                b.ptt[1] == b.alias and
+                (now >= b.deadline or any(ev in ("ended","failed","blocked")
+                                          for ev in self.radio.events))):
+            self.phone.guard(now)
         endpoint = self.policy.endpoint if self.contacts else "mobile"
         for ev in self.radio.events:
             if self.dual:
