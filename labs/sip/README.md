@@ -1,0 +1,77 @@
+# SIP Lab 1 · 2026-12-12
+
+供开发者在 Pi 5 上复测。这里有两套分开的测试。**现役 DMR 无线端不能接打电话。** 没有外呼到真实号码、电话录音、自动注册、Web 开关或生产网关改动。源码预览无需刷卡，不会更新 Stable 或 Preview 索引。
+
+| 路径 | 已验证的范围 |
+| --- | --- |
+| 手机 → Aussie Broadband → Pi | 一条空闲线路实际注册和注销均收到 SIP 200。手机拨入，自动接听。测试者听到了提示和三个正确的回音。没有转发到电台 |
+| 虚拟手台 ↔ Host ↔ Gateway ↔ 本地电话服务 ↔ 虚拟 SIP 手机 | 在断网 ARM64 容器和实际 Pi 5 的私有网络空间运行，使用伪终端和合成音。测试双方拨入、接听、挂断、未接取消、双向语音帧、分机选择、组内提示及接听后单台私呼 |
+| 尚待验证 | 实体手台、双工板及真实语音的端到端通话，时隙被占、冲突和信号中断时的行为，真实号码外呼和费用控制。没有发布含此功能的新整卡镜像 |
+
+## 电话按键
+
+接通后听两声提示。每次输入两位，等回音播完再试下一项，无需按井号。真实来电测试只反馈提示音，接听后最多 45 秒，每次启动最多六通，约 15 分钟自动注销。测试期间这个账号的其他来电也可能被接听，仅用于获准测试的空闲线路。通话按运营商资费计费。
+
+| 手机按键 | 电话端反馈 | 隔离模拟的目标 |
+| --- | --- | --- |
+| 21 | 一声高音 | 第一台手台 |
+| 22 | 两声高音 | 第二台手台 |
+| 20 | 三声高音 | 本地组只播放提示，第一台完整有效应答后转为对它的私呼 |
+
+[运营商 BYO 配置](https://www.aussiebroadband.com.au/help-centre/phone/byo-voip-settings/)中电话显示号码与认证用户名用途不同。实测路径为 SIP UDP 5060、Digest、G.711 和 [PJSIP 按键事件](https://docs.pjsip.org/en/latest/specific-guides/sip/dtmf.html)。仅允许注册代理对应的来源地址及端口呼入。使用多个信令入口的运营商可能不适用。测试构建没有 TLS 或 SRTP。来源地址检查不能证明主叫身份。
+
+## 手机与手台的边界
+
+* 手机侧可按分机。无线端实验只接受预置私呼 ID，短按 PTT 并收到合法结束帧后才触发动作。无线输入不能拼接电话号码。网关无法区分从通讯录选择 ID 和手输同一 ID，严格禁止手拨还需在手台侧限制。
+* 双工板上行命令 `0x18` 和 `0x1a` 分别对应 TS1、TS2。DMRD 的第 16 字节最高位表示时隙。[Host 源码](https://github.com/g4klx/MMDVM-Host/blob/e7757d2bc825287318c8ca51f6039ba92f21fc08/DMRNetwork.cpp)与[解析器](../../dashboard/dmr_dashboard/recording_dmr.py)可交叉核对。监听中的手台不会自动上报所在时隙。
+* 模拟场景固定 TS2。普通组呼信道收到提示后不会可靠地改成电话私呼。应为实际试验准备独立信道、预置私呼联系人和接收组。不要在公共话组按 PTT 测试。实验 ID 都是合成值，不能据此配置线上网络。
+* 隔离的第二个 DMR 网络优先匹配两个时隙上的保留私呼和提示组。测试电话服务离线时，模拟公共主站收到的保留帧为零，TS1 普通组呼仍能到达。实际配置仍使用原业务规则。**不能直接在现役手台拨实验 ID**。
+* 下行使用本地产生的提示。接听前丢弃手机语音，接听后只发给抢答成功者。单台私呼仍可能被其他接收设备收听。无线端按 PTT 时暂停下行，模拟通话上限 180 秒。
+* 联网业余电台需要防止未获许可者操作，见 [ACMA 操作要求](https://www.acma.gov.au/amateur-radio-operating-procedures)。组外来电不能仅凭主叫显示、分机号或 DMR ID 获得发射权限。实际互联前需确认当地许可、操作控制和运营商条款，另行验证独立身份认证、占线保护、限额及故障时的隔离。家用环境本身不能证明具备这些条件。
+
+## 复现
+
+普通策略测试用 Python 3 在项目根目录执行。
+
+```sh
+PYTHONPATH=dashboard python3 -B labs/sip/test_policy.py
+```
+
+ARM64 构建需 Debian 13、GCC/G++、Make、Python 3 和标准构建工具。预先下载两个固定源码归档，并准备 [锁定的 Host](../../upstream.lock.json) 源码。构建脚本在断网、非 root 的新容器中检查归档摘要。使用具备 ARM64 支持的 Docker。以下命令在项目根目录运行，使用一个新的工作目录。容器镜像可用项目的 [Dockerfile.build](../../containers/Dockerfile.build) 构建。
+
+```sh
+set -eu
+tmp=$(mktemp -d)
+mkdir "$tmp/host" "$tmp/lab"
+curl -fLsS https://codeload.github.com/pjsip/pjproject/tar.gz/bd4a7189d83d94237b6f42f3b8274664dbe6ff94 -o "$tmp/lab/pj.tar.gz"
+curl -fLsS https://codeload.github.com/hicaoc/softdmr/tar.gz/895041b0f6270dfa941fdaf767b0b2357fe2fedc -o "$tmp/lab/codec.tar.gz"
+curl -fLsS https://codeload.github.com/g4klx/MMDVM-Host/tar.gz/e7757d2bc825287318c8ca51f6039ba92f21fc08 -o "$tmp/host.tar.gz"
+tar xf "$tmp/host.tar.gz" -C "$tmp/host" --strip-components=1
+git -C "$tmp/host" apply "$PWD/patches/host-dmr-only.patch"
+docker run --rm --network none --platform linux/arm64 --user "$(id -u):$(id -g)" \
+  --cap-drop ALL --security-opt no-new-privileges \
+  -v "$PWD:/project:ro" -v "$tmp/host:/host:ro" -v "$tmp/lab:/lab" \
+  mmdvm-dmr-builder:dev sh /project/labs/sip/build.sh
+```
+
+`$tmp/lab/check` 是独立测试包。镜像构建时将新生成的 `$tmp/lab/native` 放到空的 `build/sip-arm64`，只在开发镜像构建容器中设置 `DMR_INCLUDE_SIP_LAB=1`。 [prepare-image.sh](../../scripts/prepare-image.sh) 调用固定白名单 [stage.py](stage.py)，输出至 `/opt/dmr-sip-lab`。默认不装。没有开机服务，不改动原系统账号、无线配置或更新渠道。发布二进制前需整理各依赖的许可、对应源码和构建说明。此预览仅发布项目源码。
+
+安装到独立目录后由管理员手动运行。使用可信、由 root 管理的安装目录，先执行离线自检。自检需要已安装的 MMDVM-Host 和 DMRGateway。systemd 提供私有网络、私有设备、只读空配置目录和动态用户。它不会打开物理串口。
+
+```sh
+cd /opt/dmr-sip-lab
+sudo sh labs/sip/selftest.sh
+```
+
+如需操作真实线路，下面两个入口分开使用，账号只在本机交互输入。第一条会短暂注册并注销，第二条会短时接听。勿在已有设备正在接听的线路上试验。提前结束时对 `dmr-sip-incoming-check.service` 发送 SIGTERM，并核对注销状态。
+
+```sh
+sudo python3 -I -B labs/sip/receive.py --register-once
+sudo python3 -I -B labs/sip/receive.py --receive-test
+```
+
+## 开发核对点
+
+[信令与媒体测试](duplex.py)使用两个 PJSIP 端点及模拟注册服务器。[信道编码](air.cpp)重新排列九个语音参数，生成 Golay 码和白化序列，再交织输出。原有录音解码器承担反向转换。每 20 ms 处理 160 个 8 kHz 单声道样本，每三个编码帧组成一个 DMR 语音突发。测试检查虚拟板收到的地址和语音载荷。合成音验证不能代替真实语音试听。
+
+[接听程序](subscriber.c)只产生提示音。[模拟呼叫策略](bridge.py)与[实验网关](radio.py)只用于隔离测试。没有将电话入口接入现役 DMR 服务。构建使用 [PJPROJECT](https://github.com/pjsip/pjproject/tree/bd4a7189d83d94237b6f42f3b8274664dbe6ff94)、[OpenDMR 编码器](https://github.com/hicaoc/softdmr/tree/895041b0f6270dfa941fdaf767b0b2357fe2fedc)、项目已固定的 MMDVM-Host 和 [AMBE 解码器](../../native/recording/README.md)。

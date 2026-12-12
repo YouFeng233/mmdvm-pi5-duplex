@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Stage only the fixed lab inventory. No accounts, contacts, live units or auto-start."""
+import argparse
+import hashlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = [
+    "scripts/test-rf-forwarding.py",
+    *("dashboard/dmr_dashboard/"+f for f in
+      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "settings.py")),
+    *("labs/sip/"+f for f in ("bridge.py", "duplex.py", "media.py", "peers.py",
+                             "radio.py", "registration.py", "test_menu.py", "selftest.sh",
+                             "test_policy.py", "receive.py")),
+]
+NATIVE = ("subscriber", "sip-peer", "templates", "pty.so", "air.so", "libdmr-audio.so")
+
+
+def stage(native, out):
+    files = {}
+    for name in SOURCES:
+        src = ROOT/name
+        if src.is_symlink():
+            raise ValueError(name)
+        files[name] = src.read_bytes().replace(b"\r\n",b"\n")
+    for name in NATIVE:
+        src = native/name
+        if src.is_symlink() or not src.is_file() or src.stat().st_size>16*1024**2:
+            raise ValueError(name)
+        data = src.read_bytes()
+        if not data.startswith(b"\x7fELF\x02\x01") or data[18:20]!=b"\xb7\0":
+            raise ValueError("Expected ARM64 Linux ELF: "+name)
+        files["sip-arm64/"+name] = data
+    files["SHA256SUMS"] = "".join(
+        f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name,data in sorted(files.items())
+    ).encode()
+    out.mkdir(parents=True, mode=0o755, exist_ok=False)
+    for name,data in files.items():
+        dest = out/name
+        dest.parent.mkdir(parents=True, mode=0o755, exist_ok=True)
+        dest.write_bytes(data)
+        dest.chmod(0o755 if name.endswith(".sh") or name.startswith("sip-arm64/") else 0o644)
+    print("Self-test staged, no services enabled", hashlib.sha256(files["SHA256SUMS"]).hexdigest())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    stage(args.native, args.out)

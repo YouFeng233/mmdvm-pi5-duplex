@@ -4,6 +4,8 @@ DMR Desk 面向 Raspberry Pi 5 和 BI7JTA 双工板。支持 BrandMeister、双�
 
 **[开发交接与下一步](docs/CODEX_HANDOFF.md)** · [安装与刷卡](docs/v0.1.0.md) · [Web 更新中心](docs/software-updates.md) · [录音操作与回退](docs/recording-operations.md)
 
+[SIP Lab 1 实验与复测](labs/sip/README.md) 已验证真实手机拨入、按键和回音。虚拟手台双向通话与组内应答只在隔离环境运行。真实线路与无线端尚未互通。
+
 ## 版本选择
 
 | 用途 | 发布物 | 适用范围 |

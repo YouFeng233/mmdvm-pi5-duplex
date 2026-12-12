@@ -62,6 +62,21 @@ install -d -m 755 "$root/opt/dmr-install/vendor"
 cp -a /project/vendor/oled-wheels "$root/opt/dmr-install/vendor/"
 cp /project/patches/host-dmr-only.patch "$root/opt/dmr-install/patches/"
 chroot "$root" /bin/sh /opt/dmr-install/install-rootfs.sh
+
+# Optional research component. The factory image never registers a phone line.
+if [ "${DMR_INCLUDE_SIP_LAB:-0}" = 1 ]; then
+  python3 -B /project/labs/sip/stage.py --native /project/build/sip-arm64 \
+    --out "$root/opt/dmr-sip-lab"
+  (cd "$root/opt/dmr-sip-lab" && sha256sum --check --quiet SHA256SUMS)
+  python3 - "$root/etc/dmr-image.json" <<'PY'
+import json,sys
+from pathlib import Path
+path=Path(sys.argv[1])
+manifest=json.loads(path.read_text())
+manifest["sip_lab"]={"mode":"manual-selftest","auto_start":False,"rf_bridge":False}
+path.write_text(json.dumps(manifest,indent=2)+"\n")
+PY
+fi
 rm "$root/usr/sbin/policy-rc.d" "$root/etc/resolv.conf"
 mv "$root/etc/resolv.conf.dmr-original" "$root/etc/resolv.conf"
 chroot "$root" dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > /output/packages.tsv
