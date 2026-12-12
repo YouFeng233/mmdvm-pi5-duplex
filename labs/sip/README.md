@@ -126,6 +126,7 @@ sudo env PYTHONPATH="$PWD/dashboard" python3 -B labs/sip/route_switch.py
 | `sudo sh labs/sip/selftest.sh inbound` | 两条时隙分别接听并传递语音，确认未发出外呼 INVITE |
 | `sudo sh labs/sip/selftest.sh linked` | 增加预设外呼、拒绝转接和连接故障恢复 |
 | `sudo env PYTHONPATH="$PWD/dashboard" python3 -B labs/sip/check_linked_units.py` | 在 Pi 上用不同的 systemd 动态用户运行过滤、线路与模拟设备，检查双时隙接听、续注册及释放 |
+| `sudo env PYTHONPATH="$PWD/dashboard" python3 -B labs/sip/check_linked_units.py --presets` | 使用隔离代理和虚构预设，在 TS1、TS2 各接听及拨出一次。检查两端解码音频、私呼目标、未配置预设、维护锁、禁止延迟补拨和两端挂断。 |
 
 实验覆盖配置 `linked-guard.conf`、`linked-line.conf` 依赖先完成本地路由配对，引用 `/opt/dmr-sip-lab/link`，不会随测试自动安装。两端从 `/etc/mmdvm-dmr/sip-policy` 读取相同的单行策略，`inbound-v1` 仅接听，`presets-v1` 允许预设外呼。只有后者的线路进程才加载 `linked-presets.conf`。重启后默认待机，注册成功不代表已开启电话无线端。实体手台首次应答的目标及误回原话组时的隔离仍须单独验证。
 

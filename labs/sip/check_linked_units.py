@@ -11,7 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
-from dmr_dashboard.sip_plan import PHONE, RING_GROUP, REPLY, HANGUP
+from dmr_dashboard.sip_plan import PHONE, PRESET_FILE, PRESETS, RING_GROUP, REPLY, HANGUP
 from dmr_dashboard.sip_route import bridge_config
 from peers import isolated
 from voice_link import LINE, RADIO, TRIAL_SECONDS
@@ -21,7 +21,7 @@ PEERS = "dmr-voice-peers"
 FIRST, SECOND = 1000021, 1000999
 
 
-def peer(trial):
+def peer(trial, presets=False):
     isolated()
     from air_frames import encode
     from check_profile_bridge import LoopbackProxy
@@ -55,6 +55,35 @@ def peer(trial):
         def wait(seconds):
             deadline = monotonic()+seconds
             until(lambda:monotonic()>=deadline,seconds+2)
+
+        def check_return_audio(slot,user,alias):
+            from media import Decoder
+            from peers import DECODER
+            from radio import decode_for_check
+            station.board.clear()
+            for i in range(60):
+                mobile.feed(test_tone(i,730))
+                wait(.019)
+            wait(1.6)
+            active = False
+            loud = 0
+            with Decoder(DECODER) as decoder:
+                for raw in station.board:
+                    if raw[2] not in (0x18,0x1a):
+                        continue
+                    lc,voice = decode_for_check(raw[4:37])
+                    if lc is not None:
+                        assert raw[2] == (0x18 if slot==1 else 0x1a)
+                        assert lc == dict(source=alias,target=user,private=True)
+                        active = True
+                    elif active and raw[2] == (0x18 if slot==1 else 0x1a):
+                        for offset in (0,9,18):
+                            samples,meta = decoder.frame(voice[offset:offset+9])
+                            if not meta["erased"] and max(map(abs,unpack("<160h",samples)))>500:
+                                loud += 1
+            assert loud >= 30, (slot,loud)
+            assert not station.uplink
+            print("TS",slot,"decoded non-silent private return frames",loud,flush=True)
 
         (runtime/"proxy").touch()
         until(lambda:station.registered and reg.registered=={"line-auth","mobile"},30)
@@ -95,17 +124,56 @@ def peer(trial):
             press(station,wait,REPLY,slot=slot,source=user,payload=speech)
             wait(.4)
             assert sum(max(map(abs,unpack("<160h",x)))>500 for x in mobile.samples)>=20
+            if presets:
+                check_return_audio(slot,user,REPLY)
             press(station,wait,HANGUP,slot=slot,source=user)
             until(lambda:"ended" in mobile.events)
             assert not station.uplink and not reg.released
             wait(1.6)
         wait(8.1)
         mobile.events.clear()
-        press(station,wait,PHONE,source=FIRST,slot=1)
-        wait(.5)
-        assert not reg.challenge.challenged and "incoming" not in mobile.events
-        assert not station.uplink and not reg.released
-        print("Distinct service users: two inbound pickups and audio, no outgoing INVITE, no public traffic")
+        if presets:
+            press(station,wait,PRESETS[1],source=FIRST,slot=1)
+            wait(.8)
+            assert not reg.challenge.challenged and not station.uplink
+            (runtime/"lock-request").touch()
+            until(lambda:(runtime/"locked").exists())
+            press(station,wait,PHONE,source=FIRST,slot=1)
+            wait(.8)
+            assert not reg.challenge.challenged and "incoming" not in mobile.events
+            (runtime/"attempted").touch()
+            until(lambda:(runtime/"released").exists())
+            wait(3)
+            assert not reg.challenge.challenged and "incoming" not in mobile.events
+            for slot,user in ((1,FIRST),(2,SECOND)):
+                mobile.events.clear()
+                press(station,wait,PHONE,source=user,slot=slot)
+                until(lambda:"incoming" in mobile.events)
+                assert "recipient:first" in mobile.events
+                assert len(reg.challenge.authenticated)==slot
+                assert reg.challenge.challenged==reg.challenge.authenticated
+                mobile.send("A")
+                until(lambda:"connected" in mobile.events)
+                wait(.95)
+                mobile.samples.clear()
+                press(station,wait,PHONE,payload=speech,source=user,slot=slot)
+                wait(.4)
+                assert sum(max(map(abs,unpack("<160h",x)))>500 for x in mobile.samples)>=20
+                check_return_audio(slot,user,PHONE)
+                if slot==1:
+                    mobile.send("H")
+                else:
+                    press(station,wait,HANGUP,slot=slot,source=user)
+                until(lambda:"ended" in mobile.events)
+                assert not station.uplink and not reg.released
+                wait(8.1)
+            print("Only the configured preset reached the isolated proxy on both slots, no deferred dial")
+        else:
+            press(station,wait,PHONE,source=FIRST,slot=1)
+            wait(.5)
+            assert not reg.challenge.challenged and "incoming" not in mobile.events
+            assert not station.uplink and not reg.released
+            print("Distinct service users: two inbound pickups and audio, no outgoing INVITE, no public traffic")
         if trial:
             print("Both default TG replies suppressed, group and private pickup verified",flush=True)
             (runtime/"checked").touch()
@@ -134,7 +202,9 @@ def peer(trial):
         until(lambda:reg.released=={"line-auth"},20)
 
 
-def run(trial=False):
+def run(trial=False, presets=False):
+    if trial and presets:
+        raise ValueError('Trial cannot originate calls')
     if os.geteuid()!=0 or not __debug__:
         raise RuntimeError("Use the staged service verification")
     subprocess.run(["sha256sum","--check","--quiet","SHA256SUMS"],cwd=BASE,check=True)
@@ -154,6 +224,9 @@ def run(trial=False):
                      "SetCredential=bridge.json:"+json.dumps(bridge_config(SECOND,[FIRST,SECOND]),separators=(",",":"))]
         if trial:
             snapshots[1] = r"SetCredential=sip-policy:trial-v1\n"
+
+        if presets:
+            snapshots[1] = r"SetCredential=sip-policy:presets-v1\n"
 
         def options(unit, namespace):
             cmd = [*common,"--unit="+unit,"-p","RuntimeDirectory="+unit,
@@ -188,7 +261,7 @@ def run(trial=False):
         namespace = Path(f"/proc/{pid(radio)}/ns/net")
         assert not namespace.samefile("/proc/self/ns/net")
         process = subprocess.Popen(options(PEERS,namespace)+["--wait","--pipe",
-                    "/usr/bin/python3","-B","-u","labs/sip/check_linked_units.py","--trial-peers" if trial else "--peers"])
+                    "/usr/bin/python3","-B","-u","labs/sip/check_linked_units.py","--trial-peers" if trial else "--preset-peers" if presets else "--peers"])
         stack.callback(process.wait,timeout=10)
         stack.callback(subprocess.run,["systemctl","stop",PEERS],capture_output=True,timeout=20)
         wait(lambda:(directory/"proxy").exists())
@@ -197,6 +270,8 @@ def run(trial=False):
         stack.callback(lock_path.unlink)
         lock_path.chmod(0o600)
         extra = ["-p","OpenFile="+str(lock_path)+":trial-maintenance:read-only"]
+        if presets:
+            extra += ["-p","SetCredential="+PRESET_FILE+":"+json.dumps({str(PHONE):"0491570006"})]
         start(line,options(line,namespace)+extra+[
             "-p",r"SetCredential=sip-line:profile-v1\nisolated-test-fixture\n127.0.0.1\n15066\nudp\nradio\nline-auth\nvoice.invalid\n",
             "/usr/bin/python3","-B","labs/sip/linked_line.py","--service"])
@@ -228,30 +303,38 @@ def run(trial=False):
         from dmr_dashboard.sip_panel import bridge_status
         tmp = Path(stack.enter_context(TemporaryDirectory()))
         policy = tmp/"sip-policy"
-        mode = "trial-v1" if trial else "inbound-v1"
+        mode = "trial-v1" if trial else "presets-v1" if presets else "inbound-v1"
         policy.write_text(mode+"\n")
         def panel():
             return bridge_status(state.parent,Path("/run")/radio,policy,state.read_text().strip(),"paired")
         wait(lambda:panel()["active"] is True,5)
-        assert panel()["mode"] == mode and not panel()["outbound"]
+        assert panel()["mode"] == mode and panel()["outbound"] is presets
         if not trial:
             # Registration and standby must not block settings writes.
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             fcntl.flock(lock,fcntl.LOCK_UN)
         (directory/"armed").touch(exist_ok=False)
         if not trial:
-            for slot in (1,2):
+            for index in range(4 if presets else 2):
+                if index==2:
+                    wait(lambda:(directory/"lock-request").exists(),25)
+                    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    (directory/"locked").touch()
+                    wait(lambda:(directory/"attempted").exists(),8)
+                    fcntl.flock(lock,fcntl.LOCK_UN)
+                    wait(lambda:state.read_text().strip()=="armed",8)
+                    (directory/"released").touch()
                 wait(lambda:state.read_text().strip()=="in-call",25)
                 try:
                     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
                 except BlockingIOError:
                     pass
                 else:
-                    raise AssertionError("Unprotected incoming call")
+                    raise AssertionError("Unprotected call")
                 wait(lambda:state.read_text().strip()=="armed",20)
                 fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
                 fcntl.flock(lock,fcntl.LOCK_UN)
-            print("Both calls excluded maintenance and returned the lock in standby")
+            print("All calls excluded maintenance and returned the lock in standby")
         if trial:
             try:
                 fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -298,8 +381,10 @@ def run(trial=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] in (["--peers"],["--trial-peers"]):
-        peer(sys.argv[1]=="--trial-peers")
+    if sys.argv[1:] in (["--peers"],["--trial-peers"],["--preset-peers"]):
+        peer(sys.argv[1]=="--trial-peers",sys.argv[1]=="--preset-peers")
+    elif sys.argv[1:] == ["--presets"]:
+        run(presets=True)
     elif sys.argv[1:] == ["--trial"]:
         run(trial=True)
     elif len(sys.argv)==1:
