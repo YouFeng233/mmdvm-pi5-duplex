@@ -10,7 +10,7 @@
 
 Preview13/14 提供早期独立应用更新器、签名索引和 `/settings/updates`；v0.1.0 新运行时扩展本地上传、配套原生核心和同大版本系统维护，更新保留设置和Web管理员。保留先前的双工板运行中断连检测、Caller清理和实验核心v4修复，未在现场机器替换原生核心。
 
-**开发版 [v0.1.2-dev.9](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.2-dev.9)** 需要更新运行时 schema 2。通过[共用管理页头](docs/admin-navigation.md)可直接切换设置、通话记录、录音、监控、更新和电源页面，支持电脑和手机。[本地 Netdata](docs/netdata.md) 复用管理员登录，已在 Pi 5 验证 v3 图表时间和字体。[整机重启](docs/power-management.md) 有二次确认和忙时保护。可选录音组件支持双时隙分段、网页回放、容量与保留期策略及可选 NFS 归档。
+**开发版 [v0.1.2-dev.10](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.2-dev.10)** 需要更新运行时 schema 2。管理员登录后，通过[共用管理页头](docs/admin-navigation.md)可直接切换设置、通话记录、录音、监控、更新和电源页面，支持电脑和手机。未登录时隐藏全部六个管理入口。[本地 Netdata](docs/netdata.md) 复用管理员登录，已在 Pi 5 验证 v3 图表时间和字体。[整机重启](docs/power-management.md) 有二次确认和忙时保护。可选录音组件支持双时隙分段、网页回放、容量与保留期策略及可选 NFS 归档。
 
 [配置、启停与回退](docs/recording-operations.md) · [现场验收范围](docs/validation/goal-acceptance-status.md) · [Pi 5 录音开销与转发对照](docs/validation/recording-pi-paired.md)
 

@@ -115,3 +115,9 @@ body.settings-view{height:auto;min-height:100dvh;display:block;overflow:auto}.se
   .settings-view .admin-header, .settings-view .settings-page #settings-status {position: static}
   .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 8px}
 }
+
+/* Guests can sign in without seeing the inactive tool panels underneath. */
+.admin-guest #recording-config-form,
+.admin-guest #power-prepare,
+.admin-guest #recording-archive-status,
+.admin-guest .recordings-page > section + section {display: none}

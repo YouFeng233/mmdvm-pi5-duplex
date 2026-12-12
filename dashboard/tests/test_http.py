@@ -103,13 +103,17 @@ class HTTPTests(unittest.TestCase):
                 if tag == 'nav':
                     self.nav = False
 
+        account = {'username': 'admin', 'password': 'A-long-test-password'}
+        self.request('POST', '/api/bootstrap', account)
+        _, headers, body = self.request('POST', '/api/login', account)
+        cookie = {'Cookie': headers['Set-Cookie'].split(';')[0]}
         pages = ['/settings', '/recordings', '/settings/recording', '/monitor/',
                  '/settings/updates', '/settings/power']
         for route in pages:
             if route == '/monitor/':
                 continue  # Netdata runs in its own tab.
             for suffix in ('', '/?lang=en'):
-                status, _, data = self.request('GET', route + suffix)
+                status, _, data = self.request('GET', route + suffix, headers=cookie)
                 self.assertEqual(status, 200)
                 header = data.decode().split('</header>')[0]
                 menu = Menu()
@@ -123,11 +127,45 @@ class HTTPTests(unittest.TestCase):
                 self.assertEqual(header.count('id="language-select"'), 1)
                 self.assertNotIn('<button', header)
         for route in ('/setup', '/setup/', '/dashboard', '/screen'):
-            status, _, data = self.request('GET', route)
+            status, _, data = self.request('GET', route, headers=cookie)
             self.assertEqual(status, 200)
             self.assertNotIn(b'id="admin-nav"', data)
         self.assertEqual(self.request('GET', '/settings//')[0], 404)
         self.assertEqual(self.request('GET', '/admin-header.html')[0], 404)
+
+    def test_guest_logout_and_expired_sessions_never_receive_admin_links(self):
+        routes = ('/settings', '/recordings', '/settings/recording', '/settings/updates', '/settings/power')
+
+        def guest_pages(credentials=None):
+            for route in routes:
+                status, headers, page = self.request('GET', route + '/?lang=en', headers=credentials)
+                self.assertEqual(status, 200)
+                self.assertEqual(headers['Cache-Control'], 'no-store')
+                header = page.split(b'</header>')[0]
+                self.assertIn(b'href="/dashboard"', header)
+                self.assertIn(b'id="language-select"', header)
+                self.assertNotIn(b'id="admin-nav"', page)
+                self.assertIn(b'<main class="admin-guest">', page)
+                for link in (*routes, '/monitor/'):
+                    self.assertNotIn(('href="' + link + '"').encode(), header)
+
+        guest_pages()
+        guest_pages({'Cookie': 'dmr_session=invalid'})
+        account = {'username': 'admin', 'password': 'A-long-test-password'}
+        self.request('POST', '/api/bootstrap', account)
+        _, headers, body = self.request('POST', '/api/login', account)
+        cookie = {'Cookie': headers['Set-Cookie'].split(';')[0]}
+        self.assertIn(b'id="admin-nav"', self.request('GET', '/settings', headers=cookie)[2])
+        self.assertEqual(self.request('POST', '/api/logout', {}, headers={
+            **cookie, 'X-DMR-CSRF': json.loads(body)['csrf']})[0], 200)
+        guest_pages(cookie)
+        _, headers, _ = self.request('POST', '/api/login', account)
+        fresh = {'Cookie': headers['Set-Cookie'].split(';')[0]}
+        now = self.auth.clock()
+        self.auth.clock = lambda: now + 1801
+        guest_pages(fresh)
+        self.assertEqual(self.request('GET', '/admin-nav.html')[0], 404)
+        self.assertEqual(self.request('GET', '/admin-session.js')[0], 200)
 
     def test_power_requires_admin_csrf_and_trusted_origin(self):
         self.assertEqual(self.request('GET','/settings/power')[0],200)

@@ -8,7 +8,10 @@ async function api(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
  try{
   const response=await fetch(url,{cache:'no-store',signal:abort.signal});
-  if(response.status===401||response.ok)$('admin-login').hidden=response.status!==401;
+  if(response.status===401||response.ok){
+   DMRSession.sync(response.ok);
+   $('admin-login').hidden=response.ok;
+  }
   const value=await response.json();
   if(!response.ok)throw new Error(t(value.error||'录音服务暂不可用'));
   return value;

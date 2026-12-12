@@ -8,7 +8,13 @@
  const phaseText={queued:"等待维护任务启动",preparing:"正在准备与备份",prepared:"候选版本已准备",activated:"正在检查新版本",committed:"正在完成更新",recovering:"正在恢复程序",unknown:"状态暂不可用"};
  function later(){clearTimeout(timer);timer=setTimeout(refresh,5000);}
  function unavailable(){online=false;$("install-release").disabled=true;$("fetch-release").disabled=true;set("update-message",t("暂时无法连接本机服务，正在自动重试…"));later();}
- function loggedOut(){clearTimeout(timer);csrf="";online=false;$("update-login").hidden=false;$("update-content").hidden=true;set("update-message",t(maintenanceSeen?"维护期间服务已重启，请重新登录查看结果。":"请先登录管理员"));}
+ function showLogin(){clearTimeout(timer);csrf="";online=false;$("update-login").hidden=false;$("update-content").hidden=true;set("update-message",t(maintenanceSeen?"维护期间服务已重启，请重新登录查看结果。":"请先登录管理员"));}
+ function loggedOut(){if(DMRSession.sync(false))showLogin();}
+ DMRSession.onLogout(()=>{
+  if(!maintenanceSeen)return false;
+  showLogin();
+  return true;
+ });
  function render(data){
   if(data.state==="maintaining")maintenanceSeen=true;
   online=true;$("update-login").hidden=true;$("update-content").hidden=false;
@@ -49,7 +55,7 @@
   set("last-update",result?(result.version?result.version+" · ":"")+t(result.installed?"安装已完成":result.kept_committed_program?"恢复已完成，保留新版本":"恢复已完成，使用旧版本"):t("暂无维护记录"));
  }
  async function session(){
-  try{const response=await fetch("/api/session",{cache:"no-store"});if(!response.ok)throw Error();const info=await response.json();if(!info.authenticated){loggedOut();return false;}csrf=info.csrf||"";return true;}
+  try{const response=await fetch("/api/session",{cache:"no-store"});if(!response.ok)throw Error();const info=await response.json();if(!info.authenticated){loggedOut();return false;}if(!DMRSession.sync(true))return false;csrf=info.csrf||"";return true;}
   catch{unavailable();return false;}
  }
  async function refresh(){

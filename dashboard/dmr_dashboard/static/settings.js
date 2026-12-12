@@ -6,24 +6,26 @@ let setupStep=0,appliedCountry="",wifiJoined=false,deviceConfigured=false,contac
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v};
 async function session(){
- try{const r=await fetch("/api/session");const info=await r.json();setup=info.setup_required;csrf=info.csrf||"";if(!info.authenticated)$("#privacy-key").value="";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;
- text("#login-submit",setup?t("创建 Web 管理员"):t("登录"));text("#auth-note",setup?t("首次使用：创建 Web 管理员，密码至少 12 个字符。系统 SSH 账号保持不变。"):t("修改配置需要管理员验证，主页无需登录。"));
- if(setupRoute&&!info.authenticated)showSetupStep(0);
+ try{const r=await fetch("/api/session");if(!r.ok)throw Error();const info=await r.json();
  if(info.authenticated&&!setupRoute){
   const destinations=new Map([["updates","/settings/updates"],["power","/settings/power"],
    ["recording","/settings/recording"],["recordings","/recordings"]]);
   const next=destinations.get(new URLSearchParams(location.search).get("next"));
   if(next){location.replace(next);return;}
  }
+ if(!DMRSession.sync(info.authenticated===true))return;
+ setup=info.setup_required;csrf=info.csrf||"";if(!info.authenticated)$("#privacy-key").value="";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;
+ text("#login-submit",setup?t("创建 Web 管理员"):t("登录"));text("#auth-note",setup?t("首次使用：创建 Web 管理员，密码至少 12 个字符。系统 SSH 账号保持不变。"):t("修改配置需要管理员验证，主页无需登录。"));
+ if(setupRoute&&!info.authenticated)showSetupStep(0);
  if(info.authenticated){await loadSettings();await diagnostics();await Promise.all([loadWifi(),loadContacts(),loadPrivacy()]);}}
  catch{text("#auth-error",t("无法读取登录状态"))}
 }
-$("#login-form").addEventListener("submit",async event=>{event.preventDefault();text("#auth-error","");try{const body={username:$("#username").value,password:$("#password").value};if(setup)await api("/api/bootstrap",body);await api("/api/login",body);$("#password").value="";await session();}catch(error){text("#auth-error",error.message)}});
-$("#logout").addEventListener("click",async()=>{try{await api("/api/logout",{});await session();}catch(error){text("#settings-error",error.message)}});
+$("#login-form").addEventListener("submit",async event=>{event.preventDefault();text("#auth-error","");try{const body={username:$("#username").value,password:$("#password").value};if(setup)await api("/api/bootstrap",body);await api("/api/login",body);$("#password").value="";DMRSession.notify();await session();}catch(error){text("#auth-error",error.message)}});
+$("#logout").addEventListener("click",async()=>{try{await api("/api/logout",{});DMRSession.notify();location.replace("/settings");}catch(error){text("#settings-error",error.message)}});
 function savedPassword(saved){text("#password-state",saved?t("✓ 热点密码已保存，留空保留；不会回显明文。"):t("尚未保存热点密码"));$("[name=hotspot_password]").placeholder=saved?t("已保存，留空保留"):t("输入 BrandMeister SelfCare 的 Hotspot Security 密码");}
 async function loadMasters(){
  const form=$("#settings-form");savedMaster=form.elements.master.value;
- try{const r=await fetch("/api/masters");if(!r.ok)throw Error();const data=await r.json();masters=data.masters||[];masters.sort((a,b)=>(a.latency_ms??Infinity)-(b.latency_ms??Infinity)||a.id-b.id);
+ try{const r=await fetch("/api/masters");if(r.status===401)DMRSession.sync(false);if(!r.ok)throw Error();const data=await r.json();masters=data.masters||[];masters.sort((a,b)=>(a.latency_ms??Infinity)-(b.latency_ms??Infinity)||a.id-b.id);
  const select=$("#master-select");select.replaceChildren();let selected=false;
  for(const master of masters){const opt=document.createElement("option");opt.value=master.host;opt.textContent="BM "+master.id+" · "+master.country+" · "+(master.latency_ms!=null?master.latency_ms+" ms":master.probe==="no_reply"?t("ICMP 未响应"):master.probe==="unavailable"?t("无法测量"):t("正在测量"));if([master.host,master.address].includes(savedMaster)){opt.selected=true;selected=true;opt.value=savedMaster;}select.append(opt);}
  const custom=document.createElement("option");custom.value="custom";custom.textContent=t("自定义服务器");custom.selected=!selected;select.append(custom);
@@ -45,11 +47,11 @@ async function diagnostics(){
 $("#refresh-diagnostics").addEventListener("click",async()=>{await diagnostics();try{const r=await fetch("/api/settings");const d=await r.json();text("#diag-uart",d.uart_present?t("设备存在（尚不代表板卡通信成功）"):t("串口设备不存在"));}catch{}});
 setInterval(()=>{if(!$("#admin-content").hidden)diagnostics();},5000);
 setInterval(()=>{if(!$("#admin-content").hidden)loadMasters();},30000);
-async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-DMR-CSRF":csrf},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(t(data.error||"请求失败"));return data}
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-DMR-CSRF":csrf},body:JSON.stringify(body)});if(r.status===401)DMRSession.sync(false);const data=await r.json();if(!r.ok)throw Error(t(data.error||"请求失败"));return data}
 async function loadSettings(){
  const form=$("#settings-form");$("#save-settings").disabled=true;text("#settings-error","");
  try{
-  const response=await fetch("/api/settings");const data=await response.json();
+  const response=await fetch("/api/settings");if(response.status===401)DMRSession.sync(false);const data=await response.json();
   if(!response.ok||!data.ok)throw Error(t(data.error||"读取配置失败"));
   deviceConfigured=data.configured===true;
   if(!setupRoute&&data.configured===false){location.replace("/setup");return;}

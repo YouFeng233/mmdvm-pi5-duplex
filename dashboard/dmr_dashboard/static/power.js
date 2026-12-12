@@ -10,10 +10,17 @@
   try{
    const response=await fetch(path,{method:data?'POST':'GET',cache:'no-store',headers:data?{'Content-Type':'application/json','X-DMR-CSRF':csrf}:{},body:data?JSON.stringify(data):undefined,signal:abort.signal});
    let value;try{value=await response.json();}catch{throw new Error(t('设备暂时不可用'));}
+   if(response.status===401)DMRSession.sync(false);
    if(!response.ok){const error=new Error(t(value.error||'操作未完成'));error.httpStatus=response.status;throw error;}
    return value;
   }finally{clearTimeout(timeout);}
  }
+ DMRSession.onLogout(()=>{
+  if(!saved()&&!finished)return false;
+  $('admin-login').hidden=false;
+  $('power-prepare').disabled=true;
+  return true;
+ });
  function later(){clearTimeout(timer);if(!document.hidden&&!finished)timer=setTimeout(refresh,saved()?1500:5000);}
  async function recovery(){
   const receipt=saved();
@@ -31,13 +38,15 @@
    if(saved()!==receipt)return;
    if(error.httpStatus===400){store('');finished=true;message(error.message);}
    else message('正在重启树莓派，等待设备恢复…');
-  }
+  }finally{if(finished)DMRSession.recheck();}
  }
  async function refresh(){
   if(saved()){await recovery();later();return;}
   if(busy){later();return;}
   try{
-   const session=await api('/api/session');$('admin-login').hidden=session.authenticated;
+   const session=await api('/api/session');
+   if(!DMRSession.sync(session.authenticated===true))return;
+   $('admin-login').hidden=session.authenticated;
    if(!session.authenticated){message('请先登录管理员');$('power-prepare').disabled=true;return;}
    csrf=session.csrf;
    const value=await api('/api/power');$('power-prepare').disabled=!value.can_prepare;

@@ -143,16 +143,18 @@ ADMIN_PAGES = {
 }
 
 
-def admin_page(route, controller):
-    """Render the common page header using only the fixed route table."""
+def admin_page(route, controller, *, authenticated):
+    """Guest responses and the setup wizard never contain the admin links."""
     page = (STATIC / ADMIN_PAGES[route]).read_text(encoding="utf-8")
     header = (STATIC / "admin-header.html").read_text(encoding="utf-8")
-    if route == "/setup":
-        # Keep the user in the initial setup wizard until configuration is complete.
-        header = header.partition("<nav ")[0] + header.partition("</nav>")[2]
-    else:
+    menu = ""
+    if authenticated and route != "/setup":
+        menu = (STATIC / "admin-nav.html").read_text(encoding="utf-8")
         link = f'href="{route}"'
-        header = header.replace(link, link + ' aria-current="page"', 1)
+        menu = menu.replace(link, link + ' aria-current="page"', 1)
+    if not authenticated:
+        page = page.replace("<main>", '<main class="admin-guest">', 1)
+    header = header.replace("<!-- admin-nav -->", menu, 1)
     return localize_page(page.replace("<!-- admin-header -->", header, 1), controller)
 
 
@@ -235,7 +237,8 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 return self.json_response(masters.snapshot() if masters else {"masters": [], "updated": None, "measuring": False})
             route = path.removesuffix("/")
             if route in ADMIN_PAGES:
-                page = admin_page(route, controller)
+                authenticated = bool(auth and auth.session(self.cookie_token()))
+                page = admin_page(route, controller, authenticated=authenticated)
                 return self.send_data(page.encode(), "text/html; charset=utf-8")
             if path == "/api/settings":
                 if auth is None or not auth.session(self.cookie_token()):
@@ -259,7 +262,7 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 file=STATIC/path.lstrip("/")
                 if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
                 self.send_error(404);return
-            assets = {"/recording-archive.js":"recording-archive.js","/recording-settings.js":"recording-settings.js","/recordings.js":"recordings.js","/recordings.css":"recordings.css","/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
+            assets = {"/admin-session.js":"admin-session.js","/recording-archive.js":"recording-archive.js","/recording-settings.js":"recording-settings.js","/recordings.js":"recordings.js","/recordings.css":"recordings.css","/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)
                 return

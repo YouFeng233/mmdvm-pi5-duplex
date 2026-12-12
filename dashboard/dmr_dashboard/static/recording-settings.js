@@ -7,6 +7,7 @@ async function api(path,data){
  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),data?70000:8000);
  try{
   const response=await fetch(path,{method:data?'POST':'GET',cache:'no-store',headers:data?{'Content-Type':'application/json','X-DMR-CSRF':csrf}:{},body:data?JSON.stringify(data):undefined,signal:abort.signal});
+  if(response.status===401)DMRSession.sync(false);
   const value=await response.json();
   if(!response.ok||value.ok===false){const error=new Error(t(value.error||'录音设置未完成'));error.confirmed=true;throw error;}
   return value;
@@ -55,6 +56,7 @@ async function refresh(){
  clearTimeout(timer);
  try{
   const session=await api('/api/session');
+  if(!DMRSession.sync(session.authenticated===true))return;
   $('admin-login').hidden=session.authenticated;
   if(!session.authenticated){message('recording-config-status','请先登录管理员');$('recording-config-fields').disabled=true;return;}
   csrf=session.csrf;
