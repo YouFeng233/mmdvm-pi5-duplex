@@ -47,6 +47,13 @@ def test_tone(index, hz):
                                   for i in range(index*160, index*160+160)))
 
 
+def retry_tone(index):
+    """Descending pair after a group PTT failed to reach the phone."""
+    if 10 <= index < 17:
+        return bytes(PCM_SIZE)
+    return test_tone(index, 980 if index < 10 else 470)
+
+
 def ring(index):
     """Two short, distinct bursts with silence between. No caller speech."""
     i = index % 90

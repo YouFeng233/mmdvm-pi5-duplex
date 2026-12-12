@@ -3,13 +3,14 @@
 from collections import deque
 from time import monotonic
 
-from media import Decoder, Encoder, SILENCE, test_tone
+from media import Decoder, Encoder, SILENCE, retry_tone, test_tone
 
 
 class CallEngine:
     def __init__(self, stack, radio, phone, policy, prompt, encoder, decoder, dual):
         self.radio, self.phone, self.policy = radio, phone, policy
         self.signal = prompt
+        self.retry = None
         self.contacts = getattr(radio, "contacts", None)
         self.encoder, self.decoder = encoder, decoder
         self.dual = dual
@@ -83,6 +84,15 @@ class CallEngine:
             elif action == "route":
                 self.flush()
                 self.phone.route(value, False, self.policy.alias)
+            elif action == "retry_cue":
+                # Only the currently selected private route may receive this cue.
+                if self.dual and self.policy.state == "connected" and not self.policy.ptt:
+                    if self.retry is None:
+                        from air_frames import encode
+                        self.retry = encode(map(retry_tone,range(27)))
+                    self.flush()
+                    self.queue.extend(self.retry[i:i+27] for i in range(0,len(self.retry),27))
+                    self.queue.append(None)
             elif action == "private_cue":
                 if not self.transmitting and not self.queue:
                     # Short connect tone, then silent private bursts during long pauses.

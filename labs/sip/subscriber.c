@@ -230,6 +230,11 @@ static void handle_command(void) {
     }
 }
 
+/* An established peer may not request a new outgoing target via REFER. */
+static void reject_transfer(pjsua_call_id id, const pj_str_t *dst, pjsip_status_code *code) {
+    *code=PJSIP_SC_FORBIDDEN;
+}
+
 /* A redirect must never turn a preset into a call to a different destination. */
 static pjsip_redirect_op reject_redirect(pjsua_call_id id, const pjsip_uri *target,
                                          const pjsip_event *event_data) {
@@ -328,6 +333,7 @@ int main(int argc,char **argv) {
     cfg.cb.on_call_media_state=media_state;
     cfg.cb.on_dtmf_digit=keypress;
     cfg.cb.on_call_redirected=reject_redirect;
+    cfg.cb.on_call_transfer_request=reject_transfer;
     cfg.max_calls=1;
     pjsua_logging_config log;
     pjsua_logging_config_default(&log);

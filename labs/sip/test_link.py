@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 from call_engine import CallEngine
 from local_path import Link, LocalPath
-from pickup import Pickup
+from pickup import Pickup, REPLY
 from test_pickup import A, B, PHONE, HANG, reply
 
 
@@ -53,7 +53,7 @@ class FailureTest(unittest.TestCase):
         self.policy.selected = A
         self.policy.endpoint = "mobile"
         self.policy.slot = 1
-        self.policy.alias = PHONE
+        self.policy.alias = REPLY
         self.policy.state = "connected"
         self.policy.deadline = 200
         self.radio = SimpleNamespace(proc=Mock(),pump=Mock(),events=[],samples=[],send=Mock())
@@ -97,6 +97,61 @@ class FailureTest(unittest.TestCase):
             self.assertGreaterEqual(self.policy.quiet_until,now+.35)
             self.assertEqual(self.policy.refresh,now+2)
         self.assertFalse(self.path.uplink)
+
+    def test_one_private_retry_on_release_only(self):
+        for target in (91,16000095):
+            self.policy.events.clear()
+            for now,raw in zip((1,1.1,1.2),reply(1,A,target,target)):
+                self.assertFalse(self.path.forward(raw,True,now))
+                self.policy.tick(now)
+            self.policy.tick(1.5)
+            self.assertEqual(self.policy.events,[("silence",None)])
+            self.policy.tick(1.56)
+            self.policy.tick(1.9)
+            self.assertEqual(self.policy.events,[("silence",None),("retry_cue",None)])
+            self.assertEqual((self.policy.selected,self.policy.slot),(A,1))
+
+    def test_lost_terminator_and_call_ended(self):
+        header,voice,_ = reply(1,A,25,91)
+        for raw in (header,voice):
+            self.assertFalse(self.path.forward(raw,True,1))
+        self.policy.tick(1.6)
+        self.assertIsNotNone(self.policy.retry_at)
+        self.policy.tick(1.7)
+        self.assertIn(("retry_cue",None),self.policy.events)
+        self.policy.events.clear()
+        self.path.forward(header,True,2)
+        self.policy.sip("mobile","ended",2.2)
+        self.policy.tick(3)
+        self.assertIsNone(self.policy.retry_at)
+        self.assertNotIn(("retry_cue",None),self.policy.events)
+
+    def test_other_member_or_other_slot_cannot_trigger_retry(self):
+        for slot,user in ((1,B),(2,A)):
+            for raw in reply(slot,user,32,91):
+                self.path.forward(raw,True,1)
+        self.assertIsNone(self.policy.retry_at)
+
+    def test_new_private_ptt_cancels_pending_tone(self):
+        from unittest.mock import patch
+        for raw in reply(1,A,91,91):
+            self.path.forward(raw,True,1)
+        self.assertIsNotNone(self.policy.retry_at)
+        with patch("bridge.clear_lc",return_value=dict(source=A,target=REPLY,private=True)):
+            self.policy.rf(next(reply(1,A,42,REPLY,True)),1.2)
+        self.policy.tick(1.4)
+        self.assertTrue(self.policy.ptt)
+        self.assertIsNone(self.policy.retry_at)
+        self.assertNotIn(("retry_cue",None),self.policy.events)
+
+    def test_disconnect_drops_pending_tone(self):
+        for raw in reply(1,A,91,91):
+            self.path.forward(raw,True,1)
+        self.assertIsNotNone(self.policy.retry_at)
+        self.engine.disconnect(1.2,sip_alive=False)
+        self.policy.tick(1.5)
+        self.assertFalse(self.policy.events or self.engine.queue)
+        self.assertIsNone(self.policy.retry_at)
 
     def test_public_tail_cannot_follow_fresh_stream(self):
         public = list(reply(1,A,1,91))

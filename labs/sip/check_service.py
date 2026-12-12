@@ -125,6 +125,16 @@ def run(*,profile_test=False):
         mobile.send("A")
         until(lambda:"connected" in mobile.events)
         wait(.95)
+        if profile_test:
+            reg.transfer()
+            until(lambda:reg.transfer_status is not None)
+            assert reg.transfer_status==403, reg.transfer_status
+            assert "ended" not in mobile.events and len(reg.challenge.challenged)==1
+            mobile.samples.clear()
+            press(station,wait,PHONE,payload=speech,source=second,slot=2)
+            wait(.4)
+            assert sum(max(map(abs,struct.unpack("<160h",x)))>500 for x in mobile.samples)>=20
+            print("In-dialog REFER refused with 403; original private audio continues")
         mobile.send("H")
         until(lambda:ready() and "ended" in mobile.events)
         assert not station.uplink and not reg.released

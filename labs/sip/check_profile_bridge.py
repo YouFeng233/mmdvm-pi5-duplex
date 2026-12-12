@@ -59,6 +59,23 @@ class LoopbackProxy(Registrar):
         isolated()
         super().__init__(stack,15066)
         self.challenge = Challenge()
+        self.dialog = None
+        self.transfer_status = None
+
+    def transfer(self):
+        # The simulated phone asks the connected line to call another contact.
+        # Use the existing call's tags. Never route outside this test namespace.
+        h = self.dialog
+        assert h and h["call-id"] in self.challenge.authenticated
+        msg = "\r\n".join([
+            f"REFER sip:radio@{LOCAL}:5060 SIP/2.0",
+            f"Via: SIP/2.0/UDP {LOCAL}:{self.port};branch=z9hG4bK-transfer-test;rport",
+            "Max-Forwards: 1", "From: "+h["to"], "To: "+h["from"],
+            "Call-ID: "+h["call-id"], "CSeq: 1 REFER",
+            f"Contact: <sip:mobile@{LOCAL}:15062>",
+            f"Refer-To: <sip:0491570156@{LOCAL}:15062>",
+            "Content-Length: 0","",""])
+        self.sock.sendto(msg.encode(),(LOCAL,5060))
 
     def other(self,data,addr):
         # The simulated phone always calls port 15066. The profile subscriber
@@ -67,6 +84,12 @@ class LoopbackProxy(Registrar):
         head,body = data.split(b"\r\n\r\n",1)
         request,*lines = head.decode("ascii").split("\r\n")
         h = headers(lines)
+        if addr[1]==15062 and request.startswith("SIP/2.0 200 ") and h["cseq"].endswith(" INVITE"):
+            self.dialog = h
+        if addr[1]==5060 and h["cseq"]=="1 REFER" and request.startswith("SIP/2.0 "):
+            assert h["call-id"]==self.dialog["call-id"]
+            self.transfer_status = int(request.split()[1])
+            return
         if addr[1]==5060 and request.startswith("INVITE "):
             denied = self.challenge.invite(request,h)
             if denied:

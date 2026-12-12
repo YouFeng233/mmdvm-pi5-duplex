@@ -113,6 +113,8 @@ class LocalPath(PeerPorts):
         if reserved(p):
             # A reordered tail or a changed outer address cannot turn a
             # telephone stream into ordinary traffic on the same path.
+            if rf and self.up and p.target == RING_GROUP:
+                self.policy.missed_reply(p,now)
             if rf and self.up and (p.target in (RING_GROUP, REPLY, DECLINE, HANGUP, END_ALL) or p.target in PRESETS):
                 self.uplink.append(raw)
             return False
@@ -127,6 +129,7 @@ class LocalPath(PeerPorts):
                 if active:
                     session.refresh = now + 2
                     session.quiet_until = now + .35
+                    session.missed_reply(p,now)
                 self.blocked[key] = now + 12
                 self.cut.add(slot)
                 self.dropped += 1

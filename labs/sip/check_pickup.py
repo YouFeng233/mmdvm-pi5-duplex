@@ -4,7 +4,8 @@ from contextlib import ExitStack
 import struct
 
 from duplex import Lab
-from media import SILENCE, test_tone
+from air_frames import encode
+from media import SILENCE, retry_tone, test_tone
 from peers import isolated
 from pickup import RING_GROUP
 from dmr_dashboard.sip_plan import REPLY
@@ -46,11 +47,20 @@ def check(lab, slot, caller, *, private=False):
     # Let several silent refreshes pass, then simulate a radio that still falls back.
     lab.wait(8.1)
     assert received(s.board, phone.audio, caller, source=REPLY,slot=slot)[1] >= 6
+    s.board.clear()
     dropped = phone.dropped
     press(s, lab.wait, public, payload=lab.speech, slot=slot, source=caller, kind="tg")
     assert phone.dropped > dropped and not s.uplink
     loud = lambda: sum(max(map(abs, struct.unpack("<160h", x))) > 500 for x in mobile.samples)
-    assert loud() == 0
+    retry = encode(map(retry_tone,range(27)))
+    expected = [retry[i:i+27] for i in range(0,len(retry),27)]
+    lab.wait(1.15)
+    assert received(s.board,expected,caller,source=REPLY,slot=slot)[1] >= 6
+    assert not received(s.board,expected,caller,source=REPLY,slot=3-slot)[0]
+    assert not received(s.board,expected,other,source=REPLY,slot=slot)[0]
+    assert not received(s.board,expected,RING_GROUP,True,source=REPLY,slot=slot)[0]
+    assert loud() == 0 and not s.uplink
+    print("TS",slot,"private retry cue after blocked group reply")
     press(s, lab.wait, REPLY, payload=lab.speech, slot=slot, source=caller)
     lab.wait(.45)
     assert loud() >= 20, loud()

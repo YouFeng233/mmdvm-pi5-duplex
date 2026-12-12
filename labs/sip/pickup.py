@@ -41,6 +41,20 @@ class Pickup(Bridge):
         self.offered = {}
         self.pending = {}
         self.refresh = 0
+        self.retry_at = None
+
+    def missed_reply(self, packet, now):
+        # Block any queued downlink while the selected radio is transmitting
+        # to a group. A private cue after release reopens the reply window.
+        if (self.state != "connected" or packet.source != self.selected or
+                packet.slot != self.slot or packet.private or self.ptt):
+            return
+        if self.retry_at is None:
+            self.stop_audio()
+            self.events.append(("silence", None))
+        self.retry_at = now + (.35 if packet.kind == "end" else .65)
+        self.quiet_until = self.retry_at
+        self.refresh = now + 2
 
     def offered_on(self, slot, now):
         # Arm only after sending a complete prompt to Host on this slot.
@@ -65,7 +79,15 @@ class Pickup(Bridge):
         if self.state == "idle" and was_keyed and not self.ptt:
             self.slot = None
         if self.state == "connected":
-            if self.ptt or self.downlink:
+            if self.ptt:
+                self.retry_at = None
+            if self.retry_at is not None:
+                if now >= self.retry_at:
+                    self.events.append(("retry_cue", None))
+                    self.retry_at = None
+                    self.quiet_until = now + .75
+                    self.refresh = now + 2
+            elif self.ptt or self.downlink:
                 self.refresh = now + 2
             elif now >= self.refresh:
                 self.events.append(("private_cue", self.refresh == 0))
