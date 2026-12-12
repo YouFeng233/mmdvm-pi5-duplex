@@ -37,6 +37,8 @@
     if (!trial) return;
     const labels={"prompt-sent":"提示已发往 MMDVMHost",connected:"已接通并转为私呼",
       "alert-group":"PTT · 回复来电提示组",reply:"PTT · 电话私呼",
+      "wrong-group":"回复到其他话组，已拦截",
+      "outside-window":"未在接听窗口内，请等下一次提示",
       control:"PTT · 电话控制",preset:"预设外呼已拦截",
       "other-private":"其他私呼已拦截","other-group":"其他话组已拦截"};
     for (const row of bridge.events || []) {

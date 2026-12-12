@@ -779,6 +779,8 @@
   "预设外呼已拦截": "Preset dial blocked",
   "其他私呼已拦截": "Other private call blocked",
   "其他话组已拦截": "Other group blocked",
+  "回复到其他话组，已拦截": "Reply to another group blocked",
+  "未在接听窗口内，请等下一次提示": "Outside pickup window. Wait for the next prompt.",
   "接听测试记录": "Pickup test log",
   "最新事件在上。时间差从该时隙的提示发送结束算起。": "Newest first. Delays start at the end of the prompt on that slot.",
   "等待来电或按键记录。": "Waiting for a call or a PTT event.",

@@ -154,6 +154,11 @@ def recent_trial_events(path):
             name = item.get("mode")
             if name not in ("alert-group", "reply", "control", "preset", "other-private", "other-group"):
                 continue
+            if item.get("state") == "ringing":
+                if name == "other-group" and item.get("offered") is True:
+                    name = "wrong-group"
+                elif name in ("alert-group", "reply") and item.get("offered") is False:
+                    name = "outside-window"
         elif name not in ("prompt-sent", "connected"):
             continue
         delay = item.get("after_ms") if item.get("offered") is True else None

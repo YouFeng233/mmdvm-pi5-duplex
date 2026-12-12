@@ -10,6 +10,20 @@ from dmr_dashboard.sip_plan import fingerprint
 
 
 class SipPanelTest(unittest.TestCase):
+    def test_pickup_diagnostics_only_while_ringing(self):
+        from dmr_dashboard.sip_panel import recent_trial_events
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"events"
+            rows = [dict(slot=2, event="ptt", mode=mode, offered=active, state=state)
+                    for mode, active, state in (
+                        ("other-group", True, "ringing"), ("reply", False, "ringing"),
+                        ("alert-group", False, "ringing"), ("reply", False, "connected"),
+                        ("other-group", False, "idle"), ("reply", None, "ringing"))]
+            path.write_text(json.dumps(dict(version=1, events=rows)))
+            self.assertEqual([row["event"] for row in reversed(recent_trial_events(path))],
+                             ["wrong-group", "outside-window", "outside-window",
+                              "reply", "other-group", "reply"])
+
     def setUp(self):
         root = tempfile.TemporaryDirectory()
         self.addCleanup(root.cleanup)
