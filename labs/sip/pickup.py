@@ -19,16 +19,20 @@ class Candidate:
 
 class Pickup(Bridge):
     """Only explicit private presets can originate calls, never a group reply."""
-    def __init__(self, owner, other, presets=None):
+    def __init__(self, owner, other=None, presets=None):
         self.outgoing = frozenset(presets or {})
-        if self.outgoing - set(PRESETS) or local(owner) or local(other):
+        extensions = {"21": owner}
+        if other is not None:
+            extensions["22"] = other
+        if (self.outgoing - set(PRESETS) or owner == other or
+                any(type(n) is not int or local(n) for n in extensions.values())):
             raise ValueError("Conflicting SIP assignment")
         self.inbound = REPLY
         self.dial_after = 0
         self.clock = 0
         routes = {REPLY: "mobile", **(presets or {})}
         super().__init__(owner, 2, routes, HANGUP, mode="group",
-                         group=RING_GROUP, extensions={"21": owner, "22": other})
+                         group=RING_GROUP, extensions=extensions)
         self.stop_ids.add(END_ALL)
 
     def reset(self):

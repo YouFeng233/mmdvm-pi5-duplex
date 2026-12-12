@@ -7,7 +7,6 @@ import secrets
 import signal
 from time import monotonic, sleep
 
-from echo import Echo
 from subscriber import Subscriber
 
 
@@ -38,6 +37,7 @@ class Line:
     def arm(self):
         if not self.online or self.session or self.calls:
             return
+        from echo import Echo
         code=f"{secrets.randbelow(10000):04d}"
         self.session=Echo(self.phone,code)
         self.phone.send("E")

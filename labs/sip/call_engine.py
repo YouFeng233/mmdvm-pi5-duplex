@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Half-duplex call engine. No test station, public routes or dial strings."""
 from collections import deque
-from contextlib import closing
 from time import monotonic
 
 from media import Decoder, Encoder, SILENCE, test_tone
@@ -16,10 +15,17 @@ class CallEngine:
         self.dual = dual
         self.renewals = 0
         self.online = True  # created only after registration
-        self.stack = stack
+        stack.callback(self.close_codecs)
         self.transmitting = False
         self.queue = deque()
         self.parts = []
+        self.enc = self.dec = None
+
+    def close_codecs(self):
+        # One callback for the entire service lifetime, not one per talk spurt.
+        for codec in (self.enc, self.dec):
+            if codec:
+                codec.close()
         self.enc = self.dec = None
 
     def disconnect(self, now, *, sip_alive):
@@ -90,13 +96,13 @@ class CallEngine:
                 self.queue.append(None)
             elif action == "to_sip":
                 if not self.dec:
-                    self.dec = self.stack.enter_context(Decoder(self.decoder))
+                    self.dec = Decoder(self.decoder)
                 for air in value:
                     pcm, _ = self.dec.frame(air)
                     self.radio.feed(pcm)
             elif action == "to_dmr":
                 if not self.enc:
-                    self.enc = self.stack.enter_context(closing(Encoder(self.encoder)))
+                    self.enc = Encoder(self.encoder)
                 self.parts.append(self.enc.frame(value))
                 if len(self.parts) == 3:
                     self.queue.append(b"".join(self.parts))

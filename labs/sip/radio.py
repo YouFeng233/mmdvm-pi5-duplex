@@ -1,15 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Synthetic radio and local HBP peer for the isolated integration test."""
-from contextlib import closing
+from air_frames import burst, encode, templates
 from functools import lru_cache
 import hashlib
 from pathlib import Path
 import runpy
 import socket
-import subprocess
 
 from peers import LOCAL, LAB, isolated
-from media import Encoder, SILENCE
+from media import SILENCE
 from dmr_dashboard.recording_dmr import clear_lc
 from dmr_dashboard.recording_audio import split_burst
 
@@ -23,25 +22,6 @@ from dmr_dashboard.sip_plan import (PHONE as ALIAS, HANGUP as HANG, RING_GROUP a
 OTHER = 1000002
 SECRET = "local-fixture"
 SALT = b"test"
-
-
-@lru_cache(maxsize=12)
-def templates(src, dst, kind="pc"):
-    raw = subprocess.check_output([str(LAB / "templates"), str(src), str(dst), kind])
-    assert len(raw) == 264
-    return [raw[n:n+33] for n in range(0, 264, 33)]
-
-
-def encode(pcm):
-    with closing(Encoder(LAB / "air.so")) as enc:
-        return b"".join(enc.frame(frame) for frame in pcm)
-
-
-def burst(template, payload):
-    assert len(payload) == 27
-    bits = int.from_bytes(payload, "big")
-    field = int.from_bytes(template, "big") & (((1 << 48) - 1) << 108)
-    return (((bits >> 108) << 156) | field | (bits & ((1 << 108)-1))).to_bytes(33, "big")
 
 
 @lru_cache(maxsize=512)

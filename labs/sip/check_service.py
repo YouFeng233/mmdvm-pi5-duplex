@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Black-box run of the standalone bridge. All devices and accounts are synthetic."""
+from contextlib import ExitStack, closing
+import json
+from pathlib import Path
+import socket
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+from air_frames import encode
+from dmr_dashboard.sip_plan import PRESET_FILE, REPLY, RING_GROUP, HANGUP, PHONE
+from local_path import PeerPorts
+from media import test_tone, ring
+from peers import CORE, LAB, LOCAL, Endpoint, Registrar, isolated
+from radio import OWNER, OTHER, STATION, Scenario, press, received
+
+
+def run():
+    isolated()
+    with ExitStack() as stack:
+        tmp = Path(stack.enter_context(TemporaryDirectory()))
+        reg = Registrar(stack,15068)
+        reg.ttl = 18
+        mobile = Endpoint(stack,"mobile",reg,receive_test=True)
+        # Deliberately deny the former built-in owner. No synthetic identities
+        # or modem control objects are imported by the child process.
+        first, second = 1000021, 1000022
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+            sock.bind((LOCAL,0))
+            ports = PeerPorts(sock.getsockname()[1])
+            station = stack.enter_context(closing(Scenario(
+                tmp/"station", CORE, None, LAB/"pty.so", False, config_transform=ports.transform)))
+        specs = dict(station=STATION, members=[first,second], host=ports.host[1],
+                     gateway=ports.gateway[1], bridge=ports.port)
+        (tmp/"bridge.json").write_text(json.dumps(specs))
+        (tmp/PRESET_FILE).write_text(json.dumps({str(PHONE):"0491570006"}))
+        child = subprocess.Popen([sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py")),str(tmp)])
+        state = tmp/"state"
+
+        def until(predicate, timeout=7):
+            deadline = monotonic()+timeout
+            while not predicate():
+                assert child.poll() is None, child.returncode
+                assert monotonic() < deadline, (state.read_text() if state.exists() else "startup", mobile.events)
+                station.pump(.004)
+                reg.pump()
+                mobile.pump()
+
+        def wait(delay):
+            end = monotonic()+delay
+            until(lambda: monotonic() >= end,delay+3)
+
+        def ready():
+            return state.is_file() and state.read_text().strip()=="armed"
+
+        def shutdown():
+            if child.poll() is None:
+                child.terminate()
+                deadline = monotonic()+20
+                while child.poll() is None and monotonic()<deadline:
+                    reg.pump()
+                    station.pump(.005)
+                if child.poll() is None:
+                    child.kill()
+                    child.wait()
+
+        stack.callback(shutdown)
+        until(lambda: station.registered and ready() and reg.registered=={"mobile","radio"},35)
+        wait(.5)
+        for user in (OWNER,OTHER):
+            press(station,wait,PHONE,source=user,slot=1)
+        assert ready() and not station.uplink and "incoming" not in mobile.events
+        prompt = encode(map(ring,range(36)))
+        alerts = [prompt[i:i+27] for i in range(0,len(prompt),27)]
+        speech = encode(test_tone(i,440) for i in range(54))
+        for slot, user in ((1,first),(2,second)):
+            mobile.events.clear()
+            station.board.clear()
+            mobile.send("D")
+            until(lambda:"ringing" in mobile.events)
+            wait(1.6)
+            for side in (1,2):
+                assert received(station.board,alerts,RING_GROUP,True,REPLY,side)[1]>=9
+            press(station,wait,RING_GROUP,kind="tg",slot=slot,source=OWNER)
+            assert "connected" not in mobile.events
+            press(station,wait,RING_GROUP,kind="tg",slot=slot,source=user)
+            until(lambda:"connected" in mobile.events)
+            wait(.9)
+            assert received(station.board,[],user,False,REPLY,slot)[0]
+            assert not received(station.board,[],user,False,REPLY,3-slot)[0]
+            press(station,wait,HANGUP,slot=slot,source=OWNER)
+            assert "ended" not in mobile.events
+            mobile.samples.clear()
+            press(station,wait,REPLY,payload=speech,slot=slot,source=user)
+            wait(.45)
+            assert sum(max(map(abs,struct.unpack("<160h",x)))>500 for x in mobile.samples)>=20
+            press(station,wait,HANGUP,slot=slot,source=user)
+            until(lambda:"ended" in mobile.events and ready())
+            assert not station.uplink and not reg.released
+            wait(1)
+            print("TS",slot,"custom member accepted; former owner denied; no public frames")
+        wait(8.1)
+        mobile.events.clear()
+        press(station,wait,PHONE,source=second,slot=2)
+        until(lambda:"incoming" in mobile.events)
+        assert "recipient:first" in mobile.events
+        mobile.send("A")
+        until(lambda:"connected" in mobile.events)
+        wait(.95)
+        mobile.send("H")
+        until(lambda:ready() and "ended" in mobile.events)
+        assert not station.uplink and not reg.released
+        assert int((tmp/"renewals").read_text()) > 0
+        shutdown()
+        assert child.returncode==0 and reg.released=={"radio"}
+        assert state.read_text().strip()=="offline"
+        print("Standalone process dialed only a synthetic preset, renewed, exited cleanly")
+
+
+if __name__ == "__main__":
+    run()

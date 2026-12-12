@@ -5,8 +5,8 @@ set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd -P)
 [ "$(id -u)" = 0 ]
 case "${1:-standard}" in
-  standard|dual|faults|private|standby) suite=${1:-standard} ;;
-  *) echo 'Use standard, dual, private, standby or faults' >&2; exit 2 ;;
+  standard|dual|faults|private|standby|service) suite=${1:-standard} ;;
+  *) echo 'Use standard, dual, private, standby, service or faults' >&2; exit 2 ;;
 esac
 exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   -p DynamicUser=yes -p PrivateNetwork=yes -p PrivateDevices=yes \
@@ -19,6 +19,10 @@ exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   python3 -B -u labs/sip/test_policy.py
   python3 -B -u labs/sip/test_pickup.py
   python3 -B -u labs/sip/test_link.py
+  if [ "$SIP_SUITE" = service ]; then
+      python3 -B -u labs/sip/test_service.py
+      exec python3 -B -u labs/sip/check_service.py
+  fi
   if [ "$SIP_SUITE" = standby ]; then
       python3 -B -u labs/sip/test_line.py
       exec python3 -B -u labs/sip/check_standby.py

@@ -8,14 +8,15 @@ from peers import Endpoint, LAB, Pair, Registrar, isolated
 
 
 class Subscriber(Endpoint):
-    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None):
-        if (registrar is None)==(account is None):
+    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None, *, external_fixture=False):
+        if sum((registrar is not None, account is not None, bool(external_fixture))) != 1:
             raise ValueError("Choose exactly one line type")
-        if registrar is not None:
+        self.fixture = registrar is not None or external_fixture
+        if self.fixture:
             isolated()
             account = b"radio\nisolated-test-fixture\n"
         if contacts is not None:
-            if registrar is None:
+            if not self.fixture:
                 raise ValueError("Presets require an isolated registrar")
             account += contacts.provision()
         self.contacts = contacts
@@ -31,13 +32,13 @@ class Subscriber(Endpoint):
         self.pcm.setblocking(False)
         with commands, audio:
             fds = (commands.fileno(),audio.fileno())
-            mode = "--fixture-media" if registrar else "--receive-media"
+            mode = "--fixture-media" if self.fixture else "--receive-media"
             if contacts is not None:
                 mode = "--fixture-presets"
             if standby and contacts is not None:
                 mode = "--fixture-duplex"
             elif standby:
-                mode = "--fixture-standby" if registrar else "--standby"
+                mode = "--fixture-standby" if self.fixture else "--standby"
             self.proc = subprocess.Popen([str(LAB/"subscriber"),mode,*map(str,fds)],
                                          pass_fds=fds, stdin=subprocess.PIPE)
         stack.callback(self.close)
@@ -45,7 +46,7 @@ class Subscriber(Endpoint):
         self.proc.stdin.close()
 
     def dial_preset(self, key):
-        if self.contacts is None or self.registrar is None:
+        if self.contacts is None or not self.fixture:
             raise ValueError("No dial access")
         self.ctl.send(self.contacts.selector(key))
 

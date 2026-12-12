@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Standalone dual-slot service for private, loopback-only integration networks."""
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+from time import sleep
+
+from air_frames import encode
+from call_engine import CallEngine
+from dmr_dashboard.sip_panel import read_file
+from dmr_dashboard.sip_plan import OLD_RING, PRESET_FILE, local
+from line import Line
+from local_path import LocalPath
+from media import ring
+from peers import DECODER, LAB, LOCAL, isolated
+from pickup import Pickup
+from presets import Contacts
+from subscriber import Subscriber
+
+
+def config(directory):
+    def unique(items):
+        if len(items) != len(dict(items)):
+            raise ValueError("Duplicate field")
+        return dict(items)
+
+    cfg = json.loads(read_file(directory/"bridge.json", 1024), object_pairs_hook=unique)
+    if type(cfg) is not dict or set(cfg) != {"station","members","host","gateway","bridge"}:
+        raise ValueError("Invalid bridge fields")
+    members = cfg["members"]
+    if type(members) is not list or not 1 <= len(members) <= 2:
+        raise ValueError("Specify one or two radios")
+    ids = [cfg["station"], *members]
+    if any(type(i) is not int or not 1 <= i <= 16776415 or i == OLD_RING or local(i) for i in ids):
+        raise ValueError("Invalid station or handset")
+    if len(set(ids)) != len(ids):
+        raise ValueError("Station and handsets must be distinct")
+    ports = [cfg[k] for k in ("host","gateway","bridge")]
+    if (any(type(n) is not int or not 1024 <= n <= 65535 or n in (15062,15066,15068)
+            for n in ports) or len(set(ports)) != 3):
+        raise ValueError("Invalid or overlapping local ports")
+    try:
+        (directory/PRESET_FILE).lstat()
+    except FileNotFoundError:
+        book = None
+    else:
+        book = Contacts.from_panel(directory,reserved=set(ids))
+    policy = Pickup(*members, presets=book.aliases if book else None)
+    return cfg, book, policy
+
+
+def run(directory):
+    isolated()
+    if "radio" in sys.modules:
+        raise RuntimeError("Do not run inside the virtual handset process")
+    os.umask(0o077)
+    cfg, book, policy = config(directory)
+    stop = False
+
+    def terminate(*_):
+        nonlocal stop
+        stop = True
+
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, terminate)
+    with ExitStack() as stack:
+        path = LocalPath(stack, policy, cfg["station"], port=cfg["bridge"])
+        path.host, path.gateway = (LOCAL,cfg["host"]), (LOCAL,cfg["gateway"])
+        endpoint = Subscriber(stack, standby=True, contacts=book, external_fixture=True)
+        line = Line(endpoint,directory)
+        engine = CallEngine(stack,endpoint,path,policy,encode(map(ring,range(36))),
+                            LAB/"air.so",DECODER,True)
+        line.attach(engine)
+        stack.callback(line.publish, "offline")
+        stack.callback(line.cancel)
+        while not stop:
+            path.pump()
+            line.step()
+            if endpoint.proc.poll() is not None:
+                raise RuntimeError("Subscriber unavailable")
+            sleep(.004)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Expected one private fixture directory")
+    run(Path(sys.argv[1]))

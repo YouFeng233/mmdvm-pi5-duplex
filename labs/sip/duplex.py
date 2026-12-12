@@ -11,7 +11,7 @@ from dmr_dashboard.sip_plan import PRESETS
 from media import ring, test_tone
 from call_engine import CallEngine
 from peers import LAB, Pair, CORE, DECODER
-from radio import ALIAS, SECOND, HANG, OWNER, OTHER, GROUP, Phone, Scenario, encode, press, received, templates
+from radio import STATION, ALIAS, SECOND, HANG, OWNER, OTHER, GROUP, Phone, Scenario, encode, press, received, templates
 
 
 class Lab(CallEngine):
@@ -29,7 +29,7 @@ class Lab(CallEngine):
             if set(presets) - set(PRESETS):
                 raise ValueError("Unsupported private preset")
             self.policy = Pickup(OWNER, OTHER, presets)
-            self.phone = LocalPath(stack, self.policy)
+            self.phone = LocalPath(stack, self.policy, STATION, capture=True)
         else:
             self.phone = Phone(stack)
         super().__init__(stack,self.radio,self.phone,self.policy,encode(map(ring,range(36))),

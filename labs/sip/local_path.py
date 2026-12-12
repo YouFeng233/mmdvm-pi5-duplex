@@ -7,7 +7,7 @@ from time import monotonic
 from dmr_dashboard.recording_dmr import parse
 from peers import LOCAL, isolated
 from pickup import RING_GROUP
-from radio import OWNER, OTHER, STATION, templates
+from air_frames import burst, templates
 from dmr_dashboard.sip_plan import (OLD_RING, PRESETS, REPLY, DECLINE, HANGUP, END_ALL, local)
 
 
@@ -42,25 +42,10 @@ class Link:
             self.seen[host] = now
 
 
-class LocalPath:
-    def __init__(self, stack, policy):
-        isolated()
-        self.policy = policy
-        self.sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
-        self.sock.bind((LOCAL, 0))
-        self.sock.setblocking(False)
-        self.link = Link()
-        self.up = False
-        self.fault = False
-        self.hold = {}
-        self.uplink = []
-        self.audio = []
-        self.busy = {1: 0, 2: 0}
-        self.blocked = {}
-        self.cut = set()
-        self.dropped = 0
-        self.slots = ()
-        self.stream = 0
+class PeerPorts:
+    """Keep Host and Gateway pointed at the same local intermediary."""
+    def __init__(self, port):
+        self.port = port
 
     def transform(self, name, ini):
         # Both peers send here. No fallback route to the public master on failure.
@@ -73,7 +58,30 @@ class LocalPath:
             key, port = "RptPort", self.host[1]
         old = f"{key}={port}\n"
         assert ini.count(old) == 1
-        return ini.replace(old, f"{key}={self.sock.getsockname()[1]}\n")
+        return ini.replace(old, f"{key}={self.port}\n")
+
+
+class LocalPath(PeerPorts):
+    def __init__(self, stack, policy, station_id, *, port=0, capture=False):
+        isolated()
+        self.policy = policy
+        self.sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
+        self.sock.bind((LOCAL, port))
+        super().__init__(self.sock.getsockname()[1])
+        self.station_id = station_id
+        self.sock.setblocking(False)
+        self.link = Link()
+        self.up = False
+        self.fault = False
+        self.hold = {}
+        self.uplink = []
+        self.audio = [] if capture else None
+        self.busy = {1: 0, 2: 0}
+        self.blocked = {}
+        self.cut = set()
+        self.dropped = 0
+        self.slots = ()
+        self.stream = 0
 
     def guard(self, now):
         # On abnormal termination the next PTT may still be intended for
@@ -163,7 +171,7 @@ class LocalPath:
     def route(self, dst, group, source=REPLY):
         assert source == REPLY or source in PRESETS
         self.source = source
-        assert (group and dst == RING_GROUP) or (not group and dst in (OWNER, OTHER))
+        assert (group and dst == RING_GROUP) or (not group and dst in self.policy.members)
         self.dst, self.group = dst, group
         self.frames = templates(source, dst, "tg" if group else "pc")
 
@@ -172,7 +180,7 @@ class LocalPath:
         for slot in self.slots:
             control = flags | (0 if self.group else 0x40) | (0x80 if slot == 2 else 0)
             raw = (b"DMRD" + bytes([self.seq % 256]) + self.source.to_bytes(3, "big") +
-                   self.dst.to_bytes(3, "big") + STATION.to_bytes(4, "big") +
+                   self.dst.to_bytes(3, "big") + self.station_id.to_bytes(4, "big") +
                    bytes([control]) + (self.stream + slot).to_bytes(4, "little") + payload + bytes(2))
             self.sock.sendto(raw, self.host)
         self.seq += 1
@@ -189,9 +197,8 @@ class LocalPath:
         self.send(0x21, self.frames[0])
 
     def voice(self, payload):
-        from radio import burst
         index = (self.seq - 1) % 6
-        if self.slots:
+        if self.slots and self.audio is not None:
             self.audio.append(payload)
         self.send(index or 0x10, burst(self.frames[1+index], payload))
 

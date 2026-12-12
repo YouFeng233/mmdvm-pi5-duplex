@@ -9,7 +9,7 @@ class StandbyCalls:
     def __init__(self, line, engine):
         isolated()
         endpoint = line.phone
-        if (endpoint.registrar is None or not endpoint.standby or not engine.dual
+        if (not endpoint.fixture or not endpoint.standby or not engine.dual
                 or engine.radio is not endpoint or line.session or line.calls
                 or engine.policy.state != "idle" or engine.policy.ptt):
             raise ValueError("Expected one idle, isolated standby subscriber")
