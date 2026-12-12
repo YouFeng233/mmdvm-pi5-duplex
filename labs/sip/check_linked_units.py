@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Three separate systemd users. Only the virtual modem namespace is shared."""
 from contextlib import ExitStack, closing
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -191,7 +192,14 @@ def run(trial=False):
         stack.callback(process.wait,timeout=10)
         stack.callback(subprocess.run,["systemctl","stop",PEERS],capture_output=True,timeout=20)
         wait(lambda:(directory/"proxy").exists())
-        start(line,options(line,namespace)+[
+        extra = []
+        if trial:
+            lock_path = Path("/run/lock/dmr-sip-isolated-test.lock")
+            lock = stack.enter_context(lock_path.open("xb"))
+            stack.callback(lock_path.unlink)
+            lock_path.chmod(0o600)
+            extra = ["-p","OpenFile="+str(lock_path)+":trial-maintenance:read-only"]
+        start(line,options(line,namespace)+extra+[
             "-p",r"SetCredential=sip-line:profile-v1\nisolated-test-fixture\n127.0.0.1\n15066\nudp\nradio\nline-auth\nvoice.invalid\n",
             "/usr/bin/python3","-B","labs/sip/linked_line.py","--service"])
         state = Path("/run")/line/"state"
@@ -202,6 +210,13 @@ def run(trial=False):
         original = pid(line)
         assert original>1 and namespace.samefile(f"/proc/{original}/ns/net")
         if trial:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            manager("kill","--kill-whom=main","--signal=RTMIN",line)
+            sleep(1.4)
+            assert state.read_text().strip()=="standby" and pid(line)==original
+            fcntl.flock(lock,fcntl.LOCK_UN)
+            sleep(1.4)
+            assert state.read_text().strip()=="standby" and pid(line)==original
             # Verify explicit cancellation, including a prompt-free standby.
             manager("kill","--kill-whom=main","--signal=RTMIN",line)
             wait(lambda:state.read_text().strip()=="armed",35)
@@ -223,6 +238,12 @@ def run(trial=False):
         assert panel()["mode"] == mode and not panel()["outbound"]
         (directory/"armed").touch(exist_ok=False)
         if trial:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                raise AssertionError("Trial allowed concurrent maintenance")
             wait(lambda:process.poll() is not None or (directory/"checked").exists(),70)
             assert process.poll() is None
             report = Path("/run")/radio/"trial.json"
@@ -248,6 +269,8 @@ def run(trial=False):
             assert panel()["remaining"] is None
             elapsed = monotonic()-start_time
             assert process.poll() is None and TRIAL_SECONDS <= elapsed < TRIAL_SECONDS+3, elapsed
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            fcntl.flock(lock,fcntl.LOCK_UN)
             (directory/"expired").touch(exist_ok=False)
             print("Trial panel verified, active call released at %.1fs, no extension"%elapsed)
         wait(lambda:process.poll() is not None or (directory/"done").exists(),75)

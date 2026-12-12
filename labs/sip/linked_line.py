@@ -3,6 +3,7 @@
 from contextlib import ExitStack
 import os
 import fcntl
+import stat
 import signal
 import socket
 import sys
@@ -16,12 +17,31 @@ from subscriber import Subscriber
 from voice_link import EVENTS, LINE, STATES, TRIAL_SECONDS, LiveStatus, Settings, Wire, command, require
 
 
+def trial_lock(runtime):
+    # systemd opens the existing root-only lock. Never grant write access.
+    require(os.environ.get("LISTEN_PID") == str(os.getpid()) and
+            os.environ.get("LISTEN_FDS") == "1" and
+            os.environ.get("LISTEN_FDNAMES") == "trial-maintenance")
+    fd = 3
+    os.set_inheritable(fd, False)
+    path = ("/run/lock/dmr-updates.lock" if runtime.name == LINE else
+            "/run/lock/dmr-sip-isolated-test.lock")
+    info = os.fstat(fd)
+    require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and
+            info.st_nlink == 1 and not info.st_mode & 0o022 and
+            os.path.samestat(info, os.lstat(path)) and
+            fcntl.fcntl(fd,fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY)
+    return fd
+
+
 class Link:
     def __init__(self, settings, endpoint):
         self.settings, self.phone = settings, endpoint
         self.line = Line(endpoint, settings.runtime)
         self.wire = None
         self.online = self.confirmed = False
+        self.maintenance = None
+        self.busy = False
         self.retry = 0
         self.lease = None
 
@@ -48,6 +68,8 @@ class Link:
             if self.lease is not None:
                 os.close(self.lease)
                 self.lease = None
+            if self.maintenance is not None:
+                fcntl.flock(self.maintenance,fcntl.LOCK_UN)
             self.line.publish("standby" if self.online else "offline")
 
     def connect(self, expires):
@@ -55,6 +77,13 @@ class Link:
         try:
             self.lease = os.open(self.settings.runtime,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
             fcntl.flock(self.lease,fcntl.LOCK_SH|fcntl.LOCK_NB)
+            if self.maintenance is not None:
+                try:
+                    require(trial_lock(self.settings.runtime) == self.maintenance)
+                    fcntl.flock(self.maintenance,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                except (ValueError, OSError):
+                    self.busy = True
+                    raise
             sock.setblocking(False)
             sock.connect(self.settings.address)
             wire = Wire(sock,self.settings)
@@ -140,10 +169,14 @@ def run(*, test=False):
     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGUSR1,signal.SIGUSR2,signal.SIGRTMIN):
         signal.signal(sig, notify)
     with ExitStack() as stack:
+        lock = trial_lock(settings.runtime) if settings.trial and not test else None
+        if lock is not None:
+            stack.callback(os.close, lock)
         endpoint = Subscriber(stack,account=account,standby=True,contacts=book,
                               profile_bridge=True,linked=not test)
         del account
         link = Link(settings,endpoint)
+        link.maintenance = lock
         live = LiveStatus(settings)
         try:
             while not stop:
@@ -156,6 +189,10 @@ def run(*, test=False):
                     enabled,expires = request
                 attached = link.wire is not None
                 link.step(enabled,expires)
+                if link.busy:
+                    # Do not auto-arm when a maintenance transaction ends.
+                    request = disabled
+                    link.busy = False
                 if settings.trial and attached and link.wire is None:
                     # Reconnection after a failed trial needs fresh authorization.
                     request = disabled
