@@ -132,7 +132,76 @@
     }
   }
   form.addEventListener("submit",event=>{event.preventDefault();change("save");});
+  const radios=el("handset-form"), memberInputs=[el("handset-1"),el("handset-2")];
+  const saveMembers=radios.querySelector("button[type=submit]");
+  let savedMembers=null, edited=false, submitting=false, originalRevision=null;
+  function fillMembers(info) {
+    memberInputs.forEach((field,i)=>field.value=info?.members[i]??"");
+    originalRevision=info?.revision;
+    edited=false;
+  }
+  function memberReport(message,error=false) {
+    el("member-result").textContent=t(message);
+    el("member-result").classList.toggle("error",error);
+  }
+  function showMembers(info) {
+    const modes={direct:"网关直连，电话流量未隔离",paired:"本地分流已配置，运行状态未验证",
+      mismatch:"网关配置不一致，请检查",unconfigured:"请先配置电台"};
+    el("route-mode").textContent=t(modes[info?.route]||"状态未知");
+    saveMembers.disabled=!info?.configured || info.error==="invalid" || submitting;
+    if (!info) return;
+    savedMembers=info;
+    if (!edited && !submitting) fillMembers(info);
+    const warnings=[];
+    if (info.error==="invalid") warnings.push(t("名单文件无法读取。"));
+    else if (info.error==="station") warnings.push(t("站点 ID 已更改，请核对名单并重新保存。"));
+    else if (info.members.length===0) warnings.push(t("尚未指定手台。"));
+    else if(info.shared) warnings.push(t("名单中有一台手台与站点共用 ID。"));
+    if(info.blocked.length) warnings.push(t("以下手台不在电台白名单中")+" · "+info.blocked.join(", "));
+    if(edited && info.revision!==originalRevision) {
+      warnings.push(t("其他页面已更改配置，撤销修改后可重新载入。"));
+      saveMembers.disabled=true;
+    }
+    el("member-status").textContent=warnings.join(" ");
+  }
+  radios.addEventListener("input",()=>{edited=true;memberReport("");});
+  radios.addEventListener("reset",e=>{
+    e.preventDefault();
+    if (submitting) return;
+    fillMembers(savedMembers);showMembers(savedMembers);memberReport("");
+  });
+  radios.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if (submitting || !csrf || saveMembers.disabled || !originalRevision) return;
+    const members=memberInputs.map(f=>f.value.trim()).filter(Boolean).map(Number);
+    if (!members.length && savedMembers.members.length && !confirm(t("清空电话手台名单？"))) return;
+    revision++;
+    submitting=true;
+    for (const f of radios.elements) f.disabled=true;
+    memberReport("正在保存…");
+    try {
+      const response=await fetch("/api/sip/handsets",{method:"POST",headers:{"Content-Type":"application/json",
+        "X-DMR-CSRF":csrf},body:JSON.stringify({members,revision:originalRevision}),signal:AbortSignal.timeout(8000)});
+      if (response.status===401) return guest();
+      const data=await response.json();
+      if (!response.ok) return memberReport(data.error,true);
+      if (!csrf) return;
+      savedMembers=data.handsets;
+      fillMembers(savedMembers);
+      memberReport("名单已保存，未启用电话。");
+    } catch {memberReport("未能保存，请刷新后检查。",true);}
+    finally {
+      submitting=false;
+      for (const f of radios.elements) f.disabled=false;
+      showMembers(savedMembers);
+    }
+  });
   function guest() {
+    savedMembers=null;
+    fillMembers(null);
+    memberReport("");
+    el("member-status").textContent="";
+    showMembers(null);
     editLine(false);
     csrf = "";
     el("sip-content").hidden = true;
@@ -264,6 +333,7 @@
       const [data,state] = await Promise.all([read("/api/sip"), read("/api/state").catch(()=>null)]);
       if (!data || !csrf) return;
       initPlan(data.number_plan);
+      if (current===revision) showMembers(data.handsets);
       if (!saving && current === revision) renderBook(data.presets);
       if (!working && current === revision) {lineState=data.line?.state;showAccount(data.account);}
       render(data,state);
@@ -272,6 +342,7 @@
       el("last").textContent = t("更新于") + " " + new Date().toLocaleTimeString(locale,{hour12:false});
     } catch {
       render(null,null);
+      showMembers(null);
       el("last").classList.add("error");
       el("last").textContent = t("状态读取失败，正在重试…");
     } finally { polling = false; }

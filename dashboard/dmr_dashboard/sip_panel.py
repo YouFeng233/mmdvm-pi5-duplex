@@ -95,12 +95,51 @@ def presets(directory, change=None):
     return {key: book[key][-4:] if key in book else None for key in ALIASES}
 
 
+
+def handsets(controller, change=None):
+    """A private draft for the bridge. Saving never activates a route or call."""
+    import hashlib
+    from .sip_route import bridge_config, route_status
+    settings = controller.load()
+    station = settings.get("dmr_id")
+    path = controller.root/"sip-handsets-v1.json"
+    members = []
+    error = None
+    raw = ""
+    try:
+        raw = read_file(path,1024)
+        data = json.loads(raw)
+        if type(data) is not dict or not data or data!=bridge_config(data.get("station"),data.get("members")):
+            raise ValueError()
+        members = data["members"]
+        if data["station"] != station:
+            error = "station"
+    except FileNotFoundError:
+        pass
+    except (ValueError,OSError):
+        error = "invalid"
+    revision = hashlib.sha256((str(station)+"\n"+raw).encode()).hexdigest()
+    if change is not None:
+        if (type(change) is not dict or set(change)!={"members","revision"}
+                or change["revision"]!=revision or error=="invalid"):
+            raise ValueError("手台名单已变化或无法读取，请刷新后检查。")
+        config = bridge_config(station,change["members"])
+        from .control import write_atomic
+        write_atomic(path,json.dumps(config,sort_keys=True).encode("ascii"))
+        return handsets(controller)
+    blocked = []
+    if settings.get("rf_whitelist_enabled"):
+        blocked = [n for n in members if n not in settings.get("rf_whitelist_ids",[])]
+    return dict(members=members, revision=revision, error=error, blocked=blocked,
+                configured=bool(station), shared=station in members,
+                route=route_status(controller.root,settings))
+
 def status(controller):
     from .sip_account import view
     settings = controller.load()
     line = line_status(controller.maintenance_root) if not controller.dry_run else {
         "state": "absent", "autostart": None, "uptime": None, "renewals": None}
     return {"ok": True, "line": line, "account": view(controller.root), "presets": presets(controller.root),
-            "number_plan": describe(),
+            "number_plan": describe(), "handsets": handsets(controller),
             "enabled": [bool(settings.get("slot1")), bool(settings.get("slot2"))],
             "radio_bridge": False, "outbound": False}

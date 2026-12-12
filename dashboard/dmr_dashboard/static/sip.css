@@ -76,3 +76,12 @@
  .sip .plan {grid-template-columns:1.2fr 1fr 1.2fr}
  .sip .sip-block p,.sip .sip-note {font-size:15px}
 }
+.sip .route-check {display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 14px;margin-bottom:10px;border:1px solid #48525b;background:#2b3239}
+.sip #route-mode,.sip #member-status {color:#ffd398}
+.sip #handset-form {grid-template-columns:repeat(2,minmax(0,1fr)) auto auto;align-items:end;margin-top:10px}
+.sip #handset-form label {grid-column:auto;min-width:0}
+.sip #handset-form input {min-height:44px;font:700 19px Inconsolata,monospace}
+.sip #member-result {color:#a5e5a6}
+.sip #member-result.error {color:#ffb8ac}
+.sip #handsets form~p:not(:empty) {margin-top:8px}
+@media(max-width:740px){.sip #handset-form {grid-template-columns:repeat(2,minmax(0,1fr))}}

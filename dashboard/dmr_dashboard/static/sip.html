@@ -55,6 +55,18 @@
 <div class="slots"><div><b>TS1</b><strong id="slot1">—</strong><span id="mode1"></span></div>
 <div><b>TS2</b><strong id="slot2">—</strong><span id="mode2"></span></div></div>
 </section>
+<section class="sip-block" id="handsets">
+<h2>电话手台</h2>
+<div class="route-check"><span>网关配置</span><strong id="route-mode">—</strong></div>
+<p>最多填写两台手台的 DMR ID。名单只保存在本机，不会开启桥接或外呼。</p>
+<form id="handset-form" autocomplete="off">
+<label>手台 1<input id="handset-1" inputmode="numeric" maxlength="8" pattern="[1-9][0-9]{0,7}" placeholder="DMR ID"></label>
+<label>手台 2<input id="handset-2" inputmode="numeric" maxlength="8" pattern="[1-9][0-9]{0,7}" placeholder="DMR ID"></label>
+<button type="submit" disabled>保存名单</button><button type="reset">撤销修改</button>
+</form>
+<p id="member-status"></p>
+<p id="member-result" role="status"></p>
+</section>
 <section class="sip-block"><h2>预设手机号码</h2>
 <p>只在本机保存澳洲手机号，保存后仅显示尾号。预设尚未接入拨号服务。</p>
 <div id="presets"></div>

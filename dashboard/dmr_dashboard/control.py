@@ -104,6 +104,9 @@ class Controller:
         if operation == 'sip_status' and 'settings' not in message:
             from .sip_panel import status
             return status(self)
+        if operation == 'sip_handsets' and isinstance(message.get('settings'), dict):
+            from .sip_panel import handsets
+            return {"ok": True, "handsets": handsets(self,message['settings'])}
         if operation == 'sip_preset' and isinstance(message.get('settings'), dict):
             from .sip_panel import presets
             return {"ok": True, "presets": presets(self.root, message['settings'])}

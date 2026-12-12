@@ -110,6 +110,38 @@ class HTTPTests(unittest.TestCase):
         change["action"]="delete"
         self.assertEqual(self.request("POST",path,change,cookie)[0],200)
 
+    def test_sip_handset_draft(self):
+        path="/api/sip/handsets"
+        self.assertEqual(self.request("POST",path,{})[0],401)
+        account={"username":"admin","password":"A-long-test-password"}
+        self.request("POST","/api/bootstrap",account)
+        _,headers,body=self.request("POST","/api/login",account)
+        cookie={"Cookie":headers["Set-Cookie"].split(";")[0]}
+        self.assertEqual(self.request("POST",path,{},cookie)[0],403)
+        cookie["X-DMR-CSRF"]=json.loads(body)["csrf"]
+        self.controller.execute(dict(operation="apply",settings=dict(callsign="TEST1",dmr_id=1000999,
+                                hotspot_password="test-secret",rf_whitelist_enabled=True,
+                                rf_whitelist_ids=[1000001])))
+        def view():
+            return json.loads(self.request("GET","/api/sip",headers=cookie)[2])
+        initial=view()["handsets"]
+        self.assertEqual(initial["route"],"direct")
+        draft={"members":[1000001,1000999],"revision":initial["revision"]}
+        for invalid in ({"members":[True]},{"members":[16000001]},{"members":[1,1]},
+                        {"members":[1,2,3]},{"bridge":True},{"host":62033},{"outbound":True}):
+            self.assertEqual(self.request("POST",path,{**draft,**invalid},cookie)[0],400)
+        self.assertEqual(self.request("POST",path,draft,cookie)[0],200)
+        self.assertEqual(self.request("POST",path,draft,cookie)[0],400)
+        actual=view()
+        self.assertFalse(actual["radio_bridge"] or actual["outbound"])
+        listing=actual["handsets"]
+        self.assertTrue(listing["shared"])
+        self.assertEqual(listing["members"],draft["members"])
+        self.assertEqual(listing["blocked"],[1000999])
+        self.assertNotIn("test-secret",json.dumps(actual))
+        self.assertEqual(self.request("POST",path,dict(members=[],revision=listing["revision"]),cookie)[0],200)
+        self.assertFalse(view()["handsets"]["members"])
+
     def test_sip_private_presets(self):
         self.assertEqual(self.request("GET", "/api/sip")[0], 401)
         path = "/api/sip/preset"

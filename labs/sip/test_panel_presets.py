@@ -21,6 +21,22 @@ class PanelPresets(unittest.TestCase):
                                 password="isolated-test-fixture"))
             self.assertEqual(raw.replace(b"\nproxy.invalid\n",b"\n127.0.0.1\n"),profile(15066,proto))
 
+    def test_handset_draft_is_a_bridge_snapshot(self):
+        from bridge_service import config
+        from service_credentials import verify_ports
+        with TemporaryDirectory() as tmp:
+            directory=Path(tmp)/"etc/mmdvm-dmr"
+            controller=Controller(directory,dry_run=True)
+            controller.execute(dict(operation="apply",settings=dict(callsign="TEST1",dmr_id=1000999)))
+            listing=controller.execute(dict(operation="sip_status"))["handsets"]
+            controller.execute(dict(operation="sip_handsets",settings=dict(
+                members=[1000021,1000999],revision=listing["revision"])))
+            (directory/"sip-handsets-v1.json").rename(directory/"bridge.json")
+            cfg,book,p=config(directory,allow_presets=False)
+            verify_ports(cfg)
+            self.assertEqual(p.members,{1000021,1000999})
+            self.assertFalse(book or p.outgoing)
+
     def test_control_file_to_private_selector(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)/"etc/mmdvm-dmr"

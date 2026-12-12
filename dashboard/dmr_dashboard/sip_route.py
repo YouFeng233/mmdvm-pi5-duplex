@@ -36,3 +36,57 @@ def block_stream(blocked, packet, rf, now):
         return False
     blocked[key] = now + 12
     return True
+
+def bridge_config(station, members):
+    if type(members) is not list or len(members)>2:
+        raise ValueError("最多允许两台手台。")
+    if any(type(n) is not int or not 1<=n<=16776415 or n==OLD_RING or local(n)
+           for n in (station,*members)):
+        raise ValueError("请检查站点和手台 DMR ID，不能使用电话保留号段。")
+    if len(set(members))!=len(members):
+        raise ValueError("两台手台的 DMR ID 不能相同。")
+    return dict(station=station,members=members,host=HOST,bridge=BRIDGE,gateway=GATEWAY)
+
+
+def route_status(directory,settings):
+    """Check the paired INIs. Never treat static configuration as live isolation."""
+    from .sip_panel import read_file
+    if not settings.get("dmr_id"):
+        return "unconfigured"
+    try:
+        paired = enabled(directory)
+        port,remote = (HOST,BRIDGE) if paired else (BRIDGE,GATEWAY)
+        loop = "127.0.0.1"
+        station = str(settings["dmr_id"])
+        wanted = {
+            "Host.ini":{
+                "General":{"Id":station,"Duplex":"1"},
+                "DMR":{"Enable":"1"},
+                "DMR Network":{"LocalAddress":loop,"GatewayAddress":loop,
+                               "LocalPort":str(port),"GatewayPort":str(remote),"Enable":"1",
+                               "Slot1":str(int(settings["slot1"])),"Slot2":str(int(settings["slot2"]))}},
+            "Gateway.ini":{
+                "General":{"Id":station,"LocalAddress":loop,"RptAddress":loop,
+                           "LocalPort":str(GATEWAY),"RptPort":str(BRIDGE)}}}
+        for filename,sections in wanted.items():
+            current = None
+            seen = set()
+            for line in read_file(directory/filename,65536).splitlines():
+                line = line.strip()
+                if line.startswith("["):
+                    current = line[1:-1] if line.endswith("]") else None
+                    if current in seen and current in sections:
+                        return "mismatch"
+                    seen.add(current)
+                elif current in sections:
+                    key,sep,value = line.partition("=")
+                    key = key.strip()
+                    if key in sections[current]:
+                        if not sep or value.strip()!=sections[current][key]:
+                            return "mismatch"
+                        sections[current][key] = None
+            if any(value is not None for section in sections.values() for value in section.values()):
+                return "mismatch"
+        return "paired" if paired else "direct"
+    except (ValueError,OSError,KeyError,TypeError):
+        return "mismatch"

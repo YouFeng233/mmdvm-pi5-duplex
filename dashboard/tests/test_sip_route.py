@@ -37,6 +37,26 @@ class RouteTest(unittest.TestCase):
             self.save({})
         self.assertNotIn("GatewayPort=62031",(self.root/"Host.ini").read_text())
 
+    def test_handset_file_and_mismatched_paths(self):
+        from dmr_dashboard.sip_panel import handsets
+        self.save(self.settings)
+        self.assertEqual(handsets(self.ctrl)["route"],"direct")
+        self.marker.write_bytes(MARKER)
+        self.assertEqual(handsets(self.ctrl)["route"],"mismatch")
+        host=self.save({})
+        saved=handsets(self.ctrl,dict(members=[1000999],revision=handsets(self.ctrl)["revision"]))
+        self.assertEqual(saved["route"],"paired")
+        self.assertEqual((self.root/"sip-handsets-v1.json").stat().st_mode & 0o777,0o600)
+        for bad in ("GatewayPort=62031","GatewayPort=62032\nGatewayPort=62031"):
+            (self.root/"Host.ini").write_text(host.replace("GatewayPort=62032",bad))
+            self.assertEqual(handsets(self.ctrl)["route"],"mismatch")
+        self.save(dict(dmr_id=1000998))
+        self.assertEqual(handsets(self.ctrl)["error"],"station")
+        with self.assertRaises(ValueError):
+            handsets(self.ctrl,dict(members=[],revision=saved["revision"]))
+        (self.root/"sip-handsets-v1.json").write_text("{")
+        self.assertEqual(handsets(self.ctrl)["error"],"invalid")
+
     def test_invalid_and_untrusted_settings(self):
         self.marker.write_bytes(b"0")
         with self.assertRaises(ValueError):
