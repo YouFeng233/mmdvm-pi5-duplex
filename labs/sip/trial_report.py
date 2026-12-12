@@ -52,6 +52,12 @@ class TrialReport:
 
     def update(self, policy, linked):
         now = monotonic()
+        # Keep the last trial available for review until a new link starts.
+        # Replace the snapshot before the guard publishes the new live state.
+        if linked and (self.last is None or not self.last[2]):
+            self.events.clear()
+            self.offers.clear()
+            self.next_write = 0
         status = (policy.state, policy.slot, linked)
         if self.last != status:
             self.last = status

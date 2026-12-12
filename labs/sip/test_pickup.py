@@ -132,6 +132,35 @@ class DualTest(unittest.TestCase):
                           (2,"reply-invalid"),(2,"reply-too-long")])
         self.assertTrue(all(set(e)=={"slot","event","n","ms"} for e in report.events))
 
+    def test_trial_report_retained_until_next_arm_even_within_write_interval(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from trial_report import TrialReport
+        with tempfile.TemporaryDirectory() as tmp, patch("trial_report.monotonic") as clock:
+            report = TrialReport(Path(tmp))
+            path = Path(tmp)/"trial.json"
+            def rows():
+                return json.loads(path.read_text())["events"]
+            clock.return_value = 1
+            report.update(self.b,True)
+            report.offer(1,1.1)
+            self.b.state,self.b.slot = "connected",1
+            clock.return_value = 1.2
+            report.update(self.b,True)
+            self.b.reset()
+            clock.return_value = 1.4
+            report.update(self.b,False)
+            self.assertIn("connected",[e["event"] for e in rows()])
+            clock.return_value = 1.41
+            report.update(self.b,True)
+            self.assertEqual([e["event"] for e in rows()],["idle"])
+            self.assertFalse(report.offers)
+            report.offer(2,1.5)
+            clock.return_value = 1.6
+            report.update(self.b,True)
+            self.assertEqual([e["event"] for e in rows()],["idle","prompt-sent"])
+
     def test_simultaneous(self):
         b = self.b
         b.offered_on(1,.75)
