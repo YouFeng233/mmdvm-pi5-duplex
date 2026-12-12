@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""One receive-only SIP line, passed to either the DMR engine or the echo test."""
+"""Standby stays receive-only unless a separate bridge explicitly provisions presets."""
 import socket
 import subprocess
 import time
@@ -8,15 +8,22 @@ from peers import Endpoint, LAB, Pair, Registrar, isolated
 
 
 class Subscriber(Endpoint):
-    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None, *, external_fixture=False):
+    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None, *, external_fixture=False, profile_bridge=False):
         if sum((registrar is not None, account is not None, bool(external_fixture))) != 1:
             raise ValueError("Choose exactly one line type")
         self.fixture = registrar is not None or external_fixture
+        self.profile_bridge = profile_bridge
+        if profile_bridge:
+            isolated()
+            if (self.fixture or not standby or not isinstance(account,bytes) or
+                    not account.startswith(b"profile-v1\n") or account.count(b"\n")!=8 or
+                    not account.endswith(b"\n")):
+                raise ValueError("Expected a single standby profile")
         if self.fixture:
             isolated()
             account = b"radio\nisolated-test-fixture\n"
         if contacts is not None:
-            if not self.fixture:
+            if not (self.fixture or profile_bridge):
                 raise ValueError("Presets require an isolated registrar")
             account += contacts.provision()
         self.contacts = contacts
@@ -36,7 +43,7 @@ class Subscriber(Endpoint):
             if contacts is not None:
                 mode = "--fixture-presets"
             if standby and contacts is not None:
-                mode = "--fixture-duplex"
+                mode = "--profile-duplex" if profile_bridge else "--fixture-duplex"
             elif standby:
                 mode = "--fixture-standby" if self.fixture else "--standby"
             self.proc = subprocess.Popen([str(LAB/"subscriber"),mode,*map(str,fds)],
@@ -46,7 +53,7 @@ class Subscriber(Endpoint):
         self.proc.stdin.close()
 
     def dial_preset(self, key):
-        if self.contacts is None or not self.fixture:
+        if self.contacts is None:
             raise ValueError("No dial access")
         self.ctl.send(self.contacts.selector(key))
 

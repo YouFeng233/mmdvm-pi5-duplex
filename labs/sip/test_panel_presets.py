@@ -9,6 +9,18 @@ from presets import Contacts
 
 
 class PanelPresets(unittest.TestCase):
+    def test_bridge_uses_panel_wire_format(self):
+        from check_profile_bridge import profile
+        from dmr_dashboard.sip_account import encode
+
+        for proto in ("udp","tcp"):
+            # The dashboard deliberately excludes loopback servers. Substitute
+            # only the server field when comparing the isolated credential.
+            _,raw = encode(dict(provider="custom", server="proxy.invalid", domain="voice.invalid",
+                                port=15066, transport=proto, username="radio", auth="line-auth",
+                                password="isolated-test-fixture"))
+            self.assertEqual(raw.replace(b"\nproxy.invalid\n",b"\n127.0.0.1\n"),profile(15066,proto))
+
     def test_control_file_to_private_selector(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)/"etc/mmdvm-dmr"

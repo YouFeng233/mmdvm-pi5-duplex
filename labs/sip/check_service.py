@@ -20,11 +20,17 @@ from peers import CORE, LAB, Endpoint, Registrar, isolated
 from radio import OWNER, OTHER, STATION, Scenario, press, received
 
 
-def run():
+def run(*,profile_test=False):
     isolated()
     with ExitStack() as stack:
         tmp = Path(stack.enter_context(TemporaryDirectory()))
-        reg = Registrar(stack,15068)
+        if profile_test:
+            from check_profile_bridge import LoopbackProxy, profile
+            reg = LoopbackProxy(stack)
+            login = "line-auth"
+        else:
+            reg = Registrar(stack,15068)
+            login = "radio"
         reg.ttl = 18
         mobile = Endpoint(stack,"mobile",reg,receive_test=True)
         # Deliberately deny the former built-in owner. No synthetic identities
@@ -36,7 +42,13 @@ def run():
                      gateway=GATEWAY, bridge=BRIDGE)
         (tmp/"bridge.json").write_text(json.dumps(specs))
         (tmp/PRESET_FILE).write_text(json.dumps({str(PHONE):"0491570006"}))
-        child = subprocess.Popen([sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py")),str(tmp)])
+        cmd = [sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py")),str(tmp)]
+        if profile_test:
+            child = subprocess.Popen([*cmd,"--profile"],stdin=subprocess.PIPE)
+            with child.stdin:
+                child.stdin.write(profile(reg.port))
+        else:
+            child = subprocess.Popen(cmd)
         state = tmp/"state"
 
         def until(predicate, timeout=7):
@@ -67,7 +79,7 @@ def run():
                     child.wait()
 
         stack.callback(shutdown)
-        until(lambda: station.registered and ready() and reg.registered=={"mobile","radio"},35)
+        until(lambda: station.registered and ready() and reg.registered=={"mobile",login},35)
         wait(.5)
         for user in (OWNER,OTHER):
             press(station,wait,PHONE,source=user,slot=1)
@@ -106,6 +118,10 @@ def run():
         press(station,wait,PHONE,source=second,slot=2)
         until(lambda:"incoming" in mobile.events)
         assert "recipient:first" in mobile.events
+        if profile_test:
+            assert len(reg.challenge.authenticated)==1
+            assert reg.challenge.challenged==reg.challenge.authenticated
+            print("Panel profile: distinct login, SIP domain, proxy and INVITE digest verified")
         mobile.send("A")
         until(lambda:"connected" in mobile.events)
         wait(.95)
@@ -152,7 +168,7 @@ def run():
         assert not station.uplink and not reg.released
         print("Paused phone rejected both directions; normal calls passed; resumed on one registration")
         shutdown()
-        assert child.returncode==0 and reg.released=={"radio"}
+        assert child.returncode==0 and reg.released=={login}
         assert state.read_text().strip()=="offline"
         # Neither endpoint has a direct public fallback when the bridge stops.
         def offline_wait(seconds):

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
- * Carrier receives only. A separate loopback mode exercises preset calls.
+ * Standby is receive-only. Profile duplex requires a separate explicit entry point.
  * No log callback, account info or server strings in status output.
  */
 #include <pjsua-lib/pjsua.h>
@@ -14,7 +14,8 @@
 
 #include "pcm.h"
 #include <errno.h>
-static int stream, standby, armed, online, test_book, test_duplex;
+static int stream, standby, armed, online, preset_mode;
+static char target_domain[255] = "127.0.0.1:15062";
 static pjsua_acc_id line_id;
 static char book[16][11];
 static unsigned entries;
@@ -58,7 +59,7 @@ static void play(int count, int hz) {
 }
 
 static void incoming(pjsua_acc_id a,pjsua_call_id c,pjsip_rx_data *msg) {
-    if ((test_book && !test_duplex) || !ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
+    if ((preset_mode && !standby) || !ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
         (standby?(!online || !armed):calls>=6)) {
         pjsua_call_answer(c,480,NULL,NULL);
         return;
@@ -193,15 +194,15 @@ static void handle_command(void) {
     char cmd[8];
     ssize_t n=recv(ctl,cmd,sizeof(cmd),MSG_DONTWAIT);
     if (n<0 && (errno==EWOULDBLOCK || errno==EINTR)) return;
-    if (test_book && fixture && n==2 && cmd[0]=='P') {
+    if (preset_mode && n==2 && cmd[0]=='P') {
         unsigned index=(unsigned char)cmd[1];
         if (index>=entries || !online || stopping || (standby && !armed) || current!=PJSUA_INVALID_ID) {
             event("blocked");
             return;
         }
         if (standby) armed=0;
-        char uri[64];
-        snprintf(uri,sizeof(uri),"sip:%s@127.0.0.1:15062",book[index]);
+        char uri[288];
+        snprintf(uri,sizeof(uri),"sip:%s@%s",book[index],target_domain);
         pj_str_t dst=pj_str(uri);
         started=time(NULL);
         if (pjsua_call_make_call(line_id,&dst,NULL,NULL,NULL,&current)!=PJ_SUCCESS) {
@@ -229,6 +230,12 @@ static void handle_command(void) {
     }
 }
 
+/* A redirect must never turn a preset into a call to a different destination. */
+static pjsip_redirect_op reject_redirect(pjsua_call_id id, const pjsip_uri *target,
+                                         const pjsip_event *event_data) {
+    return PJSIP_REDIRECT_STOP;
+}
+
 static void discard(int level,const char *text,int len) {}
 static int read_value(char *s, size_t size) {
     if (!fgets(s, size, stdin)) return 0;
@@ -242,11 +249,12 @@ static int read_value(char *s, size_t size) {
 #define TRY(x) do { if ((x)!=PJ_SUCCESS) {fprintf(stderr,"failure at %d\n",__LINE__);return 2;} } while (0)
 int main(int argc,char **argv) {
     if (!geteuid() || argc<2) return 1;
-    /* This bidirectional mode uses synthetic credentials and loopback only. */
-    test_duplex=!strcmp(argv[1],"--fixture-duplex");
-    standby=test_duplex || !strcmp(argv[1],"--standby") || !strcmp(argv[1],"--fixture-standby");
-    test_book=test_duplex || !strcmp(argv[1],"--fixture-presets");
-    stream=test_book || standby || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--receive-media");
+    const int profile_duplex=!strcmp(argv[1],"--profile-duplex");
+    const int test_duplex=!strcmp(argv[1],"--fixture-duplex");
+    standby=profile_duplex || test_duplex || !strcmp(argv[1],"--standby") || !strcmp(argv[1],"--fixture-standby");
+    const int test_book=test_duplex || !strcmp(argv[1],"--fixture-presets");
+    preset_mode=profile_duplex || test_book;
+    stream=preset_mode || standby || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--receive-media");
     if (argc!=(stream?4:2)) return 1;
     if (stream) {
         ctl=local_pair(argv[2]);
@@ -270,17 +278,6 @@ int main(int argc,char **argv) {
     if (fixture) {
         if (strcmp(user,"radio") || strcmp(pass,"isolated-test-fixture")) return 1;
         domain="127.0.0.1:15068";
-        if (test_book) {
-            char item[32];
-            while (read_value(item,sizeof(item))) {
-                if (entries>=16 || strlen(item)!=10 || strncmp(item,"04",2) ||
-                    strspn(item,"0123456789")!=10) return 1;
-                for (unsigned i=0;i<entries;i++)
-                    if (!strcmp(item,book[i])) return 1;
-                memcpy(book[entries++],item,11);
-            }
-            if (!feof(stdin) || !entries) return 1;
-        }
     } else if (standby && !strcmp(user,"profile-v1")) {
         // The credential contains only bounded fields, never a free-form SIP URI.
         const char *hostchars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-";
@@ -288,7 +285,7 @@ int main(int argc,char **argv) {
         if (!read_value(server,sizeof(server)) || !read_value(port_text,sizeof(port_text)) ||
             !read_value(proto,sizeof(proto)) || !read_value(user,sizeof(user)) ||
             !read_value(auth,sizeof(auth)) || !read_value(realm,sizeof(realm)) ||
-            fgetc(stdin)!=EOF || strspn(server,hostchars)!=strlen(server) ||
+            (!profile_duplex && fgetc(stdin)!=EOF) || strspn(server,hostchars)!=strlen(server) ||
             strspn(realm,hostchars)!=strlen(realm) || strspn(port_text,"0123456789")!=strlen(port_text) ||
             strspn(user,userchars)!=strlen(user) ||
             strspn(auth,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._+-@")!=strlen(auth) ||
@@ -298,7 +295,22 @@ int main(int argc,char **argv) {
         tcp=!strcmp(proto,"tcp");
         domain=server;
         login=auth;
-    } else if (strspn(user,"0123456789")!=strlen(user)) return 1;
+        if (profile_duplex) strcpy(target_domain,realm);
+    } else if (profile_duplex || strspn(user,"0123456789")!=strlen(user)) return 1;
+    if (preset_mode) {
+        char item[32];
+        for (;;) {
+            int first_byte=fgetc(stdin);
+            if (first_byte==EOF) break;
+            if (ungetc(first_byte,stdin)==EOF || !read_value(item,sizeof(item)) ||
+                entries>=16 || strlen(item)!=10 || strncmp(item,"04",2) ||
+                strspn(item,"0123456789")!=10) return 1;
+            for (unsigned i=0;i<entries;i++)
+                if (!strcmp(item,book[i])) return 1;
+            memcpy(book[entries++],item,11);
+        }
+        if (ferror(stdin) || !entries) return 1;
+    }
     snprintf(identity,sizeof(identity),"sip:%s@%s",user,login==auth?realm:domain);
     if (login==auth)
         snprintf(registrar,sizeof(registrar),"sip:%s:%lu;transport=%s",domain,remote_port,proto);
@@ -315,6 +327,7 @@ int main(int argc,char **argv) {
     cfg.cb.on_call_state=state;
     cfg.cb.on_call_media_state=media_state;
     cfg.cb.on_dtmf_digit=keypress;
+    cfg.cb.on_call_redirected=reject_redirect;
     cfg.max_calls=1;
     pjsua_logging_config log;
     pjsua_logging_config_default(&log);
@@ -362,6 +375,15 @@ int main(int argc,char **argv) {
     pjsua_acc_config_default(&ac);
     ac.id=pj_str(identity);
     ac.reg_uri=pj_str(registrar);
+    char route[400];
+    if (profile_duplex) {
+        /* Address the number at the identity domain, via the selected server.
+         * REGISTER already targets the server directly. */
+        snprintf(route,sizeof(route),"%s;lr",registrar);
+        ac.proxy_cnt=1;
+        ac.proxy[0]=pj_str(route);
+        ac.reg_use_proxy=0;
+    }
     ac.allow_contact_rewrite=fixture?PJ_FALSE:PJ_TRUE;
     ac.reg_timeout=300;
     ac.rtp_cfg.port=28200;

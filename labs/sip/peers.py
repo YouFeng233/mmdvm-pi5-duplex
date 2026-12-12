@@ -30,6 +30,11 @@ def digest(data):
 
 class Registrar:
     """Two fixture accounts only. Calls are direct. MD5 is for the no-SSL lab build."""
+    users = {"radio", "mobile"}
+
+    def other(self,data,addr):
+        raise AssertionError("Expected REGISTER only")
+
     def __init__(self, stack, port=0):
         self.sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
         self.sock.bind((LOCAL, port))
@@ -48,6 +53,9 @@ class Registrar:
                 return
             if data in (b"\r\n", b"\r\n\r\n"):
                 continue  # NAT keepalive
+            if not data.startswith(b"REGISTER "):
+                self.other(data,addr)
+                continue
             request, *lines = data.decode("ascii").split("\r\n")
             assert addr[0] == LOCAL and request.startswith("REGISTER sip:127.0.0.1:"), repr(request)
             hdr = {k.lower(): v.strip() for k, v in
@@ -63,7 +71,7 @@ class Registrar:
                 fields = {k: v.strip('"') for k, v in
                           re.findall(r'(\w+)=("[^"]+"|[^, ]+)', hdr["authorization"])}
                 user = fields["username"]
-                assert user in {"radio", "mobile"} and fields["realm"] == "local.invalid"
+                assert user in self.users and fields["realm"] == "local.invalid"
                 assert fields["nonce"] == self.nonce and fields["uri"] == request.split()[1]
                 assert fields["qop"] == "auth" and fields["algorithm"].upper() == "MD5"
                 a1 = digest(f"{user}:local.invalid:isolated-test-fixture")

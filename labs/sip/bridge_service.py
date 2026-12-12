@@ -52,7 +52,7 @@ def config(directory):
     return cfg, book, policy
 
 
-def run(directory):
+def run(directory, *, profile=False):
     isolated()
     if "radio" in sys.modules:
         raise RuntimeError("Do not run inside the virtual handset process")
@@ -72,7 +72,16 @@ def run(directory):
     with ExitStack() as stack:
         path = LocalPath(stack, policy, cfg["station"], port=cfg["bridge"])
         path.host, path.gateway = (LOCAL,cfg["host"]), (LOCAL,cfg["gateway"])
-        endpoint = Subscriber(stack, standby=True, contacts=book, external_fixture=True)
+        # Accept credentials only on a separate explicit path, never via argv,
+        # bridge.json or a fallback to the installed subscriber.
+        if profile:
+            account = sys.stdin.buffer.read(2049)
+            if len(account)>2048:
+                raise ValueError("Oversized SIP profile")
+            endpoint = Subscriber(stack, standby=True, contacts=book, account=account, profile_bridge=True)
+            del account
+        else:
+            endpoint = Subscriber(stack, standby=True, contacts=book, external_fixture=True)
         line = Line(endpoint,directory)
         engine = CallEngine(stack,endpoint,path,policy,encode(map(ring,range(36))),
                             LAB/"air.so",DECODER,True)
@@ -101,6 +110,6 @@ def run(directory):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Expected one private fixture directory")
-    run(Path(sys.argv[1]))
+    if sys.argv[2:] not in ([], ["--profile"]) or len(sys.argv)<2:
+        raise SystemExit("Expected private fixture directory and optional --profile")
+    run(Path(sys.argv[1]),profile=len(sys.argv)==3)
