@@ -3,8 +3,9 @@
 from contextlib import ExitStack, closing
 import json
 from pathlib import Path
-import socket
+from types import SimpleNamespace
 import struct
+import signal
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -12,9 +13,10 @@ from time import monotonic
 
 from air_frames import encode
 from dmr_dashboard.sip_plan import PRESET_FILE, REPLY, RING_GROUP, HANGUP, PHONE
-from local_path import PeerPorts
+from dmr_dashboard.sip_route import HOST, GATEWAY, BRIDGE
+from check_slot import public_call
 from media import test_tone, ring
-from peers import CORE, LAB, LOCAL, Endpoint, Registrar, isolated
+from peers import CORE, LAB, Endpoint, Registrar, isolated
 from radio import OWNER, OTHER, STATION, Scenario, press, received
 
 
@@ -28,13 +30,10 @@ def run():
         # Deliberately deny the former built-in owner. No synthetic identities
         # or modem control objects are imported by the child process.
         first, second = 1000021, 1000022
-        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
-            sock.bind((LOCAL,0))
-            ports = PeerPorts(sock.getsockname()[1])
-            station = stack.enter_context(closing(Scenario(
-                tmp/"station", CORE, None, LAB/"pty.so", False, config_transform=ports.transform)))
-        specs = dict(station=STATION, members=[first,second], host=ports.host[1],
-                     gateway=ports.gateway[1], bridge=ports.port)
+        station = stack.enter_context(closing(Scenario(
+            tmp/"station", CORE, None, LAB/"pty.so", False, sip_route=True)))
+        specs = dict(station=STATION, members=[first,second], host=HOST,
+                     gateway=GATEWAY, bridge=BRIDGE)
         (tmp/"bridge.json").write_text(json.dumps(specs))
         (tmp/PRESET_FILE).write_text(json.dumps({str(PHONE):"0491570006"}))
         child = subprocess.Popen([sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py")),str(tmp)])
@@ -114,10 +113,59 @@ def run():
         until(lambda:ready() and "ended" in mobile.events)
         assert not station.uplink and not reg.released
         assert int((tmp/"renewals").read_text()) > 0
+        # Exercise both directions on the unchanged recorder leg after hangup.
+        wait(3.5)
+        press(station,wait,91,payload=speech,source=first,slot=1,kind="tg")
+        assert len(station.uplink) >= 5
+        assert all(int.from_bytes(p[8:11],"big")==91 for p in station.uplink)
+        station.uplink.clear()
+        station.board.clear()
+        public_call(SimpleNamespace(station=station,wait=wait),False,slot=2)
+        wait(1.2)
+        # Pause only the phone path. SIP stays registered, packet filtering stays on.
+        child.send_signal(signal.SIGUSR2)
+        until(lambda: state.read_text().strip()=="standby")
+        wait(.3)
+        mobile.events.clear()
+        mobile.send("D")
+        until(lambda:"ended" in mobile.events)
+        assert not {"ringing","connected"}.intersection(mobile.events)
+        mobile.events.clear()
+        press(station,wait,PHONE,source=second,slot=1)
+        press(station,wait,RING_GROUP,source=first,slot=2,kind="tg")
+        assert not station.uplink and "incoming" not in mobile.events
+        wait(3.5)
+        press(station,wait,46001,payload=speech,source=second,slot=2,kind="tg")
+        assert len(station.uplink) >= 5
+        assert all(int.from_bytes(p[8:11],"big")==46001 for p in station.uplink)
+        station.uplink.clear()
+        station.board.clear()
+        public_call(SimpleNamespace(station=station,wait=wait),False,slot=1)
+        assert not reg.released
+        child.send_signal(signal.SIGUSR1)
+        until(ready)
+        mobile.events.clear()
+        mobile.send("D")
+        until(lambda:"ringing" in mobile.events)
+        mobile.send("H")
+        until(lambda:"ended" in mobile.events and ready())
+        assert not station.uplink and not reg.released
+        print("Paused phone rejected both directions; normal calls passed; resumed on one registration")
         shutdown()
         assert child.returncode==0 and reg.released=={"radio"}
         assert state.read_text().strip()=="offline"
-        print("Standalone process dialed only a synthetic preset, renewed, exited cleanly")
+        # Neither endpoint has a direct public fallback when the bridge stops.
+        def offline_wait(seconds):
+            end = monotonic()+seconds
+            while monotonic()<end:
+                station.pump(.005)
+                reg.pump()
+                mobile.pump()
+        press(station,offline_wait,PHONE,source=first,slot=1)
+        press(station,offline_wait,RING_GROUP,source=second,slot=2,kind="tg")
+        offline_wait(.5)
+        assert not station.uplink
+        print("Ordinary RF and NET restored, no direct phone route after service shutdown")
 
 
 if __name__ == "__main__":

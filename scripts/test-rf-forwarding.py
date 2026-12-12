@@ -23,7 +23,7 @@ def free_port():
         return s.getsockname()[1]
 
 class Scenario:
-    def __init__(self, root, binaries, encoder, shim, enabled, config_transform=None, process_environment=None):
+    def __init__(self, root, binaries, encoder, shim, enabled, config_transform=None, process_environment=None, *, sip_route=False):
         self.root, self.encoder, self.enabled = root, encoder, enabled
         root.mkdir()
         self.master, self.slave = pty.openpty()
@@ -37,11 +37,13 @@ class Scenario:
         hp, gp = free_port(), free_port()
         while gp == hp:
             gp = free_port()
+        if sip_route:
+            hp, gp = 62032, 62031
         cfg = render(validate(dict(callsign='TEST1', dmr_id=STATION,
             network_enabled=True, master='127.0.0.1',
             master_port=self.sock.getsockname()[1], hotspot_password=PASSWORD.decode(),
             rf_whitelist_enabled=enabled, rf_whitelist_ids=[ALLOWED],
-            uart_port='/dev/ttyAMA99')))
+            uart_port='/dev/ttyAMA99')), sip_route=sip_route)
         (root/'users.csv').write_text('Radio ID,Callsign,First Name,Last Name,City,State,Country\n')
         self.processes, self.logs = [], []
         for name, binary in [('Host', 'MMDVM-Host'), ('Gateway', 'DMRGateway')]:

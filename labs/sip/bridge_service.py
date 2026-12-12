@@ -58,14 +58,17 @@ def run(directory):
         raise RuntimeError("Do not run inside the virtual handset process")
     os.umask(0o077)
     cfg, book, policy = config(directory)
-    stop = False
+    stop = paused = False
 
-    def terminate(*_):
-        nonlocal stop
-        stop = True
+    def signal_received(sig, _):
+        nonlocal stop, paused
+        if sig in (signal.SIGTERM, signal.SIGINT):
+            stop = True
+        else:
+            paused = sig == signal.SIGUSR2
 
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(sig, terminate)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1, signal.SIGUSR2):
+        signal.signal(sig, signal_received)
     with ExitStack() as stack:
         path = LocalPath(stack, policy, cfg["station"], port=cfg["bridge"])
         path.host, path.gateway = (LOCAL,cfg["host"]), (LOCAL,cfg["gateway"])
@@ -78,9 +81,22 @@ def run(directory):
         stack.callback(line.cancel)
         while not stop:
             path.pump()
-            line.step()
+            # A disabled phone or failed subscriber must not interrupt ordinary
+            # traffic or cause a direct Host-to-Gateway fallback.
             if endpoint.proc.poll() is not None:
-                raise RuntimeError("Subscriber unavailable")
+                if line.calls:
+                    line.online = False
+                    line.cancel()
+                line.publish("offline")
+                path.uplink.clear()
+            else:
+                if paused and line.calls:
+                    line.cancel()
+                elif not paused and not line.calls:
+                    line.attach(engine)
+                if not line.calls:
+                    path.uplink.clear()
+                line.step()
             sleep(.004)
 
 

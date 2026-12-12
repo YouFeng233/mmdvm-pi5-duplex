@@ -1,21 +1,30 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Root invokes only the systemd launcher. All test code is unprivileged.
+# Only the optional private-loopback recorder gets CAP_NET_RAW.
 set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd -P)
 [ "$(id -u)" = 0 ]
 case "${1:-standard}" in
-  standard|dual|faults|private|standby|service) suite=${1:-standard} ;;
-  *) echo 'Use standard, dual, private, standby, service or faults' >&2; exit 2 ;;
+  standard|dual|faults|private|standby|service|capture) suite=${1:-standard} ;;
+  *) echo 'Use standard, dual, private, standby, service, capture or faults' >&2; exit 2 ;;
 esac
+cap=
+families="AF_INET AF_UNIX AF_NETLINK"
+if [ "$suite" = capture ]; then
+    cap=CAP_NET_RAW
+    families="$families AF_PACKET"
+fi
 exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   -p DynamicUser=yes -p PrivateNetwork=yes -p PrivateDevices=yes \
   -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes \
-  -p NoNewPrivileges=yes -p CapabilityBoundingSet= -p LimitCORE=0 \
+  -p NoNewPrivileges=yes -p CapabilityBoundingSet="$cap" -p AmbientCapabilities="$cap" -p LimitCORE=0 \
   -p TemporaryFileSystem=/etc/mmdvm-dmr:ro,nosuid,noexec,nodev -p InaccessiblePaths=-/etc/credstore.encrypted -p RuntimeMaxSec=240 -p Nice=10 \
-  -p MemoryMax=220M -p TasksMax=96 -p RestrictAddressFamilies="AF_INET AF_UNIX AF_NETLINK" \
+  -p MemoryMax=220M -p TasksMax=96 -p RestrictAddressFamilies="$families" \
   --setenv="SIP_SUITE=$suite" --working-directory="$base" --setenv="PYTHONPATH=$base/dashboard:$base/labs/sip" \
   /bin/sh -ec 'sha256sum --check --quiet SHA256SUMS
+  if [ "$SIP_SUITE" = capture ]; then
+      exec python3 -B -u labs/sip/check_capture.py
+  fi
   python3 -B -u labs/sip/test_policy.py
   python3 -B -u labs/sip/test_pickup.py
   python3 -B -u labs/sip/test_link.py

@@ -214,7 +214,8 @@ class Controller:
             raise ValueError("不支持的控制操作")
         previous = self.load()
         settings = validate(message.get("settings"), previous)
-        files = render(settings)
+        from .sip_route import enabled as sip_route_enabled
+        files = render(settings, sip_route=sip_route_enabled(self.root))
         if (self.root / 'Privacy.json').exists() or os.path.lexists(self.root / '.RFPrivacy.pending'):
             files['Host.ini'] = self.privacy.decorate_host(files['Host.ini'])
         files["OLED.json"] = json.dumps(oled_config(settings), ensure_ascii=False, indent=2) + "\n"

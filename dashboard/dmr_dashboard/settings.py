@@ -91,7 +91,13 @@ def public_settings(settings):
     result["hotspot_password_set"] = bool(settings.get("hotspot_password"))
     return result
 
-def render(settings):
+def render(settings, *, sip_route=False):
+    if type(sip_route) is not bool:
+        raise ValueError("Invalid local routing mode")
+    host_port, gateway_port = 62032, 62031
+    if sip_route:
+        from .sip_route import HOST, BRIDGE
+        host_port, gateway_port = HOST, BRIDGE
     s = validate(settings)
     enabled = int(s["network_enabled"])
     repeater_id = s["dmr_id"] if s["essid"] == 0 else s["dmr_id"] * 100 + s["essid"]
@@ -149,9 +155,9 @@ Time=1
 [DMR Network]
 Enable=1
 LocalAddress=127.0.0.1
-LocalPort=62032
+LocalPort={host_port}
 GatewayAddress=127.0.0.1
-GatewayPort=62031
+GatewayPort={gateway_port}
 Slot1={int(s['slot1'])}
 Slot2={int(s['slot2'])}
 Jitter=360

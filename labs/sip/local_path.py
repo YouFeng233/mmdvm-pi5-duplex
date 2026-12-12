@@ -8,7 +8,8 @@ from dmr_dashboard.recording_dmr import parse
 from peers import LOCAL, isolated
 from pickup import RING_GROUP
 from air_frames import burst, templates
-from dmr_dashboard.sip_plan import (OLD_RING, PRESETS, REPLY, DECLINE, HANGUP, END_ALL, local)
+from dmr_dashboard.sip_plan import PRESETS, REPLY, DECLINE, HANGUP, END_ALL
+from dmr_dashboard.sip_route import block_stream, reserved
 
 
 class Link:
@@ -108,11 +109,10 @@ class LocalPath(PeerPorts):
         slot = p.slot
         key = (rf,slot,p.stream)
         self.blocked = {k:until for k,until in self.blocked.items() if now < until}
-        reserved = p.target == OLD_RING or local(p.target)
-        if reserved or local(p.source):
+        held = block_stream(self.blocked,p,rf,now)
+        if reserved(p):
             # A reordered tail or a changed outer address cannot turn a
             # telephone stream into ordinary traffic on the same path.
-            self.blocked[key] = now + 12
             if rf and self.up and (p.target in (RING_GROUP, REPLY, DECLINE, HANGUP, END_ALL) or p.target in PRESETS):
                 self.uplink.append(raw)
             return False
@@ -131,8 +131,7 @@ class LocalPath(PeerPorts):
                 self.cut.add(slot)
                 self.dropped += 1
                 return False
-        if key in self.blocked:
-            self.blocked[key] = now + 12
+        if held:
             return False
         if rf:
             if slot in self.cut:

@@ -90,6 +90,14 @@ class FailureTest(unittest.TestCase):
         self.assertEqual(self.policy.state,"idle")
         self.radio.send.assert_called_once_with("H")
 
+    def test_public_fallback_suppresses_cues_for_whole_transmission(self):
+        header,voice,end = reply(1,A,33,91)
+        for now,raw in ((1,header),(1.2,voice),(2.8,voice),(3.5,end)):
+            self.assertFalse(self.path.forward(raw,True,now))
+            self.assertGreaterEqual(self.policy.quiet_until,now+.35)
+            self.assertEqual(self.policy.refresh,now+2)
+        self.assertFalse(self.path.uplink)
+
     def test_public_tail_cannot_follow_fresh_stream(self):
         public = list(reply(1,A,1,91))
         other = list(reply(1,B,2,91))
