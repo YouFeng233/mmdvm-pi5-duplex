@@ -115,6 +115,20 @@ sudo env PYTHONPATH="$PWD/dashboard" python3 -B labs/sip/route_switch.py
 
 初次直连试切换失败，且配置仍符合预期时，程序会恢复原文件和 Host。若中途断电，或已切换的过滤器出现故障，排除故障后重新执行 `--pair` 修复。此时不回退到直连。禁止手工删除标记来绕过过滤。未收到双向心跳时不要进行电话测试。
 
+## 双进程语音联调
+
+[线路进程](linked_line.py)负责 SIP 注册与续期。[本地过滤进程](linked_guard.py)处理双时隙接听、呼叫状态和语音，不能读取 SIP 密码或预设电话号码。两者通过本机的 `AF_UNIX / SOCK_SEQPACKET` 连接，核对对端用户、路由、手台名单及策略。连接中断后释放通话，保留正常的本地过滤和线路注册。
+
+在已核验清单的暂存目录中运行以下隔离测试。使用临时账号、虚拟手台和模拟运营商，不使用现役串口或运营商账号。
+
+| 命令 | 检查范围 |
+| --- | --- |
+| `sudo sh labs/sip/selftest.sh inbound` | 两条时隙分别接听并传递语音，确认未发出外呼 INVITE |
+| `sudo sh labs/sip/selftest.sh linked` | 增加预设外呼、拒绝转接和连接故障恢复 |
+| `sudo env PYTHONPATH="$PWD/dashboard" python3 -B labs/sip/check_linked_units.py` | 在 Pi 上用不同的 systemd 动态用户运行过滤、线路与模拟设备，检查双时隙接听、续注册及释放 |
+
+实验覆盖配置 `linked-guard.conf`、`linked-line.conf` 依赖先完成本地路由配对，引用 `/opt/dmr-sip-lab/link`，不会随测试自动安装。两端从 `/etc/mmdvm-dmr/sip-policy` 读取相同的单行策略，`inbound-v1` 仅接听，`presets-v1` 允许预设外呼。只有后者的线路进程才加载 `linked-presets.conf`。重启后默认待机，注册成功不代表已开启电话无线端。实体手台首次应答的目标及误回原话组时的隔离仍须单独验证。
+
 ## 独立进程验证
 
 在暂存的版本目录运行 `sudo sh labs/sip/selftest.sh service`。该测试需要 Linux 文件保护标志及已编译的 ARM64 实验组件。自检使用隔离网络中的临时目录，隐藏现役账号和串口。它不会安装开机服务。

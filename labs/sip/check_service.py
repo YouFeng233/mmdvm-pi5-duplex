@@ -20,7 +20,7 @@ from peers import CORE, LAB, Endpoint, Registrar, isolated
 from radio import OWNER, OTHER, STATION, Scenario, press, received
 
 
-def run(*,profile_test=False,credentials=False):
+def run(*,profile_test=False,credentials=False,linked=False,inbound_only=False):
     isolated()
     with ExitStack() as stack:
         tmp = Path(stack.enter_context(TemporaryDirectory()))
@@ -41,7 +41,11 @@ def run(*,profile_test=False,credentials=False):
         specs = dict(station=STATION, members=[first,second], host=HOST,
                      gateway=GATEWAY, bridge=BRIDGE)
         cmd = [sys.executable,"-B","-u",str(Path(__file__).with_name("bridge_service.py"))]
-        if credentials:
+        if linked:
+            from check_linked import spawn
+            assert profile_test and not credentials
+            guard,child,runtime = spawn(stack,tmp,specs,profile(reg.port),outgoing=not inbound_only)
+        elif credentials:
             from service_credentials import directories, inputs
             source,runtime = directories()
             assert profile_test and inputs(source)==(profile(reg.port),True)
@@ -53,11 +57,11 @@ def run(*,profile_test=False,credentials=False):
             (tmp/"bridge.json").write_text(json.dumps(specs))
             (tmp/PRESET_FILE).write_text(json.dumps({str(PHONE):"0491570006"}))
             cmd.append(str(tmp))
-        if profile_test and not credentials:
+        if profile_test and not credentials and not linked:
             child = subprocess.Popen([*cmd,"--profile"],stdin=subprocess.PIPE)
             with child.stdin:
                 child.stdin.write(profile(reg.port))
-        elif not credentials:
+        elif not credentials and not linked:
             child = subprocess.Popen(cmd)
         state = runtime/"state"
 
@@ -65,6 +69,8 @@ def run(*,profile_test=False,credentials=False):
             deadline = monotonic()+timeout
             while not predicate():
                 assert child.poll() is None, child.returncode
+                if linked:
+                    assert guard.poll() is None, guard.returncode
                 assert monotonic() < deadline, (state.read_text() if state.exists() else "startup", mobile.events)
                 station.pump(.004)
                 reg.pump()
@@ -89,6 +95,12 @@ def run(*,profile_test=False,credentials=False):
                     child.wait()
 
         stack.callback(shutdown)
+        if linked:
+            until(lambda: state.exists() and state.read_text().strip()=="standby",20)
+            child.send_signal(signal.SIGUSR1)
+            wait(.3)
+            assert state.read_text().strip()=="standby"
+            child.send_signal(signal.SIGRTMIN)
         until(lambda: station.registered and ready() and reg.registered=={"mobile",login},35)
         wait(.5)
         for user in (OWNER,OTHER):
@@ -126,6 +138,14 @@ def run(*,profile_test=False,credentials=False):
         wait(8.1)
         mobile.events.clear()
         press(station,wait,PHONE,source=second,slot=2)
+        if inbound_only:
+            wait(1)
+            assert ready() and not station.uplink and not reg.challenge.challenged
+            assert "incoming" not in mobile.events
+            print("No preset data in either process; both inbound calls passed and outbound rejected")
+            shutdown()
+            assert child.returncode==0 and reg.released=={login}
+            return
         until(lambda:"incoming" in mobile.events)
         assert "recipient:first" in mobile.events
         if profile_test:
@@ -178,7 +198,7 @@ def run(*,profile_test=False,credentials=False):
         station.board.clear()
         public_call(SimpleNamespace(station=station,wait=wait),False,slot=1)
         assert not reg.released
-        child.send_signal(signal.SIGUSR1)
+        child.send_signal(signal.SIGRTMIN if linked else signal.SIGUSR1)
         until(ready)
         mobile.events.clear()
         mobile.send("D")
@@ -187,6 +207,25 @@ def run(*,profile_test=False,credentials=False):
         until(lambda:"ended" in mobile.events and ready())
         assert not station.uplink and not reg.released
         print("Paused phone rejected both directions; normal calls passed; resumed on one registration")
+        if linked:
+            # Loss of the radio process heartbeat must hang up the native line
+            # even if its Unix socket is still open. No stale answer on resume.
+            wait(2.5)
+            mobile.events.clear()
+            mobile.send("D")
+            until(lambda:"ringing" in mobile.events)
+            wait(1.65)
+            press(station,wait,RING_GROUP,kind="tg",slot=2,source=second)
+            until(lambda:"connected" in mobile.events)
+            guard.send_signal(signal.SIGSTOP)
+            try:
+                until(lambda:"ended" in mobile.events and state.read_text().strip()=="standby")
+                assert not reg.released and not station.uplink
+            finally:
+                guard.send_signal(signal.SIGCONT)
+            until(ready,20)
+            assert not reg.released and guard.poll() is None
+            print("Stalled radio released the call; same SIP line recovered without stale media")
         shutdown()
         assert child.returncode==0 and reg.released=={login}
         assert state.read_text().strip()=="offline"
@@ -201,11 +240,18 @@ def run(*,profile_test=False,credentials=False):
         press(station,offline_wait,RING_GROUP,source=second,slot=2,kind="tg")
         offline_wait(.5)
         assert not station.uplink
+        if linked:
+            press(station,offline_wait,91,source=first,slot=1,kind="tg",payload=speech)
+            assert len(station.uplink)>=5 and guard.poll() is None
+            assert all(int.from_bytes(p[8:11],"big")==91 for p in station.uplink)
+            print("SIP process stopped, independent guard still protects and forwards public traffic")
         print("Ordinary RF and NET restored, no direct phone route after service shutdown")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:]==["--credentials"]:
+    if sys.argv[1:] in (["--linked"],["--inbound"]):
+        run(profile_test=True,linked=True,inbound_only=sys.argv[1]=="--inbound")
+    elif sys.argv[1:]==["--credentials"]:
         run(profile_test=True,credentials=True)
     else:
         run()

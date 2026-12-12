@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Local voice link validation, using synthetic credentials only."""
+import os
+from pathlib import Path
+import socket
+import struct
+from tempfile import TemporaryDirectory
+from time import monotonic
+import unittest
+from unittest.mock import Mock, patch
+
+from dmr_dashboard.sip_plan import PHONE,SECOND
+from presets import Contacts
+from voice_link import Settings, Wire, command
+
+
+class Protocol(unittest.TestCase):
+    def test_no_free_form_digits(self):
+        phone = Mock()
+        phone.contacts = Contacts([(SECOND,"0491570006"),(PHONE,"0491570156")], reserved=set())
+        for data in (b"Q",b"0",b"D",b"P",b"P\x02",b"P\xff",b"P00",b"PH",b"H\n",b"V"+bytes(319),
+                     b"V"+bytes(321),b"P0491570156",b"sip:radio@example.invalid"):
+            with self.subTest(data=data[:5]), self.assertRaises(ValueError):
+                command(phone,data)
+        phone.send.assert_not_called()
+        phone.dial_preset.assert_not_called()
+        command(phone,b"P\x01")
+        phone.dial_preset.assert_called_once_with(phone.contacts.aliases[PHONE])
+        phone.contacts = None
+        with self.assertRaises(ValueError):
+            command(phone,b"P\x00")
+
+    def test_mismatched_grant_or_mapping(self):
+        endpoint = Settings.__new__(Settings)
+        endpoint.outgoing = True
+        endpoint.tag = b"DV1"+bytes(32)
+        raw = endpoint.hello([SECOND,PHONE])
+        self.assertEqual(endpoint.decode(raw), {SECOND:"contact-0",PHONE:"contact-1"})
+        for data in (endpoint.tag, b"BAD"+raw[3:],raw+b"\x00",raw+b"\x10",raw+b"\xff"):
+            with self.assertRaises(ValueError):
+                endpoint.decode(data)
+        endpoint.outgoing = False
+        with self.assertRaises(ValueError):
+            endpoint.decode(raw)
+        self.assertEqual(endpoint.decode(endpoint.tag),{})
+
+    def test_service_peer_ownership(self):
+        with TemporaryDirectory() as tmp:
+            auth = Settings.__new__(Settings)
+            auth.peer = Path(tmp)
+            auth.test = False
+            sock = Mock()
+            for uid in (0,os.geteuid(),os.geteuid()+1):
+                sock.getsockopt.return_value = struct.pack("3i",23,uid,0)
+                with self.assertRaises(ValueError):
+                    auth.authenticate(sock)
+            uid = os.geteuid()
+            sock.getsockopt.return_value = struct.pack("3i",23,uid,0)
+            with patch("voice_link.os.geteuid",return_value=uid+1):
+                auth.authenticate(sock)
+                auth.peer.chmod(0o777)
+                with self.assertRaises(ValueError):
+                    auth.authenticate(sock)
+
+    def test_no_delayed_or_truncated_delivery(self):
+        a,b = socket.socketpair(type=socket.SOCK_SEQPACKET)
+        with a,b:
+            wire = Wire(a,Mock())
+            for data in (b"A",struct.pack("!d",monotonic()-2)+b"E",
+                         struct.pack("!d",monotonic())+b"V"+bytes(321)):
+                b.send(data)
+                with self.assertRaises(ValueError):
+                    list(wire.read())
+            wire.last = monotonic()-2
+            with self.assertRaises(TimeoutError):
+                list(wire.read())
+
+
+if __name__ == "__main__":
+    unittest.main()

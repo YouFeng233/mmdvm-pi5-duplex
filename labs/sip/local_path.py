@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Isolated Host <-> Gateway interposer for dual-slot phone tests. No physical devices."""
+"""Dual-slot local interposer for isolated tests or the explicit guard service."""
 import re
 import socket
 from time import monotonic
@@ -33,8 +33,15 @@ class PeerPorts:
 
 
 class LocalPath(PeerPorts):
-    def __init__(self, stack, policy, station_id, *, port=0, capture=False):
-        isolated()
+    def __init__(self, stack, policy, station_id, *, port=0, capture=False, linked=False):
+        if linked:
+            from voice_link import RADIO, service
+            from dmr_dashboard.sip_route import BRIDGE
+            service(RADIO)
+            if port != BRIDGE or capture:
+                raise ValueError("Expected fixed local filter without capture")
+        else:
+            isolated()
         self.policy = policy
         self.sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
         self.sock.bind((LOCAL, port))

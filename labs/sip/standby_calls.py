@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Share a single standby subscriber with the isolated dual-slot call engine."""
+"""Share a single standby subscriber with the dual-slot call engine."""
 from time import monotonic
 
 from peers import isolated
@@ -7,12 +7,16 @@ from peers import isolated
 
 class StandbyCalls:
     def __init__(self, line, engine):
-        isolated()
         endpoint = line.phone
+        if getattr(endpoint,"linked",False) is True:
+            from voice_link import RADIO, service
+            service(RADIO)
+        else:
+            isolated()
         if (not (endpoint.fixture or endpoint.profile_bridge) or not endpoint.standby or not engine.dual
                 or engine.radio is not endpoint or line.session or line.calls
                 or engine.policy.state != "idle" or engine.policy.ptt):
-            raise ValueError("Expected one idle, isolated standby subscriber")
+            raise ValueError("Expected one idle standby subscriber")
         self.line = line
         self.engine = engine
         self.ready = False

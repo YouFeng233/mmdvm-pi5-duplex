@@ -68,7 +68,7 @@ class Plan:
         require(stat.S_ISDIR(meta.st_mode) and meta.st_uid == os.geteuid()
                 and not meta.st_mode & 0o022, "Unsafe configuration directory")
         require(read(root/"configured", 0o600) == b"configured\n", "Station not configured")
-        for name in (".RFPrivacy.pending", "Privacy.json", "sip-policy"):
+        for name in (".RFPrivacy.pending", "Privacy.json"):
             require(not os.path.lexists(root/name), "Incompatible radio or phone policy")
         settings = validate(json.loads(read(root/"settings.json", 0o600)))
         require(settings["slot1"] and settings["slot2"], "Both slots required")
@@ -151,6 +151,7 @@ def ready(services, gateway):
 def pair(root, gid, services):
     """Caller holds the dashboard maintenance lock. No fallback after commit."""
     plan = Plan(root, gid)
+    require(not os.path.lexists(root/"sip-policy"), "Disable the telephone policy before re-pairing")
     services.verify_unit()
     gateway = services.pid(GATEWAY_UNIT)
     require(owns(gateway, GATEWAY), "Gateway is not listening on its configured port")

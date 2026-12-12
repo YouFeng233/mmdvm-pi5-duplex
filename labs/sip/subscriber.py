@@ -8,13 +8,19 @@ from peers import Endpoint, LAB, Pair, Registrar, isolated
 
 
 class Subscriber(Endpoint):
-    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None, *, external_fixture=False, profile_bridge=False):
+    def __init__(self, stack, registrar=None, account=None, standby=False, contacts=None, *, external_fixture=False, profile_bridge=False, linked=False):
         if sum((registrar is not None, account is not None, bool(external_fixture))) != 1:
             raise ValueError("Choose exactly one line type")
         self.fixture = registrar is not None or external_fixture
         self.profile_bridge = profile_bridge
-        if profile_bridge:
+        if linked:
+            from voice_link import LINE, service
+            service(LINE)
+            if not profile_bridge:
+                raise ValueError("Service requires a validated profile")
+        elif profile_bridge:
             isolated()
+        if profile_bridge:
             if (self.fixture or not standby or not isinstance(account,bytes) or
                     not account.startswith(b"profile-v1\n") or account.count(b"\n")!=8 or
                     not account.endswith(b"\n")):
@@ -24,7 +30,7 @@ class Subscriber(Endpoint):
             account = b"radio\nisolated-test-fixture\n"
         if contacts is not None:
             if not (self.fixture or profile_bridge):
-                raise ValueError("Presets require an isolated registrar")
+                raise ValueError("Presets require an explicit duplex profile")
             account += contacts.provision()
         self.contacts = contacts
         self.standby = standby
