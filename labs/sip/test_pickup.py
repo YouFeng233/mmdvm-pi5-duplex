@@ -103,6 +103,35 @@ class DualTest(unittest.TestCase):
             packet(b,raw,5.5+i*.05)
         self.assertEqual((b.slot,b.selected,b.state),(1,A,"answering"))
 
+    def test_trial_diagnostics_are_slot_only_and_do_not_accept(self):
+        from trial_report import TrialReport
+        report = TrialReport(None)
+        b = Pickup(A,B,trial=report)
+        b.sip("mobile","incoming",0)
+        b.offered_on(1,.75)
+        b.offered_on(2,.75)
+        packet(b,next(reply(1,A,1)),1)
+        packet(b,next(reply(1,B,2)),1.1)
+        packet(b,next(reply(2,B,3)),1.2)
+        b.tick(1.8)
+        h,_,end = reply(2,A,4)
+        packet(b,h,2)
+        packet(b,end,2.1)
+        h,v,_ = reply(2,A,5)
+        packet(b,h,2.2)
+        packet(b,v,2.6)
+        with patch("pickup.clear_emb",return_value=True):
+            for i in (1,2):
+                raw = bytearray(v)
+                raw[4],raw[15] = i+1,0x80+i
+                packet(b,bytes(raw),2.6+i*.4)
+        b.tick(3.5)
+        self.assertEqual(b.state,"ringing")
+        self.assertEqual([(e["slot"],e["event"]) for e in report.events],
+                         [(1,"reply-collision"),(2,"reply-timeout"),
+                          (2,"reply-invalid"),(2,"reply-too-long")])
+        self.assertTrue(all(set(e)=={"slot","event","n","ms"} for e in report.events))
+
     def test_simultaneous(self):
         b = self.b
         b.offered_on(1,.75)

@@ -19,7 +19,8 @@ class Candidate:
 
 class Pickup(Bridge):
     """Only explicit private presets can originate calls, never a group reply."""
-    def __init__(self, owner, other=None, presets=None):
+    def __init__(self, owner, other=None, presets=None, *, trial=None):
+        self.trial = trial
         self.outgoing = frozenset(presets or {})
         extensions = {"21": owner}
         if other is not None:
@@ -67,11 +68,17 @@ class Pickup(Bridge):
             self.dial_after = self.clock + 8
         super().end(notify)
 
+    def discard_candidate(self, slot, now, reason):
+        del self.pending[slot]
+        if self.trial is not None:
+            self.trial.record(reason, slot, now)
+
     def tick(self, now):
         self.clock = now
         for slot, reply in list(self.pending.items()):
             if now - reply.seen > .55 or now - reply.started > 1.25:
-                del self.pending[slot]
+                reason = "reply-timeout" if now - reply.seen > .55 else "reply-too-long"
+                self.discard_candidate(slot, now, reason)
         if self.pending and self.next_alert <= now:
             self.next_alert = now + .25
         was_keyed = self.ptt is not None
@@ -133,14 +140,14 @@ class Pickup(Bridge):
                 lc = None
             if lc != dict(private=p.private, source=p.source, target=p.target):
                 if candidate and candidate.key == key:
-                    del self.pending[slot]
+                    self.discard_candidate(slot, now, "reply-invalid")
                 return
         if p.kind == "header":
             # Repeated headers are normal. A different validated reply on
             # the same slot makes the old terminator unsafe to accept.
             if candidate and key != candidate.key and key not in self.seen:
                 self.seen.append(key)
-                del self.pending[slot]
+                self.discard_candidate(slot, now, "reply-collision")
                 self.offered.pop(slot, None)
                 return
             if candidate or key in self.seen or now >= self.offered.get(slot, 0):
@@ -158,9 +165,10 @@ class Pickup(Bridge):
                 candidate.voice += 1
                 candidate.sequence, candidate.seen = p.sequence, now
                 return
-        del self.pending[slot]
         if step != 1 or p.kind != "end" or not 1 <= candidate.voice <= 20:
+            self.discard_candidate(slot, now, "reply-invalid")
             return
+        del self.pending[slot]
         if reject:
             self.end()
             return

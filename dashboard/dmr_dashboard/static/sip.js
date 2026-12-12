@@ -37,6 +37,10 @@
     if (!trial) return;
     const labels={"prompt-sent":"提示已发往 MMDVMHost",connected:"已接通并转为私呼",
       "alert-group":"PTT · 回复来电提示组",reply:"PTT · 电话私呼",
+      "reply-collision":"同一时隙有多个回复，请等下一次提示后单台接听",
+      "reply-timeout":"回复中断，请等下一次提示后重试",
+      "reply-too-long":"按键时间过长，请短按并松开 PTT",
+      "reply-invalid":"回复帧不完整或校验失败，请重新短按 PTT",
       "wrong-group":"回复到其他话组，已拦截",
       "outside-window":"未在接听窗口内，请等下一次提示",
       control:"PTT · 电话控制",preset:"预设外呼已拦截",

@@ -89,7 +89,7 @@ class EngineLink:
         self.wire.send(self.settings.tag)
         phone = Remote(self.wire,aliases,not self.settings.test)
         self.stack = ExitStack()
-        self.path.policy = Pickup(*self.members,presets=aliases)
+        self.path.policy = Pickup(*self.members,presets=aliases,trial=self.path.trial)
         self.path.fault = False
         engine = CallEngine(self.stack,phone,self.path,self.path.policy,self.prompt,
                             LAB/"air.so",DECODER,True)

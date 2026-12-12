@@ -159,7 +159,8 @@ def recent_trial_events(path):
                     name = "wrong-group"
                 elif name in ("alert-group", "reply") and item.get("offered") is False:
                     name = "outside-window"
-        elif name not in ("prompt-sent", "connected"):
+        elif name not in ("prompt-sent", "connected", "reply-collision", "reply-timeout",
+                          "reply-too-long", "reply-invalid"):
             continue
         delay = item.get("after_ms") if item.get("offered") is True else None
         rows.append(dict(slot=slot, event=name,

@@ -73,12 +73,19 @@ class SipPanelTest(unittest.TestCase):
         report.write_text(json.dumps(dict(version=1,events=[
             dict(slot=1,event="ptt",mode="other-group",offered=True,after_ms=555,caller="private-id"),
             dict(slot=2,event="ptt",mode="reply",offered=False,after_ms=90),
+            dict(slot=1,event="reply-collision",source="private-id"),
+            dict(slot=2,event="reply-timeout"),dict(slot=1,event="reply-invalid"),
+            dict(slot=2,event="reply-too-long"),
             dict(slot=1,event="private-id"),dict(slot=True,event="connected")])))
         result = read()
         self.assertTrue(result["active"])
         self.assertFalse(result["outbound"])
         self.assertEqual(result["remaining"],8)
-        self.assertEqual(result["events"],[dict(slot=2,event="reply",delay=None),
+        self.assertEqual(result["events"],[dict(slot=2,event="reply-too-long",delay=None),
+                                            dict(slot=1,event="reply-invalid",delay=None),
+                                            dict(slot=2,event="reply-timeout",delay=None),
+                                            dict(slot=1,event="reply-collision",delay=None),
+                                            dict(slot=2,event="reply",delay=None),
                                             dict(slot=1,event="other-group",delay=555)])
         for key in ("private-id","f"*64):
             self.assertNotIn(key,json.dumps(result))
