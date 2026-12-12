@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "field": {
+    "date": "2026-12-12",
+    "platform": "Pi 5 arm64",
+    "application": "0.1.2-dev.8",
+    "source": "User report plus read-only Host journal, recording index and local audio RPC verification",
+    "ts1": {
+      "user_accepts_provisionally": true,
+      "physical_uplink_tested": false,
+      "reason": "Busy channel, user waived the TS1 PTT trial",
+      "network_playback_verified": true
+    },
+    "ts2": {
+      "user_reports_uplink_ok": true,
+      "user_reports_recording_ok": true,
+      "distinct_recordings": 2,
+      "positive_source_target_ids": true,
+      "group_calls": true,
+      "slot": 2,
+      "direction": "RF",
+      "wav": {
+        "format": "PCM",
+        "sample_rate": 8000,
+        "channels": 1,
+        "bits": 16,
+        "header_and_length_verified": true,
+        "sha256_matches_local_index": true,
+        "non_silent": true
+      },
+      "calls": [
+        {
+          "seconds": 2.52,
+          "packets": 42,
+          "bytes": 40364,
+          "missing_packets": 0,
+          "erased_frames": 0,
+          "ended_reason": "ptt_release",
+          "host_ber_percent": 0.3
+        },
+        {
+          "seconds": 1.8,
+          "packets": 30,
+          "bytes": 28844,
+          "missing_packets": 0,
+          "erased_frames": 0,
+          "ended_reason": "ptt_release",
+          "host_ber_percent": 0.6
+        }
+      ]
+    },
+    "passive_window": {
+      "minutes": 15,
+      "recording_enabled": true,
+      "slot1": {
+        "network_end": 53,
+        "watchdog": 1,
+        "network_loss_summaries": 54,
+        "positive_loss_summaries": 25,
+        "rf_queue_overflow_messages": 24
+      },
+      "slot2": {
+        "network_end": 38,
+        "watchdog": 0,
+        "network_loss_summaries": 38,
+        "positive_loss_summaries": 7,
+        "rf_queue_overflow_messages": 0
+      },
+      "voice_bursts_lost_to_queue_overflow": null,
+      "attribution_to_recording": null
+    },
+    "live_matched_air_ab": false,
+    "handset_model_independently_identified": false,
+    "private_audio_or_identifiers_exported": false
+  },
+  "paired": {
+    "date": "2026-12-12",
+    "platform": "Pi 5 arm64",
+    "application": "0.1.2-dev.8",
+    "kernel": "6.18.65+rpt-rpi-2712",
+    "fs": "ext4",
+    "scope": "Transient isolated private PTY and loopback on the running Pi. Synthetic traffic only. Production services left running.",
+    "voice_bursts_per_direction_per_run": 180,
+    "process_order": [
+      "MMDVM-Host",
+      "DMRGateway",
+      "recorder Runtime"
+    ],
+    "cpu_percent_base": "one core",
+    "runs": [
+      {
+        "enabled": false,
+        "rf_slot": 2,
+        "seconds": 12.3606,
+        "max_send_lag_ms": 0.29,
+        "uplink": 180,
+        "downlink": 180,
+        "ordered_equal": [
+          true,
+          true
+        ],
+        "board_total": 240,
+        "tap": {
+          "active_writers": 0,
+          "queued_frames": 0,
+          "kernel_packet_statistics": null,
+          "application_queue_drops": 0,
+          "calls": []
+        },
+        "cpu_percent": [
+          0.324,
+          0.243,
+          0.018
+        ],
+        "write_bytes": [
+          16384,
+          0,
+          0
+        ],
+        "max_pss_kib": [
+          1927,
+          1547,
+          17920
+        ],
+        "max_rss_kib": [
+          6496,
+          5840,
+          29536
+        ],
+        "mean_temp_c": 43.48,
+        "mean_rpm": 10564,
+        "queue_overflows": 0
+      },
+      {
+        "enabled": true,
+        "rf_slot": 2,
+        "seconds": 12.3606,
+        "max_send_lag_ms": 0.36,
+        "uplink": 180,
+        "downlink": 180,
+        "ordered_equal": [
+          true,
+          true
+        ],
+        "board_total": 240,
+        "tap": {
+          "active_writers": 0,
+          "queued_frames": 0,
+          "kernel_packet_statistics": {
+            "received_packets": 364,
+            "dropped_packets": 0
+          },
+          "application_queue_drops": 0,
+          "calls": [
+            {
+              "slot": 1,
+              "direction": "NET",
+              "audio_seconds": 10.8,
+              "ended_reason": "ptt_release",
+              "missing_packets": 0,
+              "erased_frames": 0
+            },
+            {
+              "slot": 2,
+              "direction": "RF",
+              "audio_seconds": 10.8,
+              "ended_reason": "ptt_release",
+              "missing_packets": 0,
+              "erased_frames": 0
+            }
+          ]
+        },
+        "cpu_percent": [
+          0.405,
+          0.162,
+          2.943
+        ],
+        "write_bytes": [
+          16384,
+          0,
+          491520
+        ],
+        "max_pss_kib": [
+          1925,
+          1550,
+          18342
+        ],
+        "max_rss_kib": [
+          6432,
+          5936,
+          30240
+        ],
+        "mean_temp_c": 43.41,
+        "mean_rpm": 10568,
+        "queue_overflows": 0
+      },
+      {
+        "enabled": true,
+        "rf_slot": 1,
+        "seconds": 12.3606,
+        "max_send_lag_ms": 0.65,
+        "uplink": 180,
+        "downlink": 180,
+        "ordered_equal": [
+          true,
+          true
+        ],
+        "board_total": 240,
+        "tap": {
+          "active_writers": 0,
+          "queued_frames": 0,
+          "kernel_packet_statistics": {
+            "received_packets": 364,
+            "dropped_packets": 0
+          },
+          "application_queue_drops": 0,
+          "calls": [
+            {
+              "slot": 1,
+              "direction": "RF",
+              "audio_seconds": 10.8,
+              "ended_reason": "ptt_release",
+              "missing_packets": 0,
+              "erased_frames": 0
+            },
+            {
+              "slot": 2,
+              "direction": "NET",
+              "audio_seconds": 10.8,
+              "ended_reason": "ptt_release",
+              "missing_packets": 0,
+              "erased_frames": 0
+            }
+          ]
+        },
+        "cpu_percent": [
+          0.324,
+          0.162,
+          2.958
+        ],
+        "write_bytes": [
+          16384,
+          0,
+          491520
+        ],
+        "max_pss_kib": [
+          1921,
+          1532,
+          18358
+        ],
+        "max_rss_kib": [
+          6384,
+          5840,
+          30224
+        ],
+        "mean_temp_c": 43.83,
+        "mean_rpm": 10562,
+        "queue_overflows": 0
+      },
+      {
+        "enabled": false,
+        "rf_slot": 1,
+        "seconds": 12.3605,
+        "max_send_lag_ms": 0.31,
+        "uplink": 180,
+        "downlink": 180,
+        "ordered_equal": [
+          true,
+          true
+        ],
+        "board_total": 240,
+        "tap": {
+          "active_writers": 0,
+          "queued_frames": 0,
+          "kernel_packet_statistics": null,
+          "application_queue_drops": 0,
+          "calls": []
+        },
+        "cpu_percent": [
+          0.324,
+          0.162,
+          0.015
+        ],
+        "write_bytes": [
+          16384,
+          0,
+          0
+        ],
+        "max_pss_kib": [
+          1923,
+          1533,
+          17904
+        ],
+        "max_rss_kib": [
+          6416,
+          5856,
+          29520
+        ],
+        "mean_temp_c": 43.41,
+        "mean_rpm": 10553,
+        "queue_overflows": 0
+      }
+    ],
+    "native_sha256_matches_live_executables": true,
+    "native_sha256": {
+      "MMDVM-Host": "878498f8304fe34c643d47c0fb334a15e4f12701249c83eaeffa05d8f2c8506c",
+      "DMRGateway": "52e91840824d41eed6e50d9fe5bfe8f4e2f7575d8d70ef6b973839368e8f6312"
+    },
+    "test_script_sha256": "2a7291c7c034421e6c6f07f5ae23fd545e12c98afc22159a20986b742d543314"
+  }
+}

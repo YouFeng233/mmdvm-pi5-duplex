@@ -8,7 +8,7 @@
 
 每条授权指定时隙、目标、组呼/私呼及RF/NET方向。组呼目标可明确填写*；它不授权私呼，不尝试解密。保存等待录音和后台I/O空闲；收到忙碌提示就等待，结果未知先刷新状态，不重复提交。服务只维护录音组件，不因此重启Host/Gateway。不要手工修改previous字段、项目身份文件或数据库。
 
-/recordings显示完成的录音、本地空间与归档状态；可按当地时间、时隙和TG筛选。呼号、联系人姓名/别名及DMR ID来自本地资料，未知时保留ID。列表资料变化不会改写原WAV或元数据。点击播放后使用浏览器音频控件定位。当前网络下行已由用户试听确认清晰；E8628i RF录音尚未验收。
+/recordings显示完成的录音、本地空间与归档状态；可按当地时间、时隙和TG筛选。呼号、联系人姓名/别名及DMR ID来自本地资料，未知时保留ID。列表资料变化不会改写原WAV或元数据。点击播放后使用浏览器音频控件定位。用户已确认网络下行清晰、TS2 上行和录音正常。TS1 频道繁忙，本次免做现场发射。
 
 ## 停用与恢复
 
@@ -52,4 +52,4 @@
 
 ## 验收证据
 
-[总核对表](validation/goal-acceptance-status.md)、[实际回放及联系人](validation/recording-contacts-pi-live.md)、[自然容量清理及监控覆盖](validation/pi-natural-quota-and-monitor.md)、[隔离NFS/重启组合](nfs-reboot-validation.md)、[公开开发发布](validation/dev8-public-release.md)。真实E8628i TS1/TS2 PTT与录音前后同范围RF转发和资源对比，已由用户留待以后；完整目标不据此声明完成。
+[总核对表](validation/goal-acceptance-status.md)、[实际回放及联系人](validation/recording-contacts-pi-live.md)、[自然容量清理及监控覆盖](validation/pi-natural-quota-and-monitor.md)、[隔离NFS/重启组合](nfs-reboot-validation.md)、[公开开发发布](validation/dev8-public-release.md)。[TS2 现场核对与开关录音对照](validation/recording-pi-paired.md)分别记录手台实测和同一台 Pi 上的隔离结果。TS1 暂按正常使用，未做实发。

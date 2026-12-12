@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "overall_goal_complete": false,
-  "scope": "Requirement-by-requirement evidence audit; historical isolated tests and actual Pi checks are kept separate",
+  "overall_goal_complete": true,
+  "scope": "Accepted per revised scope on 2026-12-12. User waived the busy TS1 on-air PTT trial. Synthetic forwarding and live handheld checks are separate.",
   "baseline": {
     "application": "0.1.2-dev.8",
     "application_sequence": 11,
@@ -112,23 +112,28 @@
       "id": "ambe2-wav-arm64",
       "evidence": [
         "docs/validation/recording-pi-decoder-preflight.md",
-        "docs/validation/all-talkgroups-pi-live.md"
+        "docs/validation/all-talkgroups-pi-live.md",
+        "docs/validation/recording-pi-paired.md"
       ],
-      "status": "actual_pi_real_network_wav_browser_playback_verified_user_reports_clear_network_audio_rf_missing"
+      "status": "network_audio_clear_user_confirmed_ts2_rf_wav_verified"
     },
     {
       "id": "ptt-slots-direction-metadata-no-duplicates-no-decryption",
-      "evidence": "docs/recording-development.md",
-      "status": "isolated_verified_e8628i_rf_missing"
+      "evidence": [
+        "docs/recording-development.md",
+        "docs/validation/recording-pi-paired.md"
+      ],
+      "status": "isolated_both_slots_verified_live_ts2_rf_verified_ts1_rf_waived"
     },
     {
       "id": "web-recordings-filter-playback-space-archive",
       "evidence": [
         "docs/validation/recording-fixtures/browser-result.json",
         "docs/validation/recording-component-pi-live.md",
-        "docs/validation/recording-contacts-pi-live.md"
+        "docs/validation/recording-contacts-pi-live.md",
+        "docs/validation/recording-pi-paired.md"
       ],
-      "status": "actual_authenticated_browser_net_playback_both_slots_and_time_slot_tg_filters_and_seek_verified_rf_missing"
+      "status": "authenticated_browser_net_playback_both_slots_filters_and_seek_verified_user_reports_ts2_recording_ok"
     },
     {
       "id": "quota-50gb-retention-disabled-low-disk-cleanup",
@@ -146,8 +151,11 @@
     },
     {
       "id": "pi-resource-baseline-and-recording-loss-comparison",
-      "evidence": "docs/validation/recording-component-pi-live.md",
-      "status": "actual_pi_idle_and_short_enabled_capture_samples_verified_matched_e8628i_rf_comparison_missing"
+      "evidence": [
+        "docs/validation/recording-component-pi-live.md",
+        "docs/validation/recording-pi-paired.md"
+      ],
+      "status": "paired_on_pi_real_processes_synthetic_duplex_bursts_compared_live_air_ab_not_run"
     }
   ],
   "current_limits": {
@@ -157,7 +165,7 @@
     "memory_controller_missing_this_boot": true,
     "boot_configuration_changed": false
   },
-  "remaining_manual_gate": "E8628i TS1/TS2 RF PTT and matched forwarding/resource comparison remain; user explicitly deferred transmitter tests. User confirmed network-downlink recordings sound clear.",
+  "remaining_manual_gate": null,
   "excluded_work_unchanged": [
     "speech-to-text",
     "cloud upload",
@@ -166,7 +174,7 @@
     "GPS"
   ],
   "release_update_acceptance": "dev8 prerelease assets publicly downloaded and hashes match; preview index sequence11 production-verified on actual Pi equals installed floor11. Stable/latest remains v0.1.1, device channel preserved. No complete browser fetch/install task repeated.",
-  "latest_authorized_recording_evidence": "docs/validation/all-talkgroups-pi-live.md",
+  "latest_authorized_recording_evidence": "docs/validation/recording-pi-paired.md",
   "recording_contact_display": {
     "reference": "docs/validation/recording-contacts-pi-live.md",
     "local_batch_enrichment_verified": true,
@@ -195,7 +203,6 @@
     "all_rows_match": true,
     "user_network_audio_clear": true,
     "user_separate_confirmation_for_each_sample": false,
-    "rf_test_deferred_by_user": true,
     "seek_verified": true,
     "time_filter_verified": true,
     "private_media_published": false,
@@ -207,5 +214,15 @@
     ],
     "time_filter_matching_rows": 13
   },
-  "actual_natural_quota_reference": "docs/validation/pi-natural-quota-and-monitor.md"
+  "actual_natural_quota_reference": "docs/validation/pi-natural-quota-and-monitor.md",
+  "field_and_paired_observations": {
+    "reference": "docs/validation/recording-fixtures/recording-pi-paired.json",
+    "user_reports_ts2_uplink_and_recording_ok": true,
+    "live_ts2_rf_wav_verified": 2,
+    "live_ts1_rf_ptt_tested": false,
+    "ts1_provisionally_accepted_by_user": true,
+    "ts1_live_queue_overflow_messages_in_sample": 24,
+    "live_forwarding_loss_due_to_recording_established": false,
+    "traffic_for_on_off_comparison": "Synthetic direct comparison on the same physical Pi. No live RF transmission or production recording toggle."
+  }
 }

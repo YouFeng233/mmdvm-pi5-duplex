@@ -2,7 +2,7 @@
 
 在 Raspberry Pi 5 上搭建 BI7JTA MMDVM 双工热点，当前开发范围为 DMR。记录可复现的硬件配置，并为后续修改主机程序、DMR 网关或 Web 面板做准备。
 
-**正式版 [v0.1.0 已发布（Latest）](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0)。** [刷写及使用说明](docs/v0.1.0.md) · [Web 更新中心](docs/software-updates.md)。新镜像默认 Stable，旧 Dev / Preview 保留独立渠道；网页支持在线及本地签名软件包、DMR核心更新，以及同一 Debian 大版本内的小版本系统/内核维护。旧 Preview9/13/14 需先刷一次新基线，现机本次未改动。
+**正式渠道 [v0.1.1](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.1)** · [v0.1.0 可刷镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0) · [刷写及使用说明](docs/v0.1.0.md) · [Web 更新中心](docs/software-updates.md)。新镜像默认 Stable，旧 Dev / Preview 保留独立渠道；网页支持在线及本地签名软件包、DMR核心更新，以及同一 Debian 大版本内的小版本系统/内核维护。旧 Preview9/13/14 需先刷一次新基线，现机本次未改动。
 
 **历史 [Preview14 完整可刷桌面镜像](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.0-preview.14-image-dev)。** Raspberry Pi OS ARM64、DMR双工，32GB或更大TF卡；预装Preview14应用和最新配置稳定源的软件包。[下载/刷写说明](docs/preview-14-image.md) · [目标交付及现场事项](docs/preview-14-delivery.md)。
 
@@ -10,7 +10,9 @@
 
 Preview13/14 提供早期独立应用更新器、签名索引和 `/settings/updates`；v0.1.0 新运行时扩展本地上传、配套原生核心和同大版本系统维护，更新保留设置和Web管理员。保留先前的双工板运行中断连检测、Caller清理和实验核心v4修复，未在现场机器替换原生核心。
 
-[可选 Netdata 监控（开发中）](docs/netdata.md)正在接入后续源码，本地v3图表及子目录资源仍待完善。已发布v0.1.0成品保持不变。
+**开发版 [v0.1.2-dev.8](https://github.com/YouFeng233/mmdvm-pi5-duplex/releases/tag/v0.1.2-dev.8)** 需要更新运行时 schema 2。[本地 Netdata](docs/netdata.md) 复用管理员登录，已在 Pi 5 验证 v3 图表时间和字体。[整机重启](docs/power-management.md) 有二次确认和忙时保护。可选录音组件支持双时隙分段、网页回放、容量与保留期策略及可选 NFS 归档。
+
+[配置、启停与回退](docs/recording-operations.md) · [现场验收范围](docs/validation/goal-acceptance-status.md) · [Pi 5 录音开销与转发对照](docs/validation/recording-pi-paired.md)
 
 实验射频AES-256默认关闭、无预置密钥，支持下行及本地重复加密、密钥事务恢复；不提供加密手台上行的反向解密。Motorola XiR E8268i、Hytera G36、AnyTone AT-D878UVII Plus的实际互通仍待现场验证。[配置范围](docs/rf-privacy-admin.md)。
 
