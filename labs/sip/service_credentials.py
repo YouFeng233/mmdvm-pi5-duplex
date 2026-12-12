@@ -56,13 +56,14 @@ def account(raw):
     raise ValueError("Expected one SIP profile")
 
 
-def inputs(directory):
+def inputs(directory, *, trial=False):
     # Neither a saved phone number nor a successful registration is permission
     # to originate calls. Require a separate policy in the service snapshot.
     if credential(directory,"sip-route-v1",32)!=MARKER:
         raise ValueError("Missing paired local route")
     mode = credential(directory,"sip-policy",32)
-    if mode not in (b"inbound-v1\n",b"presets-v1\n"):
+    valid = (b"trial-v1\n",) if trial else (b"inbound-v1\n",b"presets-v1\n")
+    if mode not in valid:
         raise ValueError("Unknown bridge policy")
     return account(credential(directory,"sip-line",2048)), mode==b"presets-v1\n"
 

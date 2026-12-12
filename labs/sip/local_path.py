@@ -33,7 +33,7 @@ class PeerPorts:
 
 
 class LocalPath(PeerPorts):
-    def __init__(self, stack, policy, station_id, *, port=0, capture=False, linked=False):
+    def __init__(self, stack, policy, station_id, *, port=0, capture=False, linked=False, trial=None):
         if linked:
             from voice_link import RADIO, service
             from dmr_dashboard.sip_route import BRIDGE
@@ -43,6 +43,8 @@ class LocalPath(PeerPorts):
         else:
             isolated()
         self.policy = policy
+        self.trial = trial
+        self.alert_until = {}
         self.sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
         self.sock.bind((LOCAL, port))
         super().__init__(self.sock.getsockname()[1])
@@ -75,14 +77,28 @@ class LocalPath(PeerPorts):
             self.slots = ()
         self.up = ready
 
+    def occupy(self, p, now):
+        # A second PTT on an offered slot invalidates any partial answer.
+        slot = p.slot
+        if self.policy.state == "ringing":
+            self.policy.offered.pop(slot, None)
+            self.policy.pending.pop(slot, None)
+            self.slots = tuple(s for s in self.slots if s != slot)
+        self.busy[slot] = now + (.65 if p.kind == "end" else 2.0)
+
     def forward(self, raw, rf, now):
         if not raw.startswith(b"DMRD"):
-            return control(raw, rf)
+            return raw == b"DMRP" if self.trial else control(raw, rf)
         try:
             p = parse(raw)
         except ValueError:
             return False
         slot = p.slot
+        if self.trial:
+            if not rf:
+                return False
+            if p.kind == "header":
+                self.trial.header(p, self.policy, now)
         if reserved(p):
             self.public.deny(p, rf, now)
             # A reordered tail or a changed outer address cannot turn a
@@ -97,13 +113,20 @@ class LocalPath(PeerPorts):
         session = self.policy
         if rf:
             active = session.selected == p.source and session.state in ("originating","answering","connected")
-            if active or now < self.hold.get(p.source,0):
+            # A radio may use its default contact instead of the alert group.
+            # Keep the window through CANCEL, a racing pickup or link loss.
+            protected = p.source in session.members and (
+                now < self.alert_until.get(slot, 0) or
+                session.state == "ringing" and (slot in session.offered or slot in session.pending))
+            if self.trial or protected or active or now < self.hold.get(p.source,0):
                 # A handset that fell back to its public contact still owns the
                 # floor. Do not race its next PTT with a silent return-path cue.
                 if active:
                     session.refresh = now + 2
                     session.quiet_until = now + .35
                     session.missed_reply(p,now)
+                else:
+                    self.occupy(p, now)
                 self.public.deny(p, rf, now)
                 self.dropped += 1
                 return False
@@ -113,12 +136,7 @@ class LocalPath(PeerPorts):
             return False
         # New public traffic supersedes a ringing offer, including a partial
         # reply. Never let a late terminator answer on a now busy slot.
-        if session.state == "ringing":
-            session.offered.pop(slot, None)
-            session.pending.pop(slot, None)
-            if slot in self.slots:
-                self.slots = tuple(s for s in self.slots if s != slot)
-        self.busy[slot] = now + (.65 if p.kind == "end" else 2.0)
+        self.occupy(p, now)
         return True
 
     def pump(self):
@@ -161,6 +179,8 @@ class LocalPath(PeerPorts):
         now = monotonic()
         if self.group:
             self.slots = tuple(s for s in (1, 2) if self.busy[s] <= now)
+            for slot in self.slots:
+                self.alert_until[slot] = now + 4
         else:
             assert self.policy.state == "connected" and self.dst == self.policy.selected
             self.slots = (self.policy.slot,)
@@ -179,5 +199,9 @@ class LocalPath(PeerPorts):
         self.send(0x22, self.frames[-1])
         if self.group and self.seq >= 14:
             for slot in self.slots:
-                self.policy.offered_on(slot, monotonic())
+                now = monotonic()
+                self.alert_until[slot] = now + 3
+                self.policy.offered_on(slot, now)
+                if self.trial and slot in self.policy.offered:
+                    self.trial.offer(slot, now)
         self.slots = ()

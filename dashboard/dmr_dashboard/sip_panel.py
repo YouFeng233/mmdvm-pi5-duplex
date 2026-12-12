@@ -134,12 +134,94 @@ def handsets(controller, change=None):
                 configured=bool(station), shared=station in members,
                 route=route_status(controller.root,settings))
 
+def recent_trial_events(path):
+    """Whitelist display values. Never return the service file to the browser."""
+    log = json.loads(read_file(path, 12288))
+    if type(log) is not dict or log.get("version") != 1:
+        raise ValueError("Invalid trial report")
+    events = log.get("events")
+    if type(events) is not list or len(events) > 32:
+        raise ValueError("Invalid trial events")
+    rows = []
+    for item in events:
+        if type(item) is not dict:
+            raise ValueError("Invalid trial event")
+        slot = item.get("slot")
+        if type(slot) is not int or slot not in (1, 2):
+            continue
+        name = item.get("event")
+        if name == "ptt":
+            name = item.get("mode")
+            if name not in ("alert-group", "reply", "control", "preset", "other-private", "other-group"):
+                continue
+        elif name not in ("prompt-sent", "connected"):
+            continue
+        delay = item.get("after_ms") if item.get("offered") is True else None
+        rows.append(dict(slot=slot, event=name,
+                         delay=delay if type(delay) is int and 0 <= delay <= 3000 else None))
+    return rows[-8:][::-1]
+
+
+def bridge_status(line_dir, guard_dir, policy, state, route):
+    """Require fresh matching reports from both sides, independent of stored drafts."""
+    unknown = dict(mode="unknown", active=None, outbound=None, events=[], remaining=None)
+    try:
+        paths = [line_dir/"voice.json", guard_dir/"voice.json"]
+        for d in (line_dir,guard_dir):
+            try:
+                if not stat.S_ISDIR(d.lstat().st_mode):
+                    return unknown
+            except FileNotFoundError:
+                pass
+        try:
+            mode = read_file(policy,32)
+        except FileNotFoundError:
+            if any(os.path.lexists(p) for p in paths):
+                return unknown
+            return dict(mode="off",active=False,outbound=False,events=[],remaining=None)
+        if mode not in ("inbound-v1","presets-v1","trial-v1") or route != "paired":
+            return unknown
+        if state not in ("standby","armed","in-call","arming","offline"):
+            return unknown
+        line,guard = [json.loads(read_file(path,512)) for path in paths]
+        now = time.monotonic_ns()//1_000_000
+        for doc in (line,guard):
+            if (type(doc) is not dict or doc.get("mode") != mode or type(doc.get("linked")) is not bool
+                    or type(doc.get("ms")) is not int or not 0 <= now-doc["ms"] <= 4000
+                    or type(doc.get("until")) is not int or not re.fullmatch("[0-9a-f]{64}",doc.get("tag",""))):
+                return unknown
+        if (line["tag"] != guard["tag"] or line["linked"] != guard["linked"]
+                or line["until"] != guard["until"] or guard.get("peers") is not True
+                or line.get("state") != state):
+            return unknown
+        active = state in ("armed","in-call")
+        if active and not line["linked"]:
+            return unknown
+        remaining = None
+        events = []
+        if mode == "trial-v1":
+            if line["linked"]:
+                left = line["until"]-now
+                if not 0 < left <= 120000:
+                    return unknown
+                remaining = (left+999)//1000
+            events = recent_trial_events(guard_dir/"trial.json")
+        return dict(mode=mode,active=active,outbound=active and mode=="presets-v1",
+                    events=events,remaining=remaining)
+    except (OSError, ValueError, TypeError, RecursionError):
+        return unknown
+
+
 def status(controller):
     from .sip_account import view
     settings = controller.load()
     line = line_status(controller.maintenance_root) if not controller.dry_run else {
         "state": "absent", "autostart": None, "uptime": None, "renewals": None}
+    phones = handsets(controller)
+    runtime = controller.maintenance_root/"run"
+    bridge = bridge_status(runtime/"dmr-sip-line", runtime/"dmr-route-guard",
+                           controller.root/"sip-policy", line["state"], phones["route"])
     return {"ok": True, "line": line, "account": view(controller.root), "presets": presets(controller.root),
-            "number_plan": describe(), "handsets": handsets(controller),
+            "number_plan": describe(), "handsets": phones, "bridge": bridge,
             "enabled": [bool(settings.get("slot1")), bool(settings.get("slot2"))],
-            "radio_bridge": False, "outbound": False}
+            "radio_bridge": bridge["active"], "outbound": bridge["outbound"]}

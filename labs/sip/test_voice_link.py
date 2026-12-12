@@ -32,6 +32,7 @@ class Protocol(unittest.TestCase):
 
     def test_mismatched_grant_or_mapping(self):
         endpoint = Settings.__new__(Settings)
+        endpoint.trial = False
         endpoint.outgoing = True
         endpoint.tag = b"DV1"+bytes(32)
         raw = endpoint.hello([SECOND,PHONE])
@@ -43,6 +44,26 @@ class Protocol(unittest.TestCase):
         with self.assertRaises(ValueError):
             endpoint.decode(raw)
         self.assertEqual(endpoint.decode(endpoint.tag),{})
+
+    def test_receive_only_trial_has_a_bounded_grant(self):
+        endpoint = Settings.__new__(Settings)
+        endpoint.trial = True
+        endpoint.outgoing = False
+        endpoint.tag = b"DV1"+bytes(32)
+        with patch("voice_link.monotonic",return_value=100):
+            hello = endpoint.hello([],220)
+            self.assertEqual(endpoint.grant(hello),({},220))
+            with self.assertRaises(ValueError):
+                endpoint.hello([PHONE],120)
+            for value in (100,99,220.1,float("nan"),float("inf")):
+                with self.assertRaises(ValueError):
+                    endpoint.grant(endpoint.tag+struct.pack("!d",value))
+            for data in (b"",endpoint.tag,hello+b"0",hello[:-1],b"BAD"+hello[3:]):
+                with self.assertRaises(ValueError):
+                    endpoint.grant(data)
+        with patch("voice_link.monotonic",return_value=220):
+            with self.assertRaises(ValueError):
+                endpoint.grant(hello)
 
     def test_service_peer_ownership(self):
         with TemporaryDirectory() as tmp:

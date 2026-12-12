@@ -13,6 +13,8 @@ from dmr_dashboard.sip_plan import PRESETS
 from dmr_dashboard.sip_route import MARKER, bridge_config
 from service_credentials import credential, directories
 
+MODES = (b"inbound-v1\n", b"presets-v1\n", b"trial-v1\n")
+TRIAL_SECONDS = 120
 RADIO = "dmr-route-guard"
 LINE = "dmr-sip-line"
 EVENTS = frozenset(("armed","incoming","ended","connected","failed","blocked","media",
@@ -38,7 +40,7 @@ def service(role):
             and source == Path("/run/credentials")/(name+".service")
             and len(os.environ.get("INVOCATION_ID","")) == 32)
     require(credential(source,"sip-route-v1",32) == MARKER)
-    require(credential(source,"sip-policy",32) in (b"inbound-v1\n",b"presets-v1\n"))
+    require(credential(source,"sip-policy",32) in MODES)
 
 
 class Settings:
@@ -53,7 +55,9 @@ class Settings:
         suffix = "" if test or self.runtime.name == role else "-isolated"
         require(self.runtime.name == role+suffix and credential(self.source,"sip-route-v1",32) == MARKER)
         raw = credential(self.source,"sip-policy",32)
-        require(raw in (b"inbound-v1\n",b"presets-v1\n"))
+        require(raw in MODES)
+        self.mode = raw.decode("ascii").strip()
+        self.trial = raw == b"trial-v1\n"
         self.outgoing = raw == b"presets-v1\n"
 
         def unique(pairs):
@@ -79,17 +83,51 @@ class Settings:
                 and pid > 0 and uid == info.st_uid and uid != 0
                 and (self.test or uid != os.geteuid()))
 
-    def hello(self, aliases):
+    def hello(self, aliases, expires=None):
+        if self.trial:
+            require(not aliases and expires is not None and 0 < expires-monotonic() <= TRIAL_SECONDS)
+            return self.tag + struct.pack("!d",expires)
+        require(expires is None)
         indices = bytes(PRESETS.index(n) for n in aliases)
         require(len(set(indices)) == len(indices) and bool(indices) == self.outgoing)
         return self.tag + indices
 
+    def grant(self, data):
+        if not self.trial:
+            return self.decode(data), None
+        require(data.startswith(self.tag) and len(data) == len(self.tag)+8)
+        expires, = struct.unpack("!d",data[len(self.tag):])
+        require(0 < expires-monotonic() <= TRIAL_SECONDS)
+        return {}, expires
+
     def decode(self, data):
+        require(not self.trial)
         require(data.startswith(self.tag))
         indexes = data[len(self.tag):]
         require(bool(indexes) == self.outgoing and len(set(indexes)) == len(indexes)
                 and all(i < len(PRESETS) for i in indexes))
         return {PRESETS[i]:"contact-"+str(n) for n,i in enumerate(indexes)}
+
+
+class LiveStatus:
+    """Short-lived reports for the authenticated, read-only panel."""
+    def __init__(self, settings):
+        self.settings = settings
+        self.previous = None
+        self.next_write = 0
+
+    def publish(self, linked, expires=None, **extra):
+        now = monotonic()
+        values = dict(linked=linked, until=int(expires*1000) if linked and expires else 0, **extra)
+        if self.previous == values and now < self.next_write:
+            return
+        s = self.settings
+        report = dict(mode=s.mode,tag=s.tag[3:].hex(),ms=int(now*1000),**values)
+        tmp = s.runtime/".voice"
+        tmp.write_text(json.dumps(report)+"\n",encoding="ascii")
+        tmp.replace(s.runtime/"voice.json")
+        self.previous = values
+        self.next_write = now+1
 
 
 class Wire:

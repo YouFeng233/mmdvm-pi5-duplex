@@ -13,14 +13,14 @@ from time import monotonic, sleep
 from dmr_dashboard.sip_plan import PHONE, RING_GROUP, REPLY, HANGUP
 from dmr_dashboard.sip_route import bridge_config
 from peers import isolated
-from voice_link import LINE, RADIO
+from voice_link import LINE, RADIO, TRIAL_SECONDS
 
 BASE = Path(__file__).resolve().parents[2]
 PEERS = "dmr-voice-peers"
 FIRST, SECOND = 1000021, 1000999
 
 
-def peer():
+def peer(trial):
     isolated()
     from air_frames import encode
     from check_profile_bridge import LoopbackProxy
@@ -59,6 +59,13 @@ def peer():
         until(lambda:station.registered and reg.registered=={"line-auth","mobile"},30)
         until(lambda:(runtime/"armed").exists(),35)
         speech = encode(test_tone(i,440) for i in range(54))
+        if trial:
+            from types import SimpleNamespace
+            from check_slot import public_call
+            for side in (1,2):
+                station.board.clear()
+                public_call(SimpleNamespace(station=station,wait=wait),False,slot=side,blocked=True)
+            wait(2.5)
         for slot,user in ((1,FIRST),(2,SECOND)):
             mobile.events.clear()
             station.board.clear()
@@ -67,7 +74,18 @@ def peer():
             wait(1.7)
             for side in (1,2):
                 assert received(station.board,[],RING_GROUP,True,REPLY,side)[0]
-            press(station,wait,RING_GROUP,slot=slot,source=user,kind="tg")
+            if trial:
+                # Exercise a real CPS failure mode. The reply may hit the
+                # selected public group even after the alert was heard.
+                press(station,wait,91 if slot==1 else 46001,slot=slot,source=user,kind="tg",payload=speech)
+                assert not station.uplink and "connected" not in mobile.events
+                station.board.clear()
+                wait(3.1)
+                assert received(station.board,[],RING_GROUP,True,REPLY,slot)[0]
+            if trial and slot == 2:
+                press(station,wait,REPLY,slot=slot,source=user)
+            else:
+                press(station,wait,RING_GROUP,slot=slot,source=user,kind="tg")
             until(lambda:"connected" in mobile.events)
             wait(.9)
             assert received(station.board,[],user,False,REPLY,slot)[0]
@@ -87,15 +105,39 @@ def peer():
         assert not reg.challenge.challenged and "incoming" not in mobile.events
         assert not station.uplink and not reg.released
         print("Distinct service users: two inbound pickups and audio, no outgoing INVITE, no public traffic")
+        if trial:
+            print("Both default TG replies suppressed, group and private pickup verified",flush=True)
+            (runtime/"checked").touch()
+            until(lambda:(runtime/"final").exists(),TRIAL_SECONDS+10)
+            mobile.events.clear()
+            station.board.clear()
+            mobile.send("D")
+            until(lambda:"ringing" in mobile.events)
+            wait(1.7)
+            press(station,wait,REPLY,slot=2,source=SECOND)
+            until(lambda:"connected" in mobile.events)
+            until(lambda:"ended" in mobile.events,15)
+            until(lambda:(runtime/"expired").exists(),8)
+            # No late call or public fallback after expiry, even though the
+            # operator line is still registered and a known handset keys up.
+            mobile.events.clear()
+            station.board.clear()
+            mobile.send("D")
+            until(lambda:"ended" in mobile.events)
+            assert not set(mobile.events).intersection(("ringing","connected"))
+            press(station,wait,91,slot=1,source=FIRST,kind="tg",payload=speech)
+            wait(.5)
+            assert not station.uplink and not reg.released
+            assert not received(station.board,[],RING_GROUP,True,REPLY,1)[0]
         (runtime/"done").touch()
         until(lambda:reg.released=={"line-auth"},20)
 
 
-def run():
+def run(trial=False):
     if os.geteuid()!=0 or not __debug__:
         raise RuntimeError("Use the staged service verification")
     subprocess.run(["sha256sum","--check","--quiet","SHA256SUMS"],cwd=BASE,check=True)
-    common = ["systemd-run","--collect","--quiet","-p","RuntimeMaxSec=155",
+    common = ["systemd-run","--collect","--quiet","-p","RuntimeMaxSec=215" if trial else "RuntimeMaxSec=155",
               "--working-directory="+str(BASE),
               "--setenv=PYTHONPATH="+str(BASE/"dashboard")+":"+str(BASE/"labs/sip")]
     def manager(*args):
@@ -109,6 +151,9 @@ def run():
         directory = Path("/run")/PEERS
         snapshots = [r"SetCredential=sip-route-v1:local-v1\n",r"SetCredential=sip-policy:inbound-v1\n",
                      "SetCredential=bridge.json:"+json.dumps(bridge_config(SECOND,[FIRST,SECOND]),separators=(",",":"))]
+        if trial:
+            snapshots[1] = r"SetCredential=sip-policy:trial-v1\n"
+
         def options(unit, namespace):
             cmd = [*common,"--unit="+unit,"-p","RuntimeDirectory="+unit,
                    "-p","RuntimeDirectoryMode=0700","-p","DynamicUser=yes","-p","PrivateDevices=yes",
@@ -142,7 +187,7 @@ def run():
         namespace = Path(f"/proc/{pid(radio)}/ns/net")
         assert not namespace.samefile("/proc/self/ns/net")
         process = subprocess.Popen(options(PEERS,namespace)+["--wait","--pipe",
-                    "/usr/bin/python3","-B","-u","labs/sip/check_linked_units.py","--peers"])
+                    "/usr/bin/python3","-B","-u","labs/sip/check_linked_units.py","--trial-peers" if trial else "--peers"])
         stack.callback(process.wait,timeout=10)
         stack.callback(subprocess.run,["systemctl","stop",PEERS],capture_output=True,timeout=20)
         wait(lambda:(directory/"proxy").exists())
@@ -156,9 +201,55 @@ def run():
         assert len(uids)==3 and 0 not in uids
         original = pid(line)
         assert original>1 and namespace.samefile(f"/proc/{original}/ns/net")
+        if trial:
+            # Verify explicit cancellation, including a prompt-free standby.
+            manager("kill","--kill-whom=main","--signal=RTMIN",line)
+            wait(lambda:state.read_text().strip()=="armed",35)
+            manager("kill","--kill-whom=main","--signal=USR2",line)
+            wait(lambda:state.read_text().strip()=="standby",5)
+            sleep(1)
+            assert state.read_text().strip()=="standby" and pid(line)==original
+        start_time = monotonic()
         manager("kill","--kill-whom=main","--signal=RTMIN",line)
         wait(lambda:state.read_text().strip()=="armed",35)
+        from dmr_dashboard.sip_panel import bridge_status
+        tmp = Path(stack.enter_context(TemporaryDirectory()))
+        policy = tmp/"sip-policy"
+        mode = "trial-v1" if trial else "inbound-v1"
+        policy.write_text(mode+"\n")
+        def panel():
+            return bridge_status(state.parent,Path("/run")/radio,policy,state.read_text().strip(),"paired")
+        wait(lambda:panel()["active"] is True,5)
+        assert panel()["mode"] == mode and not panel()["outbound"]
         (directory/"armed").touch(exist_ok=False)
+        if trial:
+            wait(lambda:process.poll() is not None or (directory/"checked").exists(),70)
+            assert process.poll() is None
+            report = Path("/run")/radio/"trial.json"
+            snapshot = report.read_text()
+            assert str(FIRST) not in snapshot and str(SECOND) not in snapshot
+            events = json.loads(snapshot)["events"]
+            for slot,answer in ((1,"alert-group"),(2,"reply")):
+                attempts = [e for e in events if e["slot"]==slot and e["event"]=="ptt"]
+                assert any(e["mode"]=="other-group" and e["offered"] for e in attempts), events
+                assert any(e["mode"]==answer and e["offered"] for e in attempts), events
+                assert any(e["mode"]=="reply" and e["state"]=="connected" for e in attempts), events
+                assert any(e["event"]=="connected" and e["slot"]==slot for e in events)
+            summary = panel()
+            assert summary["active"] and summary["events"] and 0 < summary["remaining"] < TRIAL_SECONDS
+            assert all(set(row)=={"slot","event","delay"} for row in summary["events"])
+            # A duplicate request must not extend the original deadline.
+            manager("kill","--kill-whom=main","--signal=RTMIN",line)
+            wait(lambda:process.poll() is not None or monotonic() >= start_time+TRIAL_SECONDS-9,TRIAL_SECONDS)
+            (directory/"final").touch(exist_ok=False)
+            wait(lambda:process.poll() is not None or state.read_text().strip()=="in-call",6)
+            wait(lambda:process.poll() is not None or state.read_text().strip()=="standby",12)
+            wait(lambda:panel()["active"] is False,2)
+            assert panel()["remaining"] is None
+            elapsed = monotonic()-start_time
+            assert process.poll() is None and TRIAL_SECONDS <= elapsed < TRIAL_SECONDS+3, elapsed
+            (directory/"expired").touch(exist_ok=False)
+            print("Trial panel verified, active call released at %.1fs, no extension"%elapsed)
         wait(lambda:process.poll() is not None or (directory/"done").exists(),75)
         assert process.poll() is None and pid(line)==original
         assert int((state.parent/"renewals").read_text())>0
@@ -169,8 +260,10 @@ def run():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--peers"]:
-        peer()
+    if sys.argv[1:] in (["--peers"],["--trial-peers"]):
+        peer(sys.argv[1]=="--trial-peers")
+    elif sys.argv[1:] == ["--trial"]:
+        run(trial=True)
     elif len(sys.argv)==1:
         run()
     else:

@@ -184,6 +184,7 @@ class DialTest(unittest.TestCase):
         path.policy, path.slots, path.busy = b,(),{}
         from route_guard import PublicVoice
         path.public = PublicVoice()
+        path.trial = None
         self.assertTrue(path.forward(next(reply(1,B,5,91)),False,1.13))
         packet(b,end,1.18)
         self.assertEqual(set(b.offered),{2})

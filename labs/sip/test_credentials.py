@@ -56,6 +56,16 @@ class Credentials(unittest.TestCase):
         _,book,p = config(self.root,allow_presets=allow)
         self.assertEqual(p.outgoing,{16000001})
 
+    def test_only_linked_trial_allows_trial_grant(self):
+        for grant in (b"inbound-v1\n",b"presets-v1\n"):
+            self.put("sip-policy",grant)
+            with self.assertRaises(ValueError):
+                inputs(self.root,trial=True)
+        self.put("sip-policy",b"trial-v1\n")
+        with self.assertRaises(ValueError):
+            inputs(self.root)
+        self.assertEqual(inputs(self.root,trial=True),(profile(15066),False))
+
     def test_reject_unsafe_credential(self):
         path = self.root/"sip-line"
         path.chmod(0o644)

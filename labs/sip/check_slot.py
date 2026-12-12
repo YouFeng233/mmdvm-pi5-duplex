@@ -11,7 +11,7 @@ from subscriber import InboundPair
 TG = 46001
 
 
-def public_call(lab, sustained, *, slot=2, overlap=None):
+def public_call(lab, sustained, *, slot=2, overlap=None, blocked=False):
     target = TG if slot == 2 else 91
     station = lab.station
     assert station.peer[0] == "127.0.0.1"
@@ -37,7 +37,11 @@ def public_call(lab, sustained, *, slot=2, overlap=None):
     send(seq+1, 0x22, frames[-1])
     ended = monotonic()
     lab.wait(.4)
-    assert received(station.board, [SILENCE * 3], target, True, OTHER, slot)[1] >= (seq-5 if overlap else 3)
+    observed = received(station.board, [SILENCE * 3], target, True, OTHER, slot)
+    if blocked:
+        assert observed == (0,0), observed
+    else:
+        assert observed[1] >= (seq-5 if overlap else 3)
     return ended
 
 

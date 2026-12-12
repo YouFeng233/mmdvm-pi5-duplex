@@ -69,8 +69,46 @@ class FailureTest(unittest.TestCase):
         self.path.busy = {}
         self.path.public = PublicVoice()
         self.path.hold = {}
+        self.path.trial = None
+        self.path.alert_until = {}
         self.path.dropped = 0
         self.engine = CallEngine(ExitStack(),self.radio,self.path,self.policy,b"",None,None,True)
+
+    def test_ringing_wrong_contact_never_reaches_public_or_answers(self):
+        for slot,member in ((1,A),(2,B)):
+            self.policy.reset()
+            self.policy.sip("mobile","incoming",1)
+            self.policy.offered_on(slot,2)
+            self.policy.pending[slot] = object()
+            self.path.alert_until[slot] = 5
+            stream = list(reply(slot,member,51,91))
+            self.assertFalse(self.path.forward(stream[0],True,2.1))
+            self.assertNotIn(slot,self.policy.offered)
+            self.assertFalse(self.policy.pending)
+            self.assertEqual(self.policy.state,"ringing")
+            self.assertFalse(self.path.uplink)
+            self.policy.sip("mobile","ended",2.2)
+            self.assertFalse(self.path.forward(next(reply(slot,member,52,91)),True,2.3))
+            self.assertFalse(self.path.forward(stream[1],True,6))
+            self.assertTrue(self.path.forward(next(reply(slot,member,53,91)),True,6.1))
+
+    def test_late_default_reply_between_prompts_is_still_private(self):
+        self.policy.reset()
+        self.policy.sip("mobile","incoming",1)
+        self.policy.offered_on(1,1.8)
+        self.path.alert_until[1] = 4.8
+        self.assertFalse(self.path.forward(next(reply(1,A,54,91)),True,4.9))
+        self.assertFalse(self.policy.pending or self.path.uplink)
+        self.assertEqual(self.policy.state,"ringing")
+
+    def test_other_slot_works_and_late_second_answer_cannot_leak(self):
+        self.policy.reset()
+        self.policy.sip("mobile","incoming",1)
+        self.path.alert_until[2] = 5
+        self.assertTrue(self.path.forward(next(reply(1,A,55,91)),True,2))
+        self.policy.state, self.policy.slot, self.policy.selected = "connected",1,A
+        self.assertFalse(self.path.forward(next(reply(2,B,56,91)),True,2.5))
+        self.assertTrue(self.path.forward(next(reply(2,B,57,91)),True,5.1))
 
     def test_stop_on_failed_renewal(self):
         self.radio.events.extend(["offline","connected"])

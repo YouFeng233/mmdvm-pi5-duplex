@@ -14,7 +14,8 @@ from local_path import LocalPath
 from media import ring
 from peers import LAB, DECODER, LOCAL
 from pickup import Pickup
-from voice_link import EVENTS, RADIO, Settings, Wire, require
+from trial_report import TrialReport
+from voice_link import EVENTS, RADIO, LiveStatus, Settings, Wire, require
 
 
 class Remote:
@@ -66,6 +67,7 @@ class Mirror(Line):
 class EngineLink:
     def __init__(self, settings, path, listener):
         self.settings,self.path,self.listener = settings,path,listener
+        self.expires = None
         self.prompt = encode(map(ring,range(36)))
         self.members = settings.cfg["members"]
         self.stack,self.wire,self.line = None,None,None
@@ -83,7 +85,7 @@ class EngineLink:
         self.stack,self.wire,self.line = None,None,None
 
     def attach(self, hello):
-        aliases = self.settings.decode(hello)
+        aliases,self.expires = self.settings.grant(hello)
         self.wire.send(self.settings.tag)
         phone = Remote(self.wire,aliases,not self.settings.test)
         self.stack = ExitStack()
@@ -97,6 +99,9 @@ class EngineLink:
     def step(self):
         try:
             if self.line:
+                if self.expires is not None and (self.path.fault or monotonic() >= self.expires):
+                    self.drop()
+                    return
                 self.line.step()
                 return
             # No stale PTT may survive an offline or half-open channel.
@@ -124,19 +129,25 @@ def run(*, test=False):
     settings = Settings(RADIO,test=test)
     cfg = settings.cfg
     with ExitStack() as stack:
-        path = LocalPath(stack,Pickup(*cfg["members"]),cfg["station"],port=cfg["bridge"],linked=not test)
+        trial = TrialReport(settings.runtime) if settings.trial else None
+        path = LocalPath(stack,Pickup(*cfg["members"]),cfg["station"],port=cfg["bridge"],
+                         linked=not test,trial=trial)
         path.host,path.gateway = (LOCAL,cfg["host"]),(LOCAL,cfg["gateway"])
         listener = stack.enter_context(socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET))
         listener.bind(settings.address)
         listener.listen(1)
         listener.setblocking(False)
         pairing = EngineLink(settings,path,listener)
+        live = LiveStatus(settings)
         stack.callback(pairing.drop)
         state = settings.runtime/"state"
         previous = None
         while True:
             path.pump()
             pairing.step()
+            if trial:
+                trial.update(path.policy,pairing.line is not None)
+            live.publish(pairing.line is not None,pairing.expires,peers=path.up)
             status = "peers" if path.up else "listening"
             if status != previous:
                 tmp = settings.runtime/"state.tmp"

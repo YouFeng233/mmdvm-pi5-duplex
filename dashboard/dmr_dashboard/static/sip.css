@@ -37,6 +37,11 @@
 .sip #line.online {color:#94df98}
 .sip .sip-note {display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin:16px 0 0;padding:12px 16px;background:#343434;border-left:4px solid #daa85e;color:#ddd}
 .sip-note strong {color:#ffcf89}
+.sip #trial-left {color:#ffcf89;font-variant-numeric:tabular-nums}
+.sip #trial-events {list-style:none;padding:0;margin:10px 0 0}
+.sip #trial-events li {display:grid;grid-template-columns:3em 1fr auto;align-items:baseline;gap:6px;padding:8px 12px;border-bottom:1px solid #48525b;background:#2b3239}
+.sip #trial-events b {color:#b6d4ed}
+.sip #trial-events small {font-variant-numeric:tabular-nums;color:#bfcbd4}
 .sip .sip-block {margin-top:24px}
 .sip .sip-block h2 {font-size:21px;color:#dce4ea;margin:0 0 8px}
 .sip .slots {grid-template-columns:repeat(2,minmax(0,1fr))}

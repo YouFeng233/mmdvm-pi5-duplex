@@ -12,7 +12,7 @@ from line import Line
 from presets import Contacts
 from service_credentials import credential, inputs
 from subscriber import Subscriber
-from voice_link import EVENTS, LINE, STATES, Settings, Wire, command, require
+from voice_link import EVENTS, LINE, STATES, TRIAL_SECONDS, LiveStatus, Settings, Wire, command, require
 
 
 class Link:
@@ -33,20 +33,20 @@ class Link:
         self.retry = monotonic()+.6
         self.line.publish("standby" if self.online else "offline")
 
-    def connect(self):
+    def connect(self, expires):
         sock = socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET)
         try:
             sock.setblocking(False)
             sock.connect(self.settings.address)
             wire = Wire(sock,self.settings)
             book = self.phone.contacts
-            wire.send(self.settings.hello(book.aliases if book else ()))
+            wire.send(self.settings.hello(book.aliases if book else (), expires))
             self.wire = wire
         except Exception:
             sock.close()
             raise
 
-    def step(self, enabled):
+    def step(self, enabled, expires=None):
         phone = self.phone
         phone.pump()
         try:
@@ -73,7 +73,7 @@ class Link:
             elif "incoming" in phone.events:
                 phone.send("H")
             if enabled and self.online and not self.wire and monotonic()>=self.retry:
-                self.connect()
+                self.connect(expires)
             if not self.wire:
                 return
             for data in self.wire.read():
@@ -97,22 +97,26 @@ class Link:
 def run(*, test=False):
     os.umask(0o077)
     settings = Settings(LINE,test=test)
-    account, outgoing = inputs(settings.source)
+    account, outgoing = inputs(settings.source,trial=settings.trial)
     book = None
     if outgoing:
         credential(settings.source,PRESET_FILE,512)
         book = Contacts.from_panel(settings.source, reserved=set(settings.cfg["members"]))
     else:
         require(not os.path.lexists(settings.source/PRESET_FILE))
-    stop = enabled = False
+    stop = False
+    disabled = (False,None)
+    request = disabled
 
     def notify(sig, frame):
-        nonlocal stop,enabled
+        nonlocal stop,request
         if sig in (signal.SIGTERM,signal.SIGINT):
             stop = True
-        else:
+        elif sig != signal.SIGRTMIN:
             # Legacy echo signals may disarm but must never arm this bridge.
-            enabled = sig == signal.SIGRTMIN
+            request = disabled
+        elif not request[0]:
+            request = (True,monotonic()+TRIAL_SECONDS if settings.trial else None)
 
     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGUSR1,signal.SIGUSR2,signal.SIGRTMIN):
         signal.signal(sig, notify)
@@ -121,11 +125,22 @@ def run(*, test=False):
                               profile_bridge=True,linked=not test)
         del account
         link = Link(settings,endpoint)
+        live = LiveStatus(settings)
         try:
             while not stop:
                 if endpoint.proc.poll() is not None:
                     raise RuntimeError("SIP subscriber stopped")
-                link.step(enabled)
+                # Read the flag and deadline together even if a signal arrives.
+                enabled,expires = request
+                if settings.trial and enabled and monotonic() >= expires:
+                    request = disabled
+                    enabled,expires = request
+                attached = link.wire is not None
+                link.step(enabled,expires)
+                if settings.trial and attached and link.wire is None:
+                    # Reconnection after a failed trial needs fresh authorization.
+                    request = disabled
+                live.publish(link.confirmed,expires,state=link.line.state)
                 sleep(.003 if enabled else .04)
         finally:
             if endpoint.proc.poll() is None:

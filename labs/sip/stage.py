@@ -11,7 +11,7 @@ SOURCES = [
     *("dashboard/dmr_dashboard/"+f for f in
       ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "maintenance.py", "settings.py", "sip_panel.py", "sip_plan.py", "sip_route.py", "recording_capture.py", "recording_segments.py", "recording_config.py", "update_bundle.py")),
     *("labs/sip/"+f for f in ("linked-guard.conf", "linked-line.conf", "linked-presets.conf", "check_linked_units.py",
-                             "voice_link.py", "linked_line.py", "linked_guard.py", "test_voice_link.py", "check_linked.py",
+                             "trial_report.py", "voice_link.py", "linked_line.py", "linked_guard.py", "test_voice_link.py", "check_linked.py",
                              "route_guard.py", "route_switch.py", "check_guard_unit.py", "check_switch.py", "test_switch.py", "dmr-route-guard.service", "check_guard.py", "test_guard.py",
                              "bridge.py", "air_frames.py", "bridge_service.py", "check_service.py", "service_credentials.py", "test_credentials.py", "check_profile_bridge.py", "check_profile_tcp.py", "check_capture.py", "test_service.py", "call_engine.py", "check_controls.py", "check_faults.py", "test_link.py", "duplex.py", "media.py", "peers.py",
                              "radio.py", "registration.py", "test_menu.py", "selftest.sh",

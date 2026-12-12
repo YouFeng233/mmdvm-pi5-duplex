@@ -17,8 +17,13 @@
 <div><span>本次续注册次数</span><strong id="renewals">—</strong></div>
 <div><span>开机自启</span><strong id="boot">—</strong></div>
 </section>
-<div class="sip-note"><strong>电话桥接与外呼已关闭</strong>
-<span>线路待机时不会自动接听。手台暂时收不到来电提示，请勿按 PTT 测试电话联系人。</span></div>
+<div class="sip-note"><strong id="bridge-title">电话桥接状态未知</strong>
+<span id="bridge-note">等待线路和网关确认，请勿按 PTT 测试。</span></div>
+<section class="sip-block" id="trial-report" hidden>
+<div class="account-title"><h2>接听测试记录</h2><b id="trial-left"></b></div>
+<p>最新事件在上。时间差从该时隙的提示发送结束算起。</p>
+<ol id="trial-events"></ol><p id="trial-empty">等待来电或按键记录。</p>
+</section>
 <section class="sip-block account">
 <div class="account-title"><h2>线路账号</h2><button type="button" id="edit-line" aria-controls="line-form" aria-expanded="false">添加账号</button></div>
 <p>一次仅启用一个账号。保存不会切换线路，停用后可随时恢复。</p>
@@ -68,14 +73,14 @@
 <p id="member-result" role="status"></p>
 </section>
 <section class="sip-block"><h2>预设手机号码</h2>
-<p>只在本机保存澳洲手机号，保存后仅显示尾号。预设尚未接入拨号服务。</p>
+<p>预设保存在本机，仅显示尾号。保存号码不会触发外呼。</p>
 <div id="presets"></div>
 <details><summary>更多预设（3–16）</summary><div id="extra-presets"></div></details>
 <p id="feedback" role="status"></p>
 </section>
 <section class="sip-block"><h2>手台联系人规划</h2>
 <p id="plan-range"></p>
-<p>以下编号仅供本机规划。现役网关尚未隔离电话业务，请勿在公共话组试拨。</p>
+<p>以下编号仅供本机使用，请勿在公共话组试拨。</p>
 <div class="plan" id="key-list"></div>
 <details><summary>完整分配表与预留号</summary><div class="plan" id="number-list"></div></details>
 <p>计划在当前时隙短按一次 PTT 接听，由第一台应答的手台转入私呼。双时隙接听尚待实机验证。</p>

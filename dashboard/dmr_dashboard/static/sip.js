@@ -5,6 +5,52 @@
   const states = {standby:"已注册 · 待机", starting:"正在注册", offline:"未注册",
     arming:"准备回听", armed:"等待回听来电", "in-call":"回听中", stopped:"服务已停止",
     absent:"未安装线路服务", unknown:"状态未知"};
+  let bridgeMode = "unknown";
+  function lineLabel(state) {
+    if (bridgeMode !== "off") {
+      const label = {arming:"正在准备接听",armed:"等待来电","in-call":"电话处理中"}[state];
+      if (label) return t(bridgeMode==="unknown" ? "状态未知" : label);
+    }
+    return t(states[state] || "状态未知");
+  }
+  function showBridge(bridge) {
+    bridgeMode = bridge?.mode || "unknown";
+    const trial = bridgeMode === "trial-v1";
+    let title = "电话桥接状态未知", text = "等待线路和网关确认，请勿按 PTT 测试。";
+    if (bridgeMode==="off") {
+      title = "电话桥接与外呼已关闭";
+      text = "线路待机时不会自动接听。手台暂时收不到来电提示，请勿按 PTT 测试电话联系人。";
+    } else if (trial) {
+      title = bridge.active ? "隔离测试 · 仅接听" : "隔离测试 · 待机";
+      text = "公网语音已暂停。接听窗口结束后，仍需退出测试模式才能恢复公网语音。";
+    } else if (["inbound-v1","presets-v1"].includes(bridgeMode)) {
+      title = bridge.active ? (bridge.outbound ? "允许接听和预设外呼" : "仅允许接听") : "电话桥接与外呼已关闭";
+      text = "仅限名单中的手台。更改名单或预设后，运行中的服务仍使用启动时的配置。";
+    }
+    el("bridge-title").textContent=t(title);
+    el("bridge-note").textContent=t(text);
+    el("trial-report").hidden=!trial;
+    el("trial-left").textContent=trial && Number.isInteger(bridge.remaining) ?
+      t("剩余时间")+" "+bridge.remaining+" s" : "";
+    const list=el("trial-events");
+    list.replaceChildren();
+    if (!trial) return;
+    const labels={"prompt-sent":"提示已发往 MMDVMHost",connected:"已接通并转为私呼",
+      "alert-group":"PTT · 回复来电提示组",reply:"PTT · 电话私呼",
+      control:"PTT · 电话控制",preset:"预设外呼已拦截",
+      "other-private":"其他私呼已拦截","other-group":"其他话组已拦截"};
+    for (const row of bridge.events || []) {
+      if (![1,2].includes(row.slot) || !Object.hasOwn(labels,row.event)) continue;
+      const li=document.createElement("li");
+      const slot=document.createElement("b");
+      const timing=document.createElement("small");
+      slot.textContent="TS"+row.slot;
+      timing.textContent=Number.isInteger(row.delay) ? "+"+row.delay+" ms" : "";
+      li.append(slot,document.createTextNode(t(labels[row.event])),timing);
+      list.append(li);
+    }
+    el("trial-empty").hidden=!!list.childElementCount;
+  }
   const entries = new Map();
   let csrf = "", saving = false, polling = false, revision = 0;
   const profiles = {
@@ -48,7 +94,7 @@
     account=value;
     const switching = value.state==="switching";
     const busy = switching || working;
-    const key=JSON.stringify([value,lineState,busy]);
+    const key=JSON.stringify([value,lineState,bridgeMode,busy]);
     if (key===lastList) return;
     lastList=key;
     el("edit-line").disabled = busy || value.accounts.length>=value.limit;
@@ -66,7 +112,7 @@
       const title=add(row,"div","");
       const name=summary(item);
       add(title,"strong",name);
-      const state = selected ? t(states[lineState]||"状态未知") : t("未启用");
+      const state = selected ? lineLabel(lineState) : t("未启用");
       add(title,"small",state);
       if(selected) row.classList.add("selected");
       const actions=add(row,"div","");
@@ -147,6 +193,8 @@
   function showMembers(info) {
     const modes={direct:"网关直连，电话流量未隔离",paired:"本地分流已配置，运行状态未验证",
       mismatch:"网关配置不一致，请检查",unconfigured:"请先配置电台"};
+    if (["trial-v1","inbound-v1","presets-v1"].includes(bridgeMode))
+      modes.paired="本地分流已配置，双端状态已核对";
     el("route-mode").textContent=t(modes[info?.route]||"状态未知");
     saveMembers.disabled=!info?.configured || info.error==="invalid" || submitting;
     if (!info) return;
@@ -188,7 +236,7 @@
       if (!csrf) return;
       savedMembers=data.handsets;
       fillMembers(savedMembers);
-      memberReport("名单已保存，未启用电话。");
+      memberReport("名单已保存。");
     } catch {memberReport("未能保存，请刷新后检查。",true);}
     finally {
       submitting=false;
@@ -197,6 +245,7 @@
     }
   });
   function guest() {
+    showBridge(null);
     savedMembers=null;
     fillMembers(null);
     memberReport("");
@@ -298,8 +347,8 @@
   }
   function render(data, state) {
     const line = data?.line;
-    el("line").textContent = t(states[line?.state] || "状态未知");
-    el("line").classList.toggle("online", ["standby","armed","arming","in-call"].includes(line?.state));
+    el("line").textContent = lineLabel(line?.state);
+    el("line").classList.toggle("online", ["standby","armed","arming","in-call"].includes(line?.state) && !(bridgeMode==="unknown" && line.state!=="standby"));
     el("uptime").textContent = line?.uptime == null ? "—" :
       Math.floor(line.uptime/3600) + " h " + Math.floor(line.uptime%3600/60) + " min";
     el("renewals").textContent = line?.renewals ?? "—";
@@ -332,6 +381,7 @@
       }
       const [data,state] = await Promise.all([read("/api/sip"), read("/api/state").catch(()=>null)]);
       if (!data || !csrf) return;
+      showBridge(data.bridge);
       initPlan(data.number_plan);
       if (current===revision) showMembers(data.handsets);
       if (!saving && current === revision) renderBook(data.presets);
@@ -341,6 +391,7 @@
       el("last").classList.remove("error");
       el("last").textContent = t("更新于") + " " + new Date().toLocaleTimeString(locale,{hour12:false});
     } catch {
+      showBridge(null);
       render(null,null);
       showMembers(null);
       el("last").classList.add("error");
@@ -349,5 +400,6 @@
   }
   document.addEventListener("visibilitychange",poll);
   poll();
-  setInterval(poll,5000);
+  setInterval(()=>{if(bridgeMode==="trial-v1") poll();},1000);
+  setInterval(()=>{if(bridgeMode!=="trial-v1") poll();},5000);
 })();
