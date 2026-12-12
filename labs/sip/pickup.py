@@ -18,9 +18,14 @@ class Candidate:
 
 
 class Pickup(Bridge):
-    """Inbound only. Never reinterpret a normal talkgroup transmission as a reply."""
-    def __init__(self, owner, other, alias, hangup):
-        super().__init__(owner, 2, {alias: "mobile"}, hangup, mode="group",
+    """Only explicit private presets can originate calls, never a group reply."""
+    def __init__(self, owner, other, alias, hangup, presets=None):
+        self.outgoing = frozenset(presets or {})
+        self.inbound = alias
+        self.dial_after = 0
+        self.clock = 0
+        routes = {alias: "mobile", **(presets or {})}
+        super().__init__(owner, 2, routes, hangup, mode="group",
                          group=RING_GROUP, extensions={"21": owner, "22": other})
 
     def reset(self):
@@ -35,13 +40,23 @@ class Pickup(Bridge):
         if self.state == "ringing" and slot in (1, 2):
             self.offered[slot] = now + 3.0
 
+    def end(self, notify=True):
+        # A delayed reply to private audio is not a new outbound call.
+        if self.state != "idle":
+            self.dial_after = self.clock + 8
+        super().end(notify)
+
     def tick(self, now):
+        self.clock = now
         for slot, reply in list(self.pending.items()):
             if now - reply.seen > .55 or now - reply.started > 1.25:
                 del self.pending[slot]
         if self.pending and self.next_alert <= now:
             self.next_alert = now + .25
+        was_keyed = self.ptt is not None
         super().tick(now)
+        if self.state == "idle" and was_keyed and not self.ptt:
+            self.slot = None
         if self.state == "connected":
             if self.ptt or self.downlink:
                 self.refresh = now + 2
@@ -53,11 +68,25 @@ class Pickup(Bridge):
         self.tick(now)
         if self.state == "connected":
             return super().rf(raw, now)
-        if self.state != "ringing":
-            return
         try:
             p = parse(raw)
         except ValueError:
+            return
+        if self.state == "originating":
+            if p.target == self.hangup:
+                super().rf(raw, now)
+            return
+        if self.state == "idle":
+            if (now < self.dial_after or not p.private or p.target not in self.outgoing
+                    or p.source not in self.members):
+                return
+            if self.ptt is None and p.kind == "header":
+                self.slot = p.slot
+            super().rf(raw, now)
+            if self.state == "idle" and self.ptt is None:
+                self.slot = None
+            return
+        if self.state != "ringing":
             return
         if p.private or p.target != self.group or p.source not in self.members:
             return

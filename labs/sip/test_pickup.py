@@ -90,5 +90,61 @@ class DualTest(unittest.TestCase):
         self.assertNotIn(("answer","mobile"),b.events)
 
 
+class DialTest(unittest.TestCase):
+    def test_allowlist_and_cooldown(self):
+        from test_policy import press
+        second = PHONE + 3
+        b = Pickup(A,B,PHONE,HANG,{second:"contact-0"})
+        for i, fld in enumerate([dict(target=PHONE),dict(target=second,src=999),
+                                 dict(target=second,flags=0x80),dict(target=HANG)]):
+            press(b,i,stream=100+i,**fld)
+        self.assertEqual((b.state,b.slot),("idle",None))
+        press(b,4,src=B,target=second,flags=0x40)
+        self.assertEqual((b.state,b.slot,b.selected),("originating",1,B))
+        self.assertEqual([v for k,v in b.events if k=="dial"],["contact-0"])
+        press(b,5,src=A,target=HANG,flags=0x40,stream=2)
+        press(b,6,src=B,target=HANG,flags=0xc0,stream=3)
+        self.assertEqual(b.state,"originating")
+        press(b,7,src=B,target=HANG,flags=0x40,stream=4)
+        self.assertEqual((b.state,b.slot),("idle",None))
+        press(b,8,src=B,target=second,stream=5)
+        self.assertEqual(b.state,"idle")
+        press(b,16,src=B,target=second,stream=6)
+        self.assertEqual((b.state,b.slot),("originating",2))
+        b.tick(47)
+        self.assertEqual((b.state,b.slot),("idle",None))
+
+    def test_partial_or_mixed_slot_cannot_dial(self):
+        b = Pickup(A,B,PHONE,HANG,{PHONE:"contact-0"})
+        header,voice,end = reply(1,A,3,PHONE,True)
+        with patch("bridge.clear_lc",return_value=dict(source=A,target=PHONE,private=True)):
+            b.rf(header,0)
+            b.rf(list(reply(2,A,3,PHONE,True))[1],.06)
+            b.rf(end,.12)
+            self.assertEqual((b.state,b.slot),("idle",None))
+            b.rf(next(reply(2,A,4,PHONE,True)),2)
+            b.tick(3)
+        self.assertEqual((b.state,b.slot),("idle",None))
+        self.assertNotIn(("dial","contact-0"),b.events)
+
+    def test_late_terminator_after_public_activity(self):
+        from local_path import LocalPath
+        b = Pickup(A,B,PHONE,HANG)
+        b.sip("mobile","incoming",0)
+        b.offered_on(1,.7)
+        b.offered_on(2,.7)
+        header,voice,end = reply(1,A,1)
+        packet(b,header,1)
+        packet(b,voice,1.1)
+        path = LocalPath.__new__(LocalPath)
+        path.policy, path.slots, path.busy = b,(),{}
+        self.assertTrue(path.forward(next(reply(1,B,5,91)),False,1.13))
+        packet(b,end,1.18)
+        self.assertEqual(set(b.offered),{2})
+        self.assertEqual(b.state,"ringing")
+        self.assertFalse(b.pending)
+        self.assertFalse(path.forward(next(reply(2,B,8,PHONE,True)),False,1.2))
+
+
 if __name__ == "__main__":
     unittest.main()

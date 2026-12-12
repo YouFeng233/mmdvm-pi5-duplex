@@ -49,14 +49,14 @@ class LocalPath:
         slot = p.slot
         reserved = p.target == RING_GROUP or ALIAS <= p.target <= SECOND
         if reserved or ALIAS <= p.source <= SECOND:
-            if rf and self.up and (p.target == RING_GROUP or p.target in (ALIAS, HANG)):
+            if rf and self.up and (p.target == RING_GROUP or p.target in (ALIAS, SECOND, HANG)):
                 self.uplink.append(raw)
             return False
         # Never let a prolonged pause hand a caller's next PTT to a public TG.
         # Block the entire stream, including trailing frames after SIP hangs up.
         session = self.policy
         if rf:
-            if session.selected == p.source and session.state in ("answering", "connected"):
+            if session.selected == p.source and session.state in ("originating", "answering", "connected"):
                 # A handset that fell back to its public contact still owns the
                 # floor. Do not race its next PTT with a silent return-path cue.
                 session.refresh = now + 2
@@ -68,8 +68,15 @@ class LocalPath:
                 if p.stream == self.blocked[slot] or p.kind != "header":
                     return False
                 del self.blocked[slot]
-        elif slot == session.slot or slot in self.slots:
+        elif slot == session.slot:
             return False
+        # New public traffic supersedes a ringing offer, including a partial
+        # reply. Never let a late terminator answer on a now busy slot.
+        if session.state == "ringing":
+            session.offered.pop(slot, None)
+            session.pending.pop(slot, None)
+            if slot in self.slots:
+                self.slots = tuple(s for s in self.slots if s != slot)
         self.busy[slot] = now + (.65 if p.kind == "end" else 2.0)
         return True
 
@@ -88,7 +95,8 @@ class LocalPath:
                 self.sock.sendto(raw, self.gateway if rf else self.host)
 
     def route(self, dst, group, source=ALIAS):
-        assert source == ALIAS
+        assert source in (ALIAS, SECOND)
+        self.source = source
         assert (group and dst == RING_GROUP) or (not group and dst in (OWNER, OTHER))
         self.dst, self.group = dst, group
         self.frames = templates(source, dst, "tg" if group else "pc")
@@ -97,7 +105,7 @@ class LocalPath:
         assert self.up and len(payload) == 33
         for slot in self.slots:
             control = flags | (0 if self.group else 0x40) | (0x80 if slot == 2 else 0)
-            raw = (b"DMRD" + bytes([self.seq % 256]) + ALIAS.to_bytes(3, "big") +
+            raw = (b"DMRD" + bytes([self.seq % 256]) + self.source.to_bytes(3, "big") +
                    self.dst.to_bytes(3, "big") + STATION.to_bytes(4, "big") +
                    bytes([control]) + (self.stream + slot).to_bytes(4, "little") + payload + bytes(2))
             self.sock.sendto(raw, self.host)

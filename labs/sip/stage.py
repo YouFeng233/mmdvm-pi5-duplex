@@ -9,12 +9,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [
     "scripts/test-rf-forwarding.py",
     *("dashboard/dmr_dashboard/"+f for f in
-      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "settings.py")),
+      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "settings.py", "sip_panel.py")),
     *("labs/sip/"+f for f in ("bridge.py", "duplex.py", "media.py", "peers.py",
                              "radio.py", "registration.py", "test_menu.py", "selftest.sh",
                              "test_policy.py", "presets.py", "receive.py", "subscriber.py", "echo.py", "test_echo.py",
                              "line.py", "test_line.py", "dmr-sip-line.service", "pickup.py", "local_path.py",
-                             "test_pickup.py", "check_pickup.py", "test_profile.py",
+                             "test_pickup.py", "check_pickup.py", "check_combined.py",
+                             "check_slot.py", "check_contention.py", "check_race.py", "test_profile.py",
                              "dmr-sip-switch.service")),
 ]
 NATIVE = ("subscriber", "sip-peer", "templates", "pty.so", "air.so", "libdmr-audio.so")

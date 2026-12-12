@@ -24,11 +24,16 @@ class Lab:
         if dual:
             from local_path import LocalPath
             from pickup import Pickup
-            assert not self.contacts
-            self.policy = Pickup(OWNER, OTHER, ALIAS, HANG)
+            presets = self.contacts.aliases if self.contacts else {}
+            if set(presets) - {ALIAS, SECOND}:
+                raise ValueError("Unsupported private preset")
+            self.policy = Pickup(OWNER, OTHER, ALIAS, HANG, presets)
             self.phone = LocalPath(stack, self.policy)
         else:
             self.phone = Phone(stack)
+        self.dual = dual
+        self.renewals = 0
+        self.online = True
         self.stack = stack
         self.transmitting = False
         self.queue = deque()
@@ -118,10 +123,22 @@ class Lab:
         now = monotonic()
         endpoint = self.policy.endpoint if self.contacts else "mobile"
         for ev in self.radio.events:
-            self.policy.sip(endpoint, ev, now, busy=not self.phone.up)
+            if self.dual:
+                if ev in ("online", "renewed", "registered", "offline"):
+                    self.online = ev != "offline"
+                    self.renewals += int(ev == "renewed")
+                    if not self.online:
+                        self.policy.end()
+                    continue
+                if ev == "incoming":
+                    endpoint = self.policy.contacts[self.policy.inbound]
+                elif ev == "blocked":
+                    ev = "failed"
+            self.policy.sip(endpoint, ev, now, busy=not self.phone.up or not self.online)
         self.radio.events.clear()
         for raw in self.phone.uplink:
-            self.policy.rf(raw, now)
+            if self.online:
+                self.policy.rf(raw, now)
         self.phone.uplink.clear()
         for pcm in self.radio.samples:
             self.policy.pcm(endpoint, pcm, now)
@@ -167,7 +184,7 @@ class Lab:
         self.station.board.clear()
         self.phone.audio.clear()
 
-    def call(self, incoming, alias=ALIAS, caller=OWNER, recipient=None):
+    def call(self, incoming, alias=ALIAS, caller=OWNER, recipient=None, slot=2):
         self.mobile.events.clear()
         self.mobile.samples.clear()
         self.station.board.clear()
@@ -180,7 +197,7 @@ class Lab:
             self.check_downlink("local ring before answer", 9)
             press(self.station, self.wait)
         else:
-            press(self.station, self.wait, alias, source=caller)
+            press(self.station, self.wait, alias, source=caller, slot=slot)
             self.until(lambda: "incoming" in self.mobile.events)
             if recipient:
                 assert [e for e in self.mobile.events if e.startswith("recipient:")]==["recipient:"+recipient]
@@ -189,9 +206,13 @@ class Lab:
             assert not self.mobile.samples and self.policy.state == "originating"
             self.mobile.send("A")
         self.until(lambda: self.policy.state == "connected" and "connected" in self.mobile.events)
-        self.wait(.5)
+        self.wait(.85 if self.dual else .5)
+        if self.dual:
+            assert self.policy.slot == slot
+            assert received(self.station.board, self.phone.audio, caller, source=alias, slot=slot)[1] >= 3
+            self.phone.audio.clear()
         self.mobile.samples.clear()
-        press(self.station, self.wait, alias, payload=self.speech, source=caller)
+        press(self.station, self.wait, alias, payload=self.speech, source=caller, slot=slot)
         self.wait(.4)
         count = sum(max(map(abs, struct.unpack("<160h", x))) > 500 for x in self.mobile.samples)
         print("incoming" if incoming else "outgoing", "RF to SIP non-silent 20 ms frames", count)
@@ -202,11 +223,17 @@ class Lab:
             self.mobile.feed(test_tone(i, 730))
             self.wait(.019)
         self.wait(1.6)
-        self.check_downlink("SIP to RF", 12, caller, source=alias)
+        if self.dual:
+            count = received(self.station.board,self.phone.audio,caller,source=alias,slot=slot)[1]
+            assert count >= 12, count
+            assert not received(self.station.board,self.phone.audio,caller,source=alias,slot=3-slot)[0]
+            print("TS", slot, "private preset downlink bursts", count)
+        else:
+            self.check_downlink("SIP to RF", 12, caller, source=alias)
         if incoming:
             self.mobile.send("H")
         else:
-            press(self.station, self.wait, HANG, source=caller)
+            press(self.station, self.wait, HANG, source=caller, slot=slot)
         self.until(lambda: "ended" in self.mobile.events and self.policy.state == "idle")
         self.wait(.4)
         assert not self.station.uplink, "unexpected forwarding to the simulated public master"

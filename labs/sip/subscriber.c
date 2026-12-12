@@ -14,7 +14,7 @@
 
 #include "pcm.h"
 #include <errno.h>
-static int stream, standby, armed, online, test_book;
+static int stream, standby, armed, online, test_book, test_duplex;
 static pjsua_acc_id line_id;
 static char book[16][11];
 static unsigned entries;
@@ -58,8 +58,8 @@ static void play(int count, int hz) {
 }
 
 static void incoming(pjsua_acc_id a,pjsua_call_id c,pjsip_rx_data *msg) {
-    if (test_book || !ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
-        (standby?(!online || !armed):calls>=6)) {
+    if ((test_book && !test_duplex) || !ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
+        (standby?(!online || (!armed && !test_duplex)):calls>=6)) {
         pjsua_call_answer(c,480,NULL,NULL);
         return;
     }
@@ -241,8 +241,10 @@ static int read_value(char *s, size_t size) {
 #define TRY(x) do { if ((x)!=PJ_SUCCESS) {fprintf(stderr,"failure at %d\n",__LINE__);return 2;} } while (0)
 int main(int argc,char **argv) {
     if (!geteuid() || argc<2) return 1;
-    standby=!strcmp(argv[1],"--standby") || !strcmp(argv[1],"--fixture-standby");
-    test_book=!strcmp(argv[1],"--fixture-presets");
+    /* This bidirectional mode uses synthetic credentials and loopback only. */
+    test_duplex=!strcmp(argv[1],"--fixture-duplex");
+    standby=test_duplex || !strcmp(argv[1],"--standby") || !strcmp(argv[1],"--fixture-standby");
+    test_book=test_duplex || !strcmp(argv[1],"--fixture-presets");
     stream=test_book || standby || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--receive-media");
     if (argc!=(stream?4:2)) return 1;
     if (stream) {

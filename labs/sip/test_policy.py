@@ -62,6 +62,30 @@ class PresetTest(unittest.TestCase):
         self.assertNotIn("0491570006",repr(b.events))
         self.assertIn(("dial",book.aliases[CONTACT]),b.events)
 
+    def test_panel_snapshot(self):
+        import tempfile
+        from pathlib import Path
+        from presets import Contacts
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            file = root/"sip-presets.json"
+            def read():
+                return Contacts.from_panel(root,reserved={OWNER,OTHER,GROUP,HANG})
+            for invalid in (None, "{}", "[]", '{"16000001":"000"}', '{"1":"0491570006"}',
+                            '{"16000001":"0491570006","16000001":"0491570156"}',
+                            '{"16000001":"0491570006","16000004":"+61491570006"}'):
+                if invalid is not None:
+                    file.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    read()
+            file.write_text('{"16000004":"0491570156","16000001":"0491570006"}')
+            book = read()
+            self.assertEqual(book.selector(book.aliases[CONTACT]),b"P\x01")
+            file.write_text("{}")
+            self.assertEqual(book.targets[1],"0491570006")
+            with self.assertRaises(ValueError):
+                read()
+
     def test_other_end_cannot_join(self):
         b=Bridge(OWNER,2,{CONTACT:"first",CONTACT+3:"second"},HANG)
         press(b,1)

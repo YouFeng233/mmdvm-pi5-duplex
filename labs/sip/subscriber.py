@@ -15,7 +15,7 @@ class Subscriber(Endpoint):
             isolated()
             account = b"radio\nisolated-test-fixture\n"
         if contacts is not None:
-            if registrar is None or standby:
+            if registrar is None:
                 raise ValueError("Presets require an isolated registrar")
             account += contacts.provision()
         self.contacts = contacts
@@ -34,7 +34,9 @@ class Subscriber(Endpoint):
             mode = "--fixture-media" if registrar else "--receive-media"
             if contacts is not None:
                 mode = "--fixture-presets"
-            if standby:
+            if standby and contacts is not None:
+                mode = "--fixture-duplex"
+            elif standby:
                 mode = "--fixture-standby" if registrar else "--standby"
             self.proc = subprocess.Popen([str(LAB/"subscriber"),mode,*map(str,fds)],
                                          pass_fds=fds, stdin=subprocess.PIPE)
