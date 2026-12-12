@@ -20,6 +20,18 @@ from peers import CORE, LAB, Endpoint, Registrar, isolated
 from radio import OWNER, OTHER, STATION, Scenario, press, received
 
 
+from contextlib import contextmanager
+
+@contextmanager
+def closing_lease(runtime):
+    import os
+    fd = os.open(runtime,os.O_RDONLY|os.O_DIRECTORY)
+    try:
+        yield fd
+    finally:
+        os.close(fd)
+
+
 def run(*,profile_test=False,credentials=False,linked=False,inbound_only=False):
     isolated()
     with ExitStack() as stack:
@@ -100,9 +112,31 @@ def run(*,profile_test=False,credentials=False,linked=False,inbound_only=False):
             child.send_signal(signal.SIGUSR1)
             wait(.3)
             assert state.read_text().strip()=="standby"
-            child.send_signal(signal.SIGRTMIN)
+            from dmr_dashboard.sip_panel import bridge_status
+            from voice_link import RADIO,LINE
+            import fcntl
+            def panel():
+                return bridge_status(runtime,tmp/RADIO,tmp/("creds-"+LINE)/"sip-policy",
+                                     state.read_text().strip(),"paired")
+            with closing_lease(runtime) as lease:
+                fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                child.send_signal(signal.SIGRTMIN)
+                wait(1.6)
+                assert state.read_text().strip()=="standby"
+                assert not station.uplink and not reg.released
         until(lambda: station.registered and ready() and reg.registered=={"mobile",login},35)
         wait(.5)
+        if linked:
+            until(lambda:panel()["active"] is True)
+            assert panel()["outbound"] == (not inbound_only)
+            with closing_lease(runtime) as lease:
+                try:
+                    fcntl.flock(lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                except BlockingIOError:
+                    pass
+                else:
+                    raise AssertionError("Maintenance lock bypassed while armed")
+            print("Maintenance excluded in both directions, panel confirmed paired plan")
         for user in (OWNER,OTHER):
             press(station,wait,PHONE,source=user,slot=1)
         assert ready() and not station.uplink and "incoming" not in mobile.events
