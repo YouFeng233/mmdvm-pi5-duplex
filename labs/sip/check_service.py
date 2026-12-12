@@ -158,6 +158,24 @@ def run(*,profile_test=False,credentials=False,linked=False,inbound_only=False):
             wait(.9)
             assert received(station.board,[],user,False,REPLY,slot)[0]
             assert not received(station.board,[],user,False,REPLY,3-slot)[0]
+            if linked:
+                # Both radios are authorized, but only one owns this dialog.
+                other = second if slot == 1 else first
+                station.board.clear()
+                mobile.samples.clear()
+                for side in (3-slot, slot):
+                    press(station,wait,REPLY,payload=speech,slot=side,source=other)
+                    press(station,wait,HANGUP,slot=side,source=other)
+                    assert "ended" not in mobile.events and not station.uplink
+                    assert not received(station.board,[],other,False,REPLY,side)[0]
+                    assert not received(station.board,[],RING_GROUP,True,REPLY,side)[0]
+                assert not any(max(map(abs,struct.unpack("<160h",x)))>500 for x in mobile.samples)
+                print("TS",slot,"second authorized member denied audio and hangup on both slots")
+                # Anchor the owner's next turn to a fresh private cue, not
+                # to the transmit timing of the competing radios.
+                station.board.clear()
+                until(lambda:received(station.board,[],user,False,REPLY,slot)[0])
+                wait(.9)
             press(station,wait,HANGUP,slot=slot,source=OWNER)
             assert "ended" not in mobile.events
             mobile.samples.clear()
