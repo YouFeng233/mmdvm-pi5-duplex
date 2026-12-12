@@ -47,6 +47,55 @@ class RuntimeBundleFixture(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=self.base);self.work=Path(self.temp.name)
     def tearDown(self):self.temp.cleanup()
+    def test_signed_worker_excludes_sip_without_dashboard_imports(self):
+        verified=bundle.verify(self.package,self.public,0)
+        for name,data in verified.payload.items():
+            path=self.work/name
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(data)
+        # Run only the files that will be available to the independent updater.
+        code=r"""
+import fcntl, os, sys
+from pathlib import Path
+root=Path.cwd()
+sys.path.insert(0,str(root/'usr/lib/dmr-updater'))
+from dmr_dashboard.update_worker import sip_idle, WorkerError
+def denied():
+    try:
+        with sip_idle(root):
+            raise AssertionError('Maintenance allowed during SIP activity')
+    except WorkerError:
+        pass
+with sip_idle(root):
+    pass
+policy=root/'etc/mmdvm-dmr/sip-policy'
+policy.parent.mkdir(parents=True,exist_ok=True)
+policy.write_text('trial-v1')
+denied()
+runtime=root/'run/dmr-sip-line'
+runtime.mkdir(parents=True)
+for state in ('armed','in-call','arming','unknown'):
+    (runtime/'state').write_text(state)
+    denied()
+(runtime/'state').write_text('standby')
+fd=os.open(runtime,os.O_DIRECTORY|os.O_RDONLY)
+try:
+    fcntl.flock(fd,fcntl.LOCK_SH)
+    denied()
+    fcntl.flock(fd,fcntl.LOCK_UN)
+    with sip_idle(root):
+        try:
+            fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+        except BlockingIOError:
+            pass
+        else:
+            raise AssertionError('SIP arm allowed during maintenance')
+    fcntl.flock(fd,fcntl.LOCK_SH|fcntl.LOCK_NB)
+finally:
+    os.close(fd)
+"""
+        subprocess.run([sys.executable,'-I','-B','-c',code],cwd=self.work,check=True,timeout=15)
+
     def repack(self,change=None,metadata=None,sign=False,extra=None,remove=None):
         entries=copy.deepcopy(self.members)
         if change:change(entries)
