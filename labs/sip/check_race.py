@@ -6,6 +6,7 @@ from duplex import Lab
 from media import SILENCE
 from peers import isolated
 from pickup import RING_GROUP
+from dmr_dashboard.sip_plan import REPLY
 from radio import OWNER, OTHER, HANG, WAKE, burst, press, received, templates
 from subscriber import InboundPair
 
@@ -46,10 +47,10 @@ def race(lab, winner):
     lab.wait(.9)
     assert lab.mobile.events.count("connected") == 1
     assert lab.policy.selected == users[winner] and lab.policy.slot == winner
-    assert received(s.board,lab.phone.audio,users[winner],slot=winner)[1] >= 3
+    assert received(s.board,lab.phone.audio,users[winner],source=REPLY,slot=winner)[1] >= 3
     for slot in (1,2):
-        assert not received(s.board,lab.phone.audio,users[3-winner],slot=slot)[0]
-        assert not received(s.board,lab.phone.audio,RING_GROUP,True,slot=slot)[0]
+        assert not received(s.board,lab.phone.audio,users[3-winner],source=REPLY,slot=slot)[0]
+        assert not received(s.board,lab.phone.audio,RING_GROUP,True,source=REPLY,slot=slot)[0]
     press(s,lab.wait,HANG,source=users[3-winner],slot=3-winner)
     assert lab.policy.state == "connected"
     lab.mobile.send("H")

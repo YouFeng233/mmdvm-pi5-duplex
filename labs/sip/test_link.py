@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Synthetic time and process handles. Does not open any sockets."""
+from contextlib import ExitStack
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock
+
+from call_engine import CallEngine
+from local_path import Link, LocalPath
+from pickup import Pickup
+from test_pickup import A, B, PHONE, HANG, reply
+
+
+class LinkTest(unittest.TestCase):
+    def test_silent_peer_requires_two_fresh_pings(self):
+        link = Link()
+        link.ping(True,0)
+        self.assertFalse(link.check(1))
+        link.ping(False,2)
+        self.assertTrue(link.check(12))
+        link.ping(False,13)
+        self.assertFalse(link.check(16))
+        # The surviving peer's pre-fault heartbeat must not revive the call.
+        link.ping(True,17)
+        self.assertFalse(link.check(17))
+        link.ping(False,18)
+        self.assertTrue(link.check(18))
+        self.assertEqual(link.generation,1)
+
+    def test_process_exit_and_replacement(self):
+        a,b = Mock(),Mock()
+        a.poll.return_value = b.poll.return_value = None
+        link = Link()
+        link.watch([a,b])
+        link.ping(True,0)
+        link.ping(False,1)
+        self.assertTrue(link.check(5))
+        a.poll.return_value = 1
+        link.ping(True,6)
+        self.assertFalse(link.check(6))
+        link.watch([b,b])
+        link.ping(False,9)
+        self.assertFalse(link.check(9))
+        link.ping(True,11)
+        self.assertTrue(link.check(11))
+        link.watch([b,Mock()])
+        self.assertFalse(link.check(12))
+
+
+class FailureTest(unittest.TestCase):
+    def setUp(self):
+        self.policy = Pickup(A,B)
+        self.policy.selected = A
+        self.policy.endpoint = "mobile"
+        self.policy.slot = 1
+        self.policy.alias = PHONE
+        self.policy.state = "connected"
+        self.policy.deadline = 200
+        self.radio = SimpleNamespace(proc=Mock(),pump=Mock(),events=[],samples=[],send=Mock())
+        self.radio.proc.poll.return_value = None
+        self.path = LocalPath.__new__(LocalPath)
+        self.path.link = Link()
+        self.path.up = True
+        self.path.fault = False
+        self.path.policy = self.policy
+        self.path.uplink = []
+        self.path.slots = ()
+        self.path.busy = {}
+        self.path.blocked = {}
+        self.path.cut = set()
+        self.path.hold = {}
+        self.path.dropped = 0
+        self.engine = CallEngine(ExitStack(),self.radio,self.path,self.policy,b"",None,None,True)
+
+    def test_stop_on_failed_renewal(self):
+        self.radio.events.extend(["offline","connected"])
+        self.radio.samples.append(bytes(320))
+        self.engine.queue.append(bytes(27))
+        self.engine.parts.append(bytes(9))
+        self.policy.events.append(("dial","mobile"))
+        self.engine.process(2)
+        self.radio.send.assert_called_once_with("H")
+        self.assertFalse(self.radio.events or self.radio.samples or self.policy.events)
+        self.assertFalse(self.engine.queue or self.engine.parts or self.engine.online)
+        self.assertEqual(self.policy.state,"idle")
+        self.assertIn(A,self.path.hold)
+        self.radio.events.append("online")
+        self.engine.process(5)
+        self.assertTrue(self.engine.online)
+        self.assertEqual(self.policy.state,"idle")
+        self.radio.send.assert_called_once_with("H")
+
+    def test_public_tail_cannot_follow_fresh_stream(self):
+        public = list(reply(1,A,1,91))
+        other = list(reply(1,B,2,91))
+        self.assertFalse(self.path.forward(public[0],True,1))
+        self.engine.disconnect(2,sip_alive=True)
+        self.assertFalse(self.path.forward(public[1],True,2.1))
+        self.assertTrue(self.path.forward(other[0],True,2.2))
+        self.assertFalse(self.path.forward(public[2],True,10.5))
+        self.assertTrue(self.path.forward(next(reply(1,A,3,91)),True,11))
+
+    def test_changed_address_does_not_reclassify_phone_audio(self):
+        self.policy.reset()
+        for direction in (True,False):
+            for slot in (1,2):
+                p = self.path
+                stream = slot + (20 if direction else 0)
+                self.assertFalse(p.forward(next(reply(slot,A,stream,PHONE,True)),direction,1))
+                for raw in reply(slot,A,stream,91):
+                    self.assertFalse(p.forward(raw,direction,1.2))
+                # A separate stream from the same radio still works.
+                self.assertTrue(p.forward(next(reply(slot,A,stream+100,91)),direction,2))
+                self.assertFalse(p.forward(list(reply(slot,A,stream,91))[2],direction,2.2))
+                self.assertTrue(p.forward(next(reply(slot,A,stream,91)),direction,15))
+
+    def test_reserved_never_public_even_without_peers(self):
+        self.path.check_link(3)
+        self.assertTrue(self.path.fault)
+        self.engine.service()
+        self.assertFalse(self.path.up)
+        self.assertEqual(self.policy.state,"idle")
+        for slot in (1,2):
+            for target in (20,*range(16000000,16001000)):
+                for raw in reply(slot,A,10,target,True):
+                    self.assertFalse(self.path.forward(raw,True,4))
+                    self.assertFalse(self.path.forward(raw,False,4))
+        self.assertFalse(self.path.uplink)
+
+
+if __name__ == "__main__":
+    unittest.main()

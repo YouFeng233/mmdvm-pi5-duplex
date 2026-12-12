@@ -7,6 +7,7 @@ from check_slot import public_call
 from duplex import Lab
 from peers import isolated
 from pickup import RING_GROUP
+from dmr_dashboard.sip_plan import REPLY
 from radio import received
 from subscriber import InboundPair
 
@@ -17,7 +18,7 @@ def check(lab, slot, cancel):
     phone.audio.clear()
     ended = public_call(lab,False,slot=slot,overlap=2.8)
     def alert(side):
-        return received(s.board,phone.audio,RING_GROUP,True,slot=side)
+        return received(s.board,phone.audio,RING_GROUP,True,source=REPLY,slot=side)
     assert alert(slot) == (0,0), alert(slot)
     assert alert(3-slot)[1] >= 9, alert(3-slot)
     assert slot not in lab.policy.offered

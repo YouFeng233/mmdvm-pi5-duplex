@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [
     "scripts/test-rf-forwarding.py",
     *("dashboard/dmr_dashboard/"+f for f in
-      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "settings.py", "sip_panel.py")),
-    *("labs/sip/"+f for f in ("bridge.py", "duplex.py", "media.py", "peers.py",
+      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "settings.py", "sip_panel.py", "sip_plan.py")),
+    *("labs/sip/"+f for f in ("bridge.py", "call_engine.py", "check_controls.py", "check_faults.py", "test_link.py", "duplex.py", "media.py", "peers.py",
                              "radio.py", "registration.py", "test_menu.py", "selftest.sh",
                              "test_policy.py", "presets.py", "receive.py", "subscriber.py", "echo.py", "test_echo.py",
                              "line.py", "test_line.py", "dmr-sip-line.service", "pickup.py", "local_path.py",

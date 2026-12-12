@@ -128,7 +128,7 @@ class HTTPTests(unittest.TestCase):
         self.assertNotIn(b"491570006", body)
         self.assertEqual(json.loads(body)["presets"]["16000001"], "0006")
         self.assertFalse(json.loads(body)["outbound"])
-        for invalid in ({"id":"16000002"}, {"number":"000"}, {"id":"16000004"},
+        for invalid in ({"id":"16000098"}, {"number":"000"}, {"id":"16000002"},
                         {"number":"0491570006#"}, {"dial":True}):
             self.assertEqual(self.request("POST", path, {**change, **invalid}, cookie)[0], 400)
         code, _, body = self.request("POST", path, {**change, "number":None}, cookie)

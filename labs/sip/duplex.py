@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Run a bidirectional SIP/DMR call with the real Host and Gateway, offline."""
-from collections import deque
 from contextlib import ExitStack, closing
 from pathlib import Path
 import struct
@@ -8,12 +7,14 @@ import tempfile
 from time import monotonic
 
 from bridge import Bridge
-from media import Decoder, Encoder, SILENCE, ring, test_tone
+from dmr_dashboard.sip_plan import PRESETS
+from media import ring, test_tone
+from call_engine import CallEngine
 from peers import LAB, Pair, CORE, DECODER
 from radio import ALIAS, SECOND, HANG, OWNER, OTHER, GROUP, Phone, Scenario, encode, press, received, templates
 
 
-class Lab:
+class Lab(CallEngine):
     def __init__(self, stack, pair=Pair, *, dual=False):
         self.pair = pair(stack)
         self.pair.wait(self.pair.registered)
@@ -25,21 +26,14 @@ class Lab:
             from local_path import LocalPath
             from pickup import Pickup
             presets = self.contacts.aliases if self.contacts else {}
-            if set(presets) - {ALIAS, SECOND}:
+            if set(presets) - set(PRESETS):
                 raise ValueError("Unsupported private preset")
-            self.policy = Pickup(OWNER, OTHER, ALIAS, HANG, presets)
+            self.policy = Pickup(OWNER, OTHER, presets)
             self.phone = LocalPath(stack, self.policy)
         else:
             self.phone = Phone(stack)
-        self.dual = dual
-        self.renewals = 0
-        self.online = True
-        self.stack = stack
-        self.transmitting = False
-        self.queue = deque()
-        self.parts = []
-        self.enc = self.dec = None
-        self.signal = encode(map(ring, range(36)))
+        super().__init__(stack,self.radio,self.phone,self.policy,encode(map(ring,range(36))),
+                         LAB/"air.so",DECODER,dual)
         self.speech = encode(test_tone(i, 440) for i in range(54))
         for src, dst in ((OWNER, ALIAS), (OWNER, HANG), (ALIAS, OWNER)):
             templates(src, dst)
@@ -52,116 +46,14 @@ class Lab:
         self.wait(.5)
         print("Two SIP registrations, virtual modem, Host and Gateway ready")
 
-    def flush(self):
-        if self.transmitting:
-            self.phone.end()
-        self.transmitting = False
-        self.queue.clear()
-        self.parts.clear()
-        if self.enc:
-            self.enc.close()
-            self.enc = None
-
-    def dispatch(self):
-        for action, value in self.policy.events:
-            if action=="dial" and self.contacts:
-                self.radio.dial_preset(value)
-            elif action in ("dial", "answer", "release", "reject"):
-                assert value == "mobile" or (self.contacts and value in self.contacts.aliases.values())
-                self.radio.send({"dial":"D", "answer":"A", "release":"H", "reject":"H"}[action])
-            elif action in ("silence", "reset_media"):
-                self.flush()
-                if self.dec:
-                    self.dec.close()
-                    self.dec = None
-            elif action == "prompt":
-                for i in range(18):
-                    self.radio.feed(test_tone(i, 620))
-            elif action == "route":
-                self.flush()
-                self.phone.route(value, False, self.policy.alias)
-            elif action == "private_cue":
-                if not self.transmitting and not self.queue:
-                    # Short connect tone, then silent private bursts during long pauses.
-                    cue = self.signal[:27*5] if value else SILENCE * 15
-                    self.queue.extend(cue[i:i+27] for i in range(0, len(cue), 27))
-                    self.queue.append(None)
-            elif action == "alert":
-                self.flush()
-                self.phone.route(*value)
-                self.queue.extend(self.signal[i:i+27] for i in range(0, len(self.signal), 27))
-                self.queue.append(None)
-            elif action == "to_sip":
-                if not self.dec:
-                    self.dec = self.stack.enter_context(Decoder(DECODER))
-                for air in value:
-                    pcm, _ = self.dec.frame(air)
-                    self.radio.feed(pcm)
-            elif action == "to_dmr":
-                if not self.enc:
-                    self.enc = self.stack.enter_context(closing(Encoder(LAB/"air.so")))
-                self.parts.append(self.enc.frame(value))
-                if len(self.parts) == 3:
-                    self.queue.append(b"".join(self.parts))
-                    self.parts.clear()
-            elif action == "end_audio":
-                if self.parts:
-                    self.queue.append(b"".join(self.parts)+SILENCE*(3-len(self.parts)))
-                    self.parts.clear()
-                self.queue.append(None)
-                if self.enc:
-                    self.enc.close()
-                    self.enc = None
-            else:
-                raise AssertionError(action)
-        self.policy.events.clear()
-
     def step(self):
         self.station.pump(.004)
+        if self.dual:
+            self.phone.link.watch(self.station.processes)
         self.phone.pump()
-        self.pair.pump()
-        now = monotonic()
-        endpoint = self.policy.endpoint if self.contacts else "mobile"
-        for ev in self.radio.events:
-            if self.dual:
-                if ev in ("online", "renewed", "registered", "offline"):
-                    self.online = ev != "offline"
-                    self.renewals += int(ev == "renewed")
-                    if not self.online:
-                        self.policy.end()
-                    continue
-                if ev == "incoming":
-                    endpoint = self.policy.contacts[self.policy.inbound]
-                elif ev == "blocked":
-                    ev = "failed"
-            self.policy.sip(endpoint, ev, now, busy=not self.phone.up or not self.online)
-        self.radio.events.clear()
-        for raw in self.phone.uplink:
-            if self.online:
-                self.policy.rf(raw, now)
-        self.phone.uplink.clear()
-        for pcm in self.radio.samples:
-            self.policy.pcm(endpoint, pcm, now)
-        self.radio.samples.clear()
-        self.policy.tick(now)
-        self.dispatch()
-        if not self.queue:
-            return
-        if not self.transmitting:
-            if self.queue[0] is None:
-                self.queue.popleft()
-                return
-            self.phone.start()
-            self.transmitting = True
-            self.due = now+.06
-        elif now >= self.due:
-            audio = self.queue.popleft()
-            if audio is None:
-                self.phone.end()
-                self.transmitting = False
-            else:
-                self.phone.voice(audio)
-                self.due = max(now+.045, self.due+.06)
+        self.pair.registrar.pump()
+        self.mobile.pump()
+        self.service()
 
     def until(self, condition, timeout=6):
         end = monotonic()+timeout

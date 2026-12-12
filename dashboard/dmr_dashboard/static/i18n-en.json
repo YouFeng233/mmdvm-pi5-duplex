@@ -755,5 +755,8 @@
   "请检查账号备注。": "Check the account label.",
   "已达到账号数量上限。": "Account limit reached.",
   "此账号已保存。更换密码请先停用并删除旧账号。": "Account already saved. Disable and remove the old account before changing the password.",
-  "请先停用此线路。": "Disable this line first."
+  "请先停用此线路。": "Disable this line first.",
+  "更多预设（3–16）": "More presets (3–16)",
+  "以下编号仅供本机规划。现役网关尚未隔离电话业务，请勿在公共话组试拨。": "Local numbering plan only. The live gateway does not yet isolate phone traffic. Do not test dial on public groups.",
+  "完整分配表与预留号": "All assignments and reserved numbers"
 }

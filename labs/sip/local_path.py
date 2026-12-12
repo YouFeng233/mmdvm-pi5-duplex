@@ -7,7 +7,39 @@ from time import monotonic
 from dmr_dashboard.recording_dmr import parse
 from peers import LOCAL, isolated
 from pickup import RING_GROUP
-from radio import ALIAS, HANG, SECOND, OWNER, OTHER, STATION, templates
+from radio import OWNER, OTHER, STATION, templates
+from dmr_dashboard.sip_plan import (OLD_RING, PRESETS, REPLY, DECLINE, HANGUP, END_ALL, local)
+
+
+class Link:
+    """Both local peers must be live in the same generation."""
+    timeout = 16.0
+
+    def __init__(self):
+        self.generation = 0
+        self.seen = {}
+        self.peers = ()
+
+    def lost(self):
+        if self.seen:
+            self.generation += 1
+            self.seen.clear()
+
+    def check(self, now):
+        if (any(now - t >= self.timeout for t in self.seen.values())
+                or any(proc.poll() is not None for proc in self.peers)):
+            self.lost()
+        return len(self.seen) == 2
+
+    def watch(self, peers):
+        if tuple(peers) != self.peers:
+            self.lost()
+            self.peers = tuple(peers)
+
+    def ping(self, host, now):
+        self.check(now)
+        if not any(proc.poll() is not None for proc in self.peers):
+            self.seen[host] = now
 
 
 class LocalPath:
@@ -17,11 +49,15 @@ class LocalPath:
         self.sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
         self.sock.bind((LOCAL, 0))
         self.sock.setblocking(False)
+        self.link = Link()
         self.up = False
+        self.fault = False
+        self.hold = {}
         self.uplink = []
         self.audio = []
         self.busy = {1: 0, 2: 0}
         self.blocked = {}
+        self.cut = set()
         self.dropped = 0
         self.slots = ()
         self.stream = 0
@@ -39,6 +75,21 @@ class LocalPath:
         assert ini.count(old) == 1
         return ini.replace(old, f"{key}={self.sock.getsockname()[1]}\n")
 
+    def guard(self, now):
+        # On abnormal termination the next PTT may still be intended for
+        # the telephone. A separate, unaffected handset keeps its public path.
+        if self.policy.selected is not None:
+            self.hold[self.policy.selected] = now + 8
+        self.uplink.clear()
+
+    def check_link(self, now):
+        ready = self.link.check(now)
+        if self.up and not ready:
+            self.fault = True
+            self.guard(now)
+            self.slots = ()
+        self.up = ready
+
     def forward(self, raw, rf, now):
         if not raw.startswith(b"DMRD"):
             return True
@@ -47,27 +98,39 @@ class LocalPath:
         except ValueError:
             return False
         slot = p.slot
-        reserved = p.target == RING_GROUP or ALIAS <= p.target <= SECOND
-        if reserved or ALIAS <= p.source <= SECOND:
-            if rf and self.up and (p.target == RING_GROUP or p.target in (ALIAS, SECOND, HANG)):
+        key = (rf,slot,p.stream)
+        self.blocked = {k:until for k,until in self.blocked.items() if now < until}
+        reserved = p.target == OLD_RING or local(p.target)
+        if reserved or local(p.source):
+            # A reordered tail or a changed outer address cannot turn a
+            # telephone stream into ordinary traffic on the same path.
+            self.blocked[key] = now + 12
+            if rf and self.up and (p.target in (RING_GROUP, REPLY, DECLINE, HANGUP, END_ALL) or p.target in PRESETS):
                 self.uplink.append(raw)
             return False
         # Never let a prolonged pause hand a caller's next PTT to a public TG.
         # Block the entire stream, including trailing frames after SIP hangs up.
         session = self.policy
         if rf:
-            if session.selected == p.source and session.state in ("originating", "answering", "connected"):
+            active = session.selected == p.source and session.state in ("originating","answering","connected")
+            if active or now < self.hold.get(p.source,0):
                 # A handset that fell back to its public contact still owns the
                 # floor. Do not race its next PTT with a silent return-path cue.
-                session.refresh = now + 2
-                session.quiet_until = now + .35
-                self.blocked[slot] = p.stream
+                if active:
+                    session.refresh = now + 2
+                    session.quiet_until = now + .35
+                self.blocked[key] = now + 12
+                self.cut.add(slot)
                 self.dropped += 1
                 return False
-            if slot in self.blocked:
-                if p.stream == self.blocked[slot] or p.kind != "header":
+        if key in self.blocked:
+            self.blocked[key] = now + 12
+            return False
+        if rf:
+            if slot in self.cut:
+                if p.kind != "header":
                     return False
-                del self.blocked[slot]
+                self.cut.remove(slot)
         elif slot == session.slot:
             return False
         # New public traffic supersedes a ringing offer, including a partial
@@ -81,7 +144,8 @@ class LocalPath:
         return True
 
     def pump(self):
-        while True:
+        self.check_link(monotonic())
+        for _ in range(128):
             try:
                 raw, addr = self.sock.recvfrom(4096)
             except BlockingIOError:
@@ -89,13 +153,15 @@ class LocalPath:
             if addr not in (self.host, self.gateway):
                 continue
             rf = addr == self.host
-            if not rf:
-                self.up = True
-            if self.forward(raw, rf, monotonic()):
+            now = monotonic()
+            if raw == b"DMRP":
+                self.link.ping(rf, now)
+                self.check_link(now)
+            if self.forward(raw, rf, now):
                 self.sock.sendto(raw, self.gateway if rf else self.host)
 
-    def route(self, dst, group, source=ALIAS):
-        assert source in (ALIAS, SECOND)
+    def route(self, dst, group, source=REPLY):
+        assert source == REPLY or source in PRESETS
         self.source = source
         assert (group and dst == RING_GROUP) or (not group and dst in (OWNER, OTHER))
         self.dst, self.group = dst, group
@@ -130,6 +196,9 @@ class LocalPath:
         self.send(index or 0x10, burst(self.frames[1+index], payload))
 
     def end(self):
+        if not self.up:
+            self.slots = ()
+            return
         self.send(0x22, self.frames[-1])
         if self.group and self.seq >= 14:
             for slot in self.slots:

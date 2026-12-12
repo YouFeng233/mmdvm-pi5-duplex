@@ -42,6 +42,7 @@ class Bridge:
             raise ValueError("Conflicting local identifiers")
         self.owner, self.slot = owner, slot
         self.contacts, self.hangup = dict(contacts), hangup
+        self.stop_ids = {hangup}
         self.seen = deque(maxlen=256)
         self.events = []
         self.reset()
@@ -133,7 +134,7 @@ class Bridge:
         if not (p.private and p.slot == self.slot and p.source in self.members and
                 (self.selected is None or p.source == self.selected) and
                 self.state not in ("extension", "pickup") and
-                (p.target in self.contacts or p.target == self.hangup)):
+                (p.target in self.contacts or p.target in self.stop_ids)):
             return
         key = (p.stream, p.target, p.source)
         if p.kind in ("header", "end"):
@@ -149,7 +150,7 @@ class Bridge:
         if p.kind == "header":
             if key in self.seen or self.ptt:
                 return
-            if self.state != "idle" and p.target not in (self.alias,self.hangup):
+            if self.state != "idle" and p.target != self.alias and p.target not in self.stop_ids:
                 return
             self.seen.append(key)
             self.stop_audio()
@@ -180,7 +181,7 @@ class Bridge:
         self.quiet_until = now + .35
         if not self.voice_count or now - self.began > 1.25:
             return
-        if p.target == self.hangup:
+        if p.target in self.stop_ids:
             if self.state != "idle":
                 self.end()
         elif self.state == "idle":

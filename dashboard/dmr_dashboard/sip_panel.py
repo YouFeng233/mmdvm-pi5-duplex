@@ -7,7 +7,9 @@ import stat
 import subprocess
 import time
 
-ALIASES = ("16000001", "16000004")
+from .sip_plan import PRESETS, describe, PRESET_FILE
+
+ALIASES = tuple(map(str,PRESETS))
 STATES = {"starting", "standby", "offline", "arming", "armed", "in-call"}
 
 
@@ -67,7 +69,7 @@ def mobile(value):
 
 def presets(directory, change=None):
     # Drafts are separate from both the radio settings and the SIP credentials.
-    path = directory / "sip-presets.json"
+    path = directory / PRESET_FILE
     try:
         book = json.loads(read_file(path, 512))
         if type(book) is not dict or set(book) - set(ALIASES):
@@ -99,5 +101,6 @@ def status(controller):
     line = line_status(controller.maintenance_root) if not controller.dry_run else {
         "state": "absent", "autostart": None, "uptime": None, "renewals": None}
     return {"ok": True, "line": line, "account": view(controller.root), "presets": presets(controller.root),
+            "number_plan": describe(),
             "enabled": [bool(settings.get("slot1")), bool(settings.get("slot2"))],
             "radio_bridge": False, "outbound": False}

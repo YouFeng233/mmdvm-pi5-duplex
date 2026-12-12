@@ -174,36 +174,58 @@
     } catch { report("未能保存，请刷新后检查。",true); }
     finally { row.input.disabled = false; saving = false; }
   }
-  for (const [id, name] of [["16000001","SIP Phone"],["16000004","SIP Mobile 2"]]) {
-    const form = document.createElement("form");
-    const title = document.createElement("label");
-    const code = document.createElement("small");
-    const label = document.createElement("output");
-    const input = document.createElement("input");
-    const submit = document.createElement("button");
-    const remove = document.createElement("button");
-    title.htmlFor = input.id = "preset-" + id;
-    code.textContent = id;
-    title.append(name, code);
-    input.type = "tel";
-    input.placeholder = "04xx xxx xxx";
-    input.required = true;
-    input.autocomplete = "off";
-    input.maxLength = 18;
-    submit.type = "submit";
-    submit.textContent = t("保存");
-    remove.type = "button";
-    remove.disabled = true;
-    remove.textContent = t("清除");
-    remove.setAttribute("aria-label", t("清除") + " " + name);
-    form.append(title, label, input, submit, remove);
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      save(id, input.value.replace(/ /g, ""));
-    });
-    remove.addEventListener("click", () => save(id, null));
-    el("presets").append(form);
-    entries.set(id, {input, label, remove});
+  function initPlan(plan) {
+    if (!plan || entries.size) return;
+    const english=locale.startsWith("en");
+    const append=(parent,tag,value)=>{
+      const node=document.createElement(tag);
+      node.textContent=value;
+      parent.append(node);
+      return node;
+    };
+    const all=el("number-list");
+    const showRow=(node,r)=>{
+      const id=append(node,"b",String(r.first));
+      if (r.first!==r.last) append(id,"small","– "+r.last);
+      const title=append(node,"span",r.name || "—");
+      append(title,"small",r.kind==="TG" ? t("组呼") : r.kind==="PC" ? t("私呼") : "—");
+      append(node,"span",english?r.en:r.zh);
+    };
+    el("plan-range").textContent=plan.first+" – "+plan.last+"  ·  v"+plan.version;
+    for(const row of plan.rows) showRow(all,row);
+    for(const row of plan.rows.filter(r=>r.key).sort((a,b)=>b.first-a.first)) showRow(el("key-list"),row);
+    for(const row of plan.rows.filter(r=>r.preset).sort((a,b)=>a.preset-b.preset)) {
+      const id=String(row.first), name=row.name;
+      const form = document.createElement("form");
+      const title = document.createElement("label");
+      const code = document.createElement("small");
+      const label = document.createElement("output");
+      const input = document.createElement("input");
+      const submit = document.createElement("button");
+      const remove = document.createElement("button");
+      title.htmlFor = input.id = "preset-" + id;
+      code.textContent = id;
+      title.append(name, code);
+      input.type = "tel";
+      input.placeholder = "04xx xxx xxx";
+      input.required = true;
+      input.autocomplete = "off";
+      input.maxLength = 18;
+      submit.type = "submit";
+      submit.textContent = t("保存");
+      remove.type = "button";
+      remove.disabled = true;
+      remove.textContent = t("清除");
+      remove.setAttribute("aria-label", t("清除") + " " + name);
+      form.append(title, label, input, submit, remove);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        save(id, input.value.replace(/ /g, ""));
+      });
+      remove.addEventListener("click", () => save(id, null));
+      el(row.preset<=2 ? "presets" : "extra-presets").append(form);
+      entries.set(id, {input, label, remove});
+    }
   }
   function render(data, state) {
     const line = data?.line;
@@ -241,6 +263,7 @@
       }
       const [data,state] = await Promise.all([read("/api/sip"), read("/api/state").catch(()=>null)]);
       if (!data || !csrf) return;
+      initPlan(data.number_plan);
       if (!saving && current === revision) renderBook(data.presets);
       if (!working && current === revision) {lineState=data.line?.state;showAccount(data.account);}
       render(data,state);

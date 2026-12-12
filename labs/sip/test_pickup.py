@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 from pickup import Pickup, RING_GROUP
 
-A, B, PHONE, HANG = 1000001, 1000002, 16000001, 16000002
+A, B, PHONE, HANG = 1000001, 1000002, 16000001, 16000098
 
 
 def reply(slot, source, stream, target=RING_GROUP, private=False):
@@ -22,7 +22,7 @@ def packet(b, raw, now):
 
 class DualTest(unittest.TestCase):
     def setUp(self):
-        self.b = Pickup(A, B, PHONE, HANG)
+        self.b = Pickup(A,B)
         self.b.sip("mobile","incoming",0)
 
     def test_simultaneous(self):
@@ -47,7 +47,7 @@ class DualTest(unittest.TestCase):
         b = self.b
         b.offered_on(1,.75)
         for item in [reply(2,B,1), reply(1,A,2,91),reply(1,A,3,46001),
-                     reply(1,A,4,PHONE,True),reply(1,999,5),reply(1,A,6,20,True)]:
+                     reply(1,A,4,PHONE,True),reply(1,999,5),reply(1,A,6,RING_GROUP,True),reply(1,A,7,20)]:
             for raw in item:
                 packet(b,raw,1)
         self.assertEqual(b.state,"ringing")
@@ -93,8 +93,8 @@ class DualTest(unittest.TestCase):
 class DialTest(unittest.TestCase):
     def test_allowlist_and_cooldown(self):
         from test_policy import press
-        second = PHONE + 3
-        b = Pickup(A,B,PHONE,HANG,{second:"contact-0"})
+        second = PHONE + 1
+        b = Pickup(A,B,{second:"contact-0"})
         for i, fld in enumerate([dict(target=PHONE),dict(target=second,src=999),
                                  dict(target=second,flags=0x80),dict(target=HANG)]):
             press(b,i,stream=100+i,**fld)
@@ -115,7 +115,7 @@ class DialTest(unittest.TestCase):
         self.assertEqual((b.state,b.slot),("idle",None))
 
     def test_partial_or_mixed_slot_cannot_dial(self):
-        b = Pickup(A,B,PHONE,HANG,{PHONE:"contact-0"})
+        b = Pickup(A,B,{PHONE:"contact-0"})
         header,voice,end = reply(1,A,3,PHONE,True)
         with patch("bridge.clear_lc",return_value=dict(source=A,target=PHONE,private=True)):
             b.rf(header,0)
@@ -129,7 +129,7 @@ class DialTest(unittest.TestCase):
 
     def test_late_terminator_after_public_activity(self):
         from local_path import LocalPath
-        b = Pickup(A,B,PHONE,HANG)
+        b = Pickup(A,B)
         b.sip("mobile","incoming",0)
         b.offered_on(1,.7)
         b.offered_on(2,.7)
@@ -138,6 +138,7 @@ class DialTest(unittest.TestCase):
         packet(b,voice,1.1)
         path = LocalPath.__new__(LocalPath)
         path.policy, path.slots, path.busy = b,(),{}
+        path.blocked = {}
         self.assertTrue(path.forward(next(reply(1,B,5,91)),False,1.13))
         packet(b,end,1.18)
         self.assertEqual(set(b.offered),{2})

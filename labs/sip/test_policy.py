@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from bridge import Bridge
 
-OWNER, OTHER, CONTACT, HANG, GROUP = 1000001,1000002,16000001,16000002,16000003
+OWNER, OTHER, CONTACT, HANG, GROUP = 1000001,1000002,16000001,16000098,16000095
 MOBILE = "mobile"
 LOUD = b"\0\x10"*160
 
@@ -68,17 +68,17 @@ class PresetTest(unittest.TestCase):
         from presets import Contacts
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            file = root/"sip-presets.json"
+            file = root/"sip-presets-v1.json"
             def read():
                 return Contacts.from_panel(root,reserved={OWNER,OTHER,GROUP,HANG})
             for invalid in (None, "{}", "[]", '{"16000001":"000"}', '{"1":"0491570006"}',
                             '{"16000001":"0491570006","16000001":"0491570156"}',
-                            '{"16000001":"0491570006","16000004":"+61491570006"}'):
+                            '{"16000001":"0491570006","16000002":"+61491570006"}'):
                 if invalid is not None:
                     file.write_text(invalid)
                 with self.assertRaises(ValueError):
                     read()
-            file.write_text('{"16000004":"0491570156","16000001":"0491570006"}')
+            file.write_text('{"16000002":"0491570156","16000001":"0491570006"}')
             book = read()
             self.assertEqual(book.selector(book.aliases[CONTACT]),b"P\x01")
             file.write_text("{}")

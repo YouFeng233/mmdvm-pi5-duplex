@@ -13,14 +13,14 @@ class PanelPresets(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)/"etc/mmdvm-dmr"
             controller = Controller(directory,dry_run=True)
-            first, second = 16000001,16000004
+            first, second = 16000001,16000002
 
             def save(alias, number):
                 return controller.execute({"operation":"sip_preset",
                                            "settings":{"id":str(alias),"number":number}})
 
             def load():
-                return Contacts.from_panel(directory,reserved={16000002,16000003,20})
+                return Contacts.from_panel(directory,reserved={16000098,16000095,20})
 
             self.assertEqual(save(second,"+61491570156")["presets"][str(second)],"0156")
             second_only = load()

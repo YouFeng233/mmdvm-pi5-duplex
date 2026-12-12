@@ -39,7 +39,7 @@ class SipPanelTest(unittest.TestCase):
         self.assertEqual(self.query(self.info)["state"], "unknown")
 
     def test_private_presets_reject_links(self):
-        path = self.root / "sip-presets.json"
+        path = self.root / "sip-presets-v1.json"
         presets(self.root, {"id":"16000001", "number":"0491570006"})
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         (self.line/"state").symlink_to(path)

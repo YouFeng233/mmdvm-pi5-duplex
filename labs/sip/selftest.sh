@@ -5,8 +5,8 @@ set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd -P)
 [ "$(id -u)" = 0 ]
 case "${1:-standard}" in
-  standard|dual) suite=${1:-standard} ;;
-  *) echo 'Use standard or dual' >&2; exit 2 ;;
+  standard|dual|faults) suite=${1:-standard} ;;
+  *) echo 'Use standard, dual or faults' >&2; exit 2 ;;
 esac
 exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   -p DynamicUser=yes -p PrivateNetwork=yes -p PrivateDevices=yes \
@@ -18,6 +18,11 @@ exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   /bin/sh -ec 'sha256sum --check --quiet SHA256SUMS
   python3 -B -u labs/sip/test_policy.py
   python3 -B -u labs/sip/test_pickup.py
+  python3 -B -u labs/sip/test_link.py
+  if [ "$SIP_SUITE" = faults ]; then
+      python3 -B -u labs/sip/check_controls.py
+      exec python3 -B -u labs/sip/check_faults.py
+  fi
   if [ "$SIP_SUITE" = dual ]; then
       python3 -B -u labs/sip/check_race.py
       python3 -B -u labs/sip/check_contention.py

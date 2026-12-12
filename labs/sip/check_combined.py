@@ -18,7 +18,7 @@ def fixture(stack):
     # Synthetic dashboard snapshot. The live configuration is hidden by systemd.
     with TemporaryDirectory() as tmp:
         path = Path(tmp)
-        (path/"sip-presets.json").write_text('{"16000004":"+61491570156","16000001":"0491570006"}')
+        (path/"sip-presets-v1.json").write_text('{"16000002":"+61491570156","16000001":"0491570006"}')
         book = Contacts.from_panel(path,reserved={OWNER, OTHER, HANG, RING_GROUP})
     pair = InboundPair(stack, standby=True, contacts=book)
     pair.registrar.ttl = 18

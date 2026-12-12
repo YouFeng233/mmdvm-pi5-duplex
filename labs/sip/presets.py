@@ -35,6 +35,7 @@ class Contacts:
     def from_panel(cls, directory, *, reserved):
         """Load a fixed snapshot of the dashboard presets, never dial strings."""
         from dmr_dashboard.sip_panel import ALIASES, read_file
+        from dmr_dashboard.sip_plan import PRESET_FILE
         import json
 
         def unique(items):
@@ -43,7 +44,7 @@ class Contacts:
             return dict(items)
 
         try:
-            data = json.loads(read_file(directory/"sip-presets.json",512),object_pairs_hook=unique)
+            data = json.loads(read_file(directory/PRESET_FILE,512),object_pairs_hook=unique)
             if type(data) is not dict or set(data) - set(ALIASES):
                 raise ValueError("Invalid preset file")
             return cls([(int(k),v) for k,v in data.items()],reserved=reserved)

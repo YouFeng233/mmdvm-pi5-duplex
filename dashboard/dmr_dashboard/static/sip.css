@@ -51,7 +51,12 @@
 .sip form label {display:grid;gap:2px;margin:0}
 .sip form output {font:700 18px/1.3 Inconsolata,"Microsoft YaHei",sans-serif}
 .sip form input {width:100%;padding:8px;margin:0;min-width:0}
-.sip #presets {margin-top:12px;display:grid;gap:8px}
+.sip details {margin-top:12px}
+.sip summary {cursor:pointer;padding:10px 12px;border:1px solid #48525b;background:#303942;color:#d6e1eb}
+.sip .plan small {display:block;font-size:14px;color:#b4c4d2}
+.sip .plan>* {align-self:stretch;overflow-wrap:anywhere}
+.sip #plan-range {font:700 19px/1.4 Inconsolata,monospace;color:#b6d4ed}
+.sip #presets,.sip #extra-presets {margin-top:12px;display:grid;gap:8px}
 .sip form button {min-height:44px;padding:8px 16px;border:1px solid #65717c;background:#38424c;border-radius:2px;color:#fff;font:inherit;cursor:pointer}
 .sip form button[type=submit] {background:#2c7431;border-color:#418647}
 .sip form button:hover {filter:brightness(1.2)}

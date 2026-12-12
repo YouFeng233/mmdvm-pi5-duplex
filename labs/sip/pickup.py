@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from bridge import Bridge
 from dmr_dashboard.recording_dmr import clear_lc, clear_emb, parse
 
-RING_GROUP = 20
+from dmr_dashboard.sip_plan import (DECLINE, END_ALL, HANGUP, PRESETS, REPLY, RING_GROUP, local)
 
 
 @dataclass
@@ -19,14 +19,17 @@ class Candidate:
 
 class Pickup(Bridge):
     """Only explicit private presets can originate calls, never a group reply."""
-    def __init__(self, owner, other, alias, hangup, presets=None):
+    def __init__(self, owner, other, presets=None):
         self.outgoing = frozenset(presets or {})
-        self.inbound = alias
+        if self.outgoing - set(PRESETS) or local(owner) or local(other):
+            raise ValueError("Conflicting SIP assignment")
+        self.inbound = REPLY
         self.dial_after = 0
         self.clock = 0
-        routes = {alias: "mobile", **(presets or {})}
-        super().__init__(owner, 2, routes, hangup, mode="group",
+        routes = {REPLY: "mobile", **(presets or {})}
+        super().__init__(owner, 2, routes, HANGUP, mode="group",
                          group=RING_GROUP, extensions={"21": owner, "22": other})
+        self.stop_ids.add(END_ALL)
 
     def reset(self):
         super().reset()
@@ -73,7 +76,7 @@ class Pickup(Bridge):
         except ValueError:
             return
         if self.state == "originating":
-            if p.target == self.hangup:
+            if p.target in self.stop_ids:
                 super().rf(raw, now)
             return
         if self.state == "idle":
@@ -88,17 +91,18 @@ class Pickup(Bridge):
             return
         if self.state != "ringing":
             return
-        if p.private or p.target != self.group or p.source not in self.members:
+        reject = p.private and p.target in (DECLINE, END_ALL)
+        if p.source not in self.members or (not reject and (p.private or p.target != self.group)):
             return
         slot = p.slot
-        key = (slot, p.source, p.stream)
+        key = (slot, p.source, p.stream, p.target)
         candidate = self.pending.get(slot)
         if p.kind in ("header", "end"):
             try:
                 lc = clear_lc(p.burst, p.kind == "end")
             except ValueError:
                 lc = None
-            if lc != dict(private=False, source=p.source, target=self.group):
+            if lc != dict(private=p.private, source=p.source, target=p.target):
                 if candidate and candidate.key == key:
                     del self.pending[slot]
                 return
@@ -120,6 +124,9 @@ class Pickup(Bridge):
                 return
         del self.pending[slot]
         if step != 1 or p.kind != "end" or not 1 <= candidate.voice <= 20:
+            return
+        if reject:
+            self.end()
             return
         # First complete, valid reply wins, even if the other slot started earlier.
         self.selected, self.slot = p.source, slot
