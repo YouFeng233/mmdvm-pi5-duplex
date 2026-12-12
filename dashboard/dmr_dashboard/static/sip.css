@@ -1,0 +1,48 @@
+.sip {font: 600 17px/1.45 "Source Sans Pro","Microsoft YaHei",sans-serif}
+.sip [hidden] {display:none!important}
+.sip h1,.sip h2,.sip p {margin:0}
+.sip-title,.sip .slots>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sip-title {flex-wrap:wrap;margin:0 0 16px}
+.sip-title h1 {font-size:28px;color:#eef2f5}
+.sip #last {color:#b8c3cc;font-size:15px}
+.sip .line-strip,.sip .slots {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#454e56;gap:1px;border:1px solid #4c555e}
+.line-strip>div {display:grid;background:#2d353e;gap:4px;padding:14px 18px}
+.line-strip span {font-size:16px;color:#bfcad2}
+.line-strip strong {font-size:23px;font-variant-numeric:tabular-nums;color:#f0f3f6}
+.sip #line.online {color:#94df98}
+.sip .sip-note {display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin:16px 0 0;padding:12px 16px;background:#343434;border-left:4px solid #daa85e;color:#ddd}
+.sip-note strong {color:#ffcf89}
+.sip .sip-block {margin-top:24px}
+.sip .sip-block h2 {font-size:21px;color:#dce4ea;margin:0 0 8px}
+.sip .slots {grid-template-columns:repeat(2,minmax(0,1fr))}
+.sip .slots>div {background:#2b3239;padding:12px 16px}
+.sip .slots b,.sip .plan b,.sip form small {font:700 20px/1.25 Inconsolata,monospace;color:#b6d4ed}
+.sip .slots strong {margin-right:auto}
+.sip .slots span,.sip .sip-block p {font-size:16px;color:#bfcbd4}
+.sip .plan,.sip form {display:grid;align-items:center;gap:1px;background:#48525b;border:1px solid #48525b}
+.sip .plan {grid-template-columns:1fr 1fr 1.4fr;margin:10px 0}
+.sip .plan>* {background:#2d353e;padding:10px 14px}
+.sip form {grid-template-columns:1fr 1fr minmax(165px,1.35fr) auto auto;gap:10px;background:#2b3239;padding:12px 14px}
+.sip form label {display:grid;gap:2px;margin:0}
+.sip form output {font:700 18px/1.3 Inconsolata,"Microsoft YaHei",sans-serif}
+.sip form input {width:100%;padding:8px;margin:0;min-width:0}
+.sip #presets {margin-top:12px;display:grid;gap:8px}
+.sip form button {min-height:44px;padding:8px 16px;border:1px solid #65717c;background:#38424c;border-radius:2px;color:#fff;font:inherit;cursor:pointer}
+.sip form button[type=submit] {background:#2c7431;border-color:#418647}
+.sip form button:hover {filter:brightness(1.2)}
+.sip form button:disabled {opacity:.5;cursor:default}
+.sip #feedback:not(:empty) {margin-top:10px;color:#a5e5a6}
+.sip #feedback.error,.sip #last.error {color:#ffb8ac}
+@media(max-width:740px){
+ .sip .line-strip {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .line-strip>div {padding:10px}
+ .line-strip strong {font-size:19px}
+ .sip .slots {grid-template-columns:1fr}
+ .sip form {grid-template-columns:minmax(0,1fr) auto auto;padding:10px;gap:8px}
+ .sip form label {grid-column:span 2}
+ .sip form output {justify-self:end}
+ .sip form button {padding:8px 10px}
+ .sip .plan>* {padding:10px 6px;font-size:15px;align-self:stretch}
+ .sip .plan {grid-template-columns:1.2fr 1fr 1.2fr}
+ .sip .sip-block p,.sip .sip-note {font-size:15px}
+}

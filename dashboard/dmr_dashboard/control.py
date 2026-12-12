@@ -56,7 +56,7 @@ def write_atomic(path, content, mode=0o600):
 
 class Controller:
     configuration_read_operations = frozenset(('maintenance_capabilities', 'privacy_status',
-        'public_preferences', 'wifi_status', 'ids_status', 'diagnostics', 'get', 'update_status', 'recording_status'))
+        'public_preferences', 'sip_status', 'wifi_status', 'ids_status', 'diagnostics', 'get', 'update_status', 'recording_status'))
     @property
     def maintenance_root(self):
         return self.root.parent.parent
@@ -98,6 +98,12 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation == 'sip_status' and 'settings' not in message:
+            from .sip_panel import status
+            return status(self)
+        if operation == 'sip_preset' and isinstance(message.get('settings'), dict):
+            from .sip_panel import presets
+            return {"ok": True, "presets": presets(self.root, message['settings'])}
         if operation in ('recording_status','recording_apply'):
             if self.dry_run:
                 if operation=='recording_apply':raise ValueError('模拟控制器不启动录音')

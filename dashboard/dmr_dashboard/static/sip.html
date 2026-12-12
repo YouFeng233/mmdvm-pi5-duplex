@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIP 电话 · DMR Desk</title>
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css">
+<link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/sip.css">
+<script defer src="/admin-session.js"></script><script defer src="/i18n.js"></script><script defer src="/sip.js"></script>
+</head><body class="settings-view">
+<!-- admin-header -->
+<main><div class="settings-page sip">
+<div class="sip-title"><h1>SIP 电话</h1><span id="last" role="status">正在检查…</span></div>
+<p id="admin-login" hidden><a class="view-switch" href="/settings?next=sip">登录后返回此页</a></p>
+<div id="sip-content" hidden>
+<section class="line-strip" aria-label="线路状态">
+<div><span>线路状态</span><strong id="line">—</strong></div>
+<div><span>服务运行时间</span><strong id="uptime">—</strong></div>
+<div><span>本次续注册次数</span><strong id="renewals">—</strong></div>
+<div><span>开机自启</span><strong id="boot">—</strong></div>
+</section>
+<div class="sip-note"><strong>电话桥接与外呼已关闭</strong>
+<span>线路待机时不会自动接听。手台暂时收不到来电提示，请勿按 PTT 测试电话联系人。</span></div>
+<section class="sip-block"><h2>双工时隙</h2>
+<div class="slots"><div><b>TS1</b><strong id="slot1">—</strong><span id="mode1"></span></div>
+<div><b>TS2</b><strong id="slot2">—</strong><span id="mode2"></span></div></div>
+</section>
+<section class="sip-block"><h2>预设手机号码</h2>
+<p>只在本机保存澳洲手机号，保存后仅显示尾号。预设尚未接入拨号服务。</p>
+<div id="presets"></div>
+<p id="feedback" role="status"></p>
+</section>
+<section class="sip-block"><h2>手台联系人规划</h2>
+<div class="plan"><span>SIP Ring</span><b>TG 20</b><span>组呼来电提示</span>
+<span>SIP Hangup</span><b>16000002</b><span>私呼挂断</span></div>
+<p>计划在当前时隙短按一次 PTT 接听，由第一台应答的手台转入私呼。双时隙接听尚待实机验证。</p>
+</section>
+</div></div></main></body></html>

@@ -78,19 +78,19 @@ body.settings-view{height:auto;min-height:100dvh;display:block;overflow:auto}.se
 .settings-view .settings-page input, .settings-view .settings-page select {max-width: 100%}
 .settings-view .settings-page #settings-status {top: 62px}
 .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 146px}
-@media (max-width: 1199px) {
+@media (max-width: 1320px) {
   #admin-nav a {padding: 0 11px; font-size: 15px}
   #admin-nav svg:not(.external), .admin-home svg {display: none}
   .admin-header .brand {gap: 12px; font-size: 19px}
   .admin-header .admin-home {padding-left: 12px; font-size: 15px}
 }
-@media (max-width: 959px) {
+@media (max-width: 1079px) {
   .settings-view .admin-header {flex-wrap: wrap; gap: 0; min-height: 50px; padding: 0 14px}
   .admin-header .brand {min-height: 50px}
   #admin-nav {
     order: 1;
     display: grid;
-    grid-template-columns: repeat(6,minmax(0,1fr));
+    grid-template-columns: repeat(7,minmax(0,1fr));
     width: calc(100% + 28px);
     margin: 0 -14px;
     border-top: 1px solid #48525c;
@@ -100,8 +100,10 @@ body.settings-view{height:auto;min-height:100dvh;display:block;overflow:auto}.se
   .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 110px}
 }
 @media (max-width: 639px) {
-  #admin-nav {grid-template-columns: repeat(3,minmax(0,1fr))}
-  #admin-nav a {font-size: 15px}
+  #admin-nav {grid-template-columns: repeat(12,minmax(0,1fr))}
+  #admin-nav a {grid-column: span 4}
+  #admin-nav a:nth-child(n+4) {grid-column: span 3}
+  #admin-nav a {font-size: 14px}
   #admin-nav a:nth-child(n+4) {border-top: 1px solid #424d57}
   .admin-header .language-control select {width: 96px; min-height: 38px}
   .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 154px}

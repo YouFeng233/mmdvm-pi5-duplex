@@ -84,6 +84,31 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 
+    def test_sip_private_presets(self):
+        self.assertEqual(self.request("GET", "/api/sip")[0], 401)
+        path = "/api/sip/preset"
+        change = {"id":"16000001", "number":"+61491570006"}
+        self.assertEqual(self.request("POST", path, change)[0], 401)
+        account = {"username":"admin", "password":"A-long-test-password"}
+        self.request("POST","/api/bootstrap",account)
+        _, headers, body = self.request("POST","/api/login",account)
+        cookie = {"Cookie":headers["Set-Cookie"].split(";")[0]}
+        self.assertEqual(self.request("POST", path, change, cookie)[0], 403)
+        cookie["X-DMR-CSRF"] = json.loads(body)["csrf"]
+        self.assertEqual(self.request("POST", path, change, cookie)[0], 200)
+        code, headers, body = self.request("GET", "/api/sip", headers=cookie)
+        self.assertEqual(code, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertNotIn(b"491570006", body)
+        self.assertEqual(json.loads(body)["presets"]["16000001"], "0006")
+        self.assertFalse(json.loads(body)["outbound"])
+        for invalid in ({"id":"16000002"}, {"number":"000"}, {"id":"16000004"},
+                        {"number":"0491570006#"}, {"dial":True}):
+            self.assertEqual(self.request("POST", path, {**change, **invalid}, cookie)[0], 400)
+        code, _, body = self.request("POST", path, {**change, "number":None}, cookie)
+        self.assertEqual(code, 200)
+        self.assertIsNone(json.loads(body)["presets"]["16000001"])
+
     def test_direct_admin_navigation_including_recording_playback(self):
         from html.parser import HTMLParser
 
@@ -108,7 +133,7 @@ class HTTPTests(unittest.TestCase):
         _, headers, body = self.request('POST', '/api/login', account)
         cookie = {'Cookie': headers['Set-Cookie'].split(';')[0]}
         pages = ['/settings', '/recordings', '/settings/recording', '/monitor/',
-                 '/settings/updates', '/settings/power']
+                 '/settings/sip', '/settings/updates', '/settings/power']
         for route in pages:
             if route == '/monitor/':
                 continue  # Netdata runs in its own tab.
@@ -134,7 +159,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('GET', '/admin-header.html')[0], 404)
 
     def test_guest_logout_and_expired_sessions_never_receive_admin_links(self):
-        routes = ('/settings', '/recordings', '/settings/recording', '/settings/updates', '/settings/power')
+        routes = ('/settings', '/recordings', '/settings/recording', '/settings/sip', '/settings/updates', '/settings/power')
 
         def guest_pages(credentials=None):
             for route in routes:
