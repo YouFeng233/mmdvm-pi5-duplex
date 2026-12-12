@@ -13,7 +13,7 @@ SOURCES = [
     *("labs/sip/"+f for f in ("bridge.py", "call_engine.py", "check_controls.py", "check_faults.py", "test_link.py", "duplex.py", "media.py", "peers.py",
                              "radio.py", "registration.py", "test_menu.py", "selftest.sh",
                              "test_policy.py", "presets.py", "receive.py", "subscriber.py", "echo.py", "test_echo.py",
-                             "line.py", "test_line.py", "dmr-sip-line.service", "pickup.py", "local_path.py",
+                             "line.py", "standby_calls.py", "check_standby.py", "test_line.py", "dmr-sip-line.service", "pickup.py", "local_path.py",
                              "test_pickup.py", "check_pickup.py", "check_combined.py",
                              "check_slot.py", "check_contention.py", "check_race.py", "test_profile.py",
                              "dmr-sip-switch.service")),

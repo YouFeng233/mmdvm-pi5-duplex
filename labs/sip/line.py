@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Persistent receive-only line. Signals arm one echo, never a radio call."""
+"""Single standby subscriber. The installed entry point only arms echo."""
 from contextlib import ExitStack
 import os
 from pathlib import Path
 import secrets
 import signal
-from time import sleep
+from time import monotonic, sleep
 
 from echo import Echo
 from subscriber import Subscriber
@@ -17,6 +17,7 @@ class Line:
         self.directory = directory
         self.online = False
         self.renewals = 0
+        self.calls = None
         self.session = None
         self.state = None
         self.publish("starting")
@@ -30,8 +31,12 @@ class Line:
             self.state=state
             print("line="+state,flush=True)
 
+    def attach(self, engine):
+        from standby_calls import StandbyCalls
+        self.calls = StandbyCalls(self, engine)
+
     def arm(self):
-        if not self.online or self.session:
+        if not self.online or self.session or self.calls:
             return
         code=f"{secrets.randbelow(10000):04d}"
         self.session=Echo(self.phone,code)
@@ -39,6 +44,9 @@ class Line:
         self.publish("arming")
 
     def cancel(self):
+        if self.calls:
+            self.calls.stop(monotonic())
+            self.calls = None
         if self.session:
             self.phone.send("X")
             if self.session.state not in ("idle","done","ending"):
@@ -49,6 +57,10 @@ class Line:
         self.publish("standby" if self.online else "offline")
 
     def step(self):
+        if self.calls and self.phone.proc.poll() is not None:
+            self.online = False
+            self.calls.step()
+            return
         self.phone.pump()
         for e in self.phone.events:
             if e in ("registered","online","renewed"):
@@ -56,11 +68,14 @@ class Line:
                 if e=="renewed":
                     self.renewals+=1
                     (self.directory/"renewals").write_text(str(self.renewals)+"\n")
-                if self.session is None:
+                if self.session is None and not self.calls:
                     self.publish("standby")
             elif e=="offline":
                 self.online=False
-                self.cancel()
+                if not self.calls:
+                    self.cancel()
+            elif self.calls:
+                continue
             elif e=="armed" and self.session:
                 (self.directory/"code").write_text(self.session.pin+"\n")
                 self.publish("armed")
@@ -69,7 +84,9 @@ class Line:
                     self.phone.send("H")
                 else:
                     self.publish("in-call")
-        if self.session:
+        if self.calls:
+            self.calls.step()
+        elif self.session:
             self.session.step()
             if self.session.state=="done":
                 self.cancel()

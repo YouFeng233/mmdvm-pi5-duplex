@@ -59,7 +59,7 @@ static void play(int count, int hz) {
 
 static void incoming(pjsua_acc_id a,pjsua_call_id c,pjsip_rx_data *msg) {
     if ((test_book && !test_duplex) || !ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
-        (standby?(!online || (!armed && !test_duplex)):calls>=6)) {
+        (standby?(!online || !armed):calls>=6)) {
         pjsua_call_answer(c,480,NULL,NULL);
         return;
     }
@@ -195,10 +195,11 @@ static void handle_command(void) {
     if (n<0 && (errno==EWOULDBLOCK || errno==EINTR)) return;
     if (test_book && fixture && n==2 && cmd[0]=='P') {
         unsigned index=(unsigned char)cmd[1];
-        if (index>=entries || !online || stopping || current!=PJSUA_INVALID_ID) {
+        if (index>=entries || !online || stopping || (standby && !armed) || current!=PJSUA_INVALID_ID) {
             event("blocked");
             return;
         }
+        if (standby) armed=0;
         char uri[64];
         snprintf(uri,sizeof(uri),"sip:%s@127.0.0.1:15062",book[index]);
         pj_str_t dst=pj_str(uri);

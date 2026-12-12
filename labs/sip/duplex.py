@@ -42,7 +42,15 @@ class Lab(CallEngine):
         self.station = stack.enter_context(closing(Scenario(
             tmp / "station", CORE, None, LAB/"pty.so", False,
             config_transform=self.phone.transform)))
+        self.line = None
+        if dual and getattr(self.radio,"standby",False):
+            from line import Line
+            self.line = Line(self.radio, tmp)
+            self.line.attach(self)
+            stack.callback(self.line.cancel)
         self.until(lambda: self.phone.up and self.station.configured and self.station.registered, 25)
+        if self.line:
+            self.until(lambda: self.line.calls.ready)
         self.wait(.5)
         print("Two SIP registrations, virtual modem, Host and Gateway ready")
 
@@ -53,7 +61,13 @@ class Lab(CallEngine):
         self.phone.pump()
         self.pair.registrar.pump()
         self.mobile.pump()
-        self.service()
+        if self.line:
+            if not self.line.calls:
+                self.phone.uplink.clear()
+            self.line.step()
+            self.renewals = self.line.renewals
+        else:
+            self.service()
 
     def until(self, condition, timeout=6):
         end = monotonic()+timeout
