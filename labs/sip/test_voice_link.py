@@ -45,6 +45,37 @@ class Protocol(unittest.TestCase):
             link.phone.proc.terminate.assert_called_once()
             link.line.publish.assert_called_once_with("offline")
 
+    def test_maintenance_excludes_preset_until_native_idle(self):
+        import fcntl
+        from linked_line import Link
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"maintenance"
+            path.touch()
+            phone = Mock(events=[], samples=[])
+            phone.contacts = Contacts([(SECOND,"0491570006"),(PHONE,"0491570156")], reserved=set())
+            link = Link(Mock(runtime=Path(tmp),trial=False),phone)
+            link.online = link.confirmed = True
+            link.wire = Mock()
+            link.wire.read.return_value = [bytes((80,0))]
+            with path.open("rb") as fd, path.open("rb") as worker, patch(
+                    "linked_line.maintenance_lock",return_value=fd.fileno()):
+                link.maintenance = fd.fileno()
+                link.step(True)
+                phone.dial_preset.assert_called_once()
+                link.wire.read.return_value = []
+                for event in ("connected","blocked","ended","failed"):
+                    phone.events.append(event)
+                    link.step(True)
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(worker,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                phone.events.append("armed")
+                link.step(True)
+                fcntl.flock(worker,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                link.wire.read.return_value = [bytes((80,0))]
+                link.step(True)
+                self.assertIsNone(link.wire)
+                phone.dial_preset.assert_called_once()
+
     def test_no_free_form_digits(self):
         phone = Mock()
         phone.contacts = Contacts([(SECOND,"0491570006"),(PHONE,"0491570156")], reserved=set())

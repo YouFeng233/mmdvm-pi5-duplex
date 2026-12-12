@@ -17,7 +17,7 @@ from subscriber import Subscriber
 from voice_link import EVENTS, LINE, STATES, TRIAL_SECONDS, LiveStatus, Settings, Wire, command, require
 
 
-def trial_lock(runtime):
+def maintenance_lock(runtime):
     # systemd opens the existing root-only lock. Never grant write access.
     require(os.environ.get("LISTEN_PID") == str(os.getpid()) and
             os.environ.get("LISTEN_FDS") == "1" and
@@ -72,15 +72,19 @@ class Link:
                 fcntl.flock(self.maintenance,fcntl.LOCK_UN)
             self.line.publish("standby" if self.online else "offline")
 
+    def protect(self):
+        if self.maintenance is not None:
+            require(maintenance_lock(self.settings.runtime) == self.maintenance)
+            fcntl.flock(self.maintenance,fcntl.LOCK_SH|fcntl.LOCK_NB)
+
     def connect(self, expires):
         sock = socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET)
         try:
             self.lease = os.open(self.settings.runtime,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
             fcntl.flock(self.lease,fcntl.LOCK_SH|fcntl.LOCK_NB)
-            if self.maintenance is not None:
+            if self.settings.trial:
                 try:
-                    require(trial_lock(self.settings.runtime) == self.maintenance)
-                    fcntl.flock(self.maintenance,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                    self.protect()
                 except (ValueError, OSError):
                     self.busy = True
                     raise
@@ -114,6 +118,13 @@ class Link:
                 self.drop()
             if self.confirmed:
                 for event in phone.events:
+                    if not self.settings.trial and self.maintenance is not None:
+                        if event == "incoming":
+                            self.protect()
+                        elif event == "armed":
+                            # Native ACK is emitted only when no dialog exists.
+                            # A failed or blocked command alone cannot prove this.
+                            fcntl.flock(self.maintenance,fcntl.LOCK_UN)
                     if event in EVENTS:
                         self.wire.send(b"!" + event.encode("ascii"))
                 for pcm in phone.samples:
@@ -134,6 +145,8 @@ class Link:
                     require(state in STATES)
                     self.line.publish(state)
                 else:
+                    if not self.settings.trial and data[:1] in (b"P", b"A"):
+                        self.protect()
                     command(phone,data)
         except (ValueError, OSError):
             self.drop()
@@ -169,7 +182,7 @@ def run(*, test=False):
     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGUSR1,signal.SIGUSR2,signal.SIGRTMIN):
         signal.signal(sig, notify)
     with ExitStack() as stack:
-        lock = trial_lock(settings.runtime) if settings.trial and not test else None
+        lock = maintenance_lock(settings.runtime) if not test else None
         if lock is not None:
             stack.callback(os.close, lock)
         endpoint = Subscriber(stack,account=account,standby=True,contacts=book,

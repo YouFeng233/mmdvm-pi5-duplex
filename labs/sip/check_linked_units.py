@@ -192,13 +192,11 @@ def run(trial=False):
         stack.callback(process.wait,timeout=10)
         stack.callback(subprocess.run,["systemctl","stop",PEERS],capture_output=True,timeout=20)
         wait(lambda:(directory/"proxy").exists())
-        extra = []
-        if trial:
-            lock_path = Path("/run/lock/dmr-sip-isolated-test.lock")
-            lock = stack.enter_context(lock_path.open("xb"))
-            stack.callback(lock_path.unlink)
-            lock_path.chmod(0o600)
-            extra = ["-p","OpenFile="+str(lock_path)+":trial-maintenance:read-only"]
+        lock_path = Path("/run/lock/dmr-sip-isolated-test.lock")
+        lock = stack.enter_context(lock_path.open("xb"))
+        stack.callback(lock_path.unlink)
+        lock_path.chmod(0o600)
+        extra = ["-p","OpenFile="+str(lock_path)+":trial-maintenance:read-only"]
         start(line,options(line,namespace)+extra+[
             "-p",r"SetCredential=sip-line:profile-v1\nisolated-test-fixture\n127.0.0.1\n15066\nudp\nradio\nline-auth\nvoice.invalid\n",
             "/usr/bin/python3","-B","labs/sip/linked_line.py","--service"])
@@ -236,7 +234,24 @@ def run(trial=False):
             return bridge_status(state.parent,Path("/run")/radio,policy,state.read_text().strip(),"paired")
         wait(lambda:panel()["active"] is True,5)
         assert panel()["mode"] == mode and not panel()["outbound"]
+        if not trial:
+            # Registration and standby must not block settings writes.
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            fcntl.flock(lock,fcntl.LOCK_UN)
         (directory/"armed").touch(exist_ok=False)
+        if not trial:
+            for slot in (1,2):
+                wait(lambda:state.read_text().strip()=="in-call",25)
+                try:
+                    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                except BlockingIOError:
+                    pass
+                else:
+                    raise AssertionError("Unprotected incoming call")
+                wait(lambda:state.read_text().strip()=="armed",20)
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                fcntl.flock(lock,fcntl.LOCK_UN)
+            print("Both calls excluded maintenance and returned the lock in standby")
         if trial:
             try:
                 fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
