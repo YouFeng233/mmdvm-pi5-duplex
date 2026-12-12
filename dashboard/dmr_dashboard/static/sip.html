@@ -19,6 +19,38 @@
 </section>
 <div class="sip-note"><strong>电话桥接与外呼已关闭</strong>
 <span>线路待机时不会自动接听。手台暂时收不到来电提示，请勿按 PTT 测试电话联系人。</span></div>
+<section class="sip-block account">
+<div class="account-title"><h2>线路账号</h2><button type="button" id="edit-line" aria-controls="line-form" aria-expanded="false">添加账号</button></div>
+<p>一次仅启用一个账号。保存不会切换线路，停用后可随时恢复。</p>
+<div id="active-line"></div>
+<form id="line-form" autocomplete="off" hidden>
+<label class="wide">账号备注（可选）<input id="sip-name" maxlength="32" autocomplete="off"></label>
+<label>运营商模板<select id="provider">
+<option value="abb">Aussie Broadband</option>
+<option value="crazytel">Crazytel</option>
+<option value="telstra">Telstra</option>
+<option value="optus">Optus</option>
+<option value="voipline">VoIPline Australia</option>
+<option value="voipms">VoIP.ms</option>
+<option value="custom">自定义 SIP / PBX</option>
+</select></label>
+<p id="provider-hint"></p>
+<label>注册服务器<input id="sip-host" placeholder="IPv4 / SIP 域名" maxlength="253" required spellcheck="false"></label>
+<div class="endpoint">
+<label>端口<input id="sip-port" type="number" min="1" max="65535" required></label>
+<label>传输协议<select id="sip-proto" required><option value="">请选择</option><option value="udp">UDP</option><option value="tcp">TCP</option></select></label>
+</div>
+<label>SIP 用户名<input autocomplete="off" id="sip-user" required maxlength="62" spellcheck="false"></label>
+<label>SIP 密码<input type="password" id="sip-secret" required maxlength="254" autocomplete="new-password"></label>
+<label>认证用户名（可选）<input id="sip-auth" placeholder="默认同 SIP 用户名" maxlength="126" spellcheck="false"></label>
+<label>SIP 域（可选）<input id="sip-domain" placeholder="默认同注册服务器" maxlength="253" spellcheck="false"></label>
+<p class="wide" id="transport-warning" hidden>当前网页使用 HTTP，密码在局域网中明文传输。建议使用 HTTPS 或本机安全隧道。</p>
+<p class="wide">密码在本机加密保存，不会回显。请勿填写运营商网站的登录密码。</p>
+<div class="wide account-actions"><button type="submit">加密保存账号</button><button type="button" id="close-line">取消</button></div>
+</form>
+<p role="status" id="account-result"></p>
+<p role="alert" id="account-error"></p>
+</section>
 <section class="sip-block"><h2>双工时隙</h2>
 <div class="slots"><div><b>TS1</b><strong id="slot1">—</strong><span id="mode1"></span></div>
 <div><b>TS2</b><strong id="slot2">—</strong><span id="mode2"></span></div></div>

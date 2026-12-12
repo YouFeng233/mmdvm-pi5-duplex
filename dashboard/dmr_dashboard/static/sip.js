@@ -7,7 +7,133 @@
     absent:"未安装线路服务", unknown:"状态未知"};
   const entries = new Map();
   let csrf = "", saving = false, polling = false, revision = 0;
+  const profiles = {
+    abb:["AussieBB.nms1.voice.wide.net.au",5060,"udp","请填写 MyAussie 中的 VoIP 用户名和密码。"],
+    crazytel:["",5060,"udp","填写 Crazytel Portal 为 SIP Trunk 分配的域名和中继凭据。"],
+    telstra:["","","","使用 Telstra 为该线路提供的注册参数。家庭电话套餐可能不支持第三方设备。"],
+    optus:["","","","使用 Optus 提供的注册参数。自备调制解调器的 nbn 套餐可能不含电话服务。"],
+    voipline:["sipmreg.au.voipcloud.online",7060,"udp","请按 VoIPline 门户对应设备核对服务器和端口。"],
+    voipms:["",5060,"udp","填写分配给来电号码的 VoIP.ms 节点域名。"],
+    custom:["",5060,"udp","支持运营商或内网 PBX，请填写域名或 IPv4，端口单独填写。"]
+  };
+  let account = null, working = false;
+  const form = el("line-form");
+  const field = name => el("sip-"+name);
+  function choose() {
+    const values = profiles[el("provider").value];
+    ["host","port","proto"].forEach((key,i) => field(key).value = values[i]);
+    for (const key of ["user","secret","domain","auth","name"]) field(key).value="";
+    el("provider-hint").textContent = t(values[3]);
+  }
+  function editLine(open) {
+    form.hidden = !open;
+    el("edit-line").setAttribute("aria-expanded",String(open));
+    if (open) el("provider").focus();
+    else {form.reset();choose();}
+  }
+  el("provider").addEventListener("change",choose);
+  el("edit-line").addEventListener("click",()=>editLine(form.hidden));
+  el("close-line").addEventListener("click",()=>editLine(false));
+  el("transport-warning").hidden = window.isSecureContext;
+  window.addEventListener("pagehide",()=>{field("secret").value="";});
+  choose();
+  let lineState = "", lastList = "";
+  function summary(a) {
+    if (a.id==="original") return t("原有线路");
+    return [a.name,el("provider").querySelector('option[value="'+a.provider+'"]')?.textContent,
+      a.server+":"+a.port,a.transport.toUpperCase(),"•••"+a.suffix].filter(Boolean).join(" / ");
+  }
+  function showAccount(value) {
+    if (!value) return;
+    account=value;
+    const switching = value.state==="switching";
+    const busy = switching || working;
+    const key=JSON.stringify([value,lineState,busy]);
+    if (key===lastList) return;
+    lastList=key;
+    el("edit-line").disabled = busy || value.accounts.length>=value.limit;
+    const list=el("active-line");
+    list.replaceChildren();
+    const add=(parent,tag,text)=>{
+      const item=document.createElement(tag);
+      item.textContent=text;
+      parent.append(item);
+      return item;
+    };
+    for (const item of [...(value.installed?[{id:"original"}]:[]), ...value.accounts]) {
+      const row=add(list,"div","");
+      const selected=value.active===item.id;
+      const title=add(row,"div","");
+      const name=summary(item);
+      add(title,"strong",name);
+      const state = selected ? t(states[lineState]||"状态未知") : t("未启用");
+      add(title,"small",state);
+      if(selected) row.classList.add("selected");
+      const actions=add(row,"div","");
+      actions.className="account-actions";
+      function button(label,action){
+        const b=add(actions,"button",t(label));
+        b.type="button";
+        b.dataset.action=action;
+        b.disabled=busy || (action!=="delete" && (!value.installed ||
+          !["standby","offline","stopped"].includes(lineState)));
+        b.addEventListener("click",()=>change(action,item));
+      }
+      if (selected) {
+        if(lineState==="offline" || lineState==="stopped") button("启用并注册","enable");
+        button("停用","disable");
+      } else {
+        button(value.active && lineState!=="stopped" ? "切换并注册":"启用并注册","enable");
+        if(item.id!=="original") button("删除","delete");
+      }
+    }
+    el("account-result").textContent = t(!value.installed?"尚未安装线路切换组件，可先保存账号。":
+      ({switching:"正在切换并确认注册，请稍候…",applied:"新线路注册成功。",disabled:"线路已停用，账号已保留。",
+      deleted:"账号已删除。","not-registered":"未能注册，线路保持停用。",
+      saved:"已加密保存，当前线路未切换。",restored:"注册未成功，已恢复原线路。",failed:"切换未完成，请检查线路状态。"})[value.state] || "");
+  }
+  async function change(action,item) {
+    if (working || !csrf || !account) return;
+    const msg={action,revision:account.revision};
+    if (action==="save") {
+      msg.name=field("name").value.trim();
+      msg.profile={provider:el("provider").value, server:field("host").value.trim(),
+        port:Number(field("port").value), transport:field("proto").value,
+        username:field("user").value.trim(), password:field("secret").value,
+        domain:field("domain").value.trim(), auth:field("auth").value.trim()};
+      if (!window.isSecureContext && !confirm(t("当前是 HTTP 连接。确认在受信任的局域网上提交新账号？"))) return;
+    }
+    if(item) {
+      const prompt = {enable:account.active && lineState!=="stopped" ?
+        "这会断开原线路并尝试注册以下账号。注册失败将尝试恢复原线路，确认切换？":"启用此账号并开启开机自启？",
+        disable:"停止注册并关闭开机自启？所有账号将保留。",delete:"删除此账号及其保存的密码？"};
+      if(!confirm(t(prompt[action])+"\n"+summary(item))) return;
+      msg.id=item.id;
+    }
+    el("account-error").textContent="";
+    working=true;
+    revision++;
+    showAccount(account);
+    for(const node of form.elements) node.disabled=true;
+    try {
+      const response=await fetch("/api/sip/account",{method:"POST",headers:{"Content-Type":"application/json",
+        "X-DMR-CSRF":csrf},body:JSON.stringify(msg),signal:AbortSignal.timeout(15000)});
+      if(response.status===401) return guest();
+      const result=await response.json();
+      if(!response.ok) {el("account-error").textContent=t(result.error);return;}
+      account=result.account;
+      editLine(false);
+    } catch {el("account-error").textContent=t("未能保存，请刷新后检查。");}
+    finally {
+      field("secret").value="";
+      working=false;
+      for(const node of form.elements) node.disabled=false;
+      showAccount(account);
+    }
+  }
+  form.addEventListener("submit",event=>{event.preventDefault();change("save");});
   function guest() {
+    editLine(false);
     csrf = "";
     el("sip-content").hidden = true;
     el("admin-login").hidden = false;
@@ -116,6 +242,7 @@
       const [data,state] = await Promise.all([read("/api/sip"), read("/api/state").catch(()=>null)]);
       if (!data || !csrf) return;
       if (!saving && current === revision) renderBook(data.presets);
+      if (!working && current === revision) {lineState=data.line?.state;showAccount(data.account);}
       render(data,state);
       el("sip-content").hidden = false;
       el("last").classList.remove("error");

@@ -17,4 +17,6 @@ exec systemd-run --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   python3 -B -u labs/sip/test_menu.py
   python3 -B -u labs/sip/test_echo.py
   python3 -B -u labs/sip/test_line.py
+  python3 -B -u labs/sip/test_profile.py
+  python3 -B -u labs/sip/test_pickup.py
   python3 -B -u labs/sip/duplex.py'

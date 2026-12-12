@@ -98,6 +98,9 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation == 'sip_account':
+            from .sip_account import edit
+            return edit(self, message.get('settings'))
         if operation == 'sip_status' and 'settings' not in message:
             from .sip_panel import status
             return status(self)

@@ -84,6 +84,32 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 
+    def test_private_sip_accounts(self):
+        from unittest.mock import patch
+        path = "/api/sip/account"
+        profile = dict(provider="custom",username="test-user",auth="test-auth",password="test-pass",
+                       server="pbx.example",domain="",port=5060,transport="udp")
+        data = dict(action="save",revision=None,profile=profile,name="Home")
+        self.assertEqual(self.request("POST",path,data)[0],401)
+        admin = {"username":"admin", "password":"A-long-test-password"}
+        self.request("POST","/api/bootstrap",admin)
+        _, headers, body = self.request("POST","/api/login",admin)
+        cookie = {"Cookie":headers["Set-Cookie"].split(";")[0]}
+        self.assertEqual(self.request("POST",path,data,cookie)[0],403)
+        cookie["X-DMR-CSRF"] = json.loads(body)["csrf"]
+        with patch("dmr_dashboard.sip_account.seal",return_value="test-sealed"):
+            code, _, result = self.request("POST",path,data,cookie)
+        self.assertEqual(code,200)
+        self.assertNotIn(b"test-",result)
+        _, _, body = self.request("GET","/api/sip",headers=cookie)
+        self.assertNotIn(b"test-",body)
+        account = json.loads(body)["account"]
+        self.assertEqual(account["accounts"][0]["name"],"Home")
+        change = dict(action="enable",id="1",revision=account["revision"])
+        self.assertEqual(self.request("POST",path,change,cookie)[0],400)
+        change["action"]="delete"
+        self.assertEqual(self.request("POST",path,change,cookie)[0],200)
+
     def test_sip_private_presets(self):
         self.assertEqual(self.request("GET", "/api/sip")[0], 401)
         path = "/api/sip/preset"

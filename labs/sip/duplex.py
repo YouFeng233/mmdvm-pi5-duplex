@@ -14,14 +14,21 @@ from radio import ALIAS, SECOND, HANG, OWNER, OTHER, GROUP, Phone, Scenario, enc
 
 
 class Lab:
-    def __init__(self, stack, pair=Pair):
+    def __init__(self, stack, pair=Pair, *, dual=False):
         self.pair = pair(stack)
         self.pair.wait(self.pair.registered)
         self.radio, self.mobile = self.pair.radio, self.pair.mobile
-        self.phone = Phone(stack)
         self.contacts = getattr(self.radio,"contacts",None)
         self.policy = Bridge(OWNER, 2, self.contacts.aliases if self.contacts else {ALIAS:"mobile"},
                              HANG, extensions={"21": OWNER, "22": OTHER})
+        if dual:
+            from local_path import LocalPath
+            from pickup import Pickup
+            assert not self.contacts
+            self.policy = Pickup(OWNER, OTHER, ALIAS, HANG)
+            self.phone = LocalPath(stack, self.policy)
+        else:
+            self.phone = Phone(stack)
         self.stack = stack
         self.transmitting = False
         self.queue = deque()
@@ -38,7 +45,7 @@ class Lab:
             config_transform=self.phone.transform)))
         self.until(lambda: self.phone.up and self.station.configured and self.station.registered, 25)
         self.wait(.5)
-        print("Two SIP registrations, modem, Host, Gateway, two lab masters ready")
+        print("Two SIP registrations, virtual modem, Host and Gateway ready")
 
     def flush(self):
         if self.transmitting:
@@ -68,6 +75,12 @@ class Lab:
             elif action == "route":
                 self.flush()
                 self.phone.route(value, False, self.policy.alias)
+            elif action == "private_cue":
+                if not self.transmitting and not self.queue:
+                    # Short connect tone, then silent private bursts during long pauses.
+                    cue = self.signal[:27*5] if value else SILENCE * 15
+                    self.queue.extend(cue[i:i+27] for i in range(0, len(cue), 27))
+                    self.queue.append(None)
             elif action == "alert":
                 self.flush()
                 self.phone.route(*value)

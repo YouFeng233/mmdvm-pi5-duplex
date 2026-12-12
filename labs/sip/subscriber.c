@@ -257,7 +257,11 @@ int main(int argc,char **argv) {
     setvbuf(stdout,NULL,_IOLBF,0);
     signal(SIGINT,stop);
     signal(SIGTERM,stop);
-    char user[64]={}, pass[256]={}, identity[192], registrar[128];
+    char user[64]={}, pass[256]={}, identity[384], registrar[384];
+    char server[255], auth[128], port_text[8], proto[8], realm[255];
+    unsigned long remote_port=5060;
+    int tcp=0;
+    const char *login=user;
     if (!read_value(user,sizeof(user)) || !read_value(pass,sizeof(pass))) return 1;
     const char *domain="AussieBB.nms1.voice.wide.net.au";
     if (fixture) {
@@ -274,9 +278,29 @@ int main(int argc,char **argv) {
             }
             if (!feof(stdin) || !entries) return 1;
         }
+    } else if (standby && !strcmp(user,"profile-v1")) {
+        // The credential contains only bounded fields, never a free-form SIP URI.
+        const char *hostchars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-";
+        const char *userchars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._+-";
+        if (!read_value(server,sizeof(server)) || !read_value(port_text,sizeof(port_text)) ||
+            !read_value(proto,sizeof(proto)) || !read_value(user,sizeof(user)) ||
+            !read_value(auth,sizeof(auth)) || !read_value(realm,sizeof(realm)) ||
+            fgetc(stdin)!=EOF || strspn(server,hostchars)!=strlen(server) ||
+            strspn(realm,hostchars)!=strlen(realm) || strspn(port_text,"0123456789")!=strlen(port_text) ||
+            strspn(user,userchars)!=strlen(user) ||
+            strspn(auth,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._+-@")!=strlen(auth) ||
+            (strcmp(proto,"udp") && strcmp(proto,"tcp"))) return 1;
+        remote_port=strtoul(port_text,NULL,10);
+        if (!remote_port || remote_port>65535) return 1;
+        tcp=!strcmp(proto,"tcp");
+        domain=server;
+        login=auth;
     } else if (strspn(user,"0123456789")!=strlen(user)) return 1;
-    snprintf(identity,sizeof(identity),"sip:%s@%s",user,domain);
-    snprintf(registrar,sizeof(registrar),"sip:%s",domain);
+    snprintf(identity,sizeof(identity),"sip:%s@%s",user,login==auth?realm:domain);
+    if (login==auth)
+        snprintf(registrar,sizeof(registrar),"sip:%s:%lu;transport=%s",domain,remote_port,proto);
+    else
+        snprintf(registrar,sizeof(registrar),"sip:%s",domain);
     pj_log_set_level(0);
     pj_log_set_log_func(discard);
     TRY(pjsua_create());
@@ -303,12 +327,12 @@ int main(int argc,char **argv) {
     media.ec_tail_len=0;
     TRY(pjsua_init(&cfg,&log,&media));
     pj_str_t host=pj_str(fixture?"127.0.0.1":(char*)domain);
-    TRY(pj_sockaddr_init(pj_AF_INET(),&proxy,&host,fixture?15062:5060));
+    TRY(pj_sockaddr_init(pj_AF_INET(),&proxy,&host,fixture?15062:(pj_uint16_t)remote_port));
     pjsua_transport_config tc;
     pjsua_transport_config_default(&tc);
     tc.port=fixture?15066:5060;
     if (fixture) tc.bound_addr=tc.public_addr=pj_str("127.0.0.1");
-    TRY(pjsua_transport_create(PJSIP_TRANSPORT_UDP,&tc,NULL));
+    TRY(pjsua_transport_create(tcp?PJSIP_TRANSPORT_TCP:PJSIP_TRANSPORT_UDP,&tc,NULL));
     TRY(pjsua_start());
     if (ivr) {
         TRY(pjsua_set_null_snd_dev());
@@ -344,7 +368,7 @@ int main(int argc,char **argv) {
     ac.cred_count=1;
     ac.cred_info[0].realm=pj_str(fixture?"local.invalid":"*");
     ac.cred_info[0].scheme=pj_str("digest");
-    ac.cred_info[0].username=pj_str(user);
+    ac.cred_info[0].username=pj_str((char*)login);
     ac.cred_info[0].data_type=PJSIP_CRED_DATA_PLAIN_PASSWD;
     ac.cred_info[0].data=pj_str(pass);
     TRY(pjsua_acc_add(&ac,PJ_TRUE,&line_id));

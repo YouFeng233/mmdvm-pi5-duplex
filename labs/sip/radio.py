@@ -43,17 +43,26 @@ def burst(template, payload):
     return (((bits >> 108) << 156) | field | (bits & ((1 << 108)-1))).to_bytes(33, "big")
 
 
-def received(frames, sent, target=OWNER, group=False, source=ALIAS):
+@lru_cache(maxsize=512)
+def decode_for_check(audio):
+    # Decode repeated frames once. Blocking the virtual serial loop can trip the
+    # Host watchdog under ARM emulation during multi-slot assertions.
+    try:
+        return clear_lc(audio), None
+    except ValueError:
+        return None, b"".join(split_burst(audio))
+
+
+def received(frames, sent, target=OWNER, group=False, source=ALIAS, slot=2):
     # Check both addressing and actual AMBE payload on the modem side.
     active, headers, matches = False, 0, 0
     for raw in frames:
-        if raw[2] != 0x1a:
+        if raw[2] != (0x18 if slot == 1 else 0x1a):
             continue
         audio = raw[4:37]
-        try:
-            lc = clear_lc(audio)
-        except ValueError:
-            if active and b"".join(split_burst(audio)) in sent:
+        lc, voice = decode_for_check(audio)
+        if lc is None:
+            if active and voice in sent:
                 matches += 1
         else:
             active = lc == dict(private=not group, source=source, target=target)

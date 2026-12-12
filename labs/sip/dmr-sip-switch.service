@@ -1,0 +1,22 @@
+[Unit]
+Description=Enable or disable one confirmed DMR Desk SIP account
+After=network.target
+ConditionPathExists=/etc/mmdvm-dmr/sip-profile.json
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/dmr-dashboard
+Environment=PYTHONPATH=/opt/dmr-dashboard
+ExecStart=/usr/bin/python3 -B -m dmr_dashboard.sip_account
+TimeoutStartSec=210
+UMask=0077
+LimitCORE=0
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ReadWritePaths=/etc/mmdvm-dmr /etc/credstore.encrypted /run/lock /etc/systemd/system
+RestrictAddressFamilies=AF_UNIX

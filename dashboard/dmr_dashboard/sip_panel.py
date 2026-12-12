@@ -94,9 +94,10 @@ def presets(directory, change=None):
 
 
 def status(controller):
+    from .sip_account import view
     settings = controller.load()
     line = line_status(controller.maintenance_root) if not controller.dry_run else {
         "state": "absent", "autostart": None, "uptime": None, "renewals": None}
-    return {"ok": True, "line": line, "presets": presets(controller.root),
+    return {"ok": True, "line": line, "account": view(controller.root), "presets": presets(controller.root),
             "enabled": [bool(settings.get("slot1")), bool(settings.get("slot2"))],
             "radio_bridge": False, "outbound": False}

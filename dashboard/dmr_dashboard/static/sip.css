@@ -1,3 +1,28 @@
+
+.sip .account-title,.sip .account-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sip .account-title {justify-content:space-between;margin-bottom:8px}
+.sip .account-title h2 {margin:0}
+.sip .account button {background:#374651;min-height:44px;font:inherit;border:1px solid #647684;padding:8px 14px;border-radius:2px;color:#f1f3f5}
+.sip .account #edit-line,.sip .account button[type=submit] {background:#2c7431;border-color:#418647}
+.sip #active-line>div {display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;margin-top:8px;border:1px solid #48525b;background:#2b3239;border-left:4px solid #58636d}
+.sip #active-line .selected {border-left-color:#7dbb81}
+.sip #active-line strong {overflow-wrap:anywhere}
+.sip #active-line small {display:block;margin-top:4px;color:#bcc7d2;font-size:15px}
+.sip #active-line>div>div:first-child {min-width:0;flex:1 1 250px}
+.sip .account button[data-action=enable] {background:#296432}
+.sip .account button[data-action=delete] {color:#ffc2bb}
+.sip #line-form {margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:16px}
+.sip #line-form .wide {grid-column:1/-1}
+.sip #line-form label {grid-column:auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sip #line-form select {width:100%;padding:7px 10px;min-height:44px;font:inherit}
+.sip .endpoint {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sip #provider-hint {align-self:end;padding-bottom:4px}
+.sip #account-result:not(:empty),.sip #account-error:not(:empty) {margin:10px 0}
+.sip #account-result {color:#b6dfb6}
+.sip #account-error,.sip #line-form #transport-warning {color:#ffd398}
+.sip .account button:disabled {opacity:.5;cursor:default}
+@media(max-width:700px){.sip #line-form {grid-template-columns:1fr;padding:12px;gap:12px}}
+
 .sip {font: 600 17px/1.45 "Source Sans Pro","Microsoft YaHei",sans-serif}
 .sip [hidden] {display:none!important}
 .sip h1,.sip h2,.sip p {margin:0}
