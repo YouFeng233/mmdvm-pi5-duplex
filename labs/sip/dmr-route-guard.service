@@ -6,8 +6,8 @@ Before=mmdvm-dmr-host.service mmdvm-dmr-gateway.service
 [Service]
 Type=exec
 DynamicUser=yes
-WorkingDirectory=/opt/dmr-sip-lab/current
-Environment=PYTHONPATH=/opt/dmr-sip-lab/current/dashboard:/opt/dmr-sip-lab/current/labs/sip
+WorkingDirectory=/opt/dmr-sip-lab/guard
+Environment=PYTHONPATH=/opt/dmr-sip-lab/guard/dashboard:/opt/dmr-sip-lab/guard/labs/sip
 ExecStartPre=/usr/bin/sha256sum --check --quiet SHA256SUMS
 ExecStart=/usr/bin/python3 -B -u labs/sip/route_guard.py
 LoadCredential=sip-route-v1:/etc/mmdvm-dmr/sip-route-v1
@@ -34,3 +34,6 @@ InaccessiblePaths=-/etc/mmdvm-dmr -/etc/credstore.encrypted
 LimitCORE=0
 MemoryMax=48M
 TasksMax=4
+
+[Install]
+WantedBy=mmdvm-dmr-host.service

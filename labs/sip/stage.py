@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [
     "scripts/test-rf-forwarding.py",
     *("dashboard/dmr_dashboard/"+f for f in
-      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "settings.py", "sip_panel.py", "sip_plan.py", "sip_route.py", "recording_capture.py", "recording_segments.py", "recording_config.py", "update_bundle.py")),
-    *("labs/sip/"+f for f in ("route_guard.py", "dmr-route-guard.service", "check_guard.py", "test_guard.py",
+      ("__init__.py", "fan.py", "recording_dmr.py", "recording_audio.py", "maintenance.py", "settings.py", "sip_panel.py", "sip_plan.py", "sip_route.py", "recording_capture.py", "recording_segments.py", "recording_config.py", "update_bundle.py")),
+    *("labs/sip/"+f for f in ("route_guard.py", "route_switch.py", "check_guard_unit.py", "check_switch.py", "test_switch.py", "dmr-route-guard.service", "check_guard.py", "test_guard.py",
                              "bridge.py", "air_frames.py", "bridge_service.py", "check_service.py", "service_credentials.py", "test_credentials.py", "check_profile_bridge.py", "check_profile_tcp.py", "check_capture.py", "test_service.py", "call_engine.py", "check_controls.py", "check_faults.py", "test_link.py", "duplex.py", "media.py", "peers.py",
                              "radio.py", "registration.py", "test_menu.py", "selftest.sh",
                              "test_policy.py", "presets.py", "receive.py", "subscriber.py", "echo.py", "test_echo.py",

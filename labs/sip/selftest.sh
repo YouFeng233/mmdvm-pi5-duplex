@@ -5,8 +5,8 @@ set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd -P)
 [ "$(id -u)" = 0 ]
 case "${1:-standard}" in
-  standard|dual|faults|private|standby|service|profile|credentials|guard|capture) suite=${1:-standard} ;;
-  *) echo 'Use standard, dual, private, standby, service, profile, credentials, guard, capture or faults' >&2; exit 2 ;;
+  standard|dual|faults|private|standby|service|profile|credentials|guard|switch|capture) suite=${1:-standard} ;;
+  *) echo 'Use standard, dual, private, standby, service, profile, credentials, guard, switch, capture or faults' >&2; exit 2 ;;
 esac
 cap=
 families="AF_INET AF_UNIX AF_NETLINK"
@@ -55,6 +55,10 @@ exec systemd-run "$@" --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   python3 -B -u labs/sip/test_policy.py
   python3 -B -u labs/sip/test_pickup.py
   python3 -B -u labs/sip/test_link.py
+  if [ "$SIP_SUITE" = switch ]; then
+      python3 -B -u labs/sip/test_switch.py
+      exec python3 -B -u labs/sip/check_switch.py
+  fi
   if [ "$SIP_SUITE" = guard ]; then
       python3 -B -u labs/sip/test_guard.py
       exec python3 -B -u labs/sip/check_guard.py
