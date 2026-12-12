@@ -1,0 +1,36 @@
+[Unit]
+Description=DMR Desk local voice route guard (no telephone connection)
+ConditionPathExists=/etc/mmdvm-dmr/sip-route-v1
+Before=mmdvm-dmr-host.service mmdvm-dmr-gateway.service
+
+[Service]
+Type=exec
+DynamicUser=yes
+WorkingDirectory=/opt/dmr-sip-lab/current
+Environment=PYTHONPATH=/opt/dmr-sip-lab/current/dashboard:/opt/dmr-sip-lab/current/labs/sip
+ExecStartPre=/usr/bin/sha256sum --check --quiet SHA256SUMS
+ExecStart=/usr/bin/python3 -B -u labs/sip/route_guard.py
+LoadCredential=sip-route-v1:/etc/mmdvm-dmr/sip-route-v1
+RuntimeDirectory=dmr-route-guard
+RuntimeDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=2
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+SocketBindDeny=any
+SocketBindAllow=ipv4:udp:62032
+InaccessiblePaths=-/etc/mmdvm-dmr -/etc/credstore.encrypted
+LimitCORE=0
+MemoryMax=48M
+TasksMax=4

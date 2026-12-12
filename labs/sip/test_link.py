@@ -6,7 +6,8 @@ import unittest
 from unittest.mock import Mock
 
 from call_engine import CallEngine
-from local_path import Link, LocalPath
+from local_path import LocalPath
+from route_guard import Link, PublicVoice
 from pickup import Pickup, REPLY
 from test_pickup import A, B, PHONE, HANG, reply
 
@@ -66,8 +67,7 @@ class FailureTest(unittest.TestCase):
         self.path.uplink = []
         self.path.slots = ()
         self.path.busy = {}
-        self.path.blocked = {}
-        self.path.cut = set()
+        self.path.public = PublicVoice()
         self.path.hold = {}
         self.path.dropped = 0
         self.engine = CallEngine(ExitStack(),self.radio,self.path,self.policy,b"",None,None,True)

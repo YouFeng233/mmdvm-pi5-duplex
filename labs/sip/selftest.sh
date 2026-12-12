@@ -5,8 +5,8 @@ set -eu
 base=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd -P)
 [ "$(id -u)" = 0 ]
 case "${1:-standard}" in
-  standard|dual|faults|private|standby|service|profile|credentials|capture) suite=${1:-standard} ;;
-  *) echo 'Use standard, dual, private, standby, service, profile, credentials, capture or faults' >&2; exit 2 ;;
+  standard|dual|faults|private|standby|service|profile|credentials|guard|capture) suite=${1:-standard} ;;
+  *) echo 'Use standard, dual, private, standby, service, profile, credentials, guard, capture or faults' >&2; exit 2 ;;
 esac
 cap=
 families="AF_INET AF_UNIX AF_NETLINK"
@@ -15,6 +15,9 @@ if [ "$suite" = capture ]; then
     families="$families AF_PACKET"
 fi
 set --
+if [ "$suite" = guard ]; then
+    set -- -p 'SetCredential=sip-route-v1:local-v1\n'
+fi
 if [ "$suite" = credentials ]; then
     # Synthetic only. No reading of the installed SIP account, radio ID or book.
     [ -s /var/lib/systemd/credential.secret ]
@@ -52,6 +55,10 @@ exec systemd-run "$@" --wait --collect --pipe --quiet --unit=dmr-sip-selftest \
   python3 -B -u labs/sip/test_policy.py
   python3 -B -u labs/sip/test_pickup.py
   python3 -B -u labs/sip/test_link.py
+  if [ "$SIP_SUITE" = guard ]; then
+      python3 -B -u labs/sip/test_guard.py
+      exec python3 -B -u labs/sip/check_guard.py
+  fi
   if [ "$SIP_SUITE" = credentials ]; then
       python3 -B -u labs/sip/test_credentials.py
       python3 -B -u labs/sip/test_service.py

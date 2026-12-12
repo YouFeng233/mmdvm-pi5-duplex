@@ -9,38 +9,8 @@ from peers import LOCAL, isolated
 from pickup import RING_GROUP
 from air_frames import burst, templates
 from dmr_dashboard.sip_plan import PRESETS, REPLY, DECLINE, HANGUP, END_ALL
-from dmr_dashboard.sip_route import block_stream, reserved
-
-
-class Link:
-    """Both local peers must be live in the same generation."""
-    timeout = 16.0
-
-    def __init__(self):
-        self.generation = 0
-        self.seen = {}
-        self.peers = ()
-
-    def lost(self):
-        if self.seen:
-            self.generation += 1
-            self.seen.clear()
-
-    def check(self, now):
-        if (any(now - t >= self.timeout for t in self.seen.values())
-                or any(proc.poll() is not None for proc in self.peers)):
-            self.lost()
-        return len(self.seen) == 2
-
-    def watch(self, peers):
-        if tuple(peers) != self.peers:
-            self.lost()
-            self.peers = tuple(peers)
-
-    def ping(self, host, now):
-        self.check(now)
-        if not any(proc.poll() is not None for proc in self.peers):
-            self.seen[host] = now
+from dmr_dashboard.sip_route import reserved
+from route_guard import Link, PublicVoice, control
 
 
 class PeerPorts:
@@ -78,8 +48,7 @@ class LocalPath(PeerPorts):
         self.uplink = []
         self.audio = [] if capture else None
         self.busy = {1: 0, 2: 0}
-        self.blocked = {}
-        self.cut = set()
+        self.public = PublicVoice()
         self.dropped = 0
         self.slots = ()
         self.stream = 0
@@ -101,16 +70,14 @@ class LocalPath(PeerPorts):
 
     def forward(self, raw, rf, now):
         if not raw.startswith(b"DMRD"):
-            return True
+            return control(raw, rf)
         try:
             p = parse(raw)
         except ValueError:
             return False
         slot = p.slot
-        key = (rf,slot,p.stream)
-        self.blocked = {k:until for k,until in self.blocked.items() if now < until}
-        held = block_stream(self.blocked,p,rf,now)
         if reserved(p):
+            self.public.deny(p, rf, now)
             # A reordered tail or a changed outer address cannot turn a
             # telephone stream into ordinary traffic on the same path.
             if rf and self.up and p.target == RING_GROUP:
@@ -130,18 +97,12 @@ class LocalPath(PeerPorts):
                     session.refresh = now + 2
                     session.quiet_until = now + .35
                     session.missed_reply(p,now)
-                self.blocked[key] = now + 12
-                self.cut.add(slot)
+                self.public.deny(p, rf, now)
                 self.dropped += 1
                 return False
-        if held:
-            return False
-        if rf:
-            if slot in self.cut:
-                if p.kind != "header":
-                    return False
-                self.cut.remove(slot)
         elif slot == session.slot:
+            return self.public.deny(p, rf, now)
+        if not self.public.allow(p, rf, now):
             return False
         # New public traffic supersedes a ringing offer, including a partial
         # reply. Never let a late terminator answer on a now busy slot.
