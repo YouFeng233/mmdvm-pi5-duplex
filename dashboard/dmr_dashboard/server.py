@@ -133,6 +133,29 @@ def lan_address(value):
     except ValueError:
         return False
 
+ADMIN_PAGES = {
+    "/settings": "settings.html",
+    "/setup": "settings.html",
+    "/recordings": "recordings.html",
+    "/settings/recording": "recording-settings.html",
+    "/settings/updates": "updates.html",
+    "/settings/power": "power.html",
+}
+
+
+def admin_page(route, controller):
+    """Render the common page header using only the fixed route table."""
+    page = (STATIC / ADMIN_PAGES[route]).read_text(encoding="utf-8")
+    header = (STATIC / "admin-header.html").read_text(encoding="utf-8")
+    if route == "/setup":
+        # Keep the user in the initial setup wizard until configuration is complete.
+        header = header.partition("<nav ")[0] + header.partition("</nav>")[2]
+    else:
+        link = f'href="{route}"'
+        header = header.replace(link, link + ' aria-current="page"', 1)
+    return localize_page(page.replace("<!-- admin-header -->", header, 1), controller)
+
+
 def localize_page(page, controller):
     language = "zh-CN"
     if controller:
@@ -210,11 +233,9 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 if auth is None or not auth.session(self.cookie_token()):
                     return self.json_response({"error": "请先登录"}, 401)
                 return self.json_response(masters.snapshot() if masters else {"masters": [], "updated": None, "measuring": False})
-            if path in ('/settings/updates','/settings/updates/'):
-                page=localize_page((STATIC/'updates.html').read_text(encoding='utf-8'),controller)
-                return self.send_data(page.encode(),'text/html; charset=utf-8')
-            if path in ("/settings", "/settings/", "/setup", "/setup/"):
-                page = localize_page((STATIC / "settings.html").read_text(encoding="utf-8"), controller)
+            route = path.removesuffix("/")
+            if route in ADMIN_PAGES:
+                page = admin_page(route, controller)
                 return self.send_data(page.encode(), "text/html; charset=utf-8")
             if path == "/api/settings":
                 if auth is None or not auth.session(self.cookie_token()):
@@ -238,15 +259,6 @@ def handler(state, auth=None, public_origin=None, controller=None, allow_lan_adm
                 file=STATIC/path.lstrip("/")
                 if file.is_file():return self.send_data(file.read_bytes(),"image/svg+xml")
                 self.send_error(404);return
-            if path in ('/settings/recording','/settings/recording/'):
-                page=localize_page((STATIC/'recording-settings.html').read_text(encoding='utf-8'),controller)
-                return self.send_data(page.encode(),'text/html; charset=utf-8')
-            if path in ('/recordings','/recordings/'):
-                page=localize_page((STATIC/'recordings.html').read_text(encoding='utf-8'),controller)
-                return self.send_data(page.encode(),'text/html; charset=utf-8')
-            if path in ('/settings/power','/settings/power/'):
-                page=localize_page((STATIC/'power.html').read_text(encoding='utf-8'),controller)
-                return self.send_data(page.encode(),'text/html; charset=utf-8')
             assets = {"/recording-archive.js":"recording-archive.js","/recording-settings.js":"recording-settings.js","/recordings.js":"recordings.js","/recordings.css":"recordings.css","/power.js":"power.js","/updates.js":"updates.js","/updates.css":"updates.css","/i18n.js":"i18n.js", "/country-codes.json":"country-codes.json","/settings.js": "settings.js", "/settings.css": "settings.css", "/app.css": "app.css", "/classic.css": "classic.css", "/screen.css": "screen.css", "/app.js": "app.js", "/fonts/Inconsolata.ttf": "fonts/Inconsolata.ttf", "/fonts/SourceSansPro-Regular.ttf": "fonts/SourceSansPro-Regular.ttf", "/fonts/SourceSansPro-Semibold.ttf": "fonts/SourceSansPro-Semibold.ttf", "/fonts/SourceSansPro-Bold.ttf": "fonts/SourceSansPro-Bold.ttf"}
             if path not in assets:
                 self.send_error(404)

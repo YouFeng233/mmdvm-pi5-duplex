@@ -84,6 +84,51 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/screen/api/settings")[0], 404)
         self.assertEqual(self.request("GET", "/api/settings")[0], 401)
 
+    def test_direct_admin_navigation_including_recording_playback(self):
+        from html.parser import HTMLParser
+
+        class Menu(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.nav = False
+                self.links = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == 'nav':
+                    self.nav = dict(attrs).get('id') == 'admin-nav'
+                if self.nav and tag == 'a':
+                    self.links.append(dict(attrs))
+
+            def handle_endtag(self, tag):
+                if tag == 'nav':
+                    self.nav = False
+
+        pages = ['/settings', '/recordings', '/settings/recording', '/monitor/',
+                 '/settings/updates', '/settings/power']
+        for route in pages:
+            if route == '/monitor/':
+                continue  # Netdata runs in its own tab.
+            for suffix in ('', '/?lang=en'):
+                status, _, data = self.request('GET', route + suffix)
+                self.assertEqual(status, 200)
+                header = data.decode().split('</header>')[0]
+                menu = Menu()
+                menu.feed(header)
+                self.assertEqual([a['href'] for a in menu.links], pages)
+                self.assertEqual([a['href'] for a in menu.links if a.get('aria-current') == 'page'], [route])
+                self.assertEqual([a['href'] for a in menu.links if a.get('target')], ['/monitor/'])
+                self.assertEqual(menu.links[3]['rel'], 'noopener')
+                self.assertEqual(menu.links[3]['target'], '_blank')
+                self.assertIn('href="/dashboard"', header)
+                self.assertEqual(header.count('id="language-select"'), 1)
+                self.assertNotIn('<button', header)
+        for route in ('/setup', '/setup/', '/dashboard', '/screen'):
+            status, _, data = self.request('GET', route)
+            self.assertEqual(status, 200)
+            self.assertNotIn(b'id="admin-nav"', data)
+        self.assertEqual(self.request('GET', '/settings//')[0], 404)
+        self.assertEqual(self.request('GET', '/admin-header.html')[0], 404)
+
     def test_power_requires_admin_csrf_and_trusted_origin(self):
         self.assertEqual(self.request('GET','/settings/power')[0],200)
         self.assertEqual(self.request('GET','/power.js')[0],200)

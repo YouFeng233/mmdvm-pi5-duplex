@@ -55,6 +55,7 @@ async function refresh(){
  clearTimeout(timer);
  try{
   const session=await api('/api/session');
+  $('admin-login').hidden=session.authenticated;
   if(!session.authenticated){message('recording-config-status','请先登录管理员');$('recording-config-fields').disabled=true;return;}
   csrf=session.csrf;
   const value=await api('/api/recording/settings');installed=value.installed===true;

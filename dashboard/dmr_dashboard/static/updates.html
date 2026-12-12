@@ -2,7 +2,8 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>软件更新 · DMR Desk</title>
 <link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css"><link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/updates.css">
 <script src="/i18n.js" defer></script><script src="/updates.js" defer></script></head>
-<body class="settings-view"><header><a class="brand" href="/dashboard">DMR DESK</a><a class="view-switch" href="/settings">管理设置</a><label class="language-control"><span>语言 / Language</span><select id="language-select" aria-label="语言 / Language"><option value="zh-CN">简体中文</option><option value="en">English</option></select></label></header>
+<body class="settings-view">
+<!-- admin-header -->
 <main><div class="settings-page updates-page"><h1>软件更新</h1><p>在线获取或上传签名升级包，保留设备设置；系统维护只更新当前 Debian 大版本。</p>
 <p id="update-message" role="status" aria-live="polite">正在读取更新状态…</p>
 <section id="update-login" class="diagnostics" hidden><h2>请先登录管理员</h2><p>查看更新详情和安装版本需要管理员验证。</p><a class="view-switch" href="/settings?next=updates">登录后返回此页</a></section>
@@ -18,5 +19,4 @@
 <p id="update-readiness"></p></section>
 <section class="diagnostics"><h2>最近一次维护</h2><p id="last-update">暂无维护记录</p></section>
 <section class="diagnostics"><h2>系统与内核维护</h2><p>只从当前 Debian 大版本的已配置稳定源获取小版本与安全更新；不会升级发行版，不使用测试内核。先查看计划，再执行。维护期间网络或DMR可能短暂中断，配置会备份并保留；系统包安装不承诺整机回退。</p><p id="system-update-state" role="status">尚未检查</p><button id="system-plan" type="button" disabled>检查系统更新</button><div class="system-package-list"><table><thead><tr><th>软件包</th><th>原版本</th><th>新版本</th></tr></thead><tbody id="system-packages"></tbody></table></div><p id="system-reboot-note"></p><button id="system-install" type="button" disabled>按以上计划更新系统包</button> <button id="system-reboot" type="button" disabled>重启树莓派…</button><p>更新失败会显示需处理状态；软件包更新与完整镜像回退不同。Debian 13 → 14 等大版本请全新刷卡。</p></section>
-<p><a class="view-switch" href="/settings">返回管理设置</a> · <a class="view-switch" href="/dashboard">返回仪表盘</a></p>
 </div></div></main></body></html>

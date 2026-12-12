@@ -37,7 +37,8 @@
   if(saved()){await recovery();later();return;}
   if(busy){later();return;}
   try{
-   const session=await api('/api/session');if(!session.authenticated){message('请先登录管理员');$('power-prepare').disabled=true;return;}
+   const session=await api('/api/session');$('admin-login').hidden=session.authenticated;
+   if(!session.authenticated){message('请先登录管理员');$('power-prepare').disabled=true;return;}
    csrf=session.csrf;
    const value=await api('/api/power');$('power-prepare').disabled=!value.can_prepare;
    message(value.can_prepare?'设备空闲，可以准备重启。':value.reason||'设备正在忙，请等待');

@@ -642,5 +642,12 @@
   "归档队列空闲": "Archive queue idle",
   "待传：": "Pending: ",
   "目标填 * 可授权该时隙和方向的所有组呼 TG；私呼仍须填写具体 ID。": "Use * to authorize all group-call TGs for this slot and direction; private calls still require a specific ID.",
-  "呼号 / 联系人": "Callsign / Contact"
+  "呼号 / 联系人": "Callsign / Contact",
+  "在新标签页打开 Netdata": "Open Netdata in a new tab",
+  "管理导航": "Administration",
+  "系统监控": "Monitor",
+  "nav.recordings": "Recordings",
+  "nav.recorder": "Recorder",
+  "nav.updates": "Updates",
+  "nav.power": "Power"
 }

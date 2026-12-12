@@ -9,7 +9,12 @@ async function session(){
  try{const r=await fetch("/api/session");const info=await r.json();setup=info.setup_required;csrf=info.csrf||"";if(!info.authenticated)$("#privacy-key").value="";$("#login-form").hidden=info.authenticated;$("#admin-content").hidden=!info.authenticated;
  text("#login-submit",setup?t("创建 Web 管理员"):t("登录"));text("#auth-note",setup?t("首次使用：创建 Web 管理员，密码至少 12 个字符。系统 SSH 账号保持不变。"):t("修改配置需要管理员验证，主页无需登录。"));
  if(setupRoute&&!info.authenticated)showSetupStep(0);
- if(info.authenticated&&new URLSearchParams(location.search).get("next")==="updates"&&!setupRoute){location.replace("/settings/updates");return;}
+ if(info.authenticated&&!setupRoute){
+  const destinations=new Map([["updates","/settings/updates"],["power","/settings/power"],
+   ["recording","/settings/recording"],["recordings","/recordings"]]);
+  const next=destinations.get(new URLSearchParams(location.search).get("next"));
+  if(next){location.replace(next);return;}
+ }
  if(info.authenticated){await loadSettings();await diagnostics();await Promise.all([loadWifi(),loadContacts(),loadPrivacy()]);}}
  catch{text("#auth-error",t("无法读取登录状态"))}
 }

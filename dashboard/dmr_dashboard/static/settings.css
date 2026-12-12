@@ -7,3 +7,111 @@ body.settings-view{height:auto;min-height:100dvh;display:block;overflow:auto}.se
 #privacy-section{scroll-margin-top:190px}
 
 #power-confirm{max-width:620px;padding:24px;background:#2d353e;color:#d1d5d8;border:1px solid #89939c}#power-confirm::backdrop{background:#0009}#power-confirm button{margin:6px 8px 0 0}
+
+/* Shared management navigation. Keep the dashboard and the kiosk independent. */
+.settings-view .admin-header {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 clamp(14px, 2vw, 32px);
+  z-index: 4;
+  background: #2e363f;
+  border-bottom: 1px solid #48525c;
+  min-height: 62px;
+}
+.admin-header .brand {
+  gap: 16px;
+  font-size: 21px;
+  letter-spacing: 1.5px;
+  color: #e2e6e9;
+}
+.admin-header svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.admin-header .admin-home, #admin-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #c4cdd4;
+  font: 600 16px/1.25 "Source Sans Pro", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: normal;
+}
+.admin-header .admin-home {
+  padding-left: 16px;
+  border-left: 1px solid #56616b;
+}
+#admin-nav {
+  display: flex;
+  align-self: stretch;
+}
+#admin-nav a {
+  min-height: 44px;
+  padding: 0 clamp(10px, 1.22vw, 24px);
+  white-space: nowrap;
+}
+#admin-nav .external {width: 12px; height: 12px; margin-left: -3px}
+#admin-nav a:hover {background: #39444f; color: white}
+.admin-header .brand:hover .admin-home {color: white}
+#admin-nav a[aria-current="page"] {
+  background: #3c4954;
+  color: #fff;
+  box-shadow: inset 0 -3px #7bc584;
+}
+#admin-nav a[aria-current="page"] svg {color: #a3dda8}
+.admin-header a:focus-visible {outline: 2px solid #cfebe0; outline-offset: -3px}
+.admin-header .language-control select {height: 36px; width: 102px; font-size: 15px}
+.settings-view .settings-page fieldset {min-width: 0}
+.settings-view .settings-page {min-width: 0; overflow-wrap: anywhere}
+.settings-view .settings-page > .diagnostics:first-child {margin-top: 0}
+.settings-view .settings-page input, .settings-view .settings-page select {max-width: 100%}
+.settings-view .settings-page #settings-status {top: 62px}
+.settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 146px}
+@media (max-width: 1199px) {
+  #admin-nav a {padding: 0 11px; font-size: 15px}
+  #admin-nav svg:not(.external), .admin-home svg {display: none}
+  .admin-header .brand {gap: 12px; font-size: 19px}
+  .admin-header .admin-home {padding-left: 12px; font-size: 15px}
+}
+@media (max-width: 959px) {
+  .settings-view .admin-header {flex-wrap: wrap; gap: 0; min-height: 50px; padding: 0 14px}
+  .admin-header .brand {min-height: 50px}
+  #admin-nav {
+    order: 1;
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    width: calc(100% + 28px);
+    margin: 0 -14px;
+    border-top: 1px solid #48525c;
+  }
+  #admin-nav a {white-space: normal; padding: 4px 3px; font-size: 14px; gap: 5px}
+  .settings-view .settings-page #settings-status {position: static}
+  .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 110px}
+}
+@media (max-width: 639px) {
+  #admin-nav {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #admin-nav a {font-size: 15px}
+  #admin-nav a:nth-child(n+4) {border-top: 1px solid #424d57}
+  .admin-header .language-control select {width: 96px; min-height: 38px}
+  .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 154px}
+}
+@media (max-width: 359px) {
+  .admin-header .brand {gap: 8px; font-size: 17px; letter-spacing: 1px}
+  .admin-header .admin-home {padding-left: 8px; font-size: 14px}
+  .admin-header .language-control select {width: 88px; font-size: 14px}
+}
+@media (max-height: 500px) {
+  .settings-view .admin-header, .settings-view .settings-page #settings-status {position: static}
+  .settings-view .settings-page :is(input, select, textarea, button, a) {scroll-margin-top: 8px}
+}
