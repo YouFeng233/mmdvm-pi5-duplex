@@ -40,6 +40,22 @@ class Factory(unittest.TestCase):
             subprocess.run(["systemctl","--root="+str(self.root),"preset","dmr-sip-line.service"],check=True)
         self.assertFalse(list(self.units.glob("*.wants/dmr-sip-line.service")))
 
+    def test_boot_lock_is_configured_without_baking_in_runtime_state(self):
+        factory.install(self.root)
+        rule = self.root/"etc/tmpfiles.d/dmr-sip-lock.conf"
+        self.assertEqual(rule.read_bytes(),(ROOT/"labs/sip/linked-lock.tmpfiles").read_bytes())
+        self.assertIn("f /run/lock/dmr-updates.lock 0600 root root - -",rule.read_text().splitlines())
+        self.assertFalse((self.root/"run/lock/dmr-updates.lock").exists())
+
+    def test_existing_lock_rule_is_preserved(self):
+        rule = self.root/"etc/tmpfiles.d/dmr-sip-lock.conf"
+        rule.parent.mkdir()
+        rule.write_text("existing")
+        with self.assertRaises(ValueError):
+            factory.install(self.root)
+        self.assertEqual(rule.read_text(),"existing")
+        self.assertFalse(any(self.units.iterdir()))
+
     def test_refuse_provisioned_tree(self):
         for name in ("etc/mmdvm-dmr/sip-profile.json","var/lib/systemd/credential.secret",
                      "etc/credstore.encrypted/dmr-sip-line"):

@@ -24,7 +24,10 @@ def install(root):
             raise ValueError("Refusing provisioned image")
     if any(path("etc/mmdvm-dmr").glob("sip-*")):
         raise ValueError("Found SIP configuration")
-    files = {}
+    lock_rule = path("etc/tmpfiles.d/dmr-sip-lock.conf")
+    if os.path.lexists(lock_rule):
+        raise ValueError("Unexpected existing SIP maintenance rule")
+    files = {lock_rule: Path(__file__).with_name("linked-lock.tmpfiles").read_bytes()}
     for name in ("dmr-sip-line.service","dmr-sip-switch.service"):
         if any(units.glob("*.wants/"+name)) or os.path.lexists(units/name):
             raise ValueError("Unexpected existing SIP service")
@@ -40,6 +43,7 @@ ExecStart=/usr/bin/systemd-creds setup
 UMask=0077
 """
     wants = path("etc/systemd/system/dmr-control.service.wants")
+    lock_rule.parent.mkdir(mode=0o755, exist_ok=True)
     wants.mkdir(exist_ok=True)
     path("etc/credstore.encrypted").mkdir(mode=0o700,exist_ok=True)
     for target,data in files.items():
