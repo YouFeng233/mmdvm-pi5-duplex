@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import unittest
 from unittest.mock import patch
-from pickup import Pickup, RING_GROUP
+from pickup import Pickup, REPLY, RING_GROUP
 
 A, B, PHONE, HANG = 1000001, 1000002, 16000001, 16000098
 
@@ -24,6 +24,42 @@ class DualTest(unittest.TestCase):
     def setUp(self):
         self.b = Pickup(A,B)
         self.b.sip("mobile","incoming",0)
+
+    def test_private_source_pickup_and_duplicate_cannot_be_speech(self):
+        for slot, user in ((1,A), (2,B)):
+            b = Pickup(A,B)
+            b.sip("mobile","incoming",0)
+            b.offered_on(slot,.75)
+            frames = list(reply(slot,user,7,REPLY,True))
+            for i,raw in enumerate(frames):
+                packet(b,raw,1+i*.06)
+            self.assertEqual((b.slot,b.selected,b.state),(slot,user,"answering"))
+            self.assertEqual(b.events.count(("answer","mobile")),1)
+            b.sip("mobile","connected",1.3)
+            with patch("bridge.clear_lc",return_value=dict(source=user,target=REPLY,private=True)):
+                for i,raw in enumerate(frames):
+                    b.rf(raw,2+i*.06)
+            self.assertIsNone(b.ptt)
+            self.assertNotIn("to_sip",[name for name,_ in b.events])
+
+    def test_private_pickup_requires_matching_offer_and_fresh_call(self):
+        b = self.b
+        b.offered_on(2,.75)
+        for frames in (reply(1,A,1,REPLY,True),reply(2,999,2,REPLY,True),
+                       reply(2,A,3,REPLY,False),reply(2,A,4,RING_GROUP,True)):
+            for raw in frames:
+                packet(b,raw,1)
+        self.assertFalse(b.pending)
+        self.assertEqual(b.state,"ringing")
+        first,voice,end = reply(2,B,5,REPLY,True)
+        packet(b,first,1.1)
+        packet(b,voice,1.16)
+        b.sip("mobile","ended",1.18)
+        packet(b,end,1.22)
+        for raw in reply(2,A,6,REPLY,True):
+            packet(b,raw,10)
+        self.assertFalse({"answer","dial"} & {k for k,_ in b.events})
+        self.assertEqual(b.state,"idle")
 
     def test_simultaneous(self):
         b = self.b

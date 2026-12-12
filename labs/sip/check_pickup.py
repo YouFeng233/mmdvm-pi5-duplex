@@ -12,7 +12,7 @@ from radio import OWNER, OTHER, HANG, press, received
 from subscriber import InboundPair
 
 
-def check(lab, slot, caller):
+def check(lab, slot, caller, *, private=False):
     s, phone, mobile = lab.station, lab.phone, lab.mobile
     other = OTHER if caller == OWNER else OWNER
     public = 91 if slot == 1 else 46001
@@ -28,13 +28,14 @@ def check(lab, slot, caller):
     assert "connected" not in mobile.events
     s.board.clear()
     phone.audio.clear()
-    press(s, lab.wait, RING_GROUP, slot=slot, source=caller, kind="tg")
+    press(s, lab.wait, REPLY if private else RING_GROUP, slot=slot, source=caller,
+          kind="pc" if private else "tg")
     lab.until(lambda: lab.policy.state == "connected" and "connected" in mobile.events)
     lab.wait(.85)
     assert lab.policy.slot == slot and lab.policy.selected == caller
     assert received(s.board, phone.audio, caller, source=REPLY,slot=slot)[1] >= 3
     assert not received(s.board, phone.audio, caller, source=REPLY,slot=3-slot)[0]
-    print("TS", slot, "dual alerts, one group PTT, private connect tone on winner slot", flush=True)
+    print("TS", slot, "private" if private else "group", "PTT, private connect tone on winner slot", flush=True)
 
     press(s, lab.wait, RING_GROUP, slot=3-slot, source=other, kind="tg")
     press(s, lab.wait, HANG, slot=slot, source=other)
@@ -82,6 +83,6 @@ if __name__ == "__main__":
     isolated()
     with ExitStack() as stack:
         lab = Lab(stack, InboundPair, dual=True)
-        check(lab, 1, OWNER)
+        check(lab, 1, OWNER, private=True)
         lab.wait(1)
-        check(lab, 2, OTHER)
+        check(lab, 2, OTHER, private=True)

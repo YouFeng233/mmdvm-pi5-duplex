@@ -14,7 +14,8 @@ from subscriber import InboundPair
 def race(lab, winner):
     s = lab.station
     users = {1:OWNER, 2:OTHER}
-    frames = {slot:templates(user,RING_GROUP,"tg") for slot,user in users.items()}
+    # Exercise both return modes in the same contention window.
+    frames = {1:templates(users[1],RING_GROUP,"tg"), 2:templates(users[2],REPLY,"pc")}
     lab.mobile.events.clear()
     lab.mobile.send("D")
     lab.until(lambda: set(lab.policy.offered) == {1,2})
@@ -57,7 +58,7 @@ def race(lab, winner):
     lab.until(lambda: lab.policy.state=="idle" and "ended" in lab.mobile.events)
     lab.wait(1)
     assert not s.uplink
-    print("Two overlapping PTTs, only TS",winner,"connected, no group or loser route")
+    print("Group and private PTT overlap, only TS",winner,"connected, no group or loser route")
 
 
 if __name__ == "__main__":

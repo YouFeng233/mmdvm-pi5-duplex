@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""One short, local group reply on either slot selects the private return path."""
+"""A short reply to the alert group or its private source selects the return path."""
 from dataclasses import dataclass
 
 from bridge import Bridge
@@ -92,7 +92,10 @@ class Pickup(Bridge):
         if self.state != "ringing":
             return
         reject = p.private and p.target in (DECLINE, END_ALL)
-        if p.source not in self.members or (not reject and (p.private or p.target != self.group)):
+        # A radio may reply to the alert group or privately to its source.
+        # Never infer acceptance from a PTT addressed to the normal talkgroup.
+        answer = p.target == (self.inbound if p.private else self.group)
+        if p.source not in self.members or not (reject or answer):
             return
         slot = p.slot
         key = (slot, p.source, p.stream, p.target)
@@ -129,6 +132,8 @@ class Pickup(Bridge):
             self.end()
             return
         # First complete, valid reply wins, even if the other slot started earlier.
+        # A repeated private pickup header must not open the speech path.
+        self.seen.append((p.stream, p.target, p.source))
         self.selected, self.slot = p.source, slot
         self.state, self.deadline = "answering", now + 6
         self.pending.clear()
