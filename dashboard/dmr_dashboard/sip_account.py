@@ -108,6 +108,12 @@ def installed(directory):
     return (directory.parent / "systemd/system" / SWITCH).is_file()
 
 
+def has_original(directory, record):
+    if "original" in record:
+        return record["original"] is not None
+    return os.path.lexists(directory.parent / "credstore.encrypted/dmr-sip-line")
+
+
 def view(directory):
     record = load(directory)
     available = installed(directory)
@@ -115,7 +121,8 @@ def view(directory):
     state = record["state"]
     if state == "switching" and not busy(record):
         state = "failed"
-    return {"state":state, "active":record.get("active","original"), "accounts":rows, "installed":available, "limit":len(SLOTS),
+    legacy = has_original(directory, record)
+    return {"state":state, "has_original":legacy, "active":record.get("active","original" if legacy else None), "accounts":rows, "installed":available, "limit":len(SLOTS),
             "revision":record.get("revision"), "target":record.get("target")}
 
 
@@ -145,7 +152,7 @@ def edit(controller, data):
                          "fingerprint":fingerprint}
         record.update(state="saved", target=key)
     elif (set(data) == {"action","revision","id"} and isinstance(key,str)
-          and (key in accounts or key == "original") and action in ("enable","disable","delete")):
+          and (key in accounts or (key == "original" and has_original(directory,record))) and action in ("enable","disable","delete")):
         ready = installed(directory) and not controller.dry_run
         active = record.get("active","original")
         if action == "delete" and key in accounts:
@@ -207,16 +214,34 @@ def switch(root):
         if status["state"] not in ("standby","offline","stopped") or status["autostart"] is None:
             return
         if "original" not in record:
-            record["original"] = read_file(dest,8192)+"\n"
+            if not os.path.lexists(dest):
+                if status["state"] != "stopped" or status["autostart"] or key == "original":
+                    return
+                record["original"] = None
+                record["active"] = selected = None
+            else:
+                record["original"] = read_file(dest,8192)+"\n"
             store(directory,dict(record,state="switching"))
 
         def credential(slot):
             value = record["original"] if slot in (None,"original") else record["accounts"][slot]["sealed"]
-            return value.encode("ascii")
+            return None if value is None else value.encode("ascii")
+
+        def restore(value):
+            if value is None:
+                dest.unlink(missing_ok=True)
+            else:
+                write_atomic(dest,value)
+
+        if key == "original" and record["original"] is None:
+            return
+        if selected is None and record["original"] is None and (
+                status["state"] != "stopped" or status["autostart"] or os.path.lexists(dest)):
+            return
 
         if record["action"] == "disable" and selected == key:
             system("disable","--now",LINE,timeout=45)
-            write_atomic(dest,credential(None))
+            restore(credential(None))
             record.update(active=None,state="disabled")
         elif record["action"] == "enable":
             previous = credential(selected)
@@ -229,7 +254,7 @@ def switch(root):
                     return
             finally:
                 if record["state"] != "applied":
-                    write_atomic(dest,previous)
+                    restore(previous)
                     if status["state"] == "stopped":
                         system("stop",LINE,timeout=40)
                         record.update(state="not-registered")

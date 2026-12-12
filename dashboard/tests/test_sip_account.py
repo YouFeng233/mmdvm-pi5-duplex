@@ -26,6 +26,43 @@ class AccountTest(unittest.TestCase):
             info, data = a.encode(dict(PROFILE,provider=provider,auth="",domain=""))
             self.assertEqual(data.splitlines()[6:], [b"fixture-user",b"192.168.1.8"])
 
+    def test_factory_account_without_existing_line(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root/"etc/mmdvm-dmr"
+            directory.mkdir(parents=True)
+            dest = root/"etc/credstore.encrypted/dmr-sip-line"
+            dest.parent.mkdir()
+            unit = root/"etc/systemd/system"/a.SWITCH
+            unit.parent.mkdir(parents=True)
+            unit.touch()
+            controller = SimpleNamespace(root=directory,maintenance_root=root,dry_run=False)
+            status = dict(state="stopped",autostart=False)
+            def submit(action, **params):
+                a.edit(controller,dict(action=action,revision=a.view(directory)["revision"],**params))
+            with patch.object(a,"seal",return_value="sealed-fixture"), patch.object(
+                    a,"line_status",return_value=status), patch.object(a,"system") as system:
+                self.assertFalse(a.view(directory)["has_original"])
+                self.assertIsNone(a.view(directory)["active"])
+                submit("save",name="home",profile=PROFILE)
+                system.assert_not_called()
+                with self.assertRaises(ValueError):
+                    submit("enable",id="original")
+                for success in (False,True):
+                    submit("enable",id="1")
+                    with patch.object(a,"restart",return_value=success):
+                        a.switch(root)
+                    self.assertEqual(dest.exists(),success)
+                    self.assertEqual(a.view(directory)["active"],"1" if success else None)
+                    self.assertFalse(a.view(directory)["has_original"])
+                self.assertEqual(dest.read_bytes(),b"sealed-fixture")
+                status.update(state="standby",autostart=True)
+                submit("disable",id="1")
+                a.switch(root)
+                self.assertFalse(dest.exists())
+                self.assertEqual(len(a.view(directory)["accounts"]),1)
+                self.assertIsNone(a.view(directory)["active"])
+
     def test_multiple_accounts_and_switch(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -2,6 +2,7 @@
 enable dmr-app-recover.service
 enable dmr-dashboard.service
 enable dmr-control.service
+disable dmr-sip-line.service
 enable dmr-oled.service
 enable dmr-fan.service
 enable dmr-wifi-country.service

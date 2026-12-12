@@ -287,7 +287,7 @@ docker run --rm --network none --platform linux/arm64 --user "$(id -u):$(id -g)"
   mmdvm-dmr-builder:dev sh /project/labs/sip/build.sh
 ```
 
-`$tmp/lab/check` 是独立测试包。镜像构建时将新生成的 `$tmp/lab/native` 放到空的 `build/sip-arm64`，只在开发镜像构建容器中设置 `DMR_INCLUDE_SIP_LAB=1`。 [prepare-image.sh](../../scripts/prepare-image.sh) 调用固定白名单 [stage.py](stage.py)，输出至 `/opt/dmr-sip-lab/current`。默认不装。没有激活开机服务，不改动原系统账号、无线配置或更新渠道。发布二进制前需整理各依赖的许可、对应源码和构建说明。此预览仅发布项目源码。
+`$tmp/lab/check` 是独立测试包。镜像构建时将新生成的 `$tmp/lab/native` 放到空的 `build/sip-arm64`，只在开发镜像构建容器中设置 `DMR_INCLUDE_SIP_LAB=1`。 [prepare-image.sh](../../scripts/prepare-image.sh) 调用固定白名单 [stage.py](stage.py)，输出至 `/opt/dmr-sip-lab/current`。默认不装。选择包含实验组件时，同时安装未启用的线路服务和账号切换任务。首次开机时在设备上生成本机凭据密钥。登录面板后先保存账号，再显式启用才会注册。未启用电话桥接或外呼，不改动原系统账号、无线配置或更新渠道。发布二进制前需整理各依赖的许可、对应源码和构建说明。此预览仅发布项目源码。
 
 安装到独立目录后由管理员手动运行。使用可信、由 root 管理的安装目录，先执行离线自检。自检需要已安装的 MMDVM-Host 和 DMRGateway。systemd 提供私有网络、私有设备、只读空配置目录和动态用户。它不会打开物理串口。
 

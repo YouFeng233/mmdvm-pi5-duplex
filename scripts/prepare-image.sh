@@ -68,12 +68,13 @@ if [ "${DMR_INCLUDE_SIP_LAB:-0}" = 1 ]; then
   python3 -B /project/labs/sip/stage.py --native /project/build/sip-arm64 \
     --out "$root/opt/dmr-sip-lab/current"
   (cd "$root/opt/dmr-sip-lab/current" && sha256sum --check --quiet SHA256SUMS)
+  python3 -B /project/labs/sip/install_standby.py "$root"
   python3 - "$root/etc/dmr-image.json" <<'PY'
 import json,sys
 from pathlib import Path
 path=Path(sys.argv[1])
 manifest=json.loads(path.read_text())
-manifest["sip_lab"]={"mode":"manual-selftest","auto_start":False,"rf_bridge":False}
+manifest["sip_lab"]={"mode":"manual-selftest","auto_start":False,"rf_bridge":False,"standby_available":True}
 path.write_text(json.dumps(manifest,indent=2)+"\n")
 PY
 fi

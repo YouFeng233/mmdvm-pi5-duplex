@@ -108,7 +108,7 @@
       parent.append(item);
       return item;
     };
-    for (const item of [...(value.installed?[{id:"original"}]:[]), ...value.accounts]) {
+    for (const item of [...(value.installed && value.has_original!==false?[{id:"original"}]:[]), ...value.accounts]) {
       const row=add(list,"div","");
       const selected=value.active===item.id;
       const title=add(row,"div","");
