@@ -15,6 +15,34 @@ from voice_link import Settings, Wire, command
 
 
 class Protocol(unittest.TestCase):
+    def test_heartbeat_cannot_extend_handshake(self):
+        a,b = socket.socketpair(type=socket.SOCK_SEQPACKET)
+        with a,b,patch("voice_link.monotonic",return_value=10) as clock:
+            wire = Wire(a,Mock())
+            for now in (10.2,10.7,11.3):
+                clock.return_value = now
+                b.send(struct.pack("!d",now)+b"K")
+                self.assertEqual(list(wire.read()),[])
+            clock.return_value = 11.5
+            with self.assertRaises(TimeoutError):
+                list(wire.read())
+
+    def test_control_backpressure_does_not_skip_release(self):
+        from linked_line import Link
+        for failures in ([BlockingIOError(),None],[None,BrokenPipeError()]):
+            link = Link.__new__(Link)
+            link.phone = Mock()
+            link.phone.send.side_effect = failures
+            link.line = Mock()
+            link.online = link.confirmed = True
+            link.wire = Mock()
+            with self.assertRaises(RuntimeError):
+                link.drop()
+            self.assertEqual([c.args[0] for c in link.phone.send.call_args_list],["X","H"])
+            self.assertFalse(link.online or link.confirmed or link.wire)
+            link.phone.proc.terminate.assert_called_once()
+            link.line.publish.assert_called_once_with("offline")
+
     def test_no_free_form_digits(self):
         phone = Mock()
         phone.contacts = Contacts([(SECOND,"0491570006"),(PHONE,"0491570156")], reserved=set())

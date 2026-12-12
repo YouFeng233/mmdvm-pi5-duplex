@@ -137,6 +137,7 @@ class Wire:
         self.sock = sock
         self.last = monotonic()
         self.beat = 0
+        self.handshake_until = self.last + 1.5
 
     def send(self, payload):
         require(0 < len(payload) <= 321)
@@ -146,6 +147,8 @@ class Wire:
 
     def read(self):
         now = monotonic()
+        if self.handshake_until is not None and now >= self.handshake_until:
+            raise TimeoutError("Voice handshake expired")
         if now-self.last > 1.5:
             raise TimeoutError("Voice link expired")
         if now >= self.beat:
@@ -163,6 +166,10 @@ class Wire:
             self.last = monotonic()
             require(0 <= self.last-sent <= .75)
             if data[8:] != b"K":
+                # Both roles validate this first payload before processing more.
+                if self.handshake_until is not None and self.last >= self.handshake_until:
+                    raise TimeoutError("Late voice handshake")
+                self.handshake_until = None
                 yield data[8:]
 
 

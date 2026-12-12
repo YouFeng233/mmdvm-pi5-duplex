@@ -24,14 +24,26 @@ class Link:
         self.retry = 0
 
     def drop(self):
-        if self.wire:
-            self.wire.sock.close()
-            self.wire = None
-            self.phone.send("X")
-            self.phone.send("H")
+        wire,self.wire = self.wire,None
         self.confirmed = False
         self.retry = monotonic()+.6
-        self.line.publish("standby" if self.online else "offline")
+        try:
+            if wire:
+                wire.sock.close()
+                failed = False
+                for command_name in ("X","H"):
+                    try:
+                        self.phone.send(command_name)
+                    except OSError:
+                        failed = True
+                if failed:
+                    # Never reuse an endpoint whose disarm or release was lost.
+                    # The owning ExitStack waits for and reaps the subscriber.
+                    self.online = False
+                    self.phone.proc.terminate()
+                    raise RuntimeError("Unable to release SIP control channel")
+        finally:
+            self.line.publish("standby" if self.online else "offline")
 
     def connect(self, expires):
         sock = socket.socket(socket.AF_UNIX,socket.SOCK_SEQPACKET)

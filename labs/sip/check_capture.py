@@ -33,7 +33,7 @@ class CounterSink:
         raise AssertionError(reason)
 
 
-def run():
+def run(*, linked=False):
     isolated()
     expected = {(s,t,d) for s,t in ((1,91),(2,46001)) for d in ("RF","NET")}
     sink = CounterSink()
@@ -42,6 +42,8 @@ def run():
     with Capture() as tap:
         cmd = ["/usr/bin/setpriv","--inh-caps=-all","--ambient-caps=-all","--no-new-privs",
                sys.executable,"-B","-u",str(Path(__file__).with_name("check_service.py"))]
+        if linked:
+            cmd.append("--linked")
         with subprocess.Popen(cmd) as child:
             while True:
                 value = tap.receive()
@@ -58,9 +60,14 @@ def run():
         stats = tap.statistics()
         assert stats["available"] and stats["dropped_packets"] == 0
     segments.close(monotonic())
-    assert sink.done == Counter(expected), sink.done
+    counts = Counter(expected)
+    if linked:
+        # The separate filter still forwards one public call after SIP exits.
+        counts[(1,91,"RF")] += 1
+    assert sink.done == counts, sink.done
     print("Passive capture: RF and NET decoded on each slot; zero phone frames, zero drops")
 
 
 if __name__ == "__main__":
     run()
+    run(linked=True)
