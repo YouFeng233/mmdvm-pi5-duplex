@@ -66,8 +66,8 @@ chroot "$root" /bin/sh /opt/dmr-install/install-rootfs.sh
 # Optional research component. The factory image never registers a phone line.
 if [ "${DMR_INCLUDE_SIP_LAB:-0}" = 1 ]; then
   python3 -B /project/labs/sip/stage.py --native /project/build/sip-arm64 \
-    --out "$root/opt/dmr-sip-lab"
-  (cd "$root/opt/dmr-sip-lab" && sha256sum --check --quiet SHA256SUMS)
+    --out "$root/opt/dmr-sip-lab/current"
+  (cd "$root/opt/dmr-sip-lab/current" && sha256sum --check --quiet SHA256SUMS)
   python3 - "$root/etc/dmr-image.json" <<'PY'
 import json,sys
 from pathlib import Path

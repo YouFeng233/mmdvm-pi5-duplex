@@ -38,6 +38,7 @@ class Registrar:
         self.nonce = secrets.token_hex(16)
         self.registered = set()
         self.released = set()
+        self.ttl = 300
 
     def pump(self):
         while True:
@@ -71,7 +72,7 @@ class Registrar:
                 assert secrets.compare_digest(expected, fields["response"])
                 status = "200 OK"
                 expire = hdr.get("expires") == "0" or ";expires=0" in hdr["contact"]
-                reply += ["Contact: " + hdr["contact"], "Expires: " + ("0" if expire else "300")]
+                reply += ["Contact: " + hdr["contact"], "Expires: " + ("0" if expire else str(self.ttl))]
                 if expire:
                     self.registered.remove(user)
                     self.released.add(user)

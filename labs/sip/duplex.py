@@ -14,8 +14,8 @@ from radio import ALIAS, HANG, OWNER, OTHER, GROUP, Phone, Scenario, encode, pre
 
 
 class Lab:
-    def __init__(self, stack):
-        self.pair = Pair(stack)
+    def __init__(self, stack, pair=Pair):
+        self.pair = pair(stack)
         self.pair.wait(self.pair.registered)
         self.radio, self.mobile = self.pair.radio, self.pair.mobile
         self.phone = Phone(stack)
@@ -236,7 +236,6 @@ class Lab:
         assert not self.station.uplink
 
     def run(self):
-        self.call(False)
         self.call(True)
         self.mobile.events.clear()
         self.mobile.send("D")
@@ -267,5 +266,9 @@ class Lab:
 
 
 if __name__ == "__main__":
+    from subscriber import InboundPair
     with ExitStack() as stack:
-        Lab(stack).run()
+        Lab(stack).call(False)
+    with ExitStack() as stack:
+        print("Inbound calls via subscriber, no outgoing API")
+        Lab(stack, InboundPair).run()

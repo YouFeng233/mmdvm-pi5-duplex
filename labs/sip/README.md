@@ -1,6 +1,6 @@
-# SIP Lab 1 · 2026-12-12
+# SIP Lab 2 · 2026-12-12
 
-供开发者在 Pi 5 上复测。这里有两套分开的测试。**现役 DMR 无线端不能接打电话。** 没有外呼到真实号码、电话录音、自动注册、Web 开关或生产网关改动。源码预览无需刷卡，不会更新 Stable 或 Preview 索引。
+供开发者在 Pi 5 上复测。这里有两套分开的测试。**现役 DMR 无线端不能接打电话。** 实线只测试手机拨入，不外呼、不保存通话音频。常驻注册由本机管理员选择安装。生产网关保持原有配置。源码预览无需刷卡，不会更新 Stable 或 Preview 索引。
 
 | 路径 | 已验证的范围 |
 | --- | --- |
@@ -8,9 +8,56 @@
 | 虚拟手台 ↔ Host ↔ Gateway ↔ 本地电话服务 ↔ 虚拟 SIP 手机 | 在断网 ARM64 容器和实际 Pi 5 的私有网络空间运行，使用伪终端和合成音。测试双方拨入、接听、挂断、未接取消、双向语音帧、分机选择、组内提示及接听后单台私呼 |
 | 尚待验证 | 实体手台、双工板及真实语音的端到端通话，时隙被占、冲突和信号中断时的行为，真实号码外呼和费用控制。没有发布含此功能的新整卡镜像 |
 
-## 电话按键
+## 常驻注册与手机回听
 
-接通后听两声提示。每次输入两位，等回音播完再试下一项，无需按井号。真实来电测试只反馈提示音，接听后最多 45 秒，每次启动最多六通，约 15 分钟自动注销。测试期间这个账号的其他来电也可能被接听，仅用于获准测试的空闲线路。通话按运营商资费计费。
+运营商接听端与模拟手台测试现在共用 [音频接口](pcm.h) 和 [SIP 接听进程](subscriber.c)。真实线路没有接入无线设备。启用常驻服务后，Pi 随系统启动注册，按服务器有效期续租。空闲时返回 SIP 480，不自动接听。测试者从本机开启一次回听，结束后仍使用原有注册。运营商对未接电话的转移或语音信箱策略仍可能生效。
+
+| 操作 | 预期行为 |
+| --- | --- |
+| `--status` | 本机查看待机、等待来电或通话中状态，不触发注册 |
+| `--echo-once` | 常驻服务运行时复用它，终端显示一次性四位码。等待约 260 秒，限一次来电 |
+| `--cancel-echo` | 取消本轮回听，保持待机 |
+| `--register-once`、`--receive-test` | 仅供没有运行常驻服务的空闲线路。常驻服务运行时拒绝重复注册 |
+
+**回听步骤**　用手机拨入，听到两声后输入当次四位码。听到高音后说一句三秒内的短句，等短音结束后听回放。错误码直接结束，当次不进入采集。三秒语音经过 150 个 20 ms 编码帧和 50 个 DMR 突发，再解码并由 SIP 回传，不写入录音库。测试者已确认实线回听清楚。单次实线回听发生在启用常驻注册之前。常驻切换、续租及连续来电复用由隔离测试覆盖。
+
+```sh
+cd /opt/dmr-sip-lab/current
+sudo python3 -I -B labs/sip/receive.py --status
+sudo python3 -I -B labs/sip/receive.py --echo-once
+```
+
+**首次部署**　只在本机使用已验证的独立测试包。将完整目录以 root 所有、其他用户不可写的方式安装至 `/opt/dmr-sip-lab/current`。可以使用指向同级受信任版本的软链接。核对 `SHA256SUMS` 和来源后运行离线自检。以下命令仅用于新装，已有密钥文件或已装服务时停止。不要把运营商凭据带入镜像。用 [systemd-creds](https://www.freedesktop.org/software/systemd/man/latest/systemd-creds.html) 和本机密钥保护凭据，仍需保护设备和主机密钥。
+
+```sh
+set -eu
+cd /opt/dmr-sip-lab/current
+sudo sh labs/sip/selftest.sh
+sudo python3 -I -B - <<'PY'
+import getpass, os, pathlib, subprocess
+os.umask(0o077)
+dest = pathlib.Path('/etc/credstore.encrypted/dmr-sip-line')
+dest.parent.mkdir(mode=0o700, exist_ok=True)
+if os.path.lexists(dest) or os.path.lexists('/etc/systemd/system/dmr-sip-line.service'):
+    raise SystemExit('Existing SIP line. No changes made.')
+user = getpass.getpass('SIP username ').strip()
+password = getpass.getpass('SIP password ')
+if not (user.isascii() and user.isdigit() and len(user)<63 and
+        password.isascii() and password.isprintable() and 0<len(password)<255):
+    raise SystemExit('Invalid account format')
+subprocess.run(['systemd-creds','encrypt','--with-key=host','--name=sip-line','-',str(dest)],
+               input=(user+'\n'+password+'\n').encode(), check=True)
+PY
+sudo install -m 0644 labs/sip/dmr-sip-line.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now dmr-sip-line
+```
+
+使用 `systemctl is-active dmr-sip-line` 检查进程，还需用 `--status` 核对线路注册状态。仅需停用时执行 `sudo systemctl disable --now dmr-sip-line`。正常停止会请求注销。应用包和固件不会自动部署这条线路。
+
+## 独立分机提示测试
+
+接通后听两声提示。每次输入两位，等回音播完再试下一项，无需按井号。单独运行的分机测试只反馈提示音，接听后最多 45 秒，每次启动最多六通，约 15 分钟自动注销。测试期间这个账号的其他来电也可能被接听，仅用于获准测试的空闲线路。通话按运营商资费计费。
 
 | 手机按键 | 电话端反馈 | 隔离模拟的目标 |
 | --- | --- | --- |
@@ -54,12 +101,12 @@ docker run --rm --network none --platform linux/arm64 --user "$(id -u):$(id -g)"
   mmdvm-dmr-builder:dev sh /project/labs/sip/build.sh
 ```
 
-`$tmp/lab/check` 是独立测试包。镜像构建时将新生成的 `$tmp/lab/native` 放到空的 `build/sip-arm64`，只在开发镜像构建容器中设置 `DMR_INCLUDE_SIP_LAB=1`。 [prepare-image.sh](../../scripts/prepare-image.sh) 调用固定白名单 [stage.py](stage.py)，输出至 `/opt/dmr-sip-lab`。默认不装。没有开机服务，不改动原系统账号、无线配置或更新渠道。发布二进制前需整理各依赖的许可、对应源码和构建说明。此预览仅发布项目源码。
+`$tmp/lab/check` 是独立测试包。镜像构建时将新生成的 `$tmp/lab/native` 放到空的 `build/sip-arm64`，只在开发镜像构建容器中设置 `DMR_INCLUDE_SIP_LAB=1`。 [prepare-image.sh](../../scripts/prepare-image.sh) 调用固定白名单 [stage.py](stage.py)，输出至 `/opt/dmr-sip-lab/current`。默认不装。没有激活开机服务，不改动原系统账号、无线配置或更新渠道。发布二进制前需整理各依赖的许可、对应源码和构建说明。此预览仅发布项目源码。
 
 安装到独立目录后由管理员手动运行。使用可信、由 root 管理的安装目录，先执行离线自检。自检需要已安装的 MMDVM-Host 和 DMRGateway。systemd 提供私有网络、私有设备、只读空配置目录和动态用户。它不会打开物理串口。
 
 ```sh
-cd /opt/dmr-sip-lab
+cd /opt/dmr-sip-lab/current
 sudo sh labs/sip/selftest.sh
 ```
 
@@ -74,4 +121,4 @@ sudo python3 -I -B labs/sip/receive.py --receive-test
 
 [信令与媒体测试](duplex.py)使用两个 PJSIP 端点及模拟注册服务器。[信道编码](air.cpp)重新排列九个语音参数，生成 Golay 码和白化序列，再交织输出。原有录音解码器承担反向转换。每 20 ms 处理 160 个 8 kHz 单声道样本，每三个编码帧组成一个 DMR 语音突发。测试检查虚拟板收到的地址和语音载荷。合成音验证不能代替真实语音试听。
 
-[接听程序](subscriber.c)只产生提示音。[模拟呼叫策略](bridge.py)与[实验网关](radio.py)只用于隔离测试。没有将电话入口接入现役 DMR 服务。构建使用 [PJPROJECT](https://github.com/pjsip/pjproject/tree/bd4a7189d83d94237b6f42f3b8274664dbe6ff94)、[OpenDMR 编码器](https://github.com/hicaoc/softdmr/tree/895041b0f6270dfa941fdaf767b0b2357fe2fedc)、项目已固定的 MMDVM-Host 和 [AMBE 解码器](../../native/recording/README.md)。
+[接听程序](subscriber.c)支持分机提示、双向音频和待机。[模拟呼叫策略](bridge.py)与[实验网关](radio.py)只用于隔离测试。没有将电话入口接入现役 DMR 服务。构建使用 [PJPROJECT](https://github.com/pjsip/pjproject/tree/bd4a7189d83d94237b6f42f3b8274664dbe6ff94)、[OpenDMR 编码器](https://github.com/hicaoc/softdmr/tree/895041b0f6270dfa941fdaf767b0b2357fe2fedc)、项目已固定的 MMDVM-Host 和 [AMBE 解码器](../../native/recording/README.md)。

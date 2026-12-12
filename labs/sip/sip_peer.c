@@ -13,35 +13,13 @@
 #include <string.h>
 #include <stdatomic.h>
 #include <errno.h>
-static int ctl, audio;
+#include "pcm.h"
 static pjsua_call_id active = PJSUA_INVALID_ID;
 static pjsua_acc_id account;
 static pjsua_conf_port_id bus;
-static atomic_int connected;
-static pjmedia_port port;
 static char destination[96], expected[24];
 #define OK(call) do { pj_status_t rc=(call); if(rc!=PJ_SUCCESS){ \
     fprintf(stderr, "PJSIP line %d: %d\n",__LINE__,rc); exit(2); } } while(0)
-static void event(const char *s) {
-    if(send(ctl,s,strlen(s),MSG_DONTWAIT|MSG_NOSIGNAL)<0) _exit(3);
-}
-static void flush_input(void) {
-    char buf[320];
-    while(recv(audio,buf,sizeof(buf),MSG_DONTWAIT)>0) {}
-}
-static pj_status_t tx(pjmedia_port *unused,pjmedia_frame *f) {
-    if(f->size < 320) return PJ_EINVAL;
-    if(!atomic_load(&connected) || recv(audio,f->buf,320,MSG_DONTWAIT)!=320)
-        memset(f->buf,0,320);
-    f->type=PJMEDIA_FRAME_TYPE_AUDIO;
-    f->size=320;
-    return PJ_SUCCESS;
-}
-static pj_status_t rx(pjmedia_port *unused,pjmedia_frame *f) {
-    if(atomic_load(&connected) && f->type==PJMEDIA_FRAME_TYPE_AUDIO && f->size==320)
-        (void)send(audio,f->buf,320,MSG_DONTWAIT|MSG_NOSIGNAL);
-    return PJ_SUCCESS;
-}
 static void on_state(pjsua_call_id id, pjsip_event *ev) {
     pjsua_call_info info;
     if(id!=active || pjsua_call_get_info(id,&info)!=PJ_SUCCESS) return;

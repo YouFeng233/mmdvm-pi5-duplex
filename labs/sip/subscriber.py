@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""One receive-only SIP line, passed to either the DMR engine or the echo test."""
+import socket
+import subprocess
+import time
+
+from peers import Endpoint, LAB, Pair, Registrar, isolated
+
+
+class Subscriber(Endpoint):
+    def __init__(self, stack, registrar=None, account=None, standby=False):
+        if (registrar is None)==(account is None):
+            raise ValueError("Choose exactly one line type")
+        if registrar is not None:
+            isolated()
+            account = b"radio\nisolated-test-fixture\n"
+        self.standby = standby
+        self.registrar = registrar
+        self.role = "radio"
+        self.events, self.samples = [], []
+        self.ctl, commands = socket.socketpair(type=socket.SOCK_DGRAM)
+        self.pcm, audio = socket.socketpair(type=socket.SOCK_DGRAM)
+        stack.enter_context(self.ctl)
+        stack.enter_context(self.pcm)
+        self.ctl.setblocking(False)
+        self.pcm.setblocking(False)
+        with commands, audio:
+            fds = (commands.fileno(),audio.fileno())
+            mode = "--fixture-media" if registrar else "--receive-media"
+            if standby:
+                mode = "--fixture-standby" if registrar else "--standby"
+            self.proc = subprocess.Popen([str(LAB/"subscriber"),mode,*map(str,fds)],
+                                         pass_fds=fds, stdin=subprocess.PIPE)
+        stack.callback(self.close)
+        self.proc.stdin.write(account)
+        self.proc.stdin.close()
+
+    def send(self, cmd):
+        if self.standby and cmd in ("E","X"):
+            self.ctl.send(cmd.encode("ascii"))
+            return
+        if cmd not in ("A","H","Q"):
+            raise ValueError("Inbound only")
+        super().send(cmd)
+
+    def close(self):
+        if self.proc.poll() is None:
+            try:
+                self.send("Q")
+            except OSError:
+                self.proc.terminate()
+            deadline = time.monotonic()+16
+            while self.proc.poll() is None and time.monotonic()<deadline:
+                if self.registrar:
+                    self.registrar.pump()
+                time.sleep(.01)
+        super().close()
+        if self.proc.returncode:
+            raise RuntimeError("Check line registration and release status")
+
+
+class InboundPair(Pair):
+    """Use the actual subscriber process and a private test registrar."""
+    def __init__(self,stack,standby=False):
+        isolated()
+        self.registrar = Registrar(stack,15068)
+        self.mobile = Endpoint(stack,"mobile",self.registrar,receive_test=True)
+        self.radio = Subscriber(stack,registrar=self.registrar,standby=standby)

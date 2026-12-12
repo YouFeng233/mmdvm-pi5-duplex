@@ -1,0 +1,38 @@
+[Unit]
+Description=DMR Desk SIP line (standby, inbound audio check only)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/dmr-sip-lab/current
+Environment=PYTHONPATH=/opt/dmr-sip-lab/current/dashboard:/opt/dmr-sip-lab/current/labs/sip
+ExecStartPre=/usr/bin/sha256sum --check --quiet SHA256SUMS
+ExecStart=/usr/bin/python3 -B -u labs/sip/line.py
+LoadCredentialEncrypted=sip-line:/etc/credstore.encrypted/dmr-sip-line
+RuntimeDirectory=dmr-sip-line
+RuntimeDirectoryMode=0700
+UMask=0077
+KillMode=mixed
+Restart=on-failure
+RestartSec=300
+TimeoutStopSec=30
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+LimitCORE=0
+MemorySwapMax=0
+MemoryMax=128M
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+InaccessiblePaths=-/etc/mmdvm-dmr
+
+[Install]
+WantedBy=multi-user.target

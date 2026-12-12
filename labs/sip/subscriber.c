@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
- * Registration probe or timed inbound-only tone test. No dial or RF path.
+ * Registration probe and timed inbound-only SIP endpoint. No dialing.
  * No log callback, account info or server strings in status output.
  */
 #include <pjsua-lib/pjsua.h>
@@ -12,6 +12,10 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "pcm.h"
+#include <errno.h>
+static int stream, standby, armed, online;
+static time_t valid_until;
 static int status, registered, released, stopping;
 static void reg(pjsua_acc_id id,pjsua_reg_info *info) {
     const struct pjsip_regc_cbparam *cb=info->cbparam;
@@ -19,7 +23,11 @@ static void reg(pjsua_acc_id id,pjsua_reg_info *info) {
     status=cb->code;
     if (cb->status==PJ_SUCCESS && status/100==2 && cb->rdata) {
         if (stopping && cb->is_unreg) released=1;
-        if (!stopping && !cb->is_unreg && cb->expiration>0) registered=1;
+        if (!stopping && !cb->is_unreg && cb->expiration>0) {
+            if (standby && registered) event(online?"renewed":"online");
+            registered=online=1;
+            valid_until=time(NULL)+(cb->expiration>86400?86400:cb->expiration);
+        }
     }
 }
 static int ivr, fixture, calls, prompted, ready, first;
@@ -47,7 +55,8 @@ static void play(int count, int hz) {
 }
 
 static void incoming(pjsua_acc_id a,pjsua_call_id c,pjsip_rx_data *msg) {
-    if (!ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID || calls>=6) {
+    if (!ivr || !registered || stopping || finish || current!=PJSUA_INVALID_ID ||
+        (standby?(!online || !armed):calls>=6)) {
         pjsua_call_answer(c,480,NULL,NULL);
         return;
     }
@@ -56,11 +65,20 @@ static void incoming(pjsua_acc_id a,pjsua_call_id c,pjsip_rx_data *msg) {
         pjsua_call_answer(c,403,NULL,NULL);
         return;
     }
-    ++calls;
+    if (standby) armed=0;
+    else ++calls;
     current=c;
     first=ready=prompted=0;
     atomic_store(&pending,0);
     started=time(NULL);
+    if (stream) {
+        if (pjsua_call_answer(c,180,NULL,NULL)!=PJ_SUCCESS) {
+            pjsua_call_hangup(c,0,NULL,NULL);
+            return;
+        }
+        event("incoming");
+        return;
+    }
     puts("event=incoming");
     if (pjsua_call_answer(c,200,NULL,NULL)!=PJ_SUCCESS) {
         pjsua_call_hangup(c,0,NULL,NULL);
@@ -75,11 +93,21 @@ static void state(pjsua_call_id id,pjsip_event *ev) {
     if (info.state==PJSIP_INV_STATE_DISCONNECTED) {
         atomic_store(&accepted,0);
         current=PJSUA_INVALID_ID;
-        pjmedia_tonegen_stop(tones);
-        puts("event=ended");
+        if (stream) {
+            atomic_store(&connected,0);
+            flush_input();
+            event("ended");
+        } else {
+            pjmedia_tonegen_stop(tones);
+            puts("event=ended");
+        }
     } else if (info.state==PJSIP_INV_STATE_CONFIRMED) {
         atomic_store(&accepted,id+1);
-        puts("event=connected");
+        if (stream) {
+            flush_input();
+            atomic_store(&connected,1);
+            event("connected");
+        } else puts("event=connected");
     }
 }
 
@@ -88,12 +116,24 @@ static void media_state(pjsua_call_id id) {
     if (current!=id || pjsua_call_get_info(id,&info)!=PJ_SUCCESS) return;
     ready=(info.media_status==PJSUA_CALL_MEDIA_ACTIVE &&
            pjsua_conf_connect(bus,pjsua_call_get_conf_port(id))==PJ_SUCCESS);
+    if (stream && ready) {
+        ready=pjsua_conf_connect(pjsua_call_get_conf_port(id),bus)==PJ_SUCCESS;
+        event(ready?"media":"failed");
+    }
 }
 
 /* No phone-number collection. Accept only the fixed local menu, discard all
  * other inputs. The PJSIP RTP thread never controls a call or radio. */
 static void keypress(pjsua_call_id id, int digit) {
     if (atomic_load(&accepted)==id+1) {
+        if (stream) {
+            if (digit>='0' && digit<='9') {
+                char msg[]="digit:0";
+                msg[6]=(char)digit;
+                event(msg);
+            }
+            return;
+        }
         int key=(digit>='0' && digit<='2') ? digit-'0'+1 : 4;
         atomic_store(&pending,key);
     }
@@ -133,6 +173,42 @@ static void menu(void) {
     next_prompt=now+12;
 }
 
+static int local_pair(const char *s) {
+    char *end;
+    long n=strtol(s,&end,10);
+    if (!*s || *end || n<3 || n>65535) return -1;
+    int type;
+    socklen_t len=sizeof(type);
+    struct sockaddr_storage ss;
+    if (getsockopt(n,SOL_SOCKET,SO_TYPE,&type,&len) || type!=SOCK_DGRAM) return -1;
+    len=sizeof(ss);
+    if (getpeername(n,(struct sockaddr *)&ss,&len) || ss.ss_family!=AF_UNIX) return -1;
+    return (int)n;
+}
+
+static void handle_command(void) {
+    char cmd[8];
+    ssize_t n=recv(ctl,cmd,sizeof(cmd),MSG_DONTWAIT);
+    if (n<0 && (errno==EWOULDBLOCK || errno==EINTR)) return;
+    if (n!=1 || cmd[0]=='Q') {finish=1; return;}
+    if (standby && cmd[0]=='X') {armed=0; return;}
+    if (standby && cmd[0]=='E' && current==PJSUA_INVALID_ID && online) {
+        armed=1;
+        event("armed");
+        return;
+    }
+    if (current==PJSUA_INVALID_ID) return;
+    if (cmd[0]=='A' && !atomic_load(&accepted)) {
+        if (pjsua_call_answer(current,200,NULL,NULL)!=PJ_SUCCESS) {
+            event("failed");
+            pjsua_call_hangup(current,0,NULL,NULL);
+        }
+    } else if (cmd[0]=='H') {
+        atomic_store(&connected,0);
+        pjsua_call_hangup(current,0,NULL,NULL);
+    }
+}
+
 static void discard(int level,const char *text,int len) {}
 static int read_value(char *s, size_t size) {
     if (!fgets(s, size, stdin)) return 0;
@@ -145,9 +221,18 @@ static int read_value(char *s, size_t size) {
 }
 #define TRY(x) do { if ((x)!=PJ_SUCCESS) {fprintf(stderr,"failure at %d\n",__LINE__);return 2;} } while (0)
 int main(int argc,char **argv) {
-    if (geteuid()==0 || argc!=2) return 1;
-    fixture=!strcmp(argv[1],"--fixture") || !strcmp(argv[1],"--fixture-ivr");
-    ivr=!strcmp(argv[1],"--receive-test") || !strcmp(argv[1],"--fixture-ivr");
+    if (!geteuid() || argc<2) return 1;
+    standby=!strcmp(argv[1],"--standby") || !strcmp(argv[1],"--fixture-standby");
+    stream=standby || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--receive-media");
+    if (argc!=(stream?4:2)) return 1;
+    if (stream) {
+        ctl=local_pair(argv[2]);
+        audio=local_pair(argv[3]);
+        if (ctl<0 || audio<0 || ctl==audio) return 1;
+    }
+    fixture=!strcmp(argv[1],"--fixture") || !strcmp(argv[1],"--fixture-ivr")
+             || !strcmp(argv[1],"--fixture-media") || !strcmp(argv[1],"--fixture-standby");
+    ivr=stream || !strcmp(argv[1],"--receive-test") || !strcmp(argv[1],"--fixture-ivr");
     if (!fixture && !ivr && strcmp(argv[1],"--register-once")) return 1;
     setvbuf(stdout,NULL,_IOLBF,0);
     signal(SIGINT,stop);
@@ -197,8 +282,16 @@ int main(int argc,char **argv) {
     if (ivr) {
         TRY(pjsua_set_null_snd_dev());
         pj_pool_t *pool=pjsua_pool_create("tone",4096,4096);
-        TRY(pjmedia_tonegen_create(pool,8000,1,160,16,0,&tones));
-        TRY(pjsua_conf_add_port(pool,tones,&bus));
+        if (stream) {
+            pj_str_t name=pj_str("local-pcm");
+            TRY(pjmedia_port_info_init(&port.info,&name,PJMEDIA_SIG_CLASS_PORT_AUD('L','B'),8000,1,16,160));
+            port.get_frame=tx;
+            port.put_frame=rx;
+            TRY(pjsua_conf_add_port(pool,&port,&bus));
+        } else {
+            TRY(pjmedia_tonegen_create(pool,8000,1,160,16,0,&tones));
+            TRY(pjsua_conf_add_port(pool,tones,&bus));
+        }
         pjsua_codec_info codecs[64]; unsigned count=64;
         TRY(pjsua_enum_codecs(codecs,&count));
         for(unsigned i=0;i<count;i++) {
@@ -215,7 +308,8 @@ int main(int argc,char **argv) {
     ac.reg_timeout=300;
     ac.rtp_cfg.port=28200;
     if (fixture) ac.rtp_cfg.bound_addr=ac.rtp_cfg.public_addr=pj_str("127.0.0.1");
-    ac.reg_retry_interval=0;
+    ac.reg_retry_interval=standby?180:0;
+    ac.reg_first_retry_interval=standby?60:0;
     ac.cred_count=1;
     ac.cred_info[0].realm=pj_str(fixture?"local.invalid":"*");
     ac.cred_info[0].scheme=pj_str("digest");
@@ -229,10 +323,19 @@ int main(int argc,char **argv) {
     printf("register=%d accepted=%d\n",status,registered);
     if (registered) {
         if (ivr) {
-            time_t until=time(NULL)+(fixture?25:900);
-            while (!finish && time(NULL)<until && (calls<6 || current!=PJSUA_INVALID_ID)) {
+            if (stream) event("registered");
+            time_t until=time(NULL)+(stream?300:(fixture?25:900));
+            while (!finish && (standby || (time(NULL)<until && (calls<6 || current!=PJSUA_INVALID_ID)))) {
+                if (standby && online && time(NULL)>=valid_until) {
+                    online=armed=0;
+                    event("offline");
+                }
                 pjsua_handle_events(10);
-                menu();
+                if (stream) {
+                    handle_command();
+                    if (current!=PJSUA_INVALID_ID && time(NULL)-started>=60)
+                        pjsua_call_hangup(current,0,NULL,NULL);
+                } else menu();
             }
         }
         stopping=1;
