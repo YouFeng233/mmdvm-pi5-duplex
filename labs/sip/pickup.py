@@ -136,6 +136,13 @@ class Pickup(Bridge):
                     del self.pending[slot]
                 return
         if p.kind == "header":
+            # Repeated headers are normal. A different validated reply on
+            # the same slot makes the old terminator unsafe to accept.
+            if candidate and key != candidate.key and key not in self.seen:
+                self.seen.append(key)
+                del self.pending[slot]
+                self.offered.pop(slot, None)
+                return
             if candidate or key in self.seen or now >= self.offered.get(slot, 0):
                 return
             self.seen.append(key)

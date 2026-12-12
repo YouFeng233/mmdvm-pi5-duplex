@@ -69,6 +69,40 @@ class DualTest(unittest.TestCase):
         self.assertFalse({"answer","dial"} & {k for k,_ in b.events})
         self.assertEqual(b.state,"idle")
 
+    def test_same_slot_collision_disarms_only_that_offer(self):
+        for slot in (1, 2):
+            b = Pickup(A,B)
+            b.sip("mobile","incoming",0)
+            for n in (1,2):
+                b.offered_on(n,.75)
+            first = list(reply(slot,A,1))
+            second = list(reply(slot,B,2,REPLY,True))
+            for i,raw in enumerate([first[0],first[1],second[0],first[2],*second]):
+                packet(b,raw,1+i*.05)
+            self.assertEqual(b.state,"ringing")
+            self.assertNotIn(slot,b.offered)
+            self.assertFalse(b.pending)
+            other = list(reply(3-slot,B,3,REPLY,True))
+            for i,raw in enumerate([other[0],*other]):
+                packet(b,raw,1.5+i*.05)
+            self.assertEqual((b.slot,b.selected,b.state),(3-slot,B,"answering"))
+            self.assertEqual(b.events.count(("answer","mobile")),1)
+
+    def test_collision_needs_fresh_reply_after_next_prompt(self):
+        b = self.b
+        b.offered_on(1,.75)
+        first, second = list(reply(1,A,1)), list(reply(1,B,2))
+        packet(b,first[0],1)
+        packet(b,second[0],1.05)
+        b.tick(4.1)
+        b.offered_on(1,4.8)
+        for i,raw in enumerate(first+second):
+            packet(b,raw,5+i*.05)
+        self.assertEqual(b.state,"ringing")
+        for i,raw in enumerate(reply(1,A,3)):
+            packet(b,raw,5.5+i*.05)
+        self.assertEqual((b.slot,b.selected,b.state),(1,A,"answering"))
+
     def test_simultaneous(self):
         b = self.b
         b.offered_on(1,.75)
