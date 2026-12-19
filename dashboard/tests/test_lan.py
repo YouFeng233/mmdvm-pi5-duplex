@@ -12,12 +12,12 @@ from dmr_dashboard.server import handler, lan_address
 
 
 class LANTests(unittest.TestCase):
-    def serve(self, allow=True, peer=None):
+    def serve(self, allow=True, peer=None, controller=None, origins=()):
         self.temp = tempfile.TemporaryDirectory()
         root = Path(self.temp.name)
         self.state = State(root / "calls.sqlite")
         self.auth = Auth(root / "auth.sqlite")
-        klass = handler(self.state, self.auth, allow_lan_admin=allow)
+        klass = handler(self.state, self.auth, controller=controller, allow_lan_admin=allow, public_origin=origins)
         if peer:
             class RemotePeer(klass):
                 def setup(self):
@@ -61,6 +61,32 @@ class LANTests(unittest.TestCase):
         self.assertIn("HttpOnly", headers["Set-Cookie"])
         self.assertEqual(self.request("/api/logout", Cookie=cookie)[0], 403)
         self.assertEqual(self.request("/api/logout", Cookie=cookie, **{"X-DMR-CSRF": body["csrf"]})[0], 200)
+
+    def test_tunnel_binding_requires_lan_admin_and_csrf(self):
+        calls = []
+        def controller(operation, data=None):
+            if operation == "remote_cloudflare":
+                calls.append(data)
+            return {"ok": True, "configured": True}
+
+        public = "https://dmr.example.test"
+        self.serve(controller=controller, origins=(public,))
+        account = {"username": "webadmin", "password": "Independent-web-password"}
+        self.auth.bootstrap(account["username"], account["password"])
+        _, headers, session = self.request("/api/login", account)
+        token = {"token": "A" * 80}
+        path = "/api/remote/cloudflare"
+        cookie = headers["Set-Cookie"].split(";")[0]
+        self.assertEqual(self.request(path, token)[0], 401)
+        self.assertEqual(self.request(path, token, Cookie=cookie)[0], 403)
+        admin = {"Cookie": cookie, "X-DMR-CSRF": session["csrf"]}
+        self.assertEqual(self.request(path, token, Host="dmr.example.test", Origin=public,
+                                      **{"X-Forwarded-Proto": "https"}, **admin)[0], 403)
+        self.assertEqual(calls, [])
+        status, _, result = self.request(path, token, **admin)
+        self.assertEqual(status, 200)
+        self.assertEqual(calls, [token])
+        self.assertNotIn(token["token"], json.dumps(result))
 
     def test_untrusted_clients_and_rebinding_cannot_claim_lan(self):
         self.serve()

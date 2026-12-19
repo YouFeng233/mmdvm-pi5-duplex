@@ -13,7 +13,7 @@ enable dmr-desktop-setup.service
 enable mosquitto.service
 enable nginx.service
 disable tailscaled.service
-disable dmr-cloudflared.service
+enable dmr-cloudflared.service
 disable ddclient.service
 enable ssh.service
 enable dmr-ssh-hostkeys.service

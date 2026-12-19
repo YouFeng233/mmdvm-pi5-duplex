@@ -191,7 +191,7 @@ class HTTPTests(unittest.TestCase):
         _, headers, body = self.request('POST', '/api/login', account)
         cookie = {'Cookie': headers['Set-Cookie'].split(';')[0]}
         pages = ['/settings', '/recordings', '/settings/recording', '/monitor/',
-                 '/settings/sip', '/settings/updates', '/settings/power']
+                 '/settings/sip', '/settings/updates', '/settings/remote', '/settings/power']
         for route in pages:
             if route == '/monitor/':
                 continue  # Netdata runs in its own tab.
@@ -217,7 +217,7 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('GET', '/admin-header.html')[0], 404)
 
     def test_guest_logout_and_expired_sessions_never_receive_admin_links(self):
-        routes = ('/settings', '/recordings', '/settings/recording', '/settings/sip', '/settings/updates', '/settings/power')
+        routes = ('/settings', '/recordings', '/settings/recording', '/settings/sip', '/settings/updates', '/settings/remote', '/settings/power')
 
         def guest_pages(credentials=None):
             for route in routes:

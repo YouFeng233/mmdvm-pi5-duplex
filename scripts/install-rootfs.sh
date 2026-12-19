@@ -13,6 +13,7 @@ curl --fail --location --retry 3 --max-time 180 https://pkg.cloudflare.com/cloud
 printf '%s\n' 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > /etc/apt/sources.list.d/cloudflared.list
 apt-get -o Acquire::Retries=3 update
 apt-get install -y --no-install-recommends tailscale cloudflared
+install -d -m 0750 /etc/cloudflared
 for name in mmdvm dmr-dashboard dmr-ids cloudflared dmr-oled; do
  getent passwd "$name" >/dev/null || useradd --system --user-group --home-dir "/var/lib/$name" --shell /usr/sbin/nologin "$name"
 done
@@ -79,7 +80,7 @@ p=Path('/etc/hosts');p.write_text(p.read_text().replace('raspberrypi','dmr-pi5')
 Path('/etc/timezone').write_text('Australia/Perth\n')
 PY
 ln -sf /usr/share/zoneinfo/Australia/Perth /etc/localtime
-systemctl enable mosquitto nginx dmr-dashboard dmr-control dmr-oled dmr-fan dmr-wifi-country dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
+systemctl enable dmr-cloudflared mosquitto nginx dmr-dashboard dmr-control dmr-oled dmr-fan dmr-wifi-country dmr-ids-update.timer mmdvm-dmr-host mmdvm-dmr-gateway dmr-desktop-setup systemd-timesyncd
 systemctl disable tailscaled ddclient || true
 # Apply the requested preset system account and separate Web onboarding.
 install -m 755 /opt/dmr-install/deploy/headless-setup /usr/local/sbin/dmr-headless-setup

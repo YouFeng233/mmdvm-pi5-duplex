@@ -20,6 +20,13 @@ sudo dmr-remote tailscale-serve
 
 ## Cloudflare Tunnel
 
+镜像内置连接器。首次启动后，在局域网打开 DMR Desk，创建并登录面板管理员，再进入「Cloudflare Tunnel」。将为这台树莓派创建的独立 Tunnel 令牌填入密码框，点击保存。绑定后随系统启动。仪表盘按域名直接访问，Web 绑定保持原来的管理来源和 Tailscale 配置。
+
+Cloudflare 控制台中的域名路由需要指向 `http://127.0.0.1:8080`。用浏览器打开该域名，检查 HTTPS 和仪表盘数据。多级子域需要覆盖该主机名的边缘证书。[Cloudflare 通用证书范围](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/)
+
+### 终端配置
+
+
 在自己的 Cloudflare 账户里创建 remotely-managed Tunnel，把自己的域名对应到 `http://127.0.0.1:8080`。随后在树莓派终端执行：
 
 ```sh

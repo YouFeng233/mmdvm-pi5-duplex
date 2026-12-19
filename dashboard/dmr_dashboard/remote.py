@@ -78,6 +78,10 @@ class RemoteConfig:
         return {'origins':values,'dry_run':self.dry_run}
     @serialized_configuration
     def cloudflare(self,token,url=None):
+        return self.configure_cloudflare(token, url, enable=True)
+
+    def configure_cloudflare(self, token, url=None, *, enable=False):
+        """Apply under the caller's configuration lock."""
         url=origin(url) if url is not None else None
         if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9_+/=.-]{20,8192}',token):
             raise ValueError('Tunnel token 格式错误')
@@ -103,8 +107,9 @@ class RemoteConfig:
                 os.chown(path,0,group)
             result=self.set_origins(add=[url]) if url is not None else {
                 "origins":self.origins(),"dry_run":self.dry_run}
-            self.run(['systemctl','enable','--now','dmr-cloudflared.service'])
-            self.run(['systemctl','restart','dmr-cloudflared.service'])
+            if enable:
+                self.run(['systemctl','enable','--now','dmr-cloudflared.service'])
+            self.run(['systemctl','restart','dmr-cloudflared.service'], timeout=25)
         except (OSError,subprocess.SubprocessError):
             restore=[(path,old_token,0o640)]
             if url is not None:restore.append((environment,old_environment,0o644))
@@ -120,11 +125,23 @@ class RemoteConfig:
             commands.append(['systemctl','restart' if old_token is not None else 'stop','dmr-cloudflared.service'])
             for command in commands:
                 try:
-                    self.run(command)
+                    self.run(command, timeout=25)
                 except (OSError,subprocess.SubprocessError):
                     pass
             raise
         return {**result,'cloudflare_configured':True,'note':'已请求启动服务；实际连接状态请另行检查'}
+    def connector_status(self):
+        installed = self.path('/usr/bin/cloudflared').is_file()
+        configured = self.path('/etc/cloudflared/token').is_file()
+        state = 'inactive'
+        if installed and not self.dry_run:
+            result = subprocess.run(
+                ['systemctl', 'show', '--property=ActiveState', '--value', 'dmr-cloudflared.service'],
+                capture_output=True, text=True, timeout=5, check=True)
+            state = result.stdout.strip()
+        return {'ok': True, 'installed': installed, 'configured': configured,
+                'state': state if state in ('active', 'activating', 'inactive', 'failed') else 'unknown'}
+
     @serialized_configuration
     def tailscale_serve(self):
         status=json.loads(self.run(['tailscale','status','--json'],capture=True))

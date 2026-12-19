@@ -97,7 +97,10 @@ install -m 755 /project/scripts/inspect-device.py "$root/usr/local/bin/dmr-inspe
 install -m 644 /project/deploy/systemd/00-dmr-defaults.preset "$root/etc/systemd/system-preset/"
 install -m 755 /project/deploy/kiosk/dmr-desktop-setup "$root/usr/local/sbin/dmr-desktop-setup"
 install -m 755 /project/deploy/headless-setup "$root/usr/local/sbin/dmr-headless-setup"
-install -m 644 /project/deploy/systemd/dmr-ssh-hostkeys.service "$root/etc/systemd/system/"
+install -m 644 /project/deploy/systemd/dmr-ssh-hostkeys.service \
+ /project/deploy/systemd/dmr-control.service /project/deploy/systemd/dmr-cloudflared.service "$root/etc/systemd/system/"
+install -d -m 0750 "$root/etc/cloudflared"
+chroot "$root" systemctl preset dmr-cloudflared.service
 chroot "$root" /usr/local/sbin/dmr-headless-setup
 for unit in rpcbind.service rpcbind.socket nfs-client.target nfs-blkmap.service; do
  if [ -e "$root/usr/lib/systemd/system/$unit" ]; then chroot "$root" systemctl disable "$unit"; fi
@@ -136,6 +139,9 @@ checks={
  'no_privacy_test_hooks':all(not os.path.lexists(r/p) for p in ['etc/dmr-privacy-systemd-selftest-image','opt/dmr-test','usr/local/sbin/dmr-boot-selftest','etc/systemd/system/mmdvm-dmr-host.service.d/privacy-test.conf','etc/systemd/system/dmr-control.service.d/privacy-test.conf']),
  'no_configured_marker':not (r/'etc/mmdvm-dmr/configured').exists(),
  'no_tunnel_token':not (r/'etc/cloudflared/token').exists(),
+ 'cloudflare_starts_only_after_binding':(r/'usr/bin/cloudflared').is_file()
+     and (r/'etc/systemd/system/multi-user.target.wants/dmr-cloudflared.service').is_symlink()
+     and 'ConditionPathExists=/etc/cloudflared/token' in (r/'etc/systemd/system/dmr-cloudflared.service').read_text(),
  'no_test_diagnostics':all(not (r/p).exists() for p in ['etc/dmr-caller-browser-selftest-image','usr/local/lib/dmr-caller-browser-selftest.py','usr/local/lib/dmr-caller-browser-states.json','etc/dmr-release-package-selftest-image','usr/local/lib/dmr-application-release-selftest.py','var/lib/dmr-release-package-selftest','etc/dmr-ui-overlay.json','etc/dmr-index-selftest-image','usr/local/lib/dmr-application-channel-selftest.py','etc/dmr-channel-selftest-image','usr/local/share/ca-certificates/dmr-channel-selftest.crt','etc/dmr-ui-selftest-image','etc/dmr-power-selftest-image','usr/local/bin/chromium','usr/local/lib/dmr-application-update-selftest.py','usr/local/lib/dmr-application-update-reboot-selftest.py','etc/dmr-reboot-selftest-image','var/lib/dmr-update-reboot-selftest','etc/systemd/system.conf.d/zzzz-dmr-qemu.conf']),
  'headless_account_ready':any(line.startswith('pi-star:x:1000:') and line.endswith(':/home/pi-star:/bin/bash') for line in (r/'etc/passwd').read_text().splitlines()),
  'os_wizard_disabled':not (r/'etc/xdg/autostart/piwiz.desktop').exists() and 'autologin-user=rpi-first-boot-wizard' not in (r/'etc/lightdm/lightdm.conf').read_text(),
@@ -146,7 +152,7 @@ checks={
  'no_shared_machine_id':(r/'etc/machine-id').read_text().strip() in ('','uninitialized'),
  'no_ssh_host_keys':not list((r/'etc/ssh').glob('ssh_host_*_key')),
  'rpc_services_masked':all((r/'etc/systemd/system'/u).is_symlink() and os.readlink(r/'etc/systemd/system'/u)=='/dev/null' for u in ['rpcbind.service','rpcbind.socket']),
- 'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+u)) for u in ['tailscaled.service','dmr-cloudflared.service','ddclient.service','ssh.socket','wayvnc.service']),
+ 'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+u)) for u in ['tailscaled.service','ddclient.service','ssh.socket','wayvnc.service']),
  'code_owned_by_root':all(p.lstat().st_uid==0 for p in (r/'opt/dmr-dashboard').rglob('*')),
  'code_not_group_or_world_writable':all(not(p.stat().st_mode&0o022) for p in (r/'opt/dmr-dashboard').rglob('*'))}
 assert all(checks.values()),checks

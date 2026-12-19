@@ -75,6 +75,14 @@ class RemoteTests(unittest.TestCase):
             self.assertEqual(config.commands,[['systemctl','enable','--now','dmr-cloudflared.service'],['systemctl','restart','dmr-cloudflared.service']])
             self.assertNotIn('A'*80,json.dumps(result)+json.dumps(config.commands))
 
+    def test_web_binding_uses_image_boot_preset_without_enabling_remote_admin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = RemoteConfig(Path(directory), dry_run=True)
+            config.configure_cloudflare("A" * 80)
+            self.assertEqual(config.commands, [["systemctl", "restart", "dmr-cloudflared.service"]])
+            self.assertEqual(config.origins(), [])
+            self.assertTrue(config.connector_status()["configured"])
+
     def test_homelab_connector_failure_restores_token_without_dashboard_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             config=RemoteConfig(Path(directory),dry_run=True)

@@ -22,7 +22,8 @@ def request(operation, settings=None, socket_path=SOCKET_PATH):
     if settings is not None:
         payload["settings"] = settings
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(150 if operation=="privacy_apply" else 80 if operation=="wifi_apply" else 75 if operation=="recording_apply" else 40)
+        timeouts = {"privacy_apply": 150, "wifi_apply": 80, "recording_apply": 75, "remote_cloudflare": 65}
+        client.settimeout(timeouts.get(operation, 40))
         client.connect(str(socket_path))
         client.sendall(json.dumps(payload).encode() + b"\n")
         data = b""
@@ -56,7 +57,7 @@ def write_atomic(path, content, mode=0o600):
 
 class Controller:
     configuration_read_operations = frozenset(('maintenance_capabilities', 'privacy_status',
-        'public_preferences', 'sip_status', 'wifi_status', 'ids_status', 'diagnostics', 'get', 'update_status', 'recording_status'))
+        'public_preferences', 'remote_status', 'sip_status', 'wifi_status', 'ids_status', 'diagnostics', 'get', 'update_status', 'recording_status'))
     @property
     def maintenance_root(self):
         return self.root.parent.parent
@@ -98,6 +99,21 @@ class Controller:
         if not isinstance(message, dict) or set(message) - {"operation", "settings"}:
             raise ValueError("不支持的控制请求")
         operation = message.get("operation")
+        if operation in ('remote_status', 'remote_cloudflare'):
+            from .remote import RemoteConfig
+            remote = RemoteConfig(self.maintenance_root, self.dry_run)
+            if operation == 'remote_status' and 'settings' not in message:
+                return remote.connector_status()
+            data = message.get('settings')
+            if operation != 'remote_cloudflare' or not isinstance(data, dict) or set(data) != {'token'}:
+                raise ValueError('请求格式错误')
+            if self.dry_run or not remote.path('/usr/bin/cloudflared').is_file():
+                raise ValueError('此系统未安装 Cloudflare 连接器')
+            try:
+                remote.configure_cloudflare(data['token'])
+                return remote.connector_status()
+            except (OSError, subprocess.SubprocessError):
+                raise OSError('无法启动 Cloudflare 连接器') from None
         if operation == 'sip_account':
             from .sip_account import edit
             return edit(self, message.get('settings'))

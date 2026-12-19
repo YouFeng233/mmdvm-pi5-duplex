@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare Tunnel · DMR Desk</title>
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/classic.css">
+<link rel="stylesheet" href="/settings.css">
+<script defer src="/admin-session.js"></script><script defer src="/i18n.js"></script>
+<script defer src="/remote.js"></script>
+</head><body class="settings-view">
+<!-- admin-header -->
+<main><div class="settings-page">
+<h1>Cloudflare Tunnel</h1>
+<p id="remote-login" hidden><a href="/settings?next=remote">登录后返回此页</a></p>
+<p id="remote-status" role="status">正在读取连接器状态…</p>
+<form id="remote-form" class="panel" autocomplete="off" hidden>
+<p>为此设备创建独立 Tunnel，并在 Cloudflare 将域名指向 <code>http://127.0.0.1:8080</code>。配置好 HTTPS 证书后，可通过域名直接查看仪表盘。</p>
+<label for="remote-token">Tunnel 令牌</label>
+<input id="remote-token" type="password" autocomplete="new-password" required maxlength="4096">
+<button type="submit">保存并启动连接器</button>
+</form>
+</div></main>
+</body></html>

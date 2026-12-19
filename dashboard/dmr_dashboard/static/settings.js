@@ -9,7 +9,7 @@ async function session(){
  try{const r=await fetch("/api/session");if(!r.ok)throw Error();const info=await r.json();
  if(info.authenticated&&!setupRoute){
   const destinations=new Map([["sip","/settings/sip"],["updates","/settings/updates"],["power","/settings/power"],
-   ["recording","/settings/recording"],["recordings","/recordings"]]);
+   ["remote","/settings/remote"],["recording","/settings/recording"],["recordings","/recordings"]]);
   const next=destinations.get(new URLSearchParams(location.search).get("next"));
   if(next){location.replace(next);return;}
  }

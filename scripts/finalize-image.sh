@@ -52,6 +52,7 @@ if [ "${DMR_EXPERIMENTAL_RF_PRIVACY:-0}" = 1 ]; then
 fi
 chroot "$root" /usr/bin/env DMR_IMAGE_BUILD=1 /bin/sh /opt/dmr-install/scripts/install-appliance-features.sh
 chroot "$root" getent passwd cloudflared >/dev/null || chroot "$root" useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin cloudflared
+install -d -m 0750 "$root/etc/cloudflared"
 install -m 644 /project/deploy/systemd/*.service /project/deploy/systemd/*.timer "$root/etc/systemd/system/"
 for unit in systemd-networkd-wait-online.service NetworkManager-wait-online.service; do
  install -d -m 755 "$root/etc/systemd/system/$unit.d"
@@ -142,7 +143,10 @@ checks={'no_auth_db':not (r/'var/lib/dmr-dashboard/auth.sqlite').exists(),
 'code_not_group_or_world_writable':all(not (p.stat().st_mode & 0o022) for p in (r/'opt/dmr-dashboard').rglob('*')),
 'no_test_diagnostics':not (r/'etc/dmr-ui-overlay.json').exists() and not (r/'etc/dmr-index-selftest-image').exists() and not (r/'usr/local/lib/dmr-application-channel-selftest.py').exists() and not (r/'etc/dmr-channel-selftest-image').exists() and not (r/'usr/local/share/ca-certificates/dmr-channel-selftest.crt').exists() and not (r/'etc/dmr-ui-selftest-image').exists() and not (r/'etc/dmr-power-selftest-image').exists() and not (r/'usr/local/bin/chromium').exists() and not (r/'usr/local/lib/dmr-application-update-selftest.py').exists() and not (r/'usr/local/lib/dmr-application-update-reboot-selftest.py').exists() and not (r/'etc/dmr-reboot-selftest-image').exists() and not (r/'var/lib/dmr-update-reboot-selftest').exists() and not (r/'etc/systemd/system.conf.d/zzzz-dmr-qemu.conf').exists(),
 'no_cloudflare_token':not (r/'etc/cloudflared/token').exists(),
-'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+unit)) for unit in ('tailscaled.service','dmr-cloudflared.service','ddclient.service','ssh.socket','wayvnc.service')),
+'cloudflare_starts_only_after_binding':(r/'usr/bin/cloudflared').is_file()
+    and (r/'etc/systemd/system/multi-user.target.wants/dmr-cloudflared.service').is_symlink()
+    and 'ConditionPathExists=/etc/cloudflared/token' in (r/'etc/systemd/system/dmr-cloudflared.service').read_text(),
+'remote_defaults_off':all(not list((r/'etc/systemd/system').glob('*.wants/'+unit)) for unit in ('tailscaled.service','ddclient.service','ssh.socket','wayvnc.service')),
 'rpc_services_masked':all((r/'etc/systemd/system'/unit).is_symlink() and os.readlink(r/'etc/systemd/system'/unit)=='/dev/null' for unit in ('rpcbind.service','rpcbind.socket')),
 'first_boot_preset_installed':(r/'etc/systemd/system-preset/00-dmr-defaults.preset').is_file()}
 Path('/output/factory-checks.json').write_text(json.dumps(checks,indent=2)+'\n')
